@@ -1,9 +1,9 @@
 import:
-    java.util.regex.Pattern
+    java.util.regex.Pattern as JavaPattern
     java.lang.StringBuffer
 
 on load:
-    set {-resolver} to Pattern.compile("<([a-zA-Z]+):([0-9]+(?:\\.[0-9]+)?)>")
+    set {-resolver} to JavaPattern.compile("<([a-zA-Z]+):([0-9]+(?:\\.[0-9]+)?)>")
 
 function resolve(string: text) :: string:
     set {_matcher} to {-resolver}.matcher({_string})
