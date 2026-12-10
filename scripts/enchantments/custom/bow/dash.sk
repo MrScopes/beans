@@ -22,7 +22,7 @@ bow enchantment:
             lvl. 2: 14
             lvl. 3: 16
             lvl. 4: 18
-            lvl. 5: 22
+            lvl. 5: 18
 
 local function getDescription(level: integer) :: string:
     set {_distance} to "distance" of "dash" at {_level}
