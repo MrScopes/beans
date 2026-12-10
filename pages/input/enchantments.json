@@ -1111,75 +1111,75 @@
       {
         "level": 1,
         "chance": 0.2,
-        "description": "boost dust gain 5x"
+        "description": "boost dust gain 5x for one block"
       },
       {
         "level": 2,
         "money cost": 50000,
         "dust cost": 200,
         "chance": 0.25,
-        "description": "boost dust gain 5.5x"
+        "description": "boost dust gain 5.5x for one block"
       },
       {
         "level": 3,
         "money cost": 100000,
         "dust cost": 400,
         "chance": 0.3,
-        "description": "boost dust gain 6x"
+        "description": "boost dust gain 6x for one block"
       },
       {
         "level": 4,
         "money cost": 200000,
         "dust cost": 750,
         "chance": 0.35,
-        "description": "boost dust gain 6.5x"
+        "description": "boost dust gain 6.5x for one block"
       },
       {
         "level": 5,
         "money cost": 400000,
         "dust cost": 1500,
         "chance": 0.4,
-        "description": "boost dust gain 7x"
+        "description": "boost dust gain 7x for one block"
       },
       {
         "level": 6,
         "money cost": 750000,
         "dust cost": 2500,
         "chance": 0.45,
-        "description": "boost dust gain 7.5x"
+        "description": "boost dust gain 7.5x for one block"
       },
       {
         "level": 7,
         "money cost": 1500000,
         "dust cost": 4000,
         "chance": 0.5,
-        "description": "boost dust gain 8x"
+        "description": "boost dust gain 8x for one block"
       },
       {
         "level": 8,
         "money cost": 2500000,
         "dust cost": 6000,
         "chance": 0.55,
-        "description": "boost dust gain 8.5x"
+        "description": "boost dust gain 8.5x for one block"
       },
       {
         "level": 9,
         "money cost": 3500000,
         "dust cost": 8000,
         "chance": 0.6,
-        "description": "boost dust gain 9x"
+        "description": "boost dust gain 9x for one block"
       },
       {
         "level": 10,
         "money cost": 4000000,
         "dust cost": 10000,
         "chance": 0.75,
-        "description": "boost dust gain 10x"
+        "description": "boost dust gain 10x for one block"
       },
       {
         "level": 13,
         "chance": 1.2,
-        "description": "boost dust gain 13x"
+        "description": "boost dust gain 13x for one block"
       }
     ]
   },

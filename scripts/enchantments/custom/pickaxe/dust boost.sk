@@ -32,7 +32,7 @@ pickaxe enchantment:
 
 local function getDescription(level: integer) :: string:
     set {_multiplier} to "multiplier" of "dust_boost" at {_level}
-    return "boost dust gain &f%{_multiplier}%x"
+    return "boost dust gain &f%{_multiplier}%x &7for one block"
 
 local function onBreak(player: player, level: integer, block: block):
     set {_multiplier} to "multiplier" of "dust_boost" at {_level}
