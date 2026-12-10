@@ -58,6 +58,7 @@ sword enchantment:
             lvl. 3: 1.4
             lvl. 4: 1.6
             lvl. 5: 2
+            ascended: 2.5
 
 local function getDescription(level: integer) :: string:
     set {_distance} to "distance" of "bats" at {_level}

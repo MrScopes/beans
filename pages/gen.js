@@ -133,7 +133,7 @@ function build() {
 
     // tokens like {slow_falling} that effects.sk doesn't define: assume a vanilla effect icon
     for (const e of enchantments) {
-        for (const l of e.levels) {
+        for (const l of [...e.levels, e.ascended].filter(Boolean)) {
             for (const [, name] of l.description.matchAll(/\{([a-z0-9_]+)(?::\d+)?\}/g)) {
                 if (!effects[name]) {
                     effects[name] = { type: 'effect', name: titleCase(name), sprites: [`gui:mob_effect/${name}`] };
@@ -238,7 +238,6 @@ const CSS = `:root {
   --accent: #7cc4ff;
   --ultimate: #f2c14e;
   --rainbow: linear-gradient(90deg, #ff5f6d, #ffc371, #f9f871, #6ee7b7, #60a5fa, #a78bfa, #f472b6, #ff5f6d);
-  --over: #c792ea;
   --pickaxe: #6fd3c1;
   --sword: #7cc4ff;
   --armor: #b9c2cf;
@@ -360,7 +359,7 @@ h1 { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: .2px; }
 }
 @keyframes rainbow { from { background-position: 200% 0; } to { background-position: 0 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .card.ultimate::before, .card.ultimate::after, .card.ultimate h2, .badge.ult { animation: none; }
+  .card.ultimate::before, .card.ultimate::after, .card.ultimate h2, .badge.ult, .lvl.asc, .ascended .desc .num { animation: none; }
   .card.ultimate:hover { transform: none; }
 }
 
@@ -387,8 +386,18 @@ h1 { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: .2px; }
 }
 .lvl:hover { border-color: #3d4452; }
 .lvl.on { border-color: var(--type-color, var(--accent)); background: #2a303a; }
-.lvl.over { color: var(--over); border-style: dashed; margin-left: 6px; }
-.lvl.over.on { border-color: var(--over); border-style: solid; }
+/* ascended level button: rainbow text, rainbow fill when selected */
+.lvl.asc { margin-left: 6px; border-style: dashed; font-weight: 650; }
+.lvl.asc, .ascended .desc .num {
+  background-image: var(--rainbow); background-size: 200% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: rainbow 6s linear infinite;
+}
+.lvl.asc.on {
+  -webkit-background-clip: border-box; background-clip: border-box;
+  color: #1a1424; border: 1px solid transparent;
+  box-shadow: 0 0 12px -3px rgba(167, 139, 250, .8);
+}
 
 /* description takes the spare height so stats + cost sit at the bottom of every card */
 .desc { margin: 0; flex: 1; }
@@ -409,7 +418,7 @@ h1 { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: .2px; }
   font-size: 13px; font-variant-numeric: tabular-nums;
 }
 .cost .muted, .muted { color: var(--muted); }
-.cost.over-note { color: var(--over); }
+.cost.asc-note { color: #c4b5fd; font-weight: 600; }
 
 .sprite {
   display: inline-block; width: 1.2em; height: 1.2em;
@@ -514,17 +523,16 @@ function app(DATA) {
 
     function card(e) {
         const lvl = levelOf(e);
-        const entry = e.levels.find((l) => l.level === lvl) || e.levels[0];
-        const isOver = lvl > e['max level'];
+        const isAscended = lvl === 'ascended' && !!e.ascended;
+        const entry = isAscended ? e.ascended : e.levels.find((l) => l.level === lvl) || e.levels[0];
 
-        const buttons = e.levels
-            .map((l) => {
-                const over = l.level > e['max level'];
-                const cls = ['lvl', l.level === lvl && 'on', over && 'over'].filter(Boolean).join(' ');
-                const title = over ? `Overlevel ${roman(l.level)} (not purchasable)` : `Level ${l.level}`;
-                return `<button class="${cls}" data-level="${l.level}" title="${title}">${roman(l.level)}</button>`;
-            })
-            .join('');
+        const buttons =
+            e.levels
+                .map((l) => `<button class="lvl${l.level === lvl ? ' on' : ''}" data-level="${l.level}" title="Level ${l.level}">${roman(l.level)}</button>`)
+                .join('') +
+            (e.ascended
+                ? `<button class="lvl asc${isAscended ? ' on' : ''}" data-level="ascended" title="Ascended (not purchasable)">✦ Ascended</button>`
+                : '');
 
         const stats = [];
         if (entry.chance != null) stats.push(['chance', 'Chance', pct(entry.chance)]);
@@ -532,8 +540,8 @@ function app(DATA) {
         if (entry.threshold != null) stats.push(['threshold', 'Min. draw', pct(entry.threshold)]);
 
         let cost;
-        if (isOver) {
-            cost = `<div class="cost over-note">Overlevel: can't be bought</div>`;
+        if (isAscended) {
+            cost = `<div class="cost asc-note">✦ Ascended: can't be bought</div>`;
         } else if (lvl > 1) {
             const total = e.levels
                 .filter((l) => l.level > 1 && l.level <= lvl)
@@ -546,7 +554,7 @@ function app(DATA) {
             cost = `<div class="cost muted">Base level</div>`;
         }
 
-        return `<article class="card ${e.type}${e.ultimate ? ' ultimate' : ''}" data-id="${esc(e.enchantment)}">
+        return `<article class="card ${e.type}${e.ultimate ? ' ultimate' : ''}${isAscended ? ' ascended' : ''}" data-id="${esc(e.enchantment)}">
             <div class="card-head">
                 <h2>${esc(titleCase(e.enchantment))}</h2>
                 <div class="badges">
@@ -561,7 +569,7 @@ function app(DATA) {
         </article>`;
     }
 
-    const searchText = (e) => (titleCase(e.enchantment) + ' ' + e.levels.map((l) => l.description).join(' ')).toLowerCase().replace(/_/g, ' ');
+    const searchText = (e) => (titleCase(e.enchantment) + ' ' + [...e.levels, e.ascended].filter(Boolean).map((l) => l.description).join(' ')).toLowerCase().replace(/_/g, ' ');
     const matches = (e, ignoreType) =>
         (ignoreType || state.type === 'all' || e.type === state.type) &&
         (!state.ultimate || e.ultimate) &&
@@ -603,7 +611,7 @@ function app(DATA) {
         if (!b) return;
         const el = b.closest('.card');
         const e = byId.get(el.dataset.id);
-        state.level[e.enchantment] = +b.dataset.level;
+        state.level[e.enchantment] = b.dataset.level === 'ascended' ? 'ascended' : +b.dataset.level;
         el.outerHTML = card(e);
     });
 

@@ -3,1363 +3,1305 @@
     "enchantment": "acrobat",
     "type": "armor",
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
-        "description": "reduces gravity damage by 20%"
+        "description": "reduces gravity damage by 20%",
+        "level": 1
       },
       {
+        "description": "reduces gravity damage by 35%",
         "level": 2,
         "money cost": 50000,
-        "dust cost": 200,
-        "description": "reduces gravity damage by 35%"
+        "dust cost": 200
       },
       {
+        "description": "reduces gravity damage by 50%",
         "level": 3,
         "money cost": 250000,
-        "dust cost": 1000,
-        "description": "reduces gravity damage by 50%"
+        "dust cost": 1000
       },
       {
+        "description": "reduces gravity damage by 60%",
         "level": 4,
         "money cost": 750000,
-        "dust cost": 3500,
-        "description": "reduces gravity damage by 60%"
+        "dust cost": 3500
       },
       {
+        "description": "reduces gravity damage by 80%",
         "level": 5,
         "money cost": 2000000,
-        "dust cost": 7500,
-        "description": "reduces gravity damage by 80%"
-      },
-      {
-        "level": 8,
-        "description": "reduces gravity damage by 140%"
+        "dust cost": 7500
       }
-    ]
+    ],
+    "ascended": {
+      "description": "reduces gravity damage by 140%"
+    }
   },
   {
     "enchantment": "adrenaline",
     "type": "bow",
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
         "cooldown": 15.0,
         "chance": 0.4,
-        "description": "on hit, apply {speed:1} 3s and {resistance:1} 2s"
+        "description": "on hit, apply {speed:1} 3s and {resistance:1} 2s",
+        "level": 1
       },
       {
-        "level": 2,
-        "money cost": 50000,
-        "dust cost": 200,
         "cooldown": 14.0,
         "chance": 0.4,
-        "description": "on hit, apply {speed:1} 4s and {resistance:1} 3s"
+        "description": "on hit, apply {speed:1} 4s and {resistance:1} 3s",
+        "level": 2,
+        "money cost": 50000,
+        "dust cost": 200
       },
       {
-        "level": 3,
-        "money cost": 250000,
-        "dust cost": 1000,
         "cooldown": 13.0,
         "chance": 0.4,
-        "description": "on hit, apply {speed:2} 4s and {resistance:2} 3s"
+        "description": "on hit, apply {speed:2} 4s and {resistance:2} 3s",
+        "level": 3,
+        "money cost": 250000,
+        "dust cost": 1000
       },
       {
-        "level": 4,
-        "money cost": 750000,
-        "dust cost": 3500,
         "cooldown": 12.0,
         "chance": 0.4,
-        "description": "on hit, apply {speed:2} 5s and {resistance:2} 4s"
+        "description": "on hit, apply {speed:2} 5s and {resistance:2} 4s",
+        "level": 4,
+        "money cost": 750000,
+        "dust cost": 3500
       },
       {
-        "level": 5,
-        "money cost": 2000000,
-        "dust cost": 7500,
         "cooldown": 10.0,
         "chance": 0.4,
-        "description": "on hit, apply {speed:3} 6s and {resistance:3} 4s"
-      },
-      {
-        "level": 8,
-        "cooldown": 5.75,
-        "chance": 0.4,
-        "description": "on hit, apply {speed:6} 9s and {resistance:6} 4s"
+        "description": "on hit, apply {speed:3} 6s and {resistance:3} 4s",
+        "level": 5,
+        "money cost": 2000000,
+        "dust cost": 7500
       }
-    ]
+    ],
+    "ascended": {
+      "cooldown": 5.75,
+      "chance": 0.4,
+      "description": "on hit, apply {speed:6} 9s and {resistance:6} 4s"
+    }
   },
   {
     "enchantment": "amatarasu",
     "type": "sword",
     "ultimate": true,
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
         "cooldown": 30.0,
-        "description": "set black flames to your target for 7s (0.5{heart}/s, disable natural healing, Recoil: 33% for {blindness:1} 3s)"
+        "description": "set black flames to your target for 7s (0.5{heart}/s, disable natural healing, Recoil: 33% for {blindness:1} 3s)",
+        "level": 1
       },
       {
+        "cooldown": 27.0,
+        "description": "set black flames to your target for 7s (0.55{heart}/s, disable natural healing, Recoil: 30% for {blindness:1} 3s)",
         "level": 2,
         "money cost": 500000,
-        "dust cost": 500,
-        "cooldown": 27.0,
-        "description": "set black flames to your target for 7s (0.55{heart}/s, disable natural healing, Recoil: 30% for {blindness:1} 3s)"
+        "dust cost": 500
       },
       {
+        "cooldown": 24.0,
+        "description": "set black flames to your target for 7s (0.6{heart}/s, disable natural healing, Recoil: 25% for {blindness:1} 3s)",
         "level": 3,
         "money cost": 2000000,
-        "dust cost": 2500,
-        "cooldown": 24.0,
-        "description": "set black flames to your target for 7s (0.6{heart}/s, disable natural healing, Recoil: 25% for {blindness:1} 3s)"
+        "dust cost": 2500
       },
       {
+        "cooldown": 21.0,
+        "description": "set black flames to your target for 7s (0.65{heart}/s, disable natural healing, Recoil: 20% for {blindness:1} 3s)",
         "level": 4,
         "money cost": 6000000,
-        "dust cost": 12500,
-        "cooldown": 21.0,
-        "description": "set black flames to your target for 7s (0.65{heart}/s, disable natural healing, Recoil: 20% for {blindness:1} 3s)"
+        "dust cost": 12500
       },
       {
+        "cooldown": 18.0,
+        "description": "set black flames to your target for 7s (0.7{heart}/s, disable natural healing, Recoil: 10% for {blindness:1} 3s)",
         "level": 5,
         "money cost": 12500000,
-        "dust cost": 40000,
-        "cooldown": 18.0,
-        "description": "set black flames to your target for 7s (0.7{heart}/s, disable natural healing, Recoil: 10% for {blindness:1} 3s)"
-      },
-      {
-        "level": 8,
-        "cooldown": 11.3,
-        "description": "set black flames to your target for 7s (0.85{heart}/s, disable natural healing, Recoil: 1.25% for {blindness:1} 3s)"
+        "dust cost": 40000
       }
-    ]
+    ],
+    "ascended": {
+      "cooldown": 11.3,
+      "description": "set black flames to your target for 7s (0.85{heart}/s, disable natural healing, Recoil: 1.25% for {blindness:1} 3s)"
+    }
   },
   {
     "enchantment": "ambush",
     "type": "bow",
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
-        "description": "when the victim hasn't taken damage within 20s, increase dmg by 10%"
+        "description": "when the victim hasn't taken damage within 20s, increase dmg by 10%",
+        "level": 1
       },
       {
+        "description": "when the victim hasn't taken damage within 20s, increase dmg by 15%",
         "level": 2,
         "money cost": 50000,
-        "dust cost": 200,
-        "description": "when the victim hasn't taken damage within 20s, increase dmg by 15%"
+        "dust cost": 200
       },
       {
+        "description": "when the victim hasn't taken damage within 20s, increase dmg by 20%",
         "level": 3,
         "money cost": 250000,
-        "dust cost": 1000,
-        "description": "when the victim hasn't taken damage within 20s, increase dmg by 20%"
+        "dust cost": 1000
       },
       {
+        "description": "when the victim hasn't taken damage within 20s, increase dmg by 25%",
         "level": 4,
         "money cost": 750000,
-        "dust cost": 3500,
-        "description": "when the victim hasn't taken damage within 20s, increase dmg by 25%"
+        "dust cost": 3500
       },
       {
+        "description": "when the victim hasn't taken damage within 20s, increase dmg by 30%",
         "level": 5,
         "money cost": 2000000,
-        "dust cost": 7500,
-        "description": "when the victim hasn't taken damage within 20s, increase dmg by 30%"
-      },
-      {
-        "level": 8,
-        "description": "when the victim hasn't taken damage within 20s, increase dmg by 45%"
+        "dust cost": 7500
       }
-    ]
+    ],
+    "ascended": {
+      "description": "when the victim hasn't taken damage within 20s, increase dmg by 45%"
+    }
   },
   {
     "enchantment": "armor",
     "type": "armor",
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
-        "description": "increases armor by 2"
+        "description": "increases armor by 2",
+        "level": 1
       },
       {
+        "description": "increases armor by 5",
         "level": 2,
         "money cost": 50000,
-        "dust cost": 200,
-        "description": "increases armor by 5"
+        "dust cost": 200
       },
       {
+        "description": "increases armor by 7",
         "level": 3,
         "money cost": 250000,
-        "dust cost": 1000,
-        "description": "increases armor by 7"
+        "dust cost": 1000
       },
       {
+        "description": "increases armor by 9",
         "level": 4,
         "money cost": 750000,
-        "dust cost": 3500,
-        "description": "increases armor by 9"
+        "dust cost": 3500
       },
       {
+        "description": "increases armor by 12",
         "level": 5,
         "money cost": 2000000,
-        "dust cost": 7500,
-        "description": "increases armor by 12"
-      },
-      {
-        "level": 8,
-        "description": "increases armor by 21"
+        "dust cost": 7500
       }
-    ]
+    ],
+    "ascended": {
+      "description": "increases armor by 21"
+    }
   },
   {
     "enchantment": "arrow_rain",
     "type": "bow",
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
         "cooldown": 15.0,
         "threshold": 1.0,
-        "description": "on land, rain 10 arrows for 3s dealing 0.35{heart} each"
+        "description": "on land, rain 10 arrows for 3s dealing 0.35{heart} each",
+        "level": 1
       },
       {
-        "level": 2,
-        "money cost": 50000,
-        "dust cost": 200,
         "cooldown": 14.0,
         "threshold": 1.0,
-        "description": "on land, rain 14 arrows for 4s dealing 0.5{heart} each"
+        "description": "on land, rain 14 arrows for 4s dealing 0.5{heart} each",
+        "level": 2,
+        "money cost": 50000,
+        "dust cost": 200
       },
       {
-        "level": 3,
-        "money cost": 250000,
-        "dust cost": 1000,
         "cooldown": 13.0,
         "threshold": 1.0,
-        "description": "on land, rain 18 arrows for 5s dealing 0.65{heart} each"
+        "description": "on land, rain 18 arrows for 5s dealing 0.65{heart} each",
+        "level": 3,
+        "money cost": 250000,
+        "dust cost": 1000
       },
       {
-        "level": 4,
-        "money cost": 750000,
-        "dust cost": 3500,
         "cooldown": 12.0,
         "threshold": 1.0,
-        "description": "on land, rain 20 arrows for 6s dealing 0.8{heart} each"
+        "description": "on land, rain 20 arrows for 6s dealing 0.8{heart} each",
+        "level": 4,
+        "money cost": 750000,
+        "dust cost": 3500
       },
       {
-        "level": 5,
-        "money cost": 2000000,
-        "dust cost": 7500,
         "cooldown": 10.0,
         "threshold": 1.0,
-        "description": "on land, rain 25 arrows for 7s dealing 1{heart} each"
-      },
-      {
-        "level": 8,
-        "cooldown": 5.75,
-        "threshold": 1.0,
-        "description": "on land, rain 40 arrows for 10s dealing 1.6{heart} each"
+        "description": "on land, rain 25 arrows for 7s dealing 1{heart} each",
+        "level": 5,
+        "money cost": 2000000,
+        "dust cost": 7500
       }
-    ]
+    ],
+    "ascended": {
+      "cooldown": 5.75,
+      "threshold": 1.0,
+      "description": "on land, rain 40 arrows for 10s dealing 1.6{heart} each"
+    }
   },
   {
     "enchantment": "atomic",
     "type": "sword",
     "ultimate": true,
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
-        "description": "after 6 hits within 25s without taking damage, unleash an explosion after 4s. (25m, 40% max hp damage, {poison:1} 3s {blindness:1} 3s)"
+        "description": "after 6 hits within 25s without taking damage, unleash an explosion after 4s. (25m, 40% max hp damage, {poison:1} 3s {blindness:1} 3s)",
+        "level": 1
       },
       {
+        "description": "after 6 hits within 25s without taking damage, unleash an explosion after 4s. (25m, 45% max hp damage, {poison:1} 3s {blindness:1} 3s)",
         "level": 2,
         "money cost": 500000,
-        "dust cost": 500,
-        "description": "after 6 hits within 25s without taking damage, unleash an explosion after 4s. (25m, 45% max hp damage, {poison:1} 3s {blindness:1} 3s)"
+        "dust cost": 500
       },
       {
+        "description": "after 6 hits within 25s without taking damage, unleash an explosion after 4s. (25m, 50% max hp damage, {poison:1} 3s {blindness:1} 3s)",
         "level": 3,
         "money cost": 2000000,
-        "dust cost": 2500,
-        "description": "after 6 hits within 25s without taking damage, unleash an explosion after 4s. (25m, 50% max hp damage, {poison:1} 3s {blindness:1} 3s)"
+        "dust cost": 2500
       },
       {
+        "description": "after 6 hits within 25s without taking damage, unleash an explosion after 4s. (25m, 55% max hp damage, {poison:1} 3s {blindness:1} 3s)",
         "level": 4,
         "money cost": 6000000,
-        "dust cost": 12500,
-        "description": "after 6 hits within 25s without taking damage, unleash an explosion after 4s. (25m, 55% max hp damage, {poison:1} 3s {blindness:1} 3s)"
+        "dust cost": 12500
       },
       {
+        "description": "after 5 hits within 25s without taking damage, unleash an explosion after 4s. (25m, 60% max hp damage, {poison:1} 3s {blindness:1} 3s)",
         "level": 5,
         "money cost": 12500000,
-        "dust cost": 40000,
-        "description": "after 5 hits within 25s without taking damage, unleash an explosion after 4s. (25m, 60% max hp damage, {poison:1} 3s {blindness:1} 3s)"
-      },
-      {
-        "level": 8,
-        "description": "after 2.89 hits within 25s without taking damage, unleash an explosion after 4s. (25m, 75% max hp damage, {poison:1} 3s {blindness:1} 3s)"
+        "dust cost": 40000
       }
-    ]
+    ],
+    "ascended": {
+      "description": "after 2.89 hits within 25s without taking damage, unleash an explosion after 4s. (25m, 75% max hp damage, {poison:1} 3s {blindness:1} 3s)"
+    }
   },
   {
     "enchantment": "bats",
     "type": "sword",
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
         "cooldown": 20.0,
-        "description": "summon 8 bats that travel 12m (AOE: 1m, Enemy: 1{heart}, {poison:1} 3.5s, You: +0.5{heart})"
+        "description": "summon 8 bats that travel 12m (AOE: 1m, Enemy: 1{heart}, {poison:1} 3.5s, You: +0.5{heart})",
+        "level": 1
       },
       {
+        "cooldown": 18.0,
+        "description": "summon 10 bats that travel 14m (AOE: 1.2m, Enemy: 1.5{heart}, {poison:1} 3.5s, You: +0.6{heart})",
         "level": 2,
         "money cost": 50000,
-        "dust cost": 200,
-        "cooldown": 18.0,
-        "description": "summon 10 bats that travel 14m (AOE: 1.2m, Enemy: 1.5{heart}, {poison:1} 3.5s, You: +0.6{heart})"
+        "dust cost": 200
       },
       {
+        "cooldown": 15.0,
+        "description": "summon 12 bats that travel 16m (AOE: 1.4m, Enemy: 2{heart}, {poison:1} 3.5s, You: +0.7{heart})",
         "level": 3,
         "money cost": 250000,
-        "dust cost": 1000,
-        "cooldown": 15.0,
-        "description": "summon 12 bats that travel 16m (AOE: 1.4m, Enemy: 2{heart}, {poison:1} 3.5s, You: +0.7{heart})"
+        "dust cost": 1000
       },
       {
+        "cooldown": 12.0,
+        "description": "summon 14 bats that travel 18m (AOE: 1.6m, Enemy: 2.5{heart}, {poison:1} 3.25s, You: +0.8{heart})",
         "level": 4,
         "money cost": 750000,
-        "dust cost": 3500,
-        "cooldown": 12.0,
-        "description": "summon 14 bats that travel 18m (AOE: 1.6m, Enemy: 2.5{heart}, {poison:1} 3.25s, You: +0.8{heart})"
+        "dust cost": 3500
       },
       {
+        "cooldown": 10.0,
+        "description": "summon 18 bats that travel 22m (AOE: 2m, Enemy: 3{heart}, {poison:1} 5s, You: +1{heart})",
         "level": 5,
         "money cost": 2000000,
-        "dust cost": 7500,
-        "cooldown": 10.0,
-        "description": "summon 18 bats that travel 22m (AOE: 2m, Enemy: 3{heart}, {poison:1} 5s, You: +1{heart})"
-      },
-      {
-        "level": 8,
-        "cooldown": 5.75,
-        "description": "summon 30 bats that travel 34m (AOE: 3.2m, Enemy: 4.5{heart}, {poison:1} 10.25s, You: +1.6{heart})"
+        "dust cost": 7500
       }
-    ]
+    ],
+    "ascended": {
+      "cooldown": 5.75,
+      "description": "summon 30 bats that travel 34m (AOE: 2.5m, Enemy: 4.5{heart}, {poison:1} 10.25s, You: +1.6{heart})"
+    }
   },
   {
     "enchantment": "beacon_finder",
     "type": "pickaxe",
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
         "chance": 1.0E-5,
-        "description": "instantly gives you a beacon"
+        "description": "instantly gives you a beacon",
+        "level": 1
       },
       {
+        "chance": 2.0E-5,
+        "description": "instantly gives you a beacon",
         "level": 2,
         "money cost": 100000,
-        "dust cost": 400,
-        "chance": 2.0E-5,
-        "description": "instantly gives you a beacon"
+        "dust cost": 400
       },
       {
+        "chance": 3.0E-5,
+        "description": "instantly gives you a beacon",
         "level": 3,
         "money cost": 500000,
-        "dust cost": 1500,
-        "chance": 3.0E-5,
-        "description": "instantly gives you a beacon"
+        "dust cost": 1500
       },
       {
+        "chance": 4.0E-5,
+        "description": "instantly gives you a beacon",
         "level": 4,
         "money cost": 1500000,
-        "dust cost": 5000,
-        "chance": 4.0E-5,
-        "description": "instantly gives you a beacon"
+        "dust cost": 5000
       },
       {
+        "chance": 5.0E-5,
+        "description": "instantly gives you a beacon",
         "level": 5,
         "money cost": 4000000,
-        "dust cost": 10000,
-        "chance": 5.0E-5,
-        "description": "instantly gives you a beacon"
-      },
-      {
-        "level": 8,
-        "chance": 8.0E-5,
-        "description": "instantly gives you a beacon"
+        "dust cost": 10000
       }
-    ]
+    ],
+    "ascended": {
+      "chance": 8.0E-5,
+      "description": "instantly gives you a beacon"
+    }
   },
   {
     "enchantment": "beam",
     "type": "pickaxe",
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
         "chance": 0.05,
-        "description": "break blocks in a 1.25m beam"
+        "description": "break blocks in a 1.25m beam",
+        "level": 1
       },
       {
+        "chance": 0.07,
+        "description": "break blocks in a 1.35m beam",
         "level": 2,
         "money cost": 50000,
-        "dust cost": 200,
-        "chance": 0.07,
-        "description": "break blocks in a 1.35m beam"
+        "dust cost": 200
       },
       {
+        "chance": 0.09,
+        "description": "break blocks in a 1.5m beam",
         "level": 3,
         "money cost": 250000,
-        "dust cost": 1000,
-        "chance": 0.09,
-        "description": "break blocks in a 1.5m beam"
+        "dust cost": 1000
       },
       {
+        "chance": 0.11,
+        "description": "break blocks in a 1.65m beam",
         "level": 4,
         "money cost": 750000,
-        "dust cost": 3500,
-        "chance": 0.11,
-        "description": "break blocks in a 1.65m beam"
+        "dust cost": 3500
       },
       {
+        "chance": 0.13,
+        "description": "break blocks in a 1.75m beam",
         "level": 5,
         "money cost": 2000000,
-        "dust cost": 7500,
-        "chance": 0.13,
-        "description": "break blocks in a 1.75m beam"
-      },
-      {
-        "level": 8,
-        "chance": 0.19,
-        "description": "break blocks in a 2.05m beam"
+        "dust cost": 7500
       }
-    ]
+    ],
+    "ascended": {
+      "chance": 0.19,
+      "description": "break blocks in a 2.05m beam"
+    }
   },
   {
     "enchantment": "black_hole",
     "type": "bow",
     "ultimate": true,
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
         "cooldown": 30.0,
         "threshold": 1.0,
-        "description": "on land, pull in entities within 2m for 3s, causing {elytra_disable}"
+        "description": "on land, pull in entities within 2m for 3s, causing {elytra_disable}",
+        "level": 1
       },
       {
+        "cooldown": 30.0,
+        "threshold": 1.0,
+        "description": "on land, pull in entities within 2.5m for 4s, causing {elytra_disable}",
         "level": 2,
         "money cost": 500000,
-        "dust cost": 500,
-        "cooldown": 30.0,
-        "threshold": 1.0,
-        "description": "on land, pull in entities within 2.5m for 4s, causing {elytra_disable}"
+        "dust cost": 500
       },
       {
+        "cooldown": 30.0,
+        "threshold": 1.0,
+        "description": "on land, pull in entities within 3m for 5s, causing {elytra_disable}",
         "level": 3,
         "money cost": 2000000,
-        "dust cost": 2500,
-        "cooldown": 30.0,
-        "threshold": 1.0,
-        "description": "on land, pull in entities within 3m for 5s, causing {elytra_disable}"
+        "dust cost": 2500
       },
       {
+        "cooldown": 30.0,
+        "threshold": 1.0,
+        "description": "on land, pull in entities within 3.5m for 6s, causing {elytra_disable}",
         "level": 4,
         "money cost": 6000000,
-        "dust cost": 12500,
-        "cooldown": 30.0,
-        "threshold": 1.0,
-        "description": "on land, pull in entities within 3.5m for 6s, causing {elytra_disable}"
+        "dust cost": 12500
       },
       {
+        "cooldown": 30.0,
+        "threshold": 1.0,
+        "description": "on land, pull in entities within 4m for 7s, causing {elytra_disable}",
         "level": 5,
         "money cost": 12500000,
-        "dust cost": 40000,
-        "cooldown": 30.0,
-        "threshold": 1.0,
-        "description": "on land, pull in entities within 4m for 7s, causing {elytra_disable}"
-      },
-      {
-        "level": 8,
-        "cooldown": 30.0,
-        "threshold": 1.0,
-        "description": "on land, pull in entities within 5.5m for 10s, causing {elytra_disable}"
+        "dust cost": 40000
       }
-    ]
+    ],
+    "ascended": {
+      "cooldown": 30.0,
+      "threshold": 1.0,
+      "description": "on land, pull in entities within 5.5m for 10s, causing {elytra_disable}"
+    }
   },
   {
     "enchantment": "blast",
     "type": "pickaxe",
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
         "chance": 0.12,
-        "description": "break blocks within 1.75m"
+        "description": "break blocks within 1.75m",
+        "level": 1
       },
       {
+        "chance": 0.14,
+        "description": "break blocks within 1.85m",
         "level": 2,
         "money cost": 50000,
-        "dust cost": 200,
-        "chance": 0.14,
-        "description": "break blocks within 1.85m"
+        "dust cost": 200
       },
       {
+        "chance": 0.16,
+        "description": "break blocks within 2m",
         "level": 3,
         "money cost": 250000,
-        "dust cost": 1000,
-        "chance": 0.16,
-        "description": "break blocks within 2m"
+        "dust cost": 1000
       },
       {
+        "chance": 0.18,
+        "description": "break blocks within 2.15m",
         "level": 4,
         "money cost": 750000,
-        "dust cost": 3500,
-        "chance": 0.18,
-        "description": "break blocks within 2.15m"
+        "dust cost": 3500
       },
       {
+        "chance": 0.22,
+        "description": "break blocks within 2.4m",
         "level": 5,
         "money cost": 2000000,
-        "dust cost": 7500,
-        "chance": 0.22,
-        "description": "break blocks within 2.4m"
-      },
-      {
-        "level": 8,
-        "chance": 0.34,
-        "description": "break blocks within 3.15m"
+        "dust cost": 7500
       }
-    ]
+    ],
+    "ascended": {
+      "chance": 0.34,
+      "description": "break blocks within 3.15m"
+    }
   },
   {
     "enchantment": "bore",
     "type": "pickaxe",
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
         "chance": 0.05,
-        "description": "drill through blocks in a small radius up to 10 blocks deep"
+        "description": "drill through blocks in a small radius up to 10 blocks deep",
+        "level": 1
       },
       {
+        "chance": 0.07,
+        "description": "drill through blocks in a small radius up to 12 blocks deep",
         "level": 2,
         "money cost": 50000,
-        "dust cost": 200,
-        "chance": 0.07,
-        "description": "drill through blocks in a small radius up to 12 blocks deep"
+        "dust cost": 200
       },
       {
+        "chance": 0.1,
+        "description": "drill through blocks in a small radius up to 14 blocks deep",
         "level": 3,
         "money cost": 250000,
-        "dust cost": 1000,
-        "chance": 0.1,
-        "description": "drill through blocks in a small radius up to 14 blocks deep"
+        "dust cost": 1000
       },
       {
+        "chance": 0.13,
+        "description": "drill through blocks in a small radius up to 16 blocks deep",
         "level": 4,
         "money cost": 750000,
-        "dust cost": 3500,
-        "chance": 0.13,
-        "description": "drill through blocks in a small radius up to 16 blocks deep"
+        "dust cost": 3500
       },
       {
+        "chance": 0.15,
+        "description": "drill through blocks in a small radius up to 20 blocks deep",
         "level": 5,
         "money cost": 2000000,
-        "dust cost": 7500,
-        "chance": 0.15,
-        "description": "drill through blocks in a small radius up to 20 blocks deep"
-      },
-      {
-        "level": 8,
-        "chance": 0.21,
-        "description": "drill through blocks in a small radius up to 32 blocks deep"
+        "dust cost": 7500
       }
-    ]
+    ],
+    "ascended": {
+      "chance": 0.21,
+      "description": "drill through blocks in a small radius up to 32 blocks deep"
+    }
   },
   {
     "enchantment": "bullseye",
     "type": "bow",
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
         "threshold": 0.75,
-        "description": "deals 0.5{heart} with headshots"
+        "description": "deals 0.5{heart} with headshots",
+        "level": 1
       },
       {
+        "threshold": 0.75,
+        "description": "deals 0.75{heart} with headshots",
         "level": 2,
         "money cost": 50000,
-        "dust cost": 200,
-        "threshold": 0.75,
-        "description": "deals 0.75{heart} with headshots"
+        "dust cost": 200
       },
       {
+        "threshold": 0.75,
+        "description": "deals 1{heart} with headshots",
         "level": 3,
         "money cost": 250000,
-        "dust cost": 1000,
-        "threshold": 0.75,
-        "description": "deals 1{heart} with headshots"
+        "dust cost": 1000
       },
       {
+        "threshold": 0.75,
+        "description": "deals 1.25{heart} with headshots",
         "level": 4,
         "money cost": 750000,
-        "dust cost": 3500,
-        "threshold": 0.75,
-        "description": "deals 1.25{heart} with headshots"
+        "dust cost": 3500
       },
       {
+        "threshold": 0.75,
+        "description": "deals 1.75{heart} with headshots",
         "level": 5,
         "money cost": 2000000,
-        "dust cost": 7500,
-        "threshold": 0.75,
-        "description": "deals 1.75{heart} with headshots"
-      },
-      {
-        "level": 8,
-        "threshold": 0.75,
-        "description": "deals 3.25{heart} with headshots"
+        "dust cost": 7500
       }
-    ]
+    ],
+    "ascended": {
+      "threshold": 0.75,
+      "description": "deals 3.25{heart} with headshots"
+    }
   },
   {
     "enchantment": "chaos",
     "type": "pickaxe",
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
         "chance": 0.05,
-        "description": "spin 1 random enchantments with 5% luck boost"
+        "description": "spin 1 random enchantments with 5% luck boost",
+        "level": 1
       },
       {
+        "chance": 0.06,
+        "description": "spin 2 random enchantments with 10% luck boost",
         "level": 2,
         "money cost": 50000,
-        "dust cost": 200,
-        "chance": 0.06,
-        "description": "spin 2 random enchantments with 10% luck boost"
+        "dust cost": 200
       },
       {
+        "chance": 0.07,
+        "description": "spin 2 random enchantments with 15% luck boost",
         "level": 3,
         "money cost": 250000,
-        "dust cost": 1000,
-        "chance": 0.07,
-        "description": "spin 2 random enchantments with 15% luck boost"
+        "dust cost": 1000
       },
       {
+        "chance": 0.08,
+        "description": "spin 3 random enchantments with 20% luck boost",
         "level": 4,
         "money cost": 750000,
-        "dust cost": 3500,
-        "chance": 0.08,
-        "description": "spin 3 random enchantments with 20% luck boost"
+        "dust cost": 3500
       },
       {
+        "chance": 0.1,
+        "description": "spin 5 random enchantments with 25% luck boost",
         "level": 5,
         "money cost": 2000000,
-        "dust cost": 7500,
-        "chance": 0.1,
-        "description": "spin 5 random enchantments with 25% luck boost"
-      },
-      {
-        "level": 8,
-        "chance": 0.16,
-        "description": "spin 11 random enchantments with 40% luck boost"
+        "dust cost": 7500
       }
-    ]
+    ],
+    "ascended": {
+      "chance": 0.16,
+      "description": "spin 11 random enchantments with 40% luck boost"
+    }
   },
   {
     "enchantment": "cleanse",
     "type": "armor",
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
-        "description": "passively and on kill, reduce most negative effect durations by 10%"
+        "description": "passively and on kill, reduce most negative effect durations by 10%",
+        "level": 1
       },
       {
+        "description": "passively and on kill, reduce most negative effect durations by 15%",
         "level": 2,
         "money cost": 50000,
-        "dust cost": 200,
-        "description": "passively and on kill, reduce most negative effect durations by 15%"
+        "dust cost": 200
       },
       {
+        "description": "passively and on kill, reduce most negative effect durations by 20%",
         "level": 3,
         "money cost": 250000,
-        "dust cost": 1000,
-        "description": "passively and on kill, reduce most negative effect durations by 20%"
+        "dust cost": 1000
       },
       {
+        "description": "passively and on kill, reduce most negative effect durations by 25%",
         "level": 4,
         "money cost": 750000,
-        "dust cost": 3500,
-        "description": "passively and on kill, reduce most negative effect durations by 25%"
+        "dust cost": 3500
       },
       {
+        "description": "passively and on kill, reduce most negative effect durations by 35%",
         "level": 5,
         "money cost": 2000000,
-        "dust cost": 7500,
-        "description": "passively and on kill, reduce most negative effect durations by 35%"
-      },
-      {
-        "level": 8,
-        "description": "passively and on kill, reduce most negative effect durations by 65%"
+        "dust cost": 7500
       }
-    ]
+    ],
+    "ascended": {
+      "description": "passively and on kill, reduce most negative effect durations by 65%"
+    }
   },
   {
     "enchantment": "cleave",
     "type": "sword",
     "ultimate": true,
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
-        "description": "after 5 attacks, will cleave enemies. (1{heart}, 0.5{heart} over 3s, 5m range, 2m radius)"
+        "description": "after 5 attacks, will cleave enemies. (1{heart}, 0.5{heart} over 3s, 5m range, 2m radius)",
+        "level": 1
       },
       {
+        "description": "after 4 attacks, will cleave enemies. (1.15{heart}, 0.6{heart} over 3s, 6m range, 2.5m radius)",
         "level": 2,
         "money cost": 500000,
-        "dust cost": 500,
-        "description": "after 4 attacks, will cleave enemies. (1.15{heart}, 0.6{heart} over 3s, 6m range, 2.5m radius)"
+        "dust cost": 500
       },
       {
+        "description": "after 3 attacks, will cleave enemies. (1.35{heart}, 0.7{heart} over 3s, 7m range, 3m radius)",
         "level": 3,
         "money cost": 2000000,
-        "dust cost": 2500,
-        "description": "after 3 attacks, will cleave enemies. (1.35{heart}, 0.7{heart} over 3s, 7m range, 3m radius)"
+        "dust cost": 2500
       },
       {
+        "description": "after 2 attacks, will cleave enemies. (1.45{heart}, 0.8{heart} over 3s, 8m range, 3.5m radius)",
         "level": 4,
         "money cost": 6000000,
-        "dust cost": 12500,
-        "description": "after 2 attacks, will cleave enemies. (1.45{heart}, 0.8{heart} over 3s, 8m range, 3.5m radius)"
+        "dust cost": 12500
       },
       {
+        "description": "after 1 attacks, will cleave enemies. (1.75{heart}, 1{heart} over 3s, 9m range, 4m radius)",
         "level": 5,
         "money cost": 12500000,
-        "dust cost": 40000,
-        "description": "after 1 attacks, will cleave enemies. (1.75{heart}, 1{heart} over 3s, 9m range, 4m radius)"
-      },
-      {
-        "level": 8,
-        "description": "after 0.13 attacks, will cleave enemies. (2.65{heart}, 1.6{heart} over 3s, 12m range, 5.5m radius)"
+        "dust cost": 40000
       }
-    ]
+    ],
+    "ascended": {
+      "description": "after 0.13 attacks, will cleave enemies. (2.65{heart}, 1.6{heart} over 3s, 12m range, 5.5m radius)"
+    }
   },
   {
     "enchantment": "concuss",
     "type": "bow",
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
         "chance": 0.2,
-        "description": "applies {slowness:1} 4s and {firework_disable} 4s"
+        "description": "applies {slowness:1} 4s and {firework_disable} 4s",
+        "level": 1
       },
       {
+        "chance": 0.25,
+        "description": "applies {slowness:1} 5s and {firework_disable} 5s",
         "level": 2,
         "money cost": 50000,
-        "dust cost": 200,
-        "chance": 0.25,
-        "description": "applies {slowness:1} 5s and {firework_disable} 5s"
+        "dust cost": 200
       },
       {
+        "chance": 0.3,
+        "description": "applies {slowness:2} 6s and {firework_disable} 6s",
         "level": 3,
         "money cost": 250000,
-        "dust cost": 1000,
-        "chance": 0.3,
-        "description": "applies {slowness:2} 6s and {firework_disable} 6s"
+        "dust cost": 1000
       },
       {
+        "chance": 0.35,
+        "description": "applies {slowness:2} 7s and {firework_disable} 7s",
         "level": 4,
         "money cost": 750000,
-        "dust cost": 3500,
-        "chance": 0.35,
-        "description": "applies {slowness:2} 7s and {firework_disable} 7s"
+        "dust cost": 3500
       },
       {
+        "chance": 0.4,
+        "description": "applies {slowness:3} 7s and {firework_disable} 7s",
         "level": 5,
         "money cost": 2000000,
-        "dust cost": 7500,
-        "chance": 0.4,
-        "description": "applies {slowness:3} 7s and {firework_disable} 7s"
-      },
-      {
-        "level": 8,
-        "chance": 0.55,
-        "description": "applies {slowness:6} 7s and {firework_disable} 7s"
+        "dust cost": 7500
       }
-    ]
+    ],
+    "ascended": {
+      "chance": 0.55,
+      "description": "applies {slowness:6} 7s and {firework_disable} 7s"
+    }
   },
   {
     "enchantment": "corrode",
     "type": "pickaxe",
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
         "chance": 0.01,
-        "description": "break blocks within 3m, expanding by 0.5 * 5"
+        "description": "break blocks within 3m, expanding by 0.5 * 5",
+        "level": 1
       },
       {
+        "chance": 0.02,
+        "description": "break blocks within 3m, expanding by 0.5 * 5",
         "level": 2,
         "money cost": 50000,
-        "dust cost": 200,
-        "chance": 0.02,
-        "description": "break blocks within 3m, expanding by 0.5 * 5"
+        "dust cost": 200
       },
       {
+        "chance": 0.03,
+        "description": "break blocks within 3m, expanding by 0.5 * 5",
         "level": 3,
         "money cost": 250000,
-        "dust cost": 1000,
-        "chance": 0.03,
-        "description": "break blocks within 3m, expanding by 0.5 * 5"
+        "dust cost": 1000
       },
       {
+        "chance": 0.04,
+        "description": "break blocks within 3m, expanding by 0.5 * 5",
         "level": 4,
         "money cost": 750000,
-        "dust cost": 3500,
-        "chance": 0.04,
-        "description": "break blocks within 3m, expanding by 0.5 * 5"
+        "dust cost": 3500
       },
       {
+        "chance": 0.05,
+        "description": "break blocks within 3m, expanding by 0.75 * 5",
         "level": 5,
         "money cost": 2000000,
-        "dust cost": 7500,
-        "chance": 0.05,
-        "description": "break blocks within 3m, expanding by 0.75 * 5"
-      },
-      {
-        "level": 8,
-        "chance": 0.08,
-        "description": "break blocks within 3m, expanding by 1.5 * 5"
+        "dust cost": 7500
       }
-    ]
+    ],
+    "ascended": {
+      "chance": 0.08,
+      "description": "break blocks within 3m, expanding by 1.5 * 5"
+    }
   },
   {
     "enchantment": "creeper",
     "type": "bow",
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
         "cooldown": 18.0,
         "chance": 0.2,
         "threshold": 0.5,
-        "description": "Spawn creeper on arrow. 1s fuse, deals 0.5{heart}, within 2.5m"
+        "description": "Spawn creeper on arrow. 1s fuse, deals 0.5{heart}, within 2.5m",
+        "level": 1
       },
       {
-        "level": 2,
-        "money cost": 50000,
-        "dust cost": 200,
         "cooldown": 17.0,
         "chance": 0.25,
         "threshold": 0.4,
-        "description": "Spawn creeper on arrow. 0.85s fuse, deals 0.75{heart}, within 2.75m"
+        "description": "Spawn creeper on arrow. 0.85s fuse, deals 0.75{heart}, within 2.75m",
+        "level": 2,
+        "money cost": 50000,
+        "dust cost": 200
       },
       {
-        "level": 3,
-        "money cost": 250000,
-        "dust cost": 1000,
         "cooldown": 16.0,
         "chance": 0.3,
         "threshold": 0.35,
-        "description": "Spawn creeper on arrow. 0.75s fuse, deals 1{heart}, within 3m"
+        "description": "Spawn creeper on arrow. 0.75s fuse, deals 1{heart}, within 3m",
+        "level": 3,
+        "money cost": 250000,
+        "dust cost": 1000
       },
       {
-        "level": 4,
-        "money cost": 750000,
-        "dust cost": 3500,
         "cooldown": 15.0,
         "chance": 0.35,
         "threshold": 0.3,
-        "description": "Spawn creeper on arrow. 0.65s fuse, deals 1.25{heart}, within 3.25m"
+        "description": "Spawn creeper on arrow. 0.65s fuse, deals 1.25{heart}, within 3.25m",
+        "level": 4,
+        "money cost": 750000,
+        "dust cost": 3500
       },
       {
-        "level": 5,
-        "money cost": 2000000,
-        "dust cost": 7500,
         "cooldown": 12.0,
         "chance": 0.5,
         "threshold": 0.2,
-        "description": "Spawn creeper on arrow. 0.5s fuse, deals 1.75{heart}, within 3.75m"
-      },
-      {
-        "level": 8,
-        "cooldown": 6.1,
-        "chance": 0.95,
-        "threshold": 0.05925926,
-        "description": "Spawn creeper on arrow. 0.23s fuse, deals 3.25{heart}, within 5.25m"
+        "description": "Spawn creeper on arrow. 0.5s fuse, deals 1.75{heart}, within 3.75m",
+        "level": 5,
+        "money cost": 2000000,
+        "dust cost": 7500
       }
-    ]
+    ],
+    "ascended": {
+      "cooldown": 6.1,
+      "chance": 0.95,
+      "threshold": 0.05925926,
+      "description": "Spawn creeper on arrow. 0.23s fuse, deals 3.25{heart}, within 5.25m"
+    }
   },
   {
     "enchantment": "crit",
     "type": "sword",
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
         "chance": 0.1,
-        "description": "increase final damage by 10%"
+        "description": "increase final damage by 10%",
+        "level": 1
       },
       {
+        "chance": 0.12,
+        "description": "increase final damage by 12%",
         "level": 2,
         "money cost": 25000,
-        "dust cost": 100,
-        "chance": 0.12,
-        "description": "increase final damage by 12%"
+        "dust cost": 100
       },
       {
+        "chance": 0.14,
+        "description": "increase final damage by 14%",
         "level": 3,
         "money cost": 100000,
-        "dust cost": 500,
-        "chance": 0.14,
-        "description": "increase final damage by 14%"
+        "dust cost": 500
       },
       {
+        "chance": 0.16,
+        "description": "increase final damage by 16%",
         "level": 4,
         "money cost": 250000,
-        "dust cost": 2000,
-        "chance": 0.16,
-        "description": "increase final damage by 16%"
+        "dust cost": 2000
       },
       {
+        "chance": 0.2,
+        "description": "increase final damage by 20%",
         "level": 5,
         "money cost": 750000,
-        "dust cost": 5000,
-        "chance": 0.2,
-        "description": "increase final damage by 20%"
-      },
-      {
-        "level": 8,
-        "chance": 0.32,
-        "description": "increase final damage by 32%"
+        "dust cost": 5000
       }
-    ]
+    ],
+    "ascended": {
+      "chance": 0.32,
+      "description": "increase final damage by 32%"
+    }
   },
   {
     "enchantment": "dash",
     "type": "bow",
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
         "cooldown": 20.0,
-        "description": "dash forward 12m"
+        "description": "dash forward 12m",
+        "level": 1
       },
       {
+        "cooldown": 18.0,
+        "description": "dash forward 14m",
         "level": 2,
         "money cost": 50000,
-        "dust cost": 200,
-        "cooldown": 18.0,
-        "description": "dash forward 14m"
+        "dust cost": 200
       },
       {
+        "cooldown": 15.0,
+        "description": "dash forward 16m",
         "level": 3,
         "money cost": 250000,
-        "dust cost": 1000,
-        "cooldown": 15.0,
-        "description": "dash forward 16m"
+        "dust cost": 1000
       },
       {
+        "cooldown": 12.0,
+        "description": "dash forward 18m",
         "level": 4,
         "money cost": 750000,
-        "dust cost": 3500,
-        "cooldown": 12.0,
-        "description": "dash forward 18m"
+        "dust cost": 3500
       },
       {
+        "cooldown": 10.0,
+        "description": "dash forward 18m",
         "level": 5,
         "money cost": 2000000,
-        "dust cost": 7500,
-        "cooldown": 10.0,
-        "description": "dash forward 18m"
-      },
-      {
-        "level": 8,
-        "cooldown": 5.75,
-        "description": "dash forward 18m"
+        "dust cost": 7500
       }
-    ]
+    ],
+    "ascended": {
+      "cooldown": 5.75,
+      "description": "dash forward 18m"
+    }
   },
   {
     "enchantment": "dodge",
     "type": "armor",
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
         "chance": 0.005,
-        "description": "take no damage, gain {speed:1} 3s"
+        "description": "take no damage, gain {speed:1} 3s",
+        "level": 1
       },
       {
+        "chance": 0.0075,
+        "description": "take no damage, gain {speed:1} 4s",
         "level": 2,
         "money cost": 50000,
-        "dust cost": 200,
-        "chance": 0.0075,
-        "description": "take no damage, gain {speed:1} 4s"
+        "dust cost": 200
       },
       {
+        "chance": 0.01,
+        "description": "take no damage, gain {speed:2} 4s",
         "level": 3,
         "money cost": 250000,
-        "dust cost": 1000,
-        "chance": 0.01,
-        "description": "take no damage, gain {speed:2} 4s"
+        "dust cost": 1000
       },
       {
+        "chance": 0.0125,
+        "description": "take no damage, gain {speed:2} 4s",
         "level": 4,
         "money cost": 750000,
-        "dust cost": 3500,
-        "chance": 0.0125,
-        "description": "take no damage, gain {speed:2} 4s"
+        "dust cost": 3500
       },
       {
+        "chance": 0.0175,
+        "description": "take no damage, gain {speed:2} 5s",
         "level": 5,
         "money cost": 2000000,
-        "dust cost": 7500,
-        "chance": 0.0175,
-        "description": "take no damage, gain {speed:2} 5s"
-      },
-      {
-        "level": 8,
-        "chance": 0.0325,
-        "description": "take no damage, gain {speed:2} 8s"
+        "dust cost": 7500
       }
-    ]
+    ],
+    "ascended": {
+      "chance": 0.0325,
+      "description": "take no damage, gain {speed:2} 8s"
+    }
   },
   {
     "enchantment": "domain",
     "type": "bow",
     "ultimate": true,
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
         "cooldown": 60.0,
-        "description": "on hit, create an inescapable 20m domain for 10s"
+        "description": "on hit, create an inescapable 20m domain for 10s",
+        "level": 1
       },
       {
+        "cooldown": 60.0,
+        "description": "on hit, create an inescapable 18m domain for 11s",
         "level": 2,
         "money cost": 500000,
-        "dust cost": 500,
-        "cooldown": 60.0,
-        "description": "on hit, create an inescapable 18m domain for 11s"
+        "dust cost": 500
       },
       {
+        "cooldown": 60.0,
+        "description": "on hit, create an inescapable 16m domain for 12s",
         "level": 3,
         "money cost": 2000000,
-        "dust cost": 2500,
-        "cooldown": 60.0,
-        "description": "on hit, create an inescapable 16m domain for 12s"
+        "dust cost": 2500
       },
       {
+        "cooldown": 60.0,
+        "description": "on hit, create an inescapable 14m domain for 13s",
         "level": 4,
         "money cost": 6000000,
-        "dust cost": 12500,
-        "cooldown": 60.0,
-        "description": "on hit, create an inescapable 14m domain for 13s"
+        "dust cost": 12500
       },
       {
+        "cooldown": 60.0,
+        "description": "on hit, create an inescapable 12m domain for 15s",
         "level": 5,
         "money cost": 12500000,
-        "dust cost": 40000,
-        "cooldown": 60.0,
-        "description": "on hit, create an inescapable 12m domain for 15s"
-      },
-      {
-        "level": 8,
-        "cooldown": 60.0,
-        "description": "on hit, create an inescapable 7.56m domain for 21s"
+        "dust cost": 40000
       }
-    ]
+    ],
+    "ascended": {
+      "cooldown": 60.0,
+      "description": "on hit, create an inescapable 7.56m domain for 21s"
+    }
   },
   {
     "enchantment": "dust_boost",
     "type": "pickaxe",
     "max level": 10,
-    "overlevel": 13,
     "levels": [
       {
-        "level": 1,
         "chance": 0.2,
-        "description": "boost dust gain 5x for one block"
+        "description": "boost dust gain 5x for one block",
+        "level": 1
       },
       {
+        "chance": 0.25,
+        "description": "boost dust gain 5.5x for one block",
         "level": 2,
         "money cost": 50000,
-        "dust cost": 200,
-        "chance": 0.25,
-        "description": "boost dust gain 5.5x for one block"
+        "dust cost": 200
       },
       {
+        "chance": 0.3,
+        "description": "boost dust gain 6x for one block",
         "level": 3,
         "money cost": 100000,
-        "dust cost": 400,
-        "chance": 0.3,
-        "description": "boost dust gain 6x for one block"
+        "dust cost": 400
       },
       {
+        "chance": 0.35,
+        "description": "boost dust gain 6.5x for one block",
         "level": 4,
         "money cost": 200000,
-        "dust cost": 750,
-        "chance": 0.35,
-        "description": "boost dust gain 6.5x for one block"
+        "dust cost": 750
       },
       {
+        "chance": 0.4,
+        "description": "boost dust gain 7x for one block",
         "level": 5,
         "money cost": 400000,
-        "dust cost": 1500,
-        "chance": 0.4,
-        "description": "boost dust gain 7x for one block"
+        "dust cost": 1500
       },
       {
+        "chance": 0.45,
+        "description": "boost dust gain 7.5x for one block",
         "level": 6,
         "money cost": 750000,
-        "dust cost": 2500,
-        "chance": 0.45,
-        "description": "boost dust gain 7.5x for one block"
+        "dust cost": 2500
       },
       {
+        "chance": 0.5,
+        "description": "boost dust gain 8x for one block",
         "level": 7,
         "money cost": 1500000,
-        "dust cost": 4000,
-        "chance": 0.5,
-        "description": "boost dust gain 8x for one block"
+        "dust cost": 4000
       },
       {
+        "chance": 0.55,
+        "description": "boost dust gain 8.5x for one block",
         "level": 8,
         "money cost": 2500000,
-        "dust cost": 6000,
-        "chance": 0.55,
-        "description": "boost dust gain 8.5x for one block"
+        "dust cost": 6000
       },
       {
+        "chance": 0.6,
+        "description": "boost dust gain 9x for one block",
         "level": 9,
         "money cost": 3500000,
-        "dust cost": 8000,
-        "chance": 0.6,
-        "description": "boost dust gain 9x for one block"
+        "dust cost": 8000
       },
       {
+        "chance": 0.75,
+        "description": "boost dust gain 10x for one block",
         "level": 10,
         "money cost": 4000000,
-        "dust cost": 10000,
-        "chance": 0.75,
-        "description": "boost dust gain 10x for one block"
-      },
-      {
-        "level": 13,
-        "chance": 1.2,
-        "description": "boost dust gain 13x for one block"
+        "dust cost": 10000
       }
-    ]
+    ],
+    "ascended": {
+      "chance": 1.2,
+      "description": "boost dust gain 13x for one block"
+    }
   },
   {
     "enchantment": "excavator",
     "type": "pickaxe",
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
         "chance": 0.05,
-        "description": "make you break a nearby block"
+        "description": "make you break a nearby block",
+        "level": 1
       },
       {
+        "chance": 0.06,
+        "description": "make you break a nearby block",
         "level": 2,
         "money cost": 50000,
-        "dust cost": 200,
-        "chance": 0.06,
-        "description": "make you break a nearby block"
+        "dust cost": 200
       },
       {
+        "chance": 0.07,
+        "description": "make you break a nearby block",
         "level": 3,
         "money cost": 250000,
-        "dust cost": 1000,
-        "chance": 0.07,
-        "description": "make you break a nearby block"
+        "dust cost": 1000
       },
       {
+        "chance": 0.08,
+        "description": "make you break a nearby block",
         "level": 4,
         "money cost": 750000,
-        "dust cost": 3500,
-        "chance": 0.08,
-        "description": "make you break a nearby block"
+        "dust cost": 3500
       },
       {
+        "chance": 0.15,
+        "description": "make you break a nearby block",
         "level": 5,
         "money cost": 2000000,
-        "dust cost": 7500,
-        "chance": 0.15,
-        "description": "make you break a nearby block"
-      },
-      {
-        "level": 8,
-        "chance": 0.36,
-        "description": "make you break a nearby block"
+        "dust cost": 7500
       }
-    ]
+    ],
+    "ascended": {
+      "chance": 0.36,
+      "description": "make you break a nearby block"
+    }
   },
   {
     "enchantment": "fatality",
     "type": "bow",
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
-        "description": "when the victim is below 33%{heart}, increases dmg by 20%"
+        "description": "when the victim is below 33%{heart}, increases dmg by 20%",
+        "level": 1
       },
       {
+        "description": "when the victim is below 33%{heart}, increases dmg by 25%",
         "level": 2,
         "money cost": 50000,
-        "dust cost": 200,
-        "description": "when the victim is below 33%{heart}, increases dmg by 25%"
+        "dust cost": 200
       },
       {
+        "description": "when the victim is below 33%{heart}, increases dmg by 30%",
         "level": 3,
         "money cost": 250000,
-        "dust cost": 1000,
-        "description": "when the victim is below 33%{heart}, increases dmg by 30%"
+        "dust cost": 1000
       },
       {
+        "description": "when the victim is below 33%{heart}, increases dmg by 40%",
         "level": 4,
         "money cost": 750000,
-        "dust cost": 3500,
-        "description": "when the victim is below 33%{heart}, increases dmg by 40%"
+        "dust cost": 3500
       },
       {
+        "description": "when the victim is below 33%{heart}, increases dmg by 50%",
         "level": 5,
         "money cost": 2000000,
-        "dust cost": 7500,
-        "description": "when the victim is below 33%{heart}, increases dmg by 50%"
-      },
-      {
-        "level": 8,
-        "description": "when the victim is below 33%{heart}, increases dmg by 80%"
+        "dust cost": 7500
       }
-    ]
+    ],
+    "ascended": {
+      "description": "when the victim is below 33%{heart}, increases dmg by 80%"
+    }
   },
   {
     "enchantment": "feeding",
     "type": "pickaxe",
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
         "chance": 0.05,
-        "description": "feed you by {saturation}1"
+        "description": "feed you by {saturation}1",
+        "level": 1
       },
       {
+        "chance": 0.1,
+        "description": "feed you by {saturation}2",
         "level": 2,
         "money cost": 25000,
-        "dust cost": 100,
-        "chance": 0.1,
-        "description": "feed you by {saturation}2"
+        "dust cost": 100
       },
       {
+        "chance": 0.15,
+        "description": "feed you by {saturation}3",
         "level": 3,
         "money cost": 100000,
-        "dust cost": 500,
-        "chance": 0.15,
-        "description": "feed you by {saturation}3"
+        "dust cost": 500
       },
       {
+        "chance": 0.2,
+        "description": "feed you by {saturation}4",
         "level": 4,
         "money cost": 250000,
-        "dust cost": 2000,
-        "chance": 0.2,
-        "description": "feed you by {saturation}4"
+        "dust cost": 2000
       },
       {
+        "chance": 0.25,
+        "description": "feed you by {saturation}5",
         "level": 5,
         "money cost": 750000,
-        "dust cost": 5000,
-        "chance": 0.25,
-        "description": "feed you by {saturation}5"
-      },
-      {
-        "level": 8,
-        "chance": 0.4,
-        "description": "feed you by {saturation}8"
+        "dust cost": 5000
       }
-    ]
+    ],
+    "ascended": {
+      "chance": 0.4,
+      "description": "feed you by {saturation}8"
+    }
   },
   {
     "enchantment": "flamethrower",
     "type": "sword",
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
         "cooldown": 20.0,
-        "description": "shoots a cone of fire (35°, 4m) dealing (0.4 - 2{heart}, and {ignite} 2s)"
+        "description": "shoots a cone of fire (35°, 4m) dealing (0.4 - 2{heart}, and {ignite} 2s)",
+        "level": 1
       },
       {
+        "cooldown": 18.0,
+        "description": "shoots a cone of fire (40°, 4.25m) dealing (0.45 - 2.25{heart}, and {ignite} 2s)",
         "level": 2,
         "money cost": 100000,
-        "dust cost": 400,
-        "cooldown": 18.0,
-        "description": "shoots a cone of fire (40°, 4.25m) dealing (0.45 - 2.25{heart}, and {ignite} 2s)"
+        "dust cost": 400
       },
       {
+        "cooldown": 16.0,
+        "description": "shoots a cone of fire (45°, 4.35m) dealing (0.5 - 2.5{heart}, and {ignite} 2s)",
         "level": 3,
         "money cost": 500000,
-        "dust cost": 1500,
-        "cooldown": 16.0,
-        "description": "shoots a cone of fire (45°, 4.35m) dealing (0.5 - 2.5{heart}, and {ignite} 2s)"
+        "dust cost": 1500
       },
       {
+        "cooldown": 14.0,
+        "description": "shoots a cone of fire (50°, 4.5m) dealing (0.55 - 2.75{heart}, and {ignite} 2s)",
         "level": 4,
         "money cost": 1500000,
-        "dust cost": 5000,
-        "cooldown": 14.0,
-        "description": "shoots a cone of fire (50°, 4.5m) dealing (0.55 - 2.75{heart}, and {ignite} 2s)"
+        "dust cost": 5000
       },
       {
+        "cooldown": 12.0,
+        "description": "shoots a cone of fire (55°, 4.75m) dealing (0.65 - 3.25{heart}, and {ignite} 2s)",
         "level": 5,
         "money cost": 4000000,
-        "dust cost": 10000,
-        "cooldown": 12.0,
-        "description": "shoots a cone of fire (55°, 4.75m) dealing (0.65 - 3.25{heart}, and {ignite} 2s)"
-      },
-      {
-        "level": 8,
-        "cooldown": 7.55,
-        "description": "shoots a cone of fire (70°, 5.5m) dealing (0.95 - 4.75{heart}, and {ignite} 2s)"
+        "dust cost": 10000
       }
-    ]
+    ],
+    "ascended": {
+      "cooldown": 7.55,
+      "description": "shoots a cone of fire (70°, 5.5m) dealing (0.95 - 4.75{heart}, and {ignite} 2s)"
+    }
   },
   {
     "enchantment": "flight",
@@ -1367,8 +1309,8 @@
     "max level": 1,
     "levels": [
       {
-        "level": 1,
-        "description": "enables flight while mining"
+        "description": "enables flight while mining",
+        "level": 1
       }
     ]
   },
@@ -1376,1326 +1318,1268 @@
     "enchantment": "frostbite",
     "type": "bow",
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
         "chance": 0.25,
         "threshold": 0.75,
-        "description": "freeze victim for 3s and do 0.35{heart}/s"
+        "description": "freeze victim for 3s and do 0.35{heart}/s",
+        "level": 1
       },
       {
-        "level": 2,
-        "money cost": 50000,
-        "dust cost": 200,
         "chance": 0.26,
         "threshold": 0.75,
-        "description": "freeze victim for 3s and do 0.38{heart}/s"
+        "description": "freeze victim for 3s and do 0.38{heart}/s",
+        "level": 2,
+        "money cost": 50000,
+        "dust cost": 200
       },
       {
-        "level": 3,
-        "money cost": 250000,
-        "dust cost": 1000,
         "chance": 0.27,
         "threshold": 0.75,
-        "description": "freeze victim for 4s and do 0.4{heart}/s"
+        "description": "freeze victim for 4s and do 0.4{heart}/s",
+        "level": 3,
+        "money cost": 250000,
+        "dust cost": 1000
       },
       {
-        "level": 4,
-        "money cost": 750000,
-        "dust cost": 3500,
         "chance": 0.28,
         "threshold": 0.75,
-        "description": "freeze victim for 4s and do 0.42{heart}/s"
+        "description": "freeze victim for 4s and do 0.42{heart}/s",
+        "level": 4,
+        "money cost": 750000,
+        "dust cost": 3500
       },
       {
-        "level": 5,
-        "money cost": 2000000,
-        "dust cost": 7500,
         "chance": 0.3,
         "threshold": 0.75,
-        "description": "freeze victim for 5s and do 0.45{heart}/s"
-      },
-      {
-        "level": 8,
-        "chance": 0.36,
-        "threshold": 0.75,
-        "description": "freeze victim for 8s and do 0.54{heart}/s"
+        "description": "freeze victim for 5s and do 0.45{heart}/s",
+        "level": 5,
+        "money cost": 2000000,
+        "dust cost": 7500
       }
-    ]
+    ],
+    "ascended": {
+      "chance": 0.36,
+      "threshold": 0.75,
+      "description": "freeze victim for 8s and do 0.54{heart}/s"
+    }
   },
   {
     "enchantment": "genesis",
     "type": "pickaxe",
     "ultimate": true,
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
         "cooldown": 180.0,
-        "description": "in each direction, shoot a beam of light 8m that will break blocks in a 4m radius"
+        "description": "in each direction, shoot a beam of light 8m that will break blocks in a 4m radius",
+        "level": 1
       },
       {
+        "cooldown": 165.0,
+        "description": "in each direction, shoot a beam of light 10m that will break blocks in a 6m radius",
         "level": 2,
         "money cost": 250000,
-        "dust cost": 250,
-        "cooldown": 165.0,
-        "description": "in each direction, shoot a beam of light 10m that will break blocks in a 6m radius"
+        "dust cost": 250
       },
       {
+        "cooldown": 150.0,
+        "description": "in each direction, shoot a beam of light 12m that will break blocks in a 8m radius",
         "level": 3,
         "money cost": 1000000,
-        "dust cost": 1000,
-        "cooldown": 150.0,
-        "description": "in each direction, shoot a beam of light 12m that will break blocks in a 8m radius"
+        "dust cost": 1000
       },
       {
+        "cooldown": 135.0,
+        "description": "in each direction, shoot a beam of light 14m that will break blocks in a 10m radius",
         "level": 4,
         "money cost": 3000000,
-        "dust cost": 5000,
-        "cooldown": 135.0,
-        "description": "in each direction, shoot a beam of light 14m that will break blocks in a 10m radius"
+        "dust cost": 5000
       },
       {
+        "cooldown": 120.0,
+        "description": "in each direction, shoot a beam of light 16m that will break blocks in a 12m radius",
         "level": 5,
         "money cost": 7500000,
-        "dust cost": 20000,
-        "cooldown": 120.0,
-        "description": "in each direction, shoot a beam of light 16m that will break blocks in a 12m radius"
-      },
-      {
-        "level": 8,
-        "cooldown": 84.25,
-        "description": "in each direction, shoot a beam of light 22m that will break blocks in a 18m radius"
+        "dust cost": 20000
       }
-    ]
+    ],
+    "ascended": {
+      "cooldown": 84.25,
+      "description": "in each direction, shoot a beam of light 22m that will break blocks in a 18m radius"
+    }
   },
   {
     "enchantment": "grinder",
     "type": "pickaxe",
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
-        "description": "boost luck by 0.001x every 100 blocks"
+        "description": "boost luck by 0.001x every 100 blocks",
+        "level": 1
       },
       {
+        "description": "boost luck by 0.0015x every 90 blocks",
         "level": 2,
         "money cost": 50000,
-        "dust cost": 200,
-        "description": "boost luck by 0.0015x every 90 blocks"
+        "dust cost": 200
       },
       {
+        "description": "boost luck by 0.002x every 85 blocks",
         "level": 3,
         "money cost": 250000,
-        "dust cost": 1000,
-        "description": "boost luck by 0.002x every 85 blocks"
+        "dust cost": 1000
       },
       {
+        "description": "boost luck by 0.0025x every 80 blocks",
         "level": 4,
         "money cost": 750000,
-        "dust cost": 3500,
-        "description": "boost luck by 0.0025x every 80 blocks"
+        "dust cost": 3500
       },
       {
+        "description": "boost luck by 0.003x every 75 blocks",
         "level": 5,
         "money cost": 2000000,
-        "dust cost": 7500,
-        "description": "boost luck by 0.003x every 75 blocks"
-      },
-      {
-        "level": 8,
-        "description": "boost luck by 0.0045x every 61.8 blocks"
+        "dust cost": 7500
       }
-    ]
+    ],
+    "ascended": {
+      "description": "boost luck by 0.0045x every 61.8 blocks"
+    }
   },
   {
     "enchantment": "grounding",
     "type": "bow",
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
         "chance": 0.3,
         "threshold": 0.5,
-        "description": "Ground a player, applying {elytra_disable} 10s"
+        "description": "Ground a player, applying {elytra_disable} 10s",
+        "level": 1
       },
       {
-        "level": 2,
-        "money cost": 50000,
-        "dust cost": 200,
         "chance": 0.4,
         "threshold": 0.5,
-        "description": "Ground a player, applying {elytra_disable} 11s"
+        "description": "Ground a player, applying {elytra_disable} 11s",
+        "level": 2,
+        "money cost": 50000,
+        "dust cost": 200
       },
       {
-        "level": 3,
-        "money cost": 250000,
-        "dust cost": 1000,
         "chance": 0.5,
         "threshold": 0.5,
-        "description": "Ground a player, applying {elytra_disable} 12s"
+        "description": "Ground a player, applying {elytra_disable} 12s",
+        "level": 3,
+        "money cost": 250000,
+        "dust cost": 1000
       },
       {
-        "level": 4,
-        "money cost": 750000,
-        "dust cost": 3500,
         "chance": 0.6,
         "threshold": 0.5,
-        "description": "Ground a player, applying {elytra_disable} 13s"
+        "description": "Ground a player, applying {elytra_disable} 13s",
+        "level": 4,
+        "money cost": 750000,
+        "dust cost": 3500
       },
       {
+        "threshold": 0.5,
+        "description": "Ground a player, applying {elytra_disable} 15s",
         "level": 5,
         "money cost": 2000000,
-        "dust cost": 7500,
-        "threshold": 0.5,
-        "description": "Ground a player, applying {elytra_disable} 15s"
-      },
-      {
-        "level": 8,
-        "threshold": 0.5,
-        "description": "Ground a player, applying {elytra_disable} 21s"
+        "dust cost": 7500
       }
-    ]
+    ],
+    "ascended": {
+      "threshold": 0.5,
+      "description": "Ground a player, applying {elytra_disable} 21s"
+    }
   },
   {
     "enchantment": "haste",
     "type": "pickaxe",
     "max level": 4,
-    "overlevel": 6,
     "levels": [
       {
-        "level": 1,
         "chance": 0.04,
-        "description": "apply {speed:1} 5s and {haste:1} 5s"
+        "description": "apply {speed:1} 5s and {haste:1} 5s",
+        "level": 1
       },
       {
+        "chance": 0.08,
+        "description": "apply {speed:2} 5s and {haste:2} 5s",
         "level": 2,
         "money cost": 100000,
-        "dust cost": 400,
-        "chance": 0.08,
-        "description": "apply {speed:2} 5s and {haste:2} 5s"
+        "dust cost": 400
       },
       {
+        "chance": 0.1,
+        "description": "apply {speed:3} 5s and {haste:3} 5s",
         "level": 3,
         "money cost": 500000,
-        "dust cost": 2000,
-        "chance": 0.1,
-        "description": "apply {speed:3} 5s and {haste:3} 5s"
+        "dust cost": 2000
       },
       {
+        "chance": 0.12,
+        "description": "apply {speed:4} 5s and {haste:4} 5s",
         "level": 4,
         "money cost": 1750000,
-        "dust cost": 7500,
-        "chance": 0.12,
-        "description": "apply {speed:4} 5s and {haste:4} 5s"
-      },
-      {
-        "level": 6,
-        "chance": 0.16,
-        "description": "apply {speed:6} 5s and {haste:6} 5s"
+        "dust cost": 7500
       }
-    ]
+    ],
+    "ascended": {
+      "chance": 0.16,
+      "description": "apply {speed:6} 5s and {haste:6} 5s"
+    }
   },
   {
     "enchantment": "ice",
     "type": "pickaxe",
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
         "chance": 0.01,
-        "description": "set ice within 1.5m"
+        "description": "set ice within 1.5m",
+        "level": 1
       },
       {
+        "chance": 0.0115,
+        "description": "set ice within 1.65m",
         "level": 2,
         "money cost": 50000,
-        "dust cost": 200,
-        "chance": 0.0115,
-        "description": "set ice within 1.65m"
+        "dust cost": 200
       },
       {
+        "chance": 0.0125,
+        "description": "set ice within 1.75m",
         "level": 3,
         "money cost": 250000,
-        "dust cost": 1000,
-        "chance": 0.0125,
-        "description": "set ice within 1.75m"
+        "dust cost": 1000
       },
       {
+        "chance": 0.0135,
+        "description": "set ice within 1.85m",
         "level": 4,
         "money cost": 750000,
-        "dust cost": 3500,
-        "chance": 0.0135,
-        "description": "set ice within 1.85m"
+        "dust cost": 3500
       },
       {
+        "chance": 0.015,
+        "description": "set ice within 2.2m",
         "level": 5,
         "money cost": 2000000,
-        "dust cost": 7500,
-        "chance": 0.015,
-        "description": "set ice within 2.2m"
-      },
-      {
-        "level": 8,
-        "chance": 0.0195,
-        "description": "set ice within 3.25m"
+        "dust cost": 7500
       }
-    ]
+    ],
+    "ascended": {
+      "chance": 0.0195,
+      "description": "set ice within 3.25m"
+    }
   },
   {
     "enchantment": "jackhammer",
     "type": "pickaxe",
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
         "chance": 0.1,
-        "description": "mine 4x4x1 area"
+        "description": "mine 4x4x1 area",
+        "level": 1
       },
       {
+        "chance": 0.13,
+        "description": "mine 5x5x1 area",
         "level": 2,
         "money cost": 50000,
-        "dust cost": 200,
-        "chance": 0.13,
-        "description": "mine 5x5x1 area"
+        "dust cost": 200
       },
       {
+        "chance": 0.15,
+        "description": "mine 6x6x2 area",
         "level": 3,
         "money cost": 250000,
-        "dust cost": 1000,
-        "chance": 0.15,
-        "description": "mine 6x6x2 area"
+        "dust cost": 1000
       },
       {
+        "chance": 0.15,
+        "description": "mine 7x7x2 area",
         "level": 4,
         "money cost": 750000,
-        "dust cost": 3500,
-        "chance": 0.15,
-        "description": "mine 7x7x2 area"
+        "dust cost": 3500
       },
       {
+        "chance": 0.15,
+        "description": "mine 8x8x3 area",
         "level": 5,
         "money cost": 2000000,
-        "dust cost": 7500,
-        "chance": 0.15,
-        "description": "mine 8x8x3 area"
-      },
-      {
-        "level": 8,
-        "chance": 0.15,
-        "description": "mine 11x11x6 area"
+        "dust cost": 7500
       }
-    ]
+    ],
+    "ascended": {
+      "chance": 0.15,
+      "description": "mine 11x11x6 area"
+    }
   },
   {
     "enchantment": "jackpot",
     "type": "pickaxe",
     "max level": 3,
-    "overlevel": 5,
     "levels": [
       {
-        "level": 1,
         "chance": 1.0E-4,
-        "description": "gain $100k and {dust}250, scales by 1% per player level"
+        "description": "gain $100k and {dust}250, scales by 1% per player level",
+        "level": 1
       },
       {
+        "chance": 2.0E-4,
+        "description": "gain $300k and {dust}300, scales by 1.5% per player level",
         "level": 2,
         "money cost": 250000,
-        "dust cost": 1000,
-        "chance": 2.0E-4,
-        "description": "gain $300k and {dust}300, scales by 1.5% per player level"
+        "dust cost": 1000
       },
       {
+        "chance": 4.0E-4,
+        "description": "gain $600k and {dust}350, scales by 2% per player level",
         "level": 3,
         "money cost": 1500000,
-        "dust cost": 7500,
-        "chance": 4.0E-4,
-        "description": "gain $600k and {dust}350, scales by 2% per player level"
-      },
-      {
-        "level": 5,
-        "chance": 8.0E-4,
-        "description": "gain $1.2M and {dust}450, scales by 3% per player level"
+        "dust cost": 7500
       }
-    ]
+    ],
+    "ascended": {
+      "chance": 8.0E-4,
+      "description": "gain $1.2M and {dust}450, scales by 3% per player level"
+    }
   },
   {
     "enchantment": "last_stand",
     "type": "armor",
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
-        "description": "when below 2{heart}, gain {speed:1} 1s, {strength:1} 1s, {resistance:1} 1s"
+        "description": "when below 2{heart}, gain {speed:1} 1s, {strength:1} 1s, {resistance:1} 1s",
+        "level": 1
       },
       {
+        "description": "when below 2.4{heart}, gain {speed:1} 1s, {strength:1} 1s, {resistance:1} 1s",
         "level": 2,
         "money cost": 50000,
-        "dust cost": 200,
-        "description": "when below 2.4{heart}, gain {speed:1} 1s, {strength:1} 1s, {resistance:1} 1s"
+        "dust cost": 200
       },
       {
+        "description": "when below 2.9{heart}, gain {speed:2} 1s, {strength:1} 1s, {resistance:1} 1s",
         "level": 3,
         "money cost": 250000,
-        "dust cost": 1000,
-        "description": "when below 2.9{heart}, gain {speed:2} 1s, {strength:1} 1s, {resistance:1} 1s"
+        "dust cost": 1000
       },
       {
+        "description": "when below 3.2{heart}, gain {speed:2} 1s, {strength:1} 1s, {resistance:1} 1s",
         "level": 4,
         "money cost": 750000,
-        "dust cost": 3500,
-        "description": "when below 3.2{heart}, gain {speed:2} 1s, {strength:1} 1s, {resistance:1} 1s"
+        "dust cost": 3500
       },
       {
+        "description": "when below 3.6{heart}, gain {speed:3} 1s, {strength:2} 1s, {resistance:1} 1s",
         "level": 5,
         "money cost": 2000000,
-        "dust cost": 7500,
-        "description": "when below 3.6{heart}, gain {speed:3} 1s, {strength:2} 1s, {resistance:1} 1s"
-      },
-      {
-        "level": 8,
-        "description": "when below 4.8{heart}, gain {speed:6} 1s, {strength:5} 1s, {resistance:1} 1s"
+        "dust cost": 7500
       }
-    ]
+    ],
+    "ascended": {
+      "description": "when below 4.8{heart}, gain {speed:6} 1s, {strength:5} 1s, {resistance:1} 1s"
+    }
   },
   {
     "enchantment": "leech",
     "type": "bow",
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
         "cooldown": 9.0,
-        "description": "heals for 15% of damage over 3s"
+        "description": "heals for 15% of damage over 3s",
+        "level": 1
       },
       {
+        "cooldown": 8.0,
+        "description": "heals for 20% of damage over 3s",
         "level": 2,
         "money cost": 50000,
-        "dust cost": 200,
-        "cooldown": 8.0,
-        "description": "heals for 20% of damage over 3s"
+        "dust cost": 200
       },
       {
+        "cooldown": 7.0,
+        "description": "heals for 25% of damage over 3s",
         "level": 3,
         "money cost": 250000,
-        "dust cost": 1000,
-        "cooldown": 7.0,
-        "description": "heals for 25% of damage over 3s"
+        "dust cost": 1000
       },
       {
+        "cooldown": 6.0,
+        "description": "heals for 30% of damage over 3s",
         "level": 4,
         "money cost": 750000,
-        "dust cost": 3500,
-        "cooldown": 6.0,
-        "description": "heals for 30% of damage over 3s"
+        "dust cost": 3500
       },
       {
+        "cooldown": 5.0,
+        "description": "heals for 35% of damage over 3s",
         "level": 5,
         "money cost": 2000000,
-        "dust cost": 7500,
-        "cooldown": 5.0,
-        "description": "heals for 35% of damage over 3s"
-      },
-      {
-        "level": 8,
-        "cooldown": 2.85,
-        "description": "heals for 50% of damage over 3s"
+        "dust cost": 7500
       }
-    ]
+    ],
+    "ascended": {
+      "cooldown": 2.85,
+      "description": "heals for 50% of damage over 3s"
+    }
   },
   {
     "enchantment": "life_reaver",
     "type": "armor",
     "ultimate": true,
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
-        "description": "heal you by 1% of ALL damage done by you and your summons"
+        "description": "heal you by 1% of ALL damage done by you and your summons",
+        "level": 1
       },
       {
+        "description": "heal you by 1.5% of ALL damage done by you and your summons",
         "level": 2,
         "money cost": 750000,
-        "dust cost": 1000,
-        "description": "heal you by 1.5% of ALL damage done by you and your summons"
+        "dust cost": 1000
       },
       {
+        "description": "heal you by 2% of ALL damage done by you and your summons",
         "level": 3,
         "money cost": 3000000,
-        "dust cost": 5000,
-        "description": "heal you by 2% of ALL damage done by you and your summons"
+        "dust cost": 5000
       },
       {
+        "description": "heal you by 2.5% of ALL damage done by you and your summons",
         "level": 4,
         "money cost": 8000000,
-        "dust cost": 20000,
-        "description": "heal you by 2.5% of ALL damage done by you and your summons"
+        "dust cost": 20000
       },
       {
+        "description": "heal you by 3% of ALL damage done by you and your summons",
         "level": 5,
         "money cost": 17500000,
-        "dust cost": 60000,
-        "description": "heal you by 3% of ALL damage done by you and your summons"
-      },
-      {
-        "level": 8,
-        "description": "heal you by 4.5% of ALL damage done by you and your summons"
+        "dust cost": 60000
       }
-    ]
+    ],
+    "ascended": {
+      "description": "heal you by 4.5% of ALL damage done by you and your summons"
+    }
   },
   {
     "enchantment": "lucky",
     "type": "pickaxe",
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
         "chance": 0.01,
-        "description": "gain 20% luck for 5s"
+        "description": "gain 20% luck for 5s",
+        "level": 1
       },
       {
+        "chance": 0.0125,
+        "description": "gain 22.5% luck for 5.5s",
         "level": 2,
         "money cost": 50000,
-        "dust cost": 200,
-        "chance": 0.0125,
-        "description": "gain 22.5% luck for 5.5s"
+        "dust cost": 200
       },
       {
+        "chance": 0.0175,
+        "description": "gain 25% luck for 6s",
         "level": 3,
         "money cost": 250000,
-        "dust cost": 1000,
-        "chance": 0.0175,
-        "description": "gain 25% luck for 6s"
+        "dust cost": 1000
       },
       {
+        "chance": 0.02,
+        "description": "gain 27% luck for 6.5s",
         "level": 4,
         "money cost": 750000,
-        "dust cost": 3500,
-        "chance": 0.02,
-        "description": "gain 27% luck for 6.5s"
+        "dust cost": 3500
       },
       {
+        "chance": 0.03,
+        "description": "gain 30% luck for 7s",
         "level": 5,
         "money cost": 2000000,
-        "dust cost": 7500,
-        "chance": 0.03,
-        "description": "gain 30% luck for 7s"
-      },
-      {
-        "level": 8,
-        "chance": 0.06,
-        "description": "gain 39% luck for 8.5s"
+        "dust cost": 7500
       }
-    ]
+    ],
+    "ascended": {
+      "chance": 0.06,
+      "description": "gain 39% luck for 8.5s"
+    }
   },
   {
     "enchantment": "mark",
     "type": "bow",
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
         "cooldown": 20.0,
-        "description": "mark the victim, increasing dmg taken by 10% for 15s"
+        "description": "mark the victim, increasing dmg taken by 10% for 15s",
+        "level": 1
       },
       {
+        "cooldown": 20.0,
+        "description": "mark the victim, increasing dmg taken by 12% for 15s",
         "level": 2,
         "money cost": 50000,
-        "dust cost": 200,
-        "cooldown": 20.0,
-        "description": "mark the victim, increasing dmg taken by 12% for 15s"
+        "dust cost": 200
       },
       {
+        "cooldown": 20.0,
+        "description": "mark the victim, increasing dmg taken by 15% for 15s",
         "level": 3,
         "money cost": 250000,
-        "dust cost": 1000,
-        "cooldown": 20.0,
-        "description": "mark the victim, increasing dmg taken by 15% for 15s"
+        "dust cost": 1000
       },
       {
+        "cooldown": 20.0,
+        "description": "mark the victim, increasing dmg taken by 17% for 15s",
         "level": 4,
         "money cost": 750000,
-        "dust cost": 3500,
-        "cooldown": 20.0,
-        "description": "mark the victim, increasing dmg taken by 17% for 15s"
+        "dust cost": 3500
       },
       {
+        "cooldown": 20.0,
+        "description": "mark the victim, increasing dmg taken by 20% for 15s",
         "level": 5,
         "money cost": 2000000,
-        "dust cost": 7500,
-        "cooldown": 20.0,
-        "description": "mark the victim, increasing dmg taken by 20% for 15s"
-      },
-      {
-        "level": 8,
-        "cooldown": 20.0,
-        "description": "mark the victim, increasing dmg taken by 29% for 15s"
+        "dust cost": 7500
       }
-    ]
+    ],
+    "ascended": {
+      "cooldown": 20.0,
+      "description": "mark the victim, increasing dmg taken by 29% for 15s"
+    }
   },
   {
     "enchantment": "meteor",
     "type": "bow",
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
         "cooldown": 20.0,
         "threshold": 1.0,
-        "description": "create an explosion when shot from above, 0.2{heart}/block, AOE 0.1m/block"
+        "description": "create an explosion when shot from above, 0.2{heart}/block, AOE 0.1m/block",
+        "level": 1
       },
       {
+        "cooldown": 20.0,
+        "threshold": 1.0,
+        "description": "create an explosion when shot from above, 0.22{heart}/block, AOE 0.12m/block",
         "level": 2,
         "money cost": 50000,
-        "dust cost": 200,
-        "cooldown": 20.0,
-        "threshold": 1.0,
-        "description": "create an explosion when shot from above, 0.22{heart}/block, AOE 0.12m/block"
+        "dust cost": 200
       },
       {
+        "cooldown": 20.0,
+        "threshold": 1.0,
+        "description": "create an explosion when shot from above, 0.25{heart}/block, AOE 0.15m/block",
         "level": 3,
         "money cost": 250000,
-        "dust cost": 1000,
-        "cooldown": 20.0,
-        "threshold": 1.0,
-        "description": "create an explosion when shot from above, 0.25{heart}/block, AOE 0.15m/block"
+        "dust cost": 1000
       },
       {
+        "cooldown": 20.0,
+        "threshold": 1.0,
+        "description": "create an explosion when shot from above, 0.27{heart}/block, AOE 0.17m/block",
         "level": 4,
         "money cost": 750000,
-        "dust cost": 3500,
-        "cooldown": 20.0,
-        "threshold": 1.0,
-        "description": "create an explosion when shot from above, 0.27{heart}/block, AOE 0.17m/block"
+        "dust cost": 3500
       },
       {
+        "cooldown": 20.0,
+        "threshold": 1.0,
+        "description": "create an explosion when shot from above, 0.3{heart}/block, AOE 0.2m/block",
         "level": 5,
         "money cost": 2000000,
-        "dust cost": 7500,
-        "cooldown": 20.0,
-        "threshold": 1.0,
-        "description": "create an explosion when shot from above, 0.3{heart}/block, AOE 0.2m/block"
-      },
-      {
-        "level": 8,
-        "cooldown": 20.0,
-        "threshold": 1.0,
-        "description": "create an explosion when shot from above, 0.39{heart}/block, AOE 0.29m/block"
+        "dust cost": 7500
       }
-    ]
+    ],
+    "ascended": {
+      "cooldown": 20.0,
+      "threshold": 1.0,
+      "description": "create an explosion when shot from above, 0.39{heart}/block, AOE 0.29m/block"
+    }
   },
   {
     "enchantment": "miracle",
     "type": "pickaxe",
     "ultimate": true,
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
         "cooldown": 180.0,
-        "description": "activate most enchantments, bypassing chance and cooldown"
+        "description": "activate most enchantments, bypassing chance and cooldown",
+        "level": 1
       },
       {
+        "cooldown": 150.0,
+        "description": "activate most enchantments, bypassing chance and cooldown",
         "level": 2,
         "money cost": 250000,
-        "dust cost": 250,
-        "cooldown": 150.0,
-        "description": "activate most enchantments, bypassing chance and cooldown"
+        "dust cost": 250
       },
       {
+        "cooldown": 120.0,
+        "description": "activate most enchantments, bypassing chance and cooldown",
         "level": 3,
         "money cost": 1000000,
-        "dust cost": 1000,
-        "cooldown": 120.0,
-        "description": "activate most enchantments, bypassing chance and cooldown"
+        "dust cost": 1000
       },
       {
+        "cooldown": 90.0,
+        "description": "activate most enchantments, bypassing chance and cooldown",
         "level": 4,
         "money cost": 3000000,
-        "dust cost": 5000,
-        "cooldown": 90.0,
-        "description": "activate most enchantments, bypassing chance and cooldown"
+        "dust cost": 5000
       },
       {
+        "cooldown": 60.0,
+        "description": "activate most enchantments, bypassing chance and cooldown",
         "level": 5,
         "money cost": 7500000,
-        "dust cost": 20000,
-        "cooldown": 60.0,
-        "description": "activate most enchantments, bypassing chance and cooldown"
-      },
-      {
-        "level": 8,
-        "cooldown": 17.75,
-        "description": "activate most enchantments, bypassing chance and cooldown"
+        "dust cost": 20000
       }
-    ]
+    ],
+    "ascended": {
+      "cooldown": 17.75,
+      "description": "activate most enchantments, bypassing chance and cooldown"
+    }
   },
   {
     "enchantment": "money_boost",
     "type": "pickaxe",
     "max level": 10,
-    "overlevel": 13,
     "levels": [
       {
-        "level": 1,
         "chance": 0.1,
-        "description": "gain $20"
+        "description": "gain $20",
+        "level": 1
       },
       {
+        "chance": 0.15,
+        "description": "gain $25",
         "level": 2,
         "money cost": 50000,
-        "dust cost": 200,
-        "chance": 0.15,
-        "description": "gain $25"
+        "dust cost": 200
       },
       {
+        "chance": 0.2,
+        "description": "gain $30",
         "level": 3,
         "money cost": 100000,
-        "dust cost": 400,
-        "chance": 0.2,
-        "description": "gain $30"
+        "dust cost": 400
       },
       {
+        "chance": 0.25,
+        "description": "gain $35",
         "level": 4,
         "money cost": 200000,
-        "dust cost": 750,
-        "chance": 0.25,
-        "description": "gain $35"
+        "dust cost": 750
       },
       {
+        "chance": 0.3,
+        "description": "gain $40",
         "level": 5,
         "money cost": 400000,
-        "dust cost": 1500,
-        "chance": 0.3,
-        "description": "gain $40"
+        "dust cost": 1500
       },
       {
+        "chance": 0.35,
+        "description": "gain $45",
         "level": 6,
         "money cost": 750000,
-        "dust cost": 2500,
-        "chance": 0.35,
-        "description": "gain $45"
+        "dust cost": 2500
       },
       {
+        "chance": 0.4,
+        "description": "gain $50",
         "level": 7,
         "money cost": 1500000,
-        "dust cost": 4000,
-        "chance": 0.4,
-        "description": "gain $50"
+        "dust cost": 4000
       },
       {
+        "chance": 0.45,
+        "description": "gain $55",
         "level": 8,
         "money cost": 2500000,
-        "dust cost": 6000,
-        "chance": 0.45,
-        "description": "gain $55"
+        "dust cost": 6000
       },
       {
+        "chance": 0.5,
+        "description": "gain $60",
         "level": 9,
         "money cost": 3500000,
-        "dust cost": 8000,
-        "chance": 0.5,
-        "description": "gain $60"
+        "dust cost": 8000
       },
       {
+        "chance": 0.7,
+        "description": "gain $70",
         "level": 10,
         "money cost": 4000000,
-        "dust cost": 10000,
-        "chance": 0.7,
-        "description": "gain $70"
-      },
-      {
-        "level": 13,
-        "chance": 1.3,
-        "description": "gain $100"
+        "dust cost": 10000
       }
-    ]
+    ],
+    "ascended": {
+      "chance": 1.3,
+      "description": "gain $100"
+    }
   },
   {
     "enchantment": "nuke",
     "type": "pickaxe",
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
         "chance": 5.0E-4,
-        "description": "nuke blocks within 8m"
+        "description": "nuke blocks within 8m",
+        "level": 1
       },
       {
+        "chance": 7.5E-4,
+        "description": "nuke blocks within 9m",
         "level": 2,
         "money cost": 50000,
-        "dust cost": 200,
-        "chance": 7.5E-4,
-        "description": "nuke blocks within 9m"
+        "dust cost": 200
       },
       {
+        "chance": 0.001,
+        "description": "nuke blocks within 10m",
         "level": 3,
         "money cost": 250000,
-        "dust cost": 1000,
-        "chance": 0.001,
-        "description": "nuke blocks within 10m"
+        "dust cost": 1000
       },
       {
+        "chance": 0.00125,
+        "description": "nuke blocks within 11m",
         "level": 4,
         "money cost": 750000,
-        "dust cost": 3500,
-        "chance": 0.00125,
-        "description": "nuke blocks within 11m"
+        "dust cost": 3500
       },
       {
+        "chance": 0.00175,
+        "description": "nuke blocks within 13m",
         "level": 5,
         "money cost": 2000000,
-        "dust cost": 7500,
-        "chance": 0.00175,
-        "description": "nuke blocks within 13m"
-      },
-      {
-        "level": 8,
-        "chance": 0.00325,
-        "description": "nuke blocks within 19m"
+        "dust cost": 7500
       }
-    ]
+    ],
+    "ascended": {
+      "chance": 0.00325,
+      "description": "nuke blocks within 19m"
+    }
   },
   {
     "enchantment": "overdrive",
     "type": "pickaxe",
     "ultimate": true,
     "max level": 3,
-    "overlevel": 5,
     "levels": [
       {
-        "level": 1,
         "chance": 0.05,
-        "description": "spin 1 random enchantments on your tool, but at 1 levels higher"
+        "description": "spin 1 random enchantments on your tool, but at 1 levels higher",
+        "level": 1
       },
       {
+        "chance": 0.075,
+        "description": "spin 2 random enchantments on your tool, but at 2 levels higher",
         "level": 2,
         "money cost": 2000000,
-        "dust cost": 1000,
-        "chance": 0.075,
-        "description": "spin 2 random enchantments on your tool, but at 2 levels higher"
+        "dust cost": 1000
       },
       {
+        "chance": 0.1,
+        "description": "spin 3 random enchantments on your tool, but at 3 levels higher",
         "level": 3,
         "money cost": 5000000,
-        "dust cost": 10000,
-        "chance": 0.1,
-        "description": "spin 3 random enchantments on your tool, but at 3 levels higher"
-      },
-      {
-        "level": 5,
-        "chance": 0.15,
-        "description": "spin 5 random enchantments on your tool, but at 5 levels higher"
+        "dust cost": 10000
       }
-    ]
+    ],
+    "ascended": {
+      "chance": 0.15,
+      "description": "spin 5 random enchantments on your tool, but at 5 levels higher"
+    }
   },
   {
     "enchantment": "overload",
     "type": "armor",
     "ultimate": true,
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
-        "description": "on kill, feed you by {saturation}2, and grant {regeneration:2} 3s, {speed:2} 3s, {health_boost:1} 15s, and {absorption:1} 5s"
+        "description": "on kill, feed you by {saturation}2, and grant {regeneration:2} 3s, {speed:2} 3s, {health_boost:1} 15s, and {absorption:1} 5s",
+        "level": 1
       },
       {
+        "description": "on kill, feed you by {saturation}3, and grant {regeneration:2} 4s, {speed:2} 4s, {health_boost:2} 15s, and {absorption:1} 6s",
         "level": 2,
         "money cost": 750000,
-        "dust cost": 1000,
-        "description": "on kill, feed you by {saturation}3, and grant {regeneration:2} 4s, {speed:2} 4s, {health_boost:2} 15s, and {absorption:1} 6s"
+        "dust cost": 1000
       },
       {
+        "description": "on kill, feed you by {saturation}4, and grant {regeneration:2} 5s, {speed:2} 5s, {health_boost:2} 15s, and {absorption:1} 7s",
         "level": 3,
         "money cost": 3000000,
-        "dust cost": 5000,
-        "description": "on kill, feed you by {saturation}4, and grant {regeneration:2} 5s, {speed:2} 5s, {health_boost:2} 15s, and {absorption:1} 7s"
+        "dust cost": 5000
       },
       {
+        "description": "on kill, feed you by {saturation}5, and grant {regeneration:2} 6s, {speed:2} 5s, {health_boost:2} 15s, and {absorption:2} 8s",
         "level": 4,
         "money cost": 8000000,
-        "dust cost": 20000,
-        "description": "on kill, feed you by {saturation}5, and grant {regeneration:2} 6s, {speed:2} 5s, {health_boost:2} 15s, and {absorption:2} 8s"
+        "dust cost": 20000
       },
       {
+        "description": "on kill, feed you by {saturation}10, and grant {regeneration:3} 6s, {speed:3} 6s, {health_boost:3} 15s, and {absorption:2} 10s",
         "level": 5,
         "money cost": 17500000,
-        "dust cost": 60000,
-        "description": "on kill, feed you by {saturation}10, and grant {regeneration:3} 6s, {speed:3} 6s, {health_boost:3} 15s, and {absorption:2} 10s"
-      },
-      {
-        "level": 8,
-        "description": "on kill, feed you by {saturation}25, and grant {regeneration:6} 6s, {speed:6} 9s, {health_boost:6} 15s, and {absorption:2} 16s"
+        "dust cost": 60000
       }
-    ]
+    ],
+    "ascended": {
+      "description": "on kill, feed you by {saturation}25, and grant {regeneration:6} 6s, {speed:6} 9s, {health_boost:6} 15s, and {absorption:2} 16s"
+    }
   },
   {
     "enchantment": "precision",
     "type": "bow",
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
-        "description": "hitting a shot increases arrow damage by 10%. missing a shot resets the multiplier"
+        "description": "hitting a shot increases arrow damage by 10%. missing a shot resets the multiplier",
+        "level": 1
       },
       {
+        "description": "hitting a shot increases arrow damage by 15%. missing a shot resets the multiplier",
         "level": 2,
         "money cost": 50000,
-        "dust cost": 200,
-        "description": "hitting a shot increases arrow damage by 15%. missing a shot resets the multiplier"
+        "dust cost": 200
       },
       {
+        "description": "hitting a shot increases arrow damage by 20%. missing a shot resets the multiplier",
         "level": 3,
         "money cost": 250000,
-        "dust cost": 1000,
-        "description": "hitting a shot increases arrow damage by 20%. missing a shot resets the multiplier"
+        "dust cost": 1000
       },
       {
+        "description": "hitting a shot increases arrow damage by 25%. missing a shot resets the multiplier",
         "level": 4,
         "money cost": 750000,
-        "dust cost": 3500,
-        "description": "hitting a shot increases arrow damage by 25%. missing a shot resets the multiplier"
+        "dust cost": 3500
       },
       {
+        "description": "hitting a shot increases arrow damage by 30%. missing a shot resets the multiplier",
         "level": 5,
         "money cost": 2000000,
-        "dust cost": 7500,
-        "description": "hitting a shot increases arrow damage by 30%. missing a shot resets the multiplier"
-      },
-      {
-        "level": 8,
-        "description": "hitting a shot increases arrow damage by 45%. missing a shot resets the multiplier"
+        "dust cost": 7500
       }
-    ]
+    ],
+    "ascended": {
+      "description": "hitting a shot increases arrow damage by 45%. missing a shot resets the multiplier"
+    }
   },
   {
     "enchantment": "quagmire",
     "type": "sword",
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
         "cooldown": 40.0,
-        "description": "set disabling mud ({slowness:4}, {jump_disable}) within 4m for 7s"
+        "description": "set disabling mud ({slowness:4}, {jump_disable}) within 4m for 7s",
+        "level": 1
       },
       {
+        "cooldown": 40.0,
+        "description": "set disabling mud ({slowness:4}, {jump_disable}) within 4m for 8s",
         "level": 2,
         "money cost": 50000,
-        "dust cost": 200,
-        "cooldown": 40.0,
-        "description": "set disabling mud ({slowness:4}, {jump_disable}) within 4m for 8s"
+        "dust cost": 200
       },
       {
+        "cooldown": 40.0,
+        "description": "set disabling mud ({slowness:4}, {jump_disable}) within 5m for 9s",
         "level": 3,
         "money cost": 250000,
-        "dust cost": 1000,
-        "cooldown": 40.0,
-        "description": "set disabling mud ({slowness:4}, {jump_disable}) within 5m for 9s"
+        "dust cost": 1000
       },
       {
+        "cooldown": 40.0,
+        "description": "set disabling mud ({slowness:5}, {jump_disable}) within 5m for 10s",
         "level": 4,
         "money cost": 750000,
-        "dust cost": 3500,
-        "cooldown": 40.0,
-        "description": "set disabling mud ({slowness:5}, {jump_disable}) within 5m for 10s"
+        "dust cost": 3500
       },
       {
+        "cooldown": 40.0,
+        "description": "set disabling mud ({slowness:5}, {jump_disable}) within 6m for 12s",
         "level": 5,
         "money cost": 2000000,
-        "dust cost": 7500,
-        "cooldown": 40.0,
-        "description": "set disabling mud ({slowness:5}, {jump_disable}) within 6m for 12s"
-      },
-      {
-        "level": 8,
-        "cooldown": 40.0,
-        "description": "set disabling mud ({slowness:5}, {jump_disable}) within 9m for 18s"
+        "dust cost": 7500
       }
-    ]
+    ],
+    "ascended": {
+      "cooldown": 40.0,
+      "description": "set disabling mud ({slowness:5}, {jump_disable}) within 9m for 18s"
+    }
   },
   {
     "enchantment": "reroll",
     "type": "pickaxe",
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
         "chance": 0.03,
-        "description": "retry enchantments"
+        "description": "retry enchantments",
+        "level": 1
       },
       {
+        "chance": 0.06,
+        "description": "retry enchantments",
         "level": 2,
         "money cost": 100000,
-        "dust cost": 400,
-        "chance": 0.06,
-        "description": "retry enchantments"
+        "dust cost": 400
       },
       {
+        "chance": 0.09,
+        "description": "retry enchantments",
         "level": 3,
         "money cost": 500000,
-        "dust cost": 1500,
-        "chance": 0.09,
-        "description": "retry enchantments"
+        "dust cost": 1500
       },
       {
+        "chance": 0.12,
+        "description": "retry enchantments",
         "level": 4,
         "money cost": 1500000,
-        "dust cost": 5000,
-        "chance": 0.12,
-        "description": "retry enchantments"
+        "dust cost": 5000
       },
       {
+        "chance": 0.18,
+        "description": "retry enchantments",
         "level": 5,
         "money cost": 4000000,
-        "dust cost": 10000,
-        "chance": 0.18,
-        "description": "retry enchantments"
-      },
-      {
-        "level": 8,
-        "chance": 0.36,
-        "description": "retry enchantments"
+        "dust cost": 10000
       }
-    ]
+    ],
+    "ascended": {
+      "chance": 0.36,
+      "description": "retry enchantments"
+    }
   },
   {
     "enchantment": "snatch",
     "type": "sword",
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
         "cooldown": 20.0,
-        "description": "pull in a target within 20m, and apply {elytra_disable} 2s."
+        "description": "pull in a target within 20m, and apply {elytra_disable} 2s.",
+        "level": 1
       },
       {
+        "cooldown": 18.0,
+        "description": "pull in a target within 22m, and apply {elytra_disable} 3s.",
         "level": 2,
         "money cost": 50000,
-        "dust cost": 200,
-        "cooldown": 18.0,
-        "description": "pull in a target within 22m, and apply {elytra_disable} 3s."
+        "dust cost": 200
       },
       {
+        "cooldown": 15.0,
+        "description": "pull in a target within 25m, and apply {elytra_disable} 4s.",
         "level": 3,
         "money cost": 250000,
-        "dust cost": 1000,
-        "cooldown": 15.0,
-        "description": "pull in a target within 25m, and apply {elytra_disable} 4s."
+        "dust cost": 1000
       },
       {
+        "cooldown": 12.0,
+        "description": "pull in a target within 27m, and apply {elytra_disable} 5s.",
         "level": 4,
         "money cost": 750000,
-        "dust cost": 3500,
-        "cooldown": 12.0,
-        "description": "pull in a target within 27m, and apply {elytra_disable} 5s."
+        "dust cost": 3500
       },
       {
+        "cooldown": 10.0,
+        "description": "pull in a target within 30m, and apply {elytra_disable} 6s.",
         "level": 5,
         "money cost": 2000000,
-        "dust cost": 7500,
-        "cooldown": 10.0,
-        "description": "pull in a target within 30m, and apply {elytra_disable} 6s."
-      },
-      {
-        "level": 8,
-        "cooldown": 5.75,
-        "description": "pull in a target within 39m, and apply {elytra_disable} 9s."
+        "dust cost": 7500
       }
-    ]
+    ],
+    "ascended": {
+      "cooldown": 5.75,
+      "description": "pull in a target within 39m, and apply {elytra_disable} 9s."
+    }
   },
   {
     "enchantment": "sniper",
     "type": "bow",
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
-        "description": "deals 0.05{heart} per block traveled by the arrow"
+        "description": "deals 0.05{heart} per block traveled by the arrow",
+        "level": 1
       },
       {
+        "description": "deals 0.06{heart} per block traveled by the arrow",
         "level": 2,
         "money cost": 50000,
-        "dust cost": 200,
-        "description": "deals 0.06{heart} per block traveled by the arrow"
+        "dust cost": 200
       },
       {
+        "description": "deals 0.07{heart} per block traveled by the arrow",
         "level": 3,
         "money cost": 250000,
-        "dust cost": 1000,
-        "description": "deals 0.07{heart} per block traveled by the arrow"
+        "dust cost": 1000
       },
       {
+        "description": "deals 0.08{heart} per block traveled by the arrow",
         "level": 4,
         "money cost": 750000,
-        "dust cost": 3500,
-        "description": "deals 0.08{heart} per block traveled by the arrow"
+        "dust cost": 3500
       },
       {
+        "description": "deals 0.1{heart} per block traveled by the arrow",
         "level": 5,
         "money cost": 2000000,
-        "dust cost": 7500,
-        "description": "deals 0.1{heart} per block traveled by the arrow"
-      },
-      {
-        "level": 8,
-        "description": "deals 0.16{heart} per block traveled by the arrow"
+        "dust cost": 7500
       }
-    ]
+    ],
+    "ascended": {
+      "description": "deals 0.16{heart} per block traveled by the arrow"
+    }
   },
   {
     "enchantment": "starve",
     "type": "bow",
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
         "threshold": 0.75,
-        "description": "removes {saturation}0.5 from the victim"
+        "description": "removes {saturation}0.5 from the victim",
+        "level": 1
       },
       {
+        "threshold": 0.75,
+        "description": "removes {saturation}0.6 from the victim",
         "level": 2,
         "money cost": 50000,
-        "dust cost": 200,
-        "threshold": 0.75,
-        "description": "removes {saturation}0.6 from the victim"
+        "dust cost": 200
       },
       {
+        "threshold": 0.75,
+        "description": "removes {saturation}0.7 from the victim",
         "level": 3,
         "money cost": 250000,
-        "dust cost": 1000,
-        "threshold": 0.75,
-        "description": "removes {saturation}0.7 from the victim"
+        "dust cost": 1000
       },
       {
+        "threshold": 0.75,
+        "description": "removes {saturation}0.8 from the victim",
         "level": 4,
         "money cost": 750000,
-        "dust cost": 3500,
-        "threshold": 0.75,
-        "description": "removes {saturation}0.8 from the victim"
+        "dust cost": 3500
       },
       {
+        "threshold": 0.75,
+        "description": "removes {saturation}1 from the victim",
         "level": 5,
         "money cost": 2000000,
-        "dust cost": 7500,
-        "threshold": 0.75,
-        "description": "removes {saturation}1 from the victim"
-      },
-      {
-        "level": 8,
-        "threshold": 0.75,
-        "description": "removes {saturation}1.6 from the victim"
+        "dust cost": 7500
       }
-    ]
+    ],
+    "ascended": {
+      "threshold": 0.75,
+      "description": "removes {saturation}1.6 from the victim"
+    }
   },
   {
     "enchantment": "substitution",
     "type": "sword",
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
         "cooldown": 6.0,
-        "description": "parry an attack, resetting cooldown and dashing back. (0.5s window, {speed:1} 3s)"
+        "description": "parry an attack, resetting cooldown and dashing back. (0.5s window, {speed:1} 3s)",
+        "level": 1
       },
       {
+        "cooldown": 6.0,
+        "description": "parry an attack, resetting cooldown and dashing back. (0.6s window, {speed:1} 4s)",
         "level": 2,
         "money cost": 50000,
-        "dust cost": 200,
-        "cooldown": 6.0,
-        "description": "parry an attack, resetting cooldown and dashing back. (0.6s window, {speed:1} 4s)"
+        "dust cost": 200
       },
       {
+        "cooldown": 6.0,
+        "description": "parry an attack, resetting cooldown and dashing back. (0.7s window, {speed:1} 5s)",
         "level": 3,
         "money cost": 250000,
-        "dust cost": 1000,
-        "cooldown": 6.0,
-        "description": "parry an attack, resetting cooldown and dashing back. (0.7s window, {speed:1} 5s)"
+        "dust cost": 1000
       },
       {
+        "cooldown": 6.0,
+        "description": "parry an attack, resetting cooldown and dashing back. (0.8s window, {speed:1} 6s)",
         "level": 4,
         "money cost": 750000,
-        "dust cost": 3500,
-        "cooldown": 6.0,
-        "description": "parry an attack, resetting cooldown and dashing back. (0.8s window, {speed:1} 6s)"
+        "dust cost": 3500
       },
       {
+        "cooldown": 6.0,
+        "description": "parry an attack, resetting cooldown and dashing back. (1s window, {speed:2} 6s)",
         "level": 5,
         "money cost": 2000000,
-        "dust cost": 7500,
-        "cooldown": 6.0,
-        "description": "parry an attack, resetting cooldown and dashing back. (1s window, {speed:2} 6s)"
-      },
-      {
-        "level": 8,
-        "cooldown": 6.0,
-        "description": "parry an attack, resetting cooldown and dashing back. (1.6s window, {speed:5} 6s)"
+        "dust cost": 7500
       }
-    ]
+    ],
+    "ascended": {
+      "cooldown": 6.0,
+      "description": "parry an attack, resetting cooldown and dashing back. (1.6s window, {speed:5} 6s)"
+    }
   },
   {
     "enchantment": "super_fortune",
     "type": "pickaxe",
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
         "chance": 0.01,
-        "description": "give 20x more drops"
+        "description": "give 20x more drops",
+        "level": 1
       },
       {
+        "chance": 0.02,
+        "description": "give 40x more drops",
         "level": 2,
         "money cost": 50000,
-        "dust cost": 200,
-        "chance": 0.02,
-        "description": "give 40x more drops"
+        "dust cost": 200
       },
       {
+        "chance": 0.03,
+        "description": "give 60x more drops",
         "level": 3,
         "money cost": 250000,
-        "dust cost": 1000,
-        "chance": 0.03,
-        "description": "give 60x more drops"
+        "dust cost": 1000
       },
       {
+        "chance": 0.04,
+        "description": "give 80x more drops",
         "level": 4,
         "money cost": 750000,
-        "dust cost": 3500,
-        "chance": 0.04,
-        "description": "give 80x more drops"
+        "dust cost": 3500
       },
       {
+        "chance": 0.05,
+        "description": "give 100x more drops",
         "level": 5,
         "money cost": 2000000,
-        "dust cost": 7500,
-        "chance": 0.05,
-        "description": "give 100x more drops"
-      },
-      {
-        "level": 8,
-        "chance": 0.08,
-        "description": "give 160x more drops"
+        "dust cost": 7500
       }
-    ]
+    ],
+    "ascended": {
+      "chance": 0.08,
+      "description": "give 160x more drops"
+    }
   },
   {
     "enchantment": "tree_of_life",
     "type": "sword",
     "ultimate": true,
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
         "cooldown": 45.0,
-        "description": "buffs allies within 5m for 5s ({speed:1} 10s {regeneration:1} 10s {health_boost:1} 10s {resistance:1} 10s {strength:1} 10s, 0.5{heart})"
+        "description": "buffs allies within 5m for 5s ({speed:1} 10s {regeneration:1} 10s {health_boost:1} 10s {resistance:1} 10s {strength:1} 10s, 0.5{heart})",
+        "level": 1
       },
       {
+        "cooldown": 45.0,
+        "description": "buffs allies within 5.5m for 6s ({speed:1} 11s {regeneration:1} 10s {health_boost:1} 11s {resistance:1} 10s {strength:1} 10s, 1{heart})",
         "level": 2,
         "money cost": 500000,
-        "dust cost": 500,
-        "cooldown": 45.0,
-        "description": "buffs allies within 5.5m for 6s ({speed:1} 11s {regeneration:1} 10s {health_boost:1} 11s {resistance:1} 10s {strength:1} 10s, 1{heart})"
+        "dust cost": 500
       },
       {
+        "cooldown": 45.0,
+        "description": "buffs allies within 6m for 7s ({speed:1} 12s {regeneration:1} 10s {health_boost:1} 12s {resistance:1} 10s {strength:1} 10s, 1.5{heart})",
         "level": 3,
         "money cost": 2000000,
-        "dust cost": 2500,
-        "cooldown": 45.0,
-        "description": "buffs allies within 6m for 7s ({speed:1} 12s {regeneration:1} 10s {health_boost:1} 12s {resistance:1} 10s {strength:1} 10s, 1.5{heart})"
+        "dust cost": 2500
       },
       {
+        "cooldown": 45.0,
+        "description": "buffs allies within 6.5m for 8s ({speed:1} 13s {regeneration:1} 10s {health_boost:1} 13s {resistance:1} 10s {strength:1} 10s, 2{heart})",
         "level": 4,
         "money cost": 6000000,
-        "dust cost": 12500,
-        "cooldown": 45.0,
-        "description": "buffs allies within 6.5m for 8s ({speed:1} 13s {regeneration:1} 10s {health_boost:1} 13s {resistance:1} 10s {strength:1} 10s, 2{heart})"
+        "dust cost": 12500
       },
       {
+        "cooldown": 45.0,
+        "description": "buffs allies within 7m for 10s ({speed:1} 15s {regeneration:1} 10s {health_boost:1} 15s {resistance:1} 10s {strength:1} 10s, 2.5{heart})",
         "level": 5,
         "money cost": 12500000,
-        "dust cost": 40000,
-        "cooldown": 45.0,
-        "description": "buffs allies within 7m for 10s ({speed:1} 15s {regeneration:1} 10s {health_boost:1} 15s {resistance:1} 10s {strength:1} 10s, 2.5{heart})"
-      },
-      {
-        "level": 8,
-        "cooldown": 45.0,
-        "description": "buffs allies within 8.5m for 16s ({speed:1} 21s {regeneration:1} 10s {health_boost:1} 21s {resistance:1} 10s {strength:1} 10s, 4{heart})"
+        "dust cost": 40000
       }
-    ]
+    ],
+    "ascended": {
+      "cooldown": 45.0,
+      "description": "buffs allies within 8.5m for 16s ({speed:1} 21s {regeneration:1} 10s {health_boost:1} 21s {resistance:1} 10s {strength:1} 10s, 4{heart})"
+    }
   },
   {
     "enchantment": "wither",
     "type": "bow",
     "max level": 5,
-    "overlevel": 8,
     "levels": [
       {
-        "level": 1,
         "cooldown": 10.0,
         "threshold": 0.5,
-        "description": "applies {wither:1} 4s and {blindness:1} 2s"
+        "description": "applies {wither:1} 4s and {blindness:1} 2s",
+        "level": 1
       },
       {
+        "cooldown": 10.0,
+        "threshold": 0.5,
+        "description": "applies {wither:1} 5s and {blindness:1} 2.5s",
         "level": 2,
         "money cost": 50000,
-        "dust cost": 200,
-        "cooldown": 10.0,
-        "threshold": 0.5,
-        "description": "applies {wither:1} 5s and {blindness:1} 2.5s"
+        "dust cost": 200
       },
       {
+        "cooldown": 10.0,
+        "threshold": 0.5,
+        "description": "applies {wither:2} 6s and {blindness:1} 3s",
         "level": 3,
         "money cost": 250000,
-        "dust cost": 1000,
-        "cooldown": 10.0,
-        "threshold": 0.5,
-        "description": "applies {wither:2} 6s and {blindness:1} 3s"
+        "dust cost": 1000
       },
       {
+        "cooldown": 10.0,
+        "threshold": 0.5,
+        "description": "applies {wither:2} 7s and {blindness:1} 3.5s",
         "level": 4,
         "money cost": 750000,
-        "dust cost": 3500,
-        "cooldown": 10.0,
-        "threshold": 0.5,
-        "description": "applies {wither:2} 7s and {blindness:1} 3.5s"
+        "dust cost": 3500
       },
       {
+        "cooldown": 10.0,
+        "threshold": 0.5,
+        "description": "applies {wither:3} 7s and {blindness:1} 3.5s",
         "level": 5,
         "money cost": 2000000,
-        "dust cost": 7500,
-        "cooldown": 10.0,
-        "threshold": 0.5,
-        "description": "applies {wither:3} 7s and {blindness:1} 3.5s"
-      },
-      {
-        "level": 8,
-        "cooldown": 10.0,
-        "threshold": 0.5,
-        "description": "applies {wither:6} 7s and {blindness:1} 3.5s"
+        "dust cost": 7500
       }
-    ]
+    ],
+    "ascended": {
+      "cooldown": 10.0,
+      "threshold": 0.5,
+      "description": "applies {wither:6} 7s and {blindness:1} 3.5s"
+    }
   }
 ]

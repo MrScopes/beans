@@ -104,6 +104,7 @@ function tryApplyStoredCustomBook(player: player, book: item, target: item):
     if all:
         {_level} > {-ce::%{_stored enchantment}%::max level}
         {_special} isn't set
+        isAscended({_stored enchantment}, {_level}) is false
     then:
         send "&cThe max level for that enchantment is %{-ce::%{_stored enchantment}%::max level}%." to {_player}
         setApplyResult({_player}, "none", {_target})
@@ -114,11 +115,16 @@ function tryApplyStoredCustomBook(player: player, book: item, target: item):
         set {_new level} to {_level}
 
         if {_new level} is {_current}:
+            if isAscended({_stored enchantment}, {_current}) is true:
+                send "&cThat enchantment is already ascended." to {_player}
+                setApplyResult({_player}, "none", {_target})
+                stop
             add 1 to {_new level}
 
         if all:
             {_new level} > {-ce::%{_stored enchantment}%::max level}
             {_special} isn't set
+            isAscended({_stored enchantment}, {_new level}) is false
         then:
             send "&cThe max level for that enchantment is %{-ce::%{_stored enchantment}%::max level}%." to {_player}
             setApplyResult({_player}, "none", {_target})
@@ -214,6 +220,8 @@ function enchantmentTypeSprite(type: string) :: text:
     return ""
 
 function moneySaleValue(enchantment: string, level: integer) :: number:
+    if isAscended({_enchantment}, {_level}) is true:
+        set {_level} to legacyOverlevel({_enchantment})
     if {-ce::%{_enchantment}%::max level} is 1:
         return 100_000
     if {_level} is 1:
@@ -224,6 +232,8 @@ function moneySaleValue(enchantment: string, level: integer) :: number:
     return round({-ce::%{_enchantment}%::money cost::%{_level}%} / 2)
 
 function dustSaleValue(enchantment: string, level: integer) :: number:
+    if isAscended({_enchantment}, {_level}) is true:
+        set {_level} to legacyOverlevel({_enchantment})
     if {-ce::%{_enchantment}%::max level} is 1:
         return 250
     if {_level} is 1:

@@ -26,9 +26,9 @@ function setupWheelRewards():
     set data tag "enchantment_voucher" of {_maxVoucher} to -1
     addWheelReward(0.25, {_maxVoucher}, "&3Enchantment Voucher &b&l(MAX)")
 
-    set {_overleveled} to barrier named "&6Overleveled Enchantment" with lore "&7Get a random overleveled enchantment."
+    set {_overleveled} to barrier named formatted "<rainbow><obf>!!</obf> <bold>ASCENDED</bold> <obf>!!</obf></rainbow> <white>Enchantment" with lore "&7Get a random ascended enchantment."
     set data tag "enchantment_voucher" of {_overleveled} to 99
-    addWheelReward(0.1, {_overleveled}, "&f1x &8???")
+    addWheelReward(0.1, {_overleveled}, formatted "<rainbow><obf>!!</obf> <bold>ASCENDED</bold> <obf>!!</obf></rainbow>")
 
 
 function wheelTotalChance() :: number:
@@ -290,12 +290,7 @@ on right click:
             set {_max} to {-ce::%loop-value%::max level}
             {_max} > 1
 
-            if {_max} >= 5:
-                set {_level} to {_max} + 3
-            else:
-                set {_level} to {_max} + 2
-
-            set {_random enchantment::%loop-value%} to {_level}
+            set {_random enchantment::%loop-value%} to ascendedLevel()
 
         set {_random enchantment} to random element out of indexes of {_random enchantment::*}
         set {_item} to createStoredCustomBook({_random enchantment}, {_random enchantment::%{_random enchantment}%}, "Wheel Reward")

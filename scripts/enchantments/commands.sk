@@ -89,10 +89,47 @@ command /upgrade:
                 data tag "stored_custom_enchantment" of (player's tool) isn't set
                 openUpgradeGui(player)
 
+# lists stats that don't have an "ascended:" value yet (those fall back to the old overlevel)
+command /ascended [<text>]:
+    permission: beans.admin
+    trigger:
+        set {_total} to 0
+        for {_enchantment} in indexes of {-ce::*}:
+            if arg 1 is set:
+                if arg 1 isn't {_enchantment}:
+                    continue
+            if {-ce::%{_enchantment}%::max level} <= 1:
+                continue
+            if {-ce::%{_enchantment}%::disabled} is true:
+                continue
+
+            delete {_missing::*}
+            for {_key} in indexes of {-ce::%{_enchantment}%::*}:
+                # only per-level stats have a "lvl. 1" value
+                if {-ce::%{_enchantment}%::%{_key}%::1} isn't set:
+                    continue
+                if {_key} is "money cost" or "dust cost":
+                    continue
+                if {-ce::%{_enchantment}%::%{_key}%::ascended} isn't set:
+                    add {_key} to {_missing::*}
+
+            if size of {_missing::*} > 0:
+                add 1 to {_total}
+                send "&f%{_enchantment}%&8: &7%join {_missing::*} with "&8, &7"%"
+
+        if {_total} is 0:
+            send "&aEvery ascendable stat is tuned."
+        else:
+            send "&e%{_total}% enchantment(s) have untuned ascended stats (using the old overlevel)."
+
 on tab complete of "/ce":
     set tab completions for position 1 to indexes of {-ce::*}
     if {-ce::%tab arg 1%::max level} is set:
-        set tab completions for position 2 to all integers between 0 and {-ce::%tab arg 1%::max level}
+        set {_levels::*} to all integers between 0 and {-ce::%tab arg 1%::max level}
+        # 100 = ascended
+        if {-ce::%tab arg 1%::max level} > 1:
+            add ascendedLevel() to {_levels::*}
+        set tab completions for position 2 to {_levels::*}
     set tab completions for position 3 to "item"
 
 on right click:
@@ -260,6 +297,40 @@ function effectsJson() :: object:
 function cleanNumber(n: number) :: number:
     return round({_n} * 100000000) / 100000000
 
+# stats + description of one level. used for regular levels and for ascended
+function levelJson(enchantment: string, level: integer) :: object:
+    set {_level json} to new JsonObject()
+
+    # same lookups/filters as getDescription
+    # cooldown in seconds
+    set {_cooldown} to "cooldown" of {_enchantment} at {_level}
+    if all:
+        {_cooldown} is set
+        {_cooldown} is greater than 0 seconds
+    then:
+        {_level json}.addProperty("cooldown", cleanNumber((ticks of {_cooldown}) / 20))
+
+    # chance and threshold as fractions (0.25 = 25%)
+    set {_chance} to "chance" of {_enchantment} at {_level}
+    if all:
+        {_chance} is set
+        {_chance} > 0
+    then:
+        {_level json}.addProperty("chance", cleanNumber({_chance}))
+
+    set {_threshold} to "threshold" of {_enchantment} at {_level}
+    if all:
+        {_threshold} is set
+        {_threshold} >= 0.01
+    then:
+        {_level json}.addProperty("threshold", cleanNumber({_threshold}))
+
+    set {_description} to uncolored getDescription({_enchantment}, {_level}, {_}, false, false, false, false)
+    replace all "» " with "" in {_description}
+    {_level json}.addProperty("description", exportText({_description}))
+
+    return {_level json}
+
 function enchantmentsJson() :: object:
     set {_enchantments} to new JsonArray()
 
@@ -267,12 +338,7 @@ function enchantmentsJson() :: object:
         if {-ce::%{_enchantment}%::disabled} is true:
             continue
 
-        # locals persist across loop iterations, so reset per enchantment
-        delete {_overlevel}
-        delete {_levels::*}
-
         set {_max level} to {-ce::%{_enchantment}%::max level}
-        set {_levels::*} to integers between 1 and {_max level}
 
         set {_enchantment json} to new JsonObject()
         {_enchantment json}.addProperty("enchantment", "%{_enchantment}%")
@@ -281,58 +347,19 @@ function enchantmentsJson() :: object:
             {_enchantment json}.addProperty("ultimate", true)
         {_enchantment json}.addProperty("max level", {_max level})
 
-        if {_max level} > 1:
-            if {_max level} >= 5:
-                set {_overlevel} to {_max level} + 3
-            else:
-                set {_overlevel} to {_max level} + 2
-            {_enchantment json}.addProperty("overlevel", {_overlevel})
-            add {_overlevel} to {_levels::*}
-
         set {_levels json} to new JsonArray()
-
-        for {_level} in {_levels::*}:
-            set {_level json} to new JsonObject()
+        for {_level} in integers between 1 and {_max level}:
+            set {_level json} to levelJson({_enchantment}, {_level})
             {_level json}.addProperty("level", {_level})
-
-            if all:
-                {_level} > 1
-                {_level} <= {_max level}
-            then:
+            if {_level} > 1:
                 {_level json}.addProperty("money cost", {-ce::%{_enchantment}%::money cost::%{_level}%})
                 {_level json}.addProperty("dust cost", {-ce::%{_enchantment}%::dust cost::%{_level}%})
-
-            # same lookups/filters as getDescription
-            # cooldown in seconds
-            set {_cooldown} to "cooldown" of {_enchantment} at {_level}
-            if all:
-                {_cooldown} is set
-                {_cooldown} is greater than 0 seconds
-            then:
-                {_level json}.addProperty("cooldown", cleanNumber((ticks of {_cooldown}) / 20))
-
-            # chance and threshold as fractions (0.25 = 25%)
-            set {_chance} to "chance" of {_enchantment} at {_level}
-            if all:
-                {_chance} is set
-                {_chance} > 0
-            then:
-                {_level json}.addProperty("chance", cleanNumber({_chance}))
-
-            set {_threshold} to "threshold" of {_enchantment} at {_level}
-            if all:
-                {_threshold} is set
-                {_threshold} >= 0.01
-            then:
-                {_level json}.addProperty("threshold", cleanNumber({_threshold}))
-
-            set {_description} to uncolored getDescription({_enchantment}, {_level}, {_}, false, false, false, false)
-            replace all "» " with "" in {_description}
-            {_level json}.addProperty("description", exportText({_description}))
-
             {_levels json}.add({_level json})
-
         {_enchantment json}.add("levels", {_levels json})
+
+        if isAscended({_enchantment}, ascendedLevel()) is true:
+            {_enchantment json}.add("ascended", levelJson({_enchantment}, ascendedLevel()))
+
         {_enchantments}.add({_enchantment json})
 
     return {_enchantments}

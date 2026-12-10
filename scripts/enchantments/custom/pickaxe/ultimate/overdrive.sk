@@ -39,7 +39,8 @@ local function onBreak(player: player, level: integer, block: block):
     loop {_enchantments} times:
         set {_enchantment} to random element out of {_viable::*}
         if {_enchantment} is set:
-            set {_level} to {_enchantments::%{_enchantment}%} + {_level boost}
+            # {_enchantments::*} is just the names; the level lives in the cache
+            set {_level} to {-cached enchantments::%{_player}%::pickaxe::%{_enchantment}%} + {_level boost}
             if enchantCanRun({_player}, {_enchantment}, {_level}) is true:
                 startEnchantCooldown({_player}, {_enchantment}, {_level})
                 run {-ce::%{_enchantment}%::onBreak} with arguments ({_player}, {_level}, {_block})

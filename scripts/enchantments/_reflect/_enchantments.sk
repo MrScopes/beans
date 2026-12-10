@@ -76,6 +76,17 @@ effect:
         set {_key} to {-current ce::level value key}
         set {-ce::%{_enchantment}%::%{_key}%::%expr-1%} to expr-2
 
+# value used at every level above max (see isAscended)
+effect:
+    patterns:
+        ascended\: %object%
+    usable in:
+        custom event "enchantment"
+    trigger:
+        set {_enchantment} to {-current ce::name}
+        set {_key} to {-current ce::level value key}
+        set {-ce::%{_enchantment}%::%{_key}%::ascended} to expr-1
+
 expression %string% of %string% at %integer%:
     get:
         set {_key} to expr-1
@@ -83,6 +94,14 @@ expression %string% of %string% at %integer%:
         set {_level} to expr-3
 
         set {_value} to {-ce::%{_enchantment}%::%{_key}%::%{_level}%}
+
+        # ascended: hand-tuned value, or if not tuned yet, extrapolate as the old overlevel
+        if all:
+            {_value} isn't set
+            isAscended({_enchantment}, {_level}) is true
+        then:
+            set {_value} to {-ce::%{_enchantment}%::%{_key}%::ascended}
+            set {_level} to legacyOverlevel({_enchantment})
 
         if {_value} isn't set:
             set {_max} to {-ce::%{_enchantment}%::max level}
@@ -118,6 +137,28 @@ expression %string% of %string% at %integer%:
                                 set {_value} to {_maxValue} / ({_ratio} ^ ({_level} - {_max}))
 
         return {_value}
+
+# Ascended is stored as level 100. max level 1 enchantments can't ascend.
+function ascendedLevel() :: integer:
+    return 100
+
+function isAscended(enchantment: string, level: integer) :: boolean:
+    set {_max} to {-ce::%{_enchantment}%::max level}
+    if all:
+        {_max} is set
+        {_max} > 1
+        {_level} >= ascendedLevel()
+    then:
+        return true
+    return false
+
+# the old "overlevel" (max + 3, or max + 2 below max 5). ascended stats that
+# aren't tuned yet, and ascended sale values, are calculated at this level.
+function legacyOverlevel(enchantment: string) :: integer:
+    set {_max} to {-ce::%{_enchantment}%::max level}
+    if {_max} >= 5:
+        return {_max} + 3
+    return {_max} + 2
 
 import:
     org.skriptlang.skript.bukkit.potion.util.SkriptPotionEffect

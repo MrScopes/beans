@@ -123,7 +123,9 @@ function createCustomEnchantGuiItem(player: player, tool: item, enchantment: str
     set data tag "custom_enchantment" of {_item} to "%{_enchantment}%"
 
     if {_level} >= {-ce::%{_enchantment}%::max level}:
-        if {_level} > 0:
+        if isAscended({_enchantment}, {_level}) is true:
+            set {_label} to "&c%{_display}% &f✦ <rainbow>Ascended</rainbow>"
+        else if {_level} > 0:
             set {_label} to "&c%{_display}% %romanNumeral({_level})%"
         else:
             set {_label} to "&c%{_display}% &7(MAX)"

@@ -7,15 +7,21 @@ on load:
     set {-beacon chance specific::2} to 4.5
     set {-beacon chance specific::3} to 0.38
 
-    set {-beacon chance ultimate random} to 100 - ({-beacon chance random::1} + {-beacon chance random::2} + {-beacon chance random::3})
-    set {-beacon chance ultimate specific} to 100 - ({-beacon chance specific::1} + {-beacon chance specific::2} + {-beacon chance specific::3})
+    # ascended: a level 100 (non-ultimate) enchantment. taken out of the level 1 chance
+    set {-beacon chance ascended} to 0.01
+    remove {-beacon chance ascended} from {-beacon chance random::1}
+    remove {-beacon chance ascended} from {-beacon chance specific::1}
+    set {-beacon ascended line} to "<rainbow><obf>!!</obf> <bold>ASCENDED</bold> <obf>!!</obf></rainbow><white>: %{-beacon chance ascended}%%% chance"
+
+    set {-beacon chance ultimate random} to 100 - ({-beacon chance random::1} + {-beacon chance random::2} + {-beacon chance random::3} + {-beacon chance ascended})
+    set {-beacon chance ultimate specific} to 100 - ({-beacon chance specific::1} + {-beacon chance specific::2} + {-beacon chance specific::3} + {-beacon chance ascended})
 
     set {-beacon gui} to hopper inventory named "Spin an enchantment"
-    set slot 0 of {-beacon gui} to enchanted book named "&5Random Enchantment" with lore "&7Click to receive a random enchantment book.", "&7Level 1: %{-beacon chance random::1}%%% chance", "&bLevel 2-3: %{-beacon chance random::2}%%% chance", "&b&lLevel 3+: %{-beacon chance random::3}%%% chance", formatted "<white><rainbow><bold>ULTIMATE<white>: %{-beacon chance ultimate random}%%% chance"
-    set slot 1 of {-beacon gui} to diamond pickaxe named "&6Mining Enchantment" with lore "&7Click to receive a random mining enchantment book.", "&7Level 1: %{-beacon chance specific::1}%%% chance", "&bLevel 2-3: %{-beacon chance specific::2}%%% chance", "&b&lLevel 3+: %{-beacon chance specific::3}%%% chance", formatted "<white><rainbow><bold>ULTIMATE<white>: %{-beacon chance ultimate specific}%%% chance"
-    set slot 2 of {-beacon gui} to diamond sword named "&bSword Enchantment" with lore "&7Click to receive a random sword enchantment book.", "&7Level 1: %{-beacon chance specific::1}%%% chance", "&bLevel 2-3: %{-beacon chance specific::2}%%% chance", "&b&lLevel 3+: %{-beacon chance specific::3}%%% chance", formatted "<white><rainbow><bold>ULTIMATE<white>: %{-beacon chance ultimate specific}%%% chance"
-    set slot 3 of {-beacon gui} to diamond chestplate named "&7Armor Enchantment" with lore "&7Click to receive a random armor enchantment book.", "&7Level 1: %{-beacon chance specific::1}%%% chance", "&bLevel 2-3: %{-beacon chance specific::2}%%% chance", "&b&lLevel 3+: %{-beacon chance specific::3}%%% chance", formatted "<white><rainbow><bold>ULTIMATE<white>: %{-beacon chance ultimate specific}%%% chance"
-    set slot 4 of {-beacon gui} to bow named "&eBow Enchantment" with lore "&7Click to receive a random bow enchantment book.", "&7Level 1: %{-beacon chance specific::1}%%% chance", "&bLevel 2-3: %{-beacon chance specific::2}%%% chance", "&b&lLevel 3+: %{-beacon chance specific::3}%%% chance", formatted "<white><rainbow><bold>ULTIMATE<white>: %{-beacon chance ultimate specific}%%% chance"
+    set slot 0 of {-beacon gui} to enchanted book named "&5Random Enchantment" with lore "&7Click to receive a random enchantment book.", "&7Level 1: %{-beacon chance random::1}%%% chance", "&bLevel 2-3: %{-beacon chance random::2}%%% chance", "&b&lLevel 3+: %{-beacon chance random::3}%%% chance", formatted "<white><rainbow><bold>ULTIMATE<white>: %{-beacon chance ultimate random}%%% chance", formatted {-beacon ascended line}
+    set slot 1 of {-beacon gui} to diamond pickaxe named "&6Mining Enchantment" with lore "&7Click to receive a random mining enchantment book.", "&7Level 1: %{-beacon chance specific::1}%%% chance", "&bLevel 2-3: %{-beacon chance specific::2}%%% chance", "&b&lLevel 3+: %{-beacon chance specific::3}%%% chance", formatted "<white><rainbow><bold>ULTIMATE<white>: %{-beacon chance ultimate specific}%%% chance", formatted {-beacon ascended line}
+    set slot 2 of {-beacon gui} to diamond sword named "&bSword Enchantment" with lore "&7Click to receive a random sword enchantment book.", "&7Level 1: %{-beacon chance specific::1}%%% chance", "&bLevel 2-3: %{-beacon chance specific::2}%%% chance", "&b&lLevel 3+: %{-beacon chance specific::3}%%% chance", formatted "<white><rainbow><bold>ULTIMATE<white>: %{-beacon chance ultimate specific}%%% chance", formatted {-beacon ascended line}
+    set slot 3 of {-beacon gui} to diamond chestplate named "&7Armor Enchantment" with lore "&7Click to receive a random armor enchantment book.", "&7Level 1: %{-beacon chance specific::1}%%% chance", "&bLevel 2-3: %{-beacon chance specific::2}%%% chance", "&b&lLevel 3+: %{-beacon chance specific::3}%%% chance", formatted "<white><rainbow><bold>ULTIMATE<white>: %{-beacon chance ultimate specific}%%% chance", formatted {-beacon ascended line}
+    set slot 4 of {-beacon gui} to bow named "&eBow Enchantment" with lore "&7Click to receive a random bow enchantment book.", "&7Level 1: %{-beacon chance specific::1}%%% chance", "&bLevel 2-3: %{-beacon chance specific::2}%%% chance", "&b&lLevel 3+: %{-beacon chance specific::3}%%% chance", formatted "<white><rainbow><bold>ULTIMATE<white>: %{-beacon chance ultimate specific}%%% chance", formatted {-beacon ascended line}
 
 function beaconItem() :: item:
     set {_item} to beacon named "&b&lBEACON" with lore "&7Right click to open the custom enchantment menu!"
@@ -38,7 +44,7 @@ function shouldSeeBeaconAnnouncement(player: player, setting: string, rarity: st
     else if {_rarity} is "Ultra Rare":
         if {_value} is "Rare" or "Ultra Rare":
             return true
-    else if {_rarity} is "Ultimate":
+    else if {_rarity} is "Ultimate" or "Ascended":
         if {_value} is "Rare" or "Ultra Rare" or "Ultimate":
             return true
 
@@ -82,15 +88,19 @@ on inventory click:
             set {_ultraChance} to {-beacon chance specific::3}
             set {_ultimateChance} to {-beacon chance ultimate specific}
 
+        set {_ascendedChance} to {-beacon chance ascended}
         set {_roll} to random number between 0 and 100
 
-        if {_roll} < {_ultimateChance}:
+        if {_roll} < {_ascendedChance}:
+            set {_rolledAscended} to true
+
+        else if {_roll} < {_ascendedChance} + {_ultimateChance}:
             set {_rolledUltimate} to true
 
-        else if {_roll} < {_ultimateChance} + {_level1Chance}:
+        else if {_roll} < {_ascendedChance} + {_ultimateChance} + {_level1Chance}:
             set {_tier} to 1
 
-        else if {_roll} < {_ultimateChance} + {_level1Chance} + {_luckyChance}:
+        else if {_roll} < {_ascendedChance} + {_ultimateChance} + {_level1Chance} + {_luckyChance}:
             set {_tier} to 2
 
         else:
@@ -104,7 +114,14 @@ on inventory click:
             {-ce::%loop-value%::disabled} isn't true
             loop-value isn't "armor"
 
-            if {_rolledUltimate} is true:
+            if {_rolledAscended} is true:
+                # same pool as the wheel's ascended reward: non-ultimates that can ascend
+                if {-ce::%loop-value%::ultimate} is true:
+                    continue
+                if {-ce::%loop-value%::max level} <= 1:
+                    continue
+                add loop-value to {_applicableEnchantments::*}
+            else if {_rolledUltimate} is true:
                 {-ce::%loop-value%::ultimate} is true
                 add loop-value to {_applicableEnchantments::*}
             else:
@@ -116,7 +133,10 @@ on inventory click:
 
         remove 1 from item amount of player's tool
 
-        if {_max} is 1:
+        if {_rolledAscended} is true:
+            set {_level} to ascendedLevel()
+
+        else if {_max} is 1:
             set {_level} to 1
             set {_chance} to 1
 
@@ -130,12 +150,15 @@ on inventory click:
         else:
             set {_level} to random integer between 3 and {_max}
 
-        set {_level} to clamp({_level}, 1, {_max})
+        if {_rolledAscended} isn't true:
+            set {_level} to clamp({_level}, 1, {_max})
         set {_item} to createStoredCustomBook({_enchantment}, {_level})
 
         giveORvaultORdrop(player, {_item})
 
-        if {_rolledUltimate} is true:
+        if {_rolledAscended} is true:
+            set {_rarity} to "Ascended"
+        else if {_rolledUltimate} is true:
             set {_rarity} to "Ultimate"
         else if {_level} is {_max}:
             if {_level} > 3:
@@ -148,7 +171,11 @@ on inventory click:
             set {_rarity} to "All"
 
         if shouldSeeBeaconAnnouncement(player, "beacon announcements", {_rarity}) is true:
-            if {_rolledUltimate} is true:
+            if {_rolledAscended} is true:
+                send formatted "<rainbow><obf>!!</obf> <bold>ASCENDED!</bold> <obf>!!</obf>" to player
+                play sound "entity.ender_dragon.death" at volume 0.4 to player
+                play sound "ui.toast.challenge_complete" at volume 0.6 to player
+            else if {_rolledUltimate} is true:
                 send formatted "<rainbow><bold>ULTIMATE!" to player
                 play sound "entity.ender_dragon.death" at volume 0.2 to player
             else if {_tier} is 2:
@@ -158,7 +185,9 @@ on inventory click:
 
             send formatted "You rolled a %name of {_item}% &fenchantment book!" to player
 
-        if {_rarity} is "Ultimate":
+        if {_rarity} is "Ascended":
+            set {_message} to formatted "<rainbow><obf>!!</obf> <bold>ASCENDED!</bold> <obf>!!</obf> &f%player% rolled a %name of {_item}% &fbook!"
+        else if {_rarity} is "Ultimate":
             set {_message} to formatted "<rainbow><bold>ULTIMATE! &f%player% rolled a %name of {_item}% &fbook!"
         else if {_rarity} is "Ultra Rare":
             set {_message} to formatted "<aqua><bold>INSANELY LUCKY! &f%player% rolled a %name of {_item}% &fbook!"
@@ -170,7 +199,7 @@ on inventory click:
                 if loop-player isn't player:
                     if shouldSeeBeaconAnnouncement(loop-player, "others beacon announcements", {_rarity}) is true:
                         send {_message} to loop-player
-                        if {_rarity} is "Ultimate":
+                        if {_rarity} is "Ultimate" or "Ascended":
                             play sound "entity.ender_dragon.death" at volume 0.2 to loop-player
 
 command /beacons [<text>] [<text>] [<integer>]:

@@ -10,6 +10,7 @@ function enchantItem(item: item, enchantment: string, level: integer, player: pl
     if all:
         {_special} isn't set
         {_level} > {-ce::%{_enchantment}%::max level}
+        isAscended({_enchantment}, {_level}) is false
     then:
         send "&bOVER MAX LEVEL" to ops and console
         send "%{_player}%, %{_enchantment}% %{_level}%. max: %{-ce::%{_enchantment}%::max level}%" to ops and console
@@ -116,7 +117,9 @@ function enchantmentDisplay(enchantment: text, level: integer, special: string =
             set {_name} to "&a%{_name}%"
     else:
         set {_name} to {-ce::%{_enchantment}%::display}
-        if {-ce::%{_enchantment}%::max level} > 1:
+        if isAscended({_enchantment}, {_level}) is true:
+            set {_name} to "&7%{_name}% &f✦ <rainbow>Ascended</rainbow>"
+        else if {-ce::%{_enchantment}%::max level} > 1:
             set {_name} to "&7%{_name}% %romanNumeral({_level})%"
         else:
             set {_name} to "&7%{_name}%"
