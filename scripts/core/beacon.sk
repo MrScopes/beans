@@ -106,6 +106,16 @@ on inventory click:
         else:
             set {_tier} to 3
 
+        # ultimates still need a level: roll a tier with the same level 1 / 2-3 / 3+ weights
+        if {_rolledUltimate} is true:
+            set {_tierRoll} to random number between 0 and ({_level1Chance} + {_luckyChance} + {_ultraChance})
+            if {_tierRoll} < {_level1Chance}:
+                set {_tier} to 1
+            else if {_tierRoll} < {_level1Chance} + {_luckyChance}:
+                set {_tier} to 2
+            else:
+                set {_tier} to 3
+
         loop indexes of {-ce::*}:
             if {_type} isn't "random":
                 if {-ce::%loop-value%::type} isn't {_type}:
@@ -115,12 +125,11 @@ on inventory click:
             loop-value isn't "armor"
 
             if {_rolledAscended} is true:
-                # same pool as the wheel's ascended reward: non-ultimates that can ascend
-                if {-ce::%loop-value%::ultimate} is true:
-                    continue
+                # any enchantment that can ascend, ultimate or not
                 if {-ce::%loop-value%::max level} <= 1:
                     continue
                 add loop-value to {_applicableEnchantments::*}
+                close player's inventory
             else if {_rolledUltimate} is true:
                 {-ce::%loop-value%::ultimate} is true
                 add loop-value to {_applicableEnchantments::*}
@@ -199,8 +208,12 @@ on inventory click:
                 if loop-player isn't player:
                     if shouldSeeBeaconAnnouncement(loop-player, "others beacon announcements", {_rarity}) is true:
                         send {_message} to loop-player
-                        if {_rarity} is "Ultimate" or "Ascended":
+                        if {_rarity} is "Ultimate":
                             play sound "entity.ender_dragon.death" at volume 0.2 to loop-player
+                        else if {_rarity} is "Ascended":
+                            play sound "entity.ender_dragon.death" at volume 0.2 to loop-player
+                            play sound "entity.ender_dragon.death" at volume 0.2 and pitch 0.1 to loop-player
+                            play sound "entity.ender_dragon.death" at volume 0.2 and pitch 2 to loop-player
 
 command /beacons [<text>] [<text>] [<integer>]:
     trigger:

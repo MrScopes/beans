@@ -286,7 +286,8 @@ on right click:
 
     else if {_voucher} is 99:
         loop indexes of {-ce::*}:
-            {-ce::%loop-value%::ultimate} isn't set
+            # any enchantment that can ascend, ultimate or not
+            {-ce::%loop-value%::disabled} isn't true
             set {_max} to {-ce::%loop-value%::max level}
             {_max} > 1
 
