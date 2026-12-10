@@ -12,6 +12,7 @@ ultimate armor enchantment:
         lvl. 3: 2%
         lvl. 4: 2.5%
         lvl. 5: 3%
+        ascended: 3.75%
 
 local function getDescription(level: integer) :: string:
     set {_heal percent} to "heal percent" of "life_reaver" at {_level}
