@@ -320,40 +320,40 @@
       {
         "level": 1,
         "cooldown": 20.0,
-        "description": "summon 8 bats that travel 12m (AOE: 1m, Enemy: 1{heart}, {poison:1} 3.5s, You: 0.5{heart})"
+        "description": "summon 8 bats that travel 12m (AOE: 1m, Enemy: 1{heart}, {poison:1} 3.5s, You: +0.5{heart})"
       },
       {
         "level": 2,
         "money cost": 50000,
         "dust cost": 200,
         "cooldown": 18.0,
-        "description": "summon 10 bats that travel 14m (AOE: 1.2m, Enemy: 1.5{heart}, {poison:1} 3.5s, You: 0.6{heart})"
+        "description": "summon 10 bats that travel 14m (AOE: 1.2m, Enemy: 1.5{heart}, {poison:1} 3.5s, You: +0.6{heart})"
       },
       {
         "level": 3,
         "money cost": 250000,
         "dust cost": 1000,
         "cooldown": 15.0,
-        "description": "summon 12 bats that travel 16m (AOE: 1.4m, Enemy: 2{heart}, {poison:1} 3.5s, You: 0.7{heart})"
+        "description": "summon 12 bats that travel 16m (AOE: 1.4m, Enemy: 2{heart}, {poison:1} 3.5s, You: +0.7{heart})"
       },
       {
         "level": 4,
         "money cost": 750000,
         "dust cost": 3500,
         "cooldown": 12.0,
-        "description": "summon 14 bats that travel 18m (AOE: 1.6m, Enemy: 2.5{heart}, {poison:1} 3.25s, You: 0.8{heart})"
+        "description": "summon 14 bats that travel 18m (AOE: 1.6m, Enemy: 2.5{heart}, {poison:1} 3.25s, You: +0.8{heart})"
       },
       {
         "level": 5,
         "money cost": 2000000,
         "dust cost": 7500,
         "cooldown": 10.0,
-        "description": "summon 18 bats that travel 22m (AOE: 2m, Enemy: 3{heart}, {poison:1} 5s, You: 1{heart})"
+        "description": "summon 18 bats that travel 22m (AOE: 2m, Enemy: 3{heart}, {poison:1} 5s, You: +1{heart})"
       },
       {
         "level": 8,
         "cooldown": 5.75,
-        "description": "summon 30 bats that travel 34m (AOE: 3.2m, Enemy: 4.5{heart}, {poison:1} 10.25s, You: 1.6{heart})"
+        "description": "summon 30 bats that travel 34m (AOE: 3.2m, Enemy: 4.5{heart}, {poison:1} 10.25s, You: +1.6{heart})"
       }
     ]
   },

@@ -67,7 +67,7 @@ local function getDescription(level: integer) :: string:
     set {_poison} to "poison" of "bats" at {_level}
     set {_aoe} to "aoe" of "bats" at {_level}
 
-    return "&e[<bats>] &7summon &f%{_amount}% bats &7that travel &f%{_distance}%m &8(&7AOE: &f%{_aoe}%m&8, &7Enemy: &c%{_damage}%&f<sprite:gui:hud/heart/full>&8, &f%effectDisplay({_poison})%&8, &7You: &a%{_healing}%&f<sprite:gui:hud/heart/full>&8)"
+    return "&e[<bats>] &7summon &f%{_amount}% bats &7that travel &f%{_distance}%m &8(&7AOE: &f%{_aoe}%m&8, &7Enemy: &c%{_damage}%&f<sprite:gui:hud/heart/full>&8, &f%effectDisplay({_poison})%&8, &7You: &a+%{_healing}%&f<sprite:gui:hud/heart/full>&8)"
 
 local function bats(player: player, level: integer):
     set {_origin} to location of {_player}'s head
