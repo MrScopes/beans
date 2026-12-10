@@ -45,13 +45,13 @@
       {
         "cooldown": 15.0,
         "chance": 0.4,
-        "description": "on hit, apply {speed:1} 3s and {resistance:1} 2s",
+        "description": "on hit, gain {speed:1} 3s and {resistance:1} 2s",
         "level": 1
       },
       {
         "cooldown": 14.0,
         "chance": 0.4,
-        "description": "on hit, apply {speed:1} 4s and {resistance:1} 3s",
+        "description": "on hit, gain {speed:1} 4s and {resistance:1} 3s",
         "level": 2,
         "money cost": 50000,
         "dust cost": 200
@@ -59,7 +59,7 @@
       {
         "cooldown": 13.0,
         "chance": 0.4,
-        "description": "on hit, apply {speed:2} 4s and {resistance:2} 3s",
+        "description": "on hit, gain {speed:2} 4s and {resistance:2} 3s",
         "level": 3,
         "money cost": 250000,
         "dust cost": 1000
@@ -67,7 +67,7 @@
       {
         "cooldown": 12.0,
         "chance": 0.4,
-        "description": "on hit, apply {speed:2} 5s and {resistance:2} 4s",
+        "description": "on hit, gain {speed:2} 5s and {resistance:2} 4s",
         "level": 4,
         "money cost": 750000,
         "dust cost": 3500
@@ -75,16 +75,16 @@
       {
         "cooldown": 10.0,
         "chance": 0.4,
-        "description": "on hit, apply {speed:3} 6s and {resistance:3} 4s",
+        "description": "on hit, gain {speed:3} 6s and {resistance:3} 4s",
         "level": 5,
         "money cost": 2000000,
         "dust cost": 7500
       }
     ],
     "ascended": {
-      "cooldown": 5.75,
-      "chance": 0.4,
-      "description": "on hit, apply {speed:6} 9s and {resistance:6} 4s"
+      "cooldown": 9.0,
+      "chance": 0.45,
+      "description": "on hit, gain {speed:3} 7s and {resistance:3} 5s"
     }
   },
   {
