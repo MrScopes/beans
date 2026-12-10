@@ -13,6 +13,13 @@ ultimate sword enchantment:
         lvl. 4: 6
         lvl. 5: 5
 
+    > "hit window":
+        lvl. 1: 25 seconds
+        lvl. 2: 25 seconds
+        lvl. 3: 25 seconds
+        lvl. 4: 25 seconds
+        lvl. 5: 25 seconds
+
     > "percentage":
         lvl. 1: 40%
         lvl. 2: 45%
@@ -43,37 +50,44 @@ ultimate sword enchantment:
 
 local function getDescription(level: integer) :: string:
     set {_required combo} to "required combo" of "atomic" at {_level}
+    set {_window} to "hit window" of "atomic" at {_level}
     set {_percentage} to "percentage" of "atomic" at {_level}
     set {_radius} to "radius" of "atomic" at {_level}
     set {_poison} to "poison" of "atomic" at {_level}
     set {_blindness} to "blindness" of "atomic" at {_level}
 
-    return "&7after &f%{_required combo}% &7hits without taking damage&8, &7unleash an explosion after 4s&8. (&f%{_radius}%m&8, &f%{_percentage} * 100%%% max hp damage&8, &f%effectDisplay({_poison})% &f%effectDisplay({_blindness})%&8)"
+    return "&7after &f%{_required combo}% &7hits within &f%timeFormat({_window})% &7without taking damage&8,&7unleash an explosion after 4s&8. (&f%{_radius}%m&8, &f%{_percentage} * 100%%% max hp damage&8, &f%effectDisplay({_poison})% &f%effectDisplay({_blindness})%&8)"
 
 local function onAttack(attacker: entity, sword: item, level: integer, victim: entity, damage: number) :: number:
     {_victim} isn't an armor stand
     {clan::%{_victim}%} isn't {clan::%{_attacker}%}
 
-    add 1 to {-atomic combo::%{_attacker}%}
-
     set {_required combo} to "required combo" of "atomic" at {_level}
+    set {_window} to "hit window" of "atomic" at {_level}
 
-    if {-atomic combo::%{_attacker}%} >= {_required combo}:
-        delete {-atomic combo::%{_attacker}%}
+    # combo = hits landed within the last {_window}; older hits fall off
+    for {_time hit} in {-atomic hits::%{_attacker}%::*}:
+        if difference between {_time hit} and now is greater than {_window}:
+            delete {-atomic hits::%{_attacker}%::%{_time hit}%}
+
+    add now to {-atomic hits::%{_attacker}%::*}
+
+    if size of {-atomic hits::%{_attacker}%::*} >= {_required combo}:
+        delete {-atomic hits::%{_attacker}%::*}
         atomic({_attacker}, {_level})
 
 on damage of player:
     set {_level} to {-cached enchantments::%victim%::sword::atomic}
     {_level} is set
 
-    delete {-atomic combo::%victim%}
+    delete {-atomic hits::%victim%::*}
 
 on quit:
-    delete {-atomic combo::%player%}
+    delete {-atomic hits::%player%::*}
     delete {-atomic active::%player%}
 
 on bound enter with id "spawn":
-    delete {-atomic combo::%player%}
+    delete {-atomic hits::%player%::*}
     delete {-atomic active::%player%}
 
 function atomic(player: player, level: integer):
