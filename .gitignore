@@ -14,3 +14,5 @@ plugin/.idea
 plugin/build
 plugin/bin
 .vscode/
+
+pages/input/**.jar

@@ -1,0 +1,215 @@
+{
+  "absorption": {
+    "type": "effect",
+    "name": "Absorption",
+    "sprites": [
+      "gui:mob_effect/absorption"
+    ]
+  },
+  "armor": {
+    "type": "effect",
+    "name": "Armor",
+    "sprites": [
+      "gui:hud/armor_full"
+    ]
+  },
+  "blindness": {
+    "type": "effect",
+    "name": "Blindness",
+    "sprites": [
+      "gui:mob_effect/blindness"
+    ]
+  },
+  "elytra_disable": {
+    "type": "effect",
+    "name": "Elytra disable",
+    "sprites": [
+      "items:item/elytra",
+      "items:item/barrier"
+    ]
+  },
+  "fire_resistance": {
+    "type": "effect",
+    "name": "Fire resistance",
+    "sprites": [
+      "gui:mob_effect/fire_resistance"
+    ]
+  },
+  "firework_disable": {
+    "type": "effect",
+    "name": "Firework disable",
+    "sprites": [
+      "items:item/firework_rocket",
+      "items:item/barrier"
+    ]
+  },
+  "glowing": {
+    "type": "effect",
+    "name": "Glowing",
+    "sprites": [
+      "gui:mob_effect/glowing"
+    ]
+  },
+  "haste": {
+    "type": "effect",
+    "name": "Haste",
+    "sprites": [
+      "gui:mob_effect/haste"
+    ]
+  },
+  "health_boost": {
+    "type": "effect",
+    "name": "Health boost",
+    "sprites": [
+      "gui:mob_effect/health_boost"
+    ]
+  },
+  "hunger": {
+    "type": "effect",
+    "name": "Hunger",
+    "sprites": [
+      "gui:mob_effect/hunger"
+    ]
+  },
+  "ignite": {
+    "type": "effect",
+    "name": "Ignite",
+    "sprites": [
+      "blocks:block/fire_1"
+    ]
+  },
+  "invisibility": {
+    "type": "effect",
+    "name": "Invisibility",
+    "sprites": [
+      "gui:mob_effect/invisibility"
+    ]
+  },
+  "jump_boost": {
+    "type": "effect",
+    "name": "Jump boost",
+    "sprites": [
+      "gui:mob_effect/jump_boost"
+    ]
+  },
+  "jump_disable": {
+    "type": "effect",
+    "name": "Jump disable",
+    "sprites": [
+      "gui:mob_effect/jump_boost",
+      "items:item/barrier"
+    ]
+  },
+  "luck": {
+    "type": "effect",
+    "name": "Luck",
+    "sprites": [
+      "gui:mob_effect/luck"
+    ]
+  },
+  "mining_fatigue": {
+    "type": "effect",
+    "name": "Mining fatigue",
+    "sprites": [
+      "gui:mob_effect/mining_fatigue"
+    ]
+  },
+  "night_vision": {
+    "type": "effect",
+    "name": "Night vision",
+    "sprites": [
+      "gui:mob_effect/night_vision"
+    ]
+  },
+  "poison": {
+    "type": "effect",
+    "name": "Poison",
+    "sprites": [
+      "gui:mob_effect/poison"
+    ]
+  },
+  "regeneration": {
+    "type": "effect",
+    "name": "Regeneration",
+    "sprites": [
+      "gui:mob_effect/regeneration"
+    ]
+  },
+  "resistance": {
+    "type": "effect",
+    "name": "Resistance",
+    "sprites": [
+      "gui:mob_effect/resistance"
+    ]
+  },
+  "saturation": {
+    "type": "effect",
+    "name": "Saturation",
+    "sprites": [
+      "gui:mob_effect/saturation"
+    ]
+  },
+  "slowness": {
+    "type": "effect",
+    "name": "Slowness",
+    "sprites": [
+      "gui:mob_effect/slowness"
+    ]
+  },
+  "speed": {
+    "type": "effect",
+    "name": "Speed",
+    "sprites": [
+      "gui:mob_effect/speed"
+    ]
+  },
+  "strength": {
+    "type": "effect",
+    "name": "Strength",
+    "sprites": [
+      "gui:mob_effect/strength"
+    ]
+  },
+  "unluck": {
+    "type": "effect",
+    "name": "Unluck",
+    "sprites": [
+      "gui:mob_effect/unluck"
+    ]
+  },
+  "water_breathing": {
+    "type": "effect",
+    "name": "Water breathing",
+    "sprites": [
+      "gui:mob_effect/water_breathing"
+    ]
+  },
+  "weakness": {
+    "type": "effect",
+    "name": "Weakness",
+    "sprites": [
+      "gui:mob_effect/weakness"
+    ]
+  },
+  "wither": {
+    "type": "effect",
+    "name": "Wither",
+    "sprites": [
+      "gui:mob_effect/wither"
+    ]
+  },
+  "dust": {
+    "type": "icon",
+    "name": "Dust",
+    "sprites": [
+      "items:item/gunpowder"
+    ]
+  },
+  "heart": {
+    "type": "icon",
+    "name": "Heart",
+    "sprites": [
+      "gui:hud/heart/full"
+    ]
+  }
+}

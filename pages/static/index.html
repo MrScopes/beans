@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enchantments</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <h1>Enchantments</h1>
+    <div class="controls">
+      <input id="search" type="search" placeholder="Search name or effect…" autocomplete="off">
+      <nav id="types" aria-label="Item type"></nav>
+      <label class="toggle"><input type="checkbox" id="ultimate"> Ultimates only</label>
+    </div>
+  </div>
+</header>
+<main id="grid"></main>
+<p id="empty" hidden>No enchantments match.</p>
+<footer id="foot"></footer>
+<script src="index.js"></script>
+</body>
+</html>

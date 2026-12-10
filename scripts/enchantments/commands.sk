@@ -173,18 +173,184 @@ on inventory close:
     wait 1 tick
     player command "/enchantments"
 
-command /allenchantments:
+import:
+    com.google.gson.GsonBuilder
+    com.google.gson.JsonArray
+    com.google.gson.JsonObject
+
+on load:
+    # sprites that show up in descriptions but aren't effects. exported as {heart}, {dust}, ...
+    set {-export icon::heart} to "<sprite:gui:hud/heart/full>"
+    set {-export icon::dust} to "<sprite:items:item/gunpowder>"
+
+function exportId(name: string) :: string:
+    replace all " " with "_" in {_name}
+    return {_name}
+
+# turns in-game description text into something a website can parse:
+#   <sprite:gui:mob_effect/speed>²  ->  {speed:2}
+#   <sprite:items:item/elytra><sprite:items:item/barrier>  ->  {elytra_disable}
+#   <sprite:gui:hud/heart/full>  ->  {heart}
+function exportText(input: string) :: string:
+    set {_s} to {_input}
+
+    # multi-sprite displays first, so "jump disable" isn't partially eaten by "jump boost"
+    for {_effect} in indexes of {-effect::*}:
+        if {-effect::%{_effect}%::display} contains "><":
+            add {_effect} to {_ordered::*}
+    for {_effect} in indexes of {-effect::*}:
+        if {-effect::%{_effect}%::display} doesn't contain "><":
+            add {_effect} to {_ordered::*}
+
+    for {_effect} in {_ordered::*}:
+        replace all {-effect::%{_effect}%::display} with "{%exportId({_effect})%}" in {_s}
+
+    for {_icon} in indexes of {-export icon::*}:
+        replace all {-export icon::%{_icon}%} with "{%{_icon}%}" in {_s}
+
+    # any vanilla effect sprite that isn't registered in effects.sk
+    set {_s} to {_s}.replaceAll("<sprite:gui:mob_effect/(\w+)>", "{$1}")
+
+    # superscript amplifier -> {speed:²} -> {speed:2}
+    set {_s} to {_s}.replaceAll("\}([⁰¹²³⁴⁵⁶⁷⁸⁹]+)", ":$1}")
+    replace all "⁰" with "0" in {_s}
+    replace all "¹" with "1" in {_s}
+    replace all "²" with "2" in {_s}
+    replace all "³" with "3" in {_s}
+    replace all "⁴" with "4" in {_s}
+    replace all "⁵" with "5" in {_s}
+    replace all "⁶" with "6" in {_s}
+    replace all "⁷" with "7" in {_s}
+    replace all "⁸" with "8" in {_s}
+    replace all "⁹" with "9" in {_s}
+
+    return {_s}
+
+# {"type": ..., "name": ..., "sprites": ["gui:mob_effect/speed", ...]}
+function spriteEntry(type: string, name: string, display: string) :: object:
+    set {_entry} to new JsonObject()
+    {_entry}.addProperty("type", {_type})
+    {_entry}.addProperty("name", {_name})
+
+    set {_raw} to {_display}
+    replace first "<sprite:" with "" in {_raw}
+    set {_raw} to first (length of {_raw} - 1) characters of {_raw}
+
+    set {_sprites} to new JsonArray()
+    for {_sprite} in split {_raw} at "><sprite:":
+        {_sprites}.add({_sprite})
+    {_entry}.add("sprites", {_sprites})
+
+    return {_entry}
+
+function effectsJson() :: object:
+    set {_root} to new JsonObject()
+
+    for {_effect} in indexes of {-effect::*}:
+        set {_entry} to spriteEntry("effect", capitalizeFirst({_effect}), {-effect::%{_effect}%::display})
+        {_root}.add(exportId({_effect}), {_entry})
+
+    for {_icon} in indexes of {-export icon::*}:
+        set {_entry} to spriteEntry("icon", capitalizeFirst({_icon}), {-export icon::%{_icon}%})
+        {_root}.add({_icon}, {_entry})
+
+    return {_root}
+
+# strips floating point noise: 0.20999999999999996 -> 0.21, 7.999999999999999E-5 -> 8.0E-5
+function cleanNumber(n: number) :: number:
+    return round({_n} * 100000000) / 100000000
+
+function enchantmentsJson() :: object:
+    set {_enchantments} to new JsonArray()
+
+    for {_enchantment} in indexes of {-ce::*}:
+        if {-ce::%{_enchantment}%::disabled} is true:
+            continue
+
+        # locals persist across loop iterations, so reset per enchantment
+        delete {_overlevel}
+        delete {_levels::*}
+
+        set {_max level} to {-ce::%{_enchantment}%::max level}
+        set {_levels::*} to integers between 1 and {_max level}
+
+        set {_enchantment json} to new JsonObject()
+        {_enchantment json}.addProperty("enchantment", "%{_enchantment}%")
+        {_enchantment json}.addProperty("type", "%{-ce::%{_enchantment}%::type}%")
+        if {-ce::%{_enchantment}%::ultimate} is true:
+            {_enchantment json}.addProperty("ultimate", true)
+        {_enchantment json}.addProperty("max level", {_max level})
+
+        if {_max level} > 1:
+            if {_max level} >= 5:
+                set {_overlevel} to {_max level} + 3
+            else:
+                set {_overlevel} to {_max level} + 2
+            {_enchantment json}.addProperty("overlevel", {_overlevel})
+            add {_overlevel} to {_levels::*}
+
+        set {_levels json} to new JsonArray()
+
+        for {_level} in {_levels::*}:
+            set {_level json} to new JsonObject()
+            {_level json}.addProperty("level", {_level})
+
+            if all:
+                {_level} > 1
+                {_level} <= {_max level}
+            then:
+                {_level json}.addProperty("money cost", {-ce::%{_enchantment}%::money cost::%{_level}%})
+                {_level json}.addProperty("dust cost", {-ce::%{_enchantment}%::dust cost::%{_level}%})
+
+            # same lookups/filters as getDescription
+            # cooldown in seconds
+            set {_cooldown} to "cooldown" of {_enchantment} at {_level}
+            if all:
+                {_cooldown} is set
+                {_cooldown} is greater than 0 seconds
+            then:
+                {_level json}.addProperty("cooldown", cleanNumber((ticks of {_cooldown}) / 20))
+
+            # chance and threshold as fractions (0.25 = 25%)
+            set {_chance} to "chance" of {_enchantment} at {_level}
+            if all:
+                {_chance} is set
+                {_chance} > 0
+            then:
+                {_level json}.addProperty("chance", cleanNumber({_chance}))
+
+            set {_threshold} to "threshold" of {_enchantment} at {_level}
+            if all:
+                {_threshold} is set
+                {_threshold} >= 0.01
+            then:
+                {_level json}.addProperty("threshold", cleanNumber({_threshold}))
+
+            set {_description} to uncolored getDescription({_enchantment}, {_level}, {_}, false, false, false, false)
+            replace all "» " with "" in {_description}
+            {_level json}.addProperty("description", exportText({_description}))
+
+            {_levels json}.add({_level json})
+
+        {_enchantment json}.add("levels", {_levels json})
+        {_enchantments}.add({_enchantment json})
+
+    return {_enchantments}
+
+function writeJson(path: string, json: object):
+    # disableHtmlEscaping: keeps < > ' = & as-is instead of escaping them
+    set {_gson} to new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create()
+    # newBufferedWriter is always UTF-8 (FileWriter uses the platform charset on older Java)
+    set {_file} to Paths.get({_path})
+    Files.createDirectories({_file}.getParent())
+    set {_writer} to Files.newBufferedWriter({_file})
+    {_writer}.write({_gson}.toJson({_json}))
+    {_writer}.close()
+
+command /enchantmentjson:
+    permission: beans.admin
     trigger:
-        set {_types::*} to "pickaxe", "bow", "sword", "armor"
-        for {_type} in {_types::*}:
-            send "# %capitalizeFirst({_type})% Enchantments" to console
-            for {_enchantment} in indexes of {-ce::*}:
-                {-ce::%{_enchantment}%::disabled} isn't true
-                {-ce::%{_enchantment}%::type} is {_type}
-                set {_max} to {-ce::%{_enchantment}%::max level}
-                set {_description} to getDescription({_enchantment}, {_max})
-                if {-ce::%{_enchantment}%::ultimate} is true:
-                    send "**ULTIMATE** `%{_enchantment}% Lv. %{_max}%` %{_description}%" to console
-                else:
-                    send "`%{_enchantment}% Lv. %{_max}%` %{_description}%" to console
-            send "" to console
+        async:
+            writeJson("plugins/Skript/pages/input/enchantments.json", enchantmentsJson())
+            writeJson("plugins/Skript/pages/input/effects.json", effectsJson())
+            send "Wrote enchantments.json and effects.json to plugins/Skript/pages/input/"
