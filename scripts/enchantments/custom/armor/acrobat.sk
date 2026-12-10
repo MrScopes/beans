@@ -12,6 +12,7 @@ armor enchantment:
         lvl. 3: 50%
         lvl. 4: 60%
         lvl. 5: 80%
+        ascended: 100%
 
 local function getDescription(level: integer) :: string:
     set {_reduction} to "damage reduction" of "acrobat" at {_level}
