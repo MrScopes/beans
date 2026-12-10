@@ -1380,7 +1380,7 @@
     "levels": [
       {
         "level": 1,
-        "chance": 25.0,
+        "chance": 0.25,
         "threshold": 0.75,
         "description": "freeze victim for 3s and do 0.35{heart}/s"
       },
@@ -1388,7 +1388,7 @@
         "level": 2,
         "money cost": 50000,
         "dust cost": 200,
-        "chance": 26.0,
+        "chance": 0.26,
         "threshold": 0.75,
         "description": "freeze victim for 3s and do 0.38{heart}/s"
       },
@@ -1396,7 +1396,7 @@
         "level": 3,
         "money cost": 250000,
         "dust cost": 1000,
-        "chance": 27.0,
+        "chance": 0.27,
         "threshold": 0.75,
         "description": "freeze victim for 4s and do 0.4{heart}/s"
       },
@@ -1404,7 +1404,7 @@
         "level": 4,
         "money cost": 750000,
         "dust cost": 3500,
-        "chance": 28.0,
+        "chance": 0.28,
         "threshold": 0.75,
         "description": "freeze victim for 4s and do 0.42{heart}/s"
       },
@@ -1412,13 +1412,13 @@
         "level": 5,
         "money cost": 2000000,
         "dust cost": 7500,
-        "chance": 30.0,
+        "chance": 0.3,
         "threshold": 0.75,
         "description": "freeze victim for 5s and do 0.45{heart}/s"
       },
       {
         "level": 8,
-        "chance": 36.0,
+        "chance": 0.36,
         "threshold": 0.75,
         "description": "freeze victim for 8s and do 0.54{heart}/s"
       }

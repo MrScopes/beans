@@ -203,6 +203,20 @@ const HTML = `<!DOCTYPE html>
       <input id="search" type="search" placeholder="Search name or effect…" autocomplete="off">
       <nav id="types" aria-label="Item type"></nav>
       <label class="toggle"><input type="checkbox" id="ultimate"> Ultimates only</label>
+      <label class="sort">Sort
+        <select id="sort">
+          <option value="name-asc">Name (A–Z)</option>
+          <option value="name-desc">Name (Z–A)</option>
+          <option value="cost-asc">Total cost (low → high)</option>
+          <option value="cost-desc">Total cost (high → low)</option>
+          <option value="rarity-asc">Rarity (common first)</option>
+          <option value="rarity-desc">Rarity (ultimates first)</option>
+          <option value="type">Item type</option>
+          <option value="cooldown-asc">Cooldown (shortest first)</option>
+          <option value="chance-desc">Chance (highest first)</option>
+          <option value="maxlevel-desc">Max level (highest first)</option>
+        </select>
+      </label>
     </div>
   </div>
 </header>
@@ -223,6 +237,7 @@ const CSS = `:root {
   --muted: #959cab;
   --accent: #7cc4ff;
   --ultimate: #f2c14e;
+  --rainbow: linear-gradient(90deg, #ff5f6d, #ffc371, #f9f871, #6ee7b7, #60a5fa, #a78bfa, #f472b6, #ff5f6d);
   --over: #c792ea;
   --pickaxe: #6fd3c1;
   --sword: #7cc4ff;
@@ -269,8 +284,14 @@ h1 { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: .2px; }
 .chip:hover { border-color: #3d4452; }
 .chip.on { background: var(--panel-2); border-color: var(--accent); }
 .chip .count { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.sort { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); margin-left: auto; }
+#sort {
+  padding: 6px 10px; border-radius: 8px; cursor: pointer;
+  background: var(--panel); border: 1px solid var(--border); color: var(--text);
+}
+#sort:focus { outline: none; border-color: var(--accent); }
 .toggle { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); cursor: pointer; user-select: none; }
-.toggle input { accent-color: var(--ultimate); }
+.toggle input { accent-color: #a78bfa; }
 
 #grid {
   max-width: 1280px; margin: 0 auto; padding: 20px;
@@ -295,35 +316,51 @@ h1 { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: .2px; }
 .card.armor { --type-color: var(--armor); }
 .card.bow { --type-color: var(--bow); }
 
-/* ultimates: gold frame, warm glow, shimmering top bar, gold title */
+/* ultimates: animated rainbow frame, glow, title and badge */
 .card { position: relative; overflow: hidden; }
 .card.ultimate {
-  --type-color: var(--ultimate);
-  border-color: rgba(242, 193, 78, .45);
-  border-top-width: 0; padding-top: 17px; /* the shimmer bar replaces the top border */
+  --type-color: #c4b5fd;
+  border: 0; padding: 17px; /* the rainbow frame (::after) replaces the border */
   background:
-    radial-gradient(120% 60% at 0% 0%, rgba(242, 193, 78, .16), transparent 60%),
+    radial-gradient(90% 55% at 0% 0%, rgba(255, 95, 109, .10), transparent 60%),
+    radial-gradient(90% 55% at 100% 100%, rgba(96, 165, 250, .10), transparent 60%),
     var(--panel);
-  box-shadow: 0 0 0 1px rgba(242, 193, 78, .2), 0 6px 28px -8px rgba(242, 193, 78, .45);
+  box-shadow:
+    -8px 0 28px -14px rgba(255, 95, 109, .55),
+    8px 0 28px -14px rgba(96, 165, 250, .55),
+    0 10px 30px -12px rgba(167, 139, 250, .55);
   transition: box-shadow .2s, transform .2s;
 }
 .card.ultimate:hover {
-  box-shadow: 0 0 0 1px rgba(242, 193, 78, .45), 0 10px 36px -8px rgba(242, 193, 78, .65);
+  box-shadow:
+    -10px 0 36px -12px rgba(255, 95, 109, .75),
+    10px 0 36px -12px rgba(96, 165, 250, .75),
+    0 14px 40px -10px rgba(167, 139, 250, .75);
   transform: translateY(-2px);
 }
+/* thick bar on top */
 .card.ultimate::before {
   content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
-  background: linear-gradient(90deg, #b8862b, #f2c14e, #fff4cf, #f2c14e, #b8862b);
-  background-size: 200% 100%;
-  animation: shimmer 4s linear infinite;
+  background: var(--rainbow); background-size: 200% 100%;
+  animation: rainbow 4s linear infinite;
+}
+/* 1px rainbow border all the way round */
+.card.ultimate::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px;
+  background: var(--rainbow); background-size: 200% 100%;
+  animation: rainbow 4s linear infinite;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  pointer-events: none;
 }
 .card.ultimate h2 {
-  background: linear-gradient(90deg, #ffe08a, #f2c14e);
+  background: var(--rainbow); background-size: 200% 100%;
   -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: rainbow 6s linear infinite;
 }
-@keyframes shimmer { from { background-position: 200% 0; } to { background-position: 0 0; } }
+@keyframes rainbow { from { background-position: 200% 0; } to { background-position: 0 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .card.ultimate::before { animation: none; }
+  .card.ultimate::before, .card.ultimate::after, .card.ultimate h2, .badge.ult { animation: none; }
   .card.ultimate:hover { transform: none; }
 }
 
@@ -336,9 +373,10 @@ h1 { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: .2px; }
   background: var(--panel-2); color: var(--type-color, var(--muted));
 }
 .badge.ult {
-  color: #2a1f05; font-weight: 650;
-  background: linear-gradient(180deg, #ffe08a, #e8b33e);
-  box-shadow: 0 0 10px -2px rgba(242, 193, 78, .7);
+  color: #1a1424; font-weight: 700;
+  background: var(--rainbow); background-size: 200% 100%;
+  animation: rainbow 4s linear infinite;
+  box-shadow: 0 0 12px -3px rgba(167, 139, 250, .8);
 }
 
 .levels { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -389,7 +427,39 @@ h1 { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: .2px; }
 // runs in the browser; gen.js inlines it into index.js with the data
 function app(DATA) {
     const TYPES = [['all', 'All'], ['pickaxe', 'Pickaxe'], ['sword', 'Sword'], ['armor', 'Armor'], ['bow', 'Bow']];
-    const state = { type: 'all', query: '', ultimate: false, level: {} };
+    const store = {
+        get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
+        set: (k, v) => { try { localStorage.setItem(k, v); } catch {} },
+    };
+    const state = { type: 'all', query: '', ultimate: false, level: {}, sort: store.get('sort') || 'name-asc' };
+
+    // --- sorting ---
+    const TYPE_ORDER = ['pickaxe', 'sword', 'armor', 'bow'];
+    const maxEntry = (e) => e.levels.find((l) => l.level === e['max level']) || e.levels[0];
+    const totalCost = (e) =>
+        e.levels.filter((l) => l.level <= e['max level']).reduce((a, l) => a + (l['money cost'] || 0) + (l['dust cost'] || 0) / 1e6, 0);
+    const byName = (a, b) => a.enchantment.localeCompare(b.enchantment);
+    // missing values (no cooldown / no chance) always sort last
+    const byOptional = (get, dir) => (a, b) => {
+        const x = get(a), y = get(b);
+        if (x == null && y == null) return 0;
+        if (x == null) return 1;
+        if (y == null) return -1;
+        return (x - y) * dir;
+    };
+    const SORTS = {
+        'name-asc': byName,
+        'name-desc': (a, b) => -byName(a, b),
+        'cost-asc': (a, b) => totalCost(a) - totalCost(b),
+        'cost-desc': (a, b) => totalCost(b) - totalCost(a),
+        'rarity-asc': (a, b) => !!a.ultimate - !!b.ultimate || totalCost(a) - totalCost(b),
+        'rarity-desc': (a, b) => !!b.ultimate - !!a.ultimate || totalCost(b) - totalCost(a),
+        type: (a, b) => TYPE_ORDER.indexOf(a.type) - TYPE_ORDER.indexOf(b.type) || !!b.ultimate - !!a.ultimate,
+        'cooldown-asc': byOptional((e) => maxEntry(e).cooldown, 1),
+        'chance-desc': byOptional((e) => maxEntry(e).chance, -1),
+        'maxlevel-desc': (a, b) => b['max level'] - a['max level'],
+    };
+    const sorted = (list) => [...list].sort((a, b) => (SORTS[state.sort] || byName)(a, b) || byName(a, b));
     const byId = new Map(DATA.enchantments.map((e) => [e.enchantment, e]));
 
     const $ = (s) => document.querySelector(s);
@@ -503,7 +573,7 @@ function app(DATA) {
             return `<button class="chip${state.type === key ? ' on' : ''}" data-type="${key}">${key !== 'all' ? ui(key, '') : ''}${label}<span class="count">${n}</span></button>`;
         }).join('');
 
-        const list = DATA.enchantments.filter((e) => matches(e));
+        const list = sorted(DATA.enchantments.filter((e) => matches(e)));
         $('#grid').innerHTML = list.map(card).join('');
         $('#empty').hidden = list.length > 0;
     }
@@ -514,6 +584,12 @@ function app(DATA) {
     });
     $('#ultimate').addEventListener('change', (ev) => {
         state.ultimate = ev.target.checked;
+        render();
+    });
+    $('#sort').value = SORTS[state.sort] ? state.sort : 'name-asc';
+    $('#sort').addEventListener('change', (ev) => {
+        state.sort = ev.target.value;
+        store.set('sort', state.sort);
         render();
     });
     $('#types').addEventListener('click', (ev) => {
