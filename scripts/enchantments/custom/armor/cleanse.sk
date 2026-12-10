@@ -12,6 +12,7 @@ armor enchantment:
         lvl. 3: 20%
         lvl. 4: 25%
         lvl. 5: 35%
+        ascended: 45%
 
     set {-negative effects::*} to poison, blindness, wither, nausea, slowness, weakness, levitation, hunger, bad omen, darkness, mining fatigue
 
