@@ -12,6 +12,7 @@ ultimate armor enchantment:
         lvl. 3: potion effect of regeneration 2 for 5 seconds
         lvl. 4: potion effect of regeneration 2 for 6 seconds
         lvl. 5: potion effect of regeneration 3 for 6 seconds
+        ascended: potion effect of regeneration 3 for 6 seconds
 
     > "speed":
         lvl. 1: potion effect of speed 2 for 3 seconds
@@ -19,6 +20,7 @@ ultimate armor enchantment:
         lvl. 3: potion effect of speed 2 for 5 seconds
         lvl. 4: potion effect of speed 2 for 5 seconds
         lvl. 5: potion effect of speed 3 for 6 seconds
+        ascended: potion effect of speed 3 for 7 seconds
 
     > "health boost":
         lvl. 1: potion effect of health boost 1 for 15 seconds
@@ -26,6 +28,7 @@ ultimate armor enchantment:
         lvl. 3: potion effect of health boost 2 for 15 seconds
         lvl. 4: potion effect of health boost 2 for 15 seconds
         lvl. 5: potion effect of health boost 3 for 15 seconds
+        ascended: potion effect of health boost 3 for 18 seconds
 
     > "absorption":
         lvl. 1: potion effect of absorption 1 for 5 seconds
@@ -33,6 +36,7 @@ ultimate armor enchantment:
         lvl. 3: potion effect of absorption 1 for 7 seconds
         lvl. 4: potion effect of absorption 2 for 8 seconds
         lvl. 5: potion effect of absorption 2 for 10 seconds
+        ascended: potion effect of absorption 2 for 11 seconds
 
     > "feed":
         lvl. 1: 2
@@ -40,6 +44,7 @@ ultimate armor enchantment:
         lvl. 3: 4
         lvl. 4: 5
         lvl. 5: 10
+        ascended: 10
 
 local function getDescription(level: integer) :: string:
     set {_feed} to "feed" of "overload" at {_level}
