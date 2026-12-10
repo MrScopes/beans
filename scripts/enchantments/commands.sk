@@ -51,7 +51,7 @@ command /reloadenchantment [<text>]:
                 send "&cEnchantment not found."
             else:
                 set {_name} to {-cached enchantment file::%arg 1%}.toString()
-                replace all "plugins\Skript\scripts" with "" in {_name}
+                replace all "plugins/Skript/scripts" with "" in {_name}
                 sender command "/sk reload %{_name}%"
                 wait 1 tick
                 cacheSpecificEnchantment(arg 1)
