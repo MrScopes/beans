@@ -12,6 +12,7 @@ armor enchantment:
         lvl. 3: 7
         lvl. 4: 9
         lvl. 5: 12
+        ascended: 15
 
 local function getDescription(level: integer) :: string:
     set {_armor} to "armor" of "armor" at {_level}
