@@ -19,7 +19,7 @@ function createStoredCustomBook(enchantment: string, level: integer, special: st
 
     set {_money sell value} to moneySaleValue({_enchantment}, {_level})
     set {_dust sell value} to dustSaleValue({_enchantment}, {_level})
-    set lore of {_item} to formatted getDescription({_enchantment}, {_level}), "", "&7Drag onto &f%enchantmentTypeSprite({-ce::%{_enchantment}%::type})% &7to enchant.", "&aSell Value: &f$%formatNumber({_money sell value})%&7, &f%{-dust sprite}%%formatNumber({_dust sell value})%"
+    set lore of {_item} to formatted getDescription({_enchantment}, {_level}), "", "&7Drag onto &f%enchantmentTypeSprite({-ce::%{_enchantment}%::type})% &7to enchant.", "&aQuick Sell: &f$%formatNumber({_money sell value})%&7, &f%{-dust sprite}%%formatNumber({_dust sell value})% &8(/quicksell)" 
     return {_item}
 
 function createStoredVanillaBook(enchantment: string, level: integer, special: string = {_}) :: item:
@@ -80,7 +80,7 @@ function tryApplyStoredCustomBook(player: player, book: item, target: item):
         stop
 
     if data tag "stored_custom_enchantment" of {_target} is set:
-        send "&cEnchant merging is disabled. &f(/sellenchantments)" to {_player}
+        send "&cEnchant merging is disabled. &f(/quicksell)" to {_player}
         setApplyResult({_player}, "none", {_target})
         stop
 
@@ -153,7 +153,7 @@ function tryApplyStoredVanillaBook(player: player, book: item, target: item):
         stop
 
     if data tag "stored_vanilla_enchantment" of {_target} is set:
-        send "Enchant merging is disabled. (/sellenchantments)" to {_player}
+        send "Enchant merging is disabled. (/quicksell)" to {_player}
         setApplyResult({_player}, "none", {_target})
         stop
 
@@ -255,7 +255,8 @@ on damage:
 #  /sellenchantments
 # ============================================================
 
-command /sellenchantments:
+command /quicksell:
+    aliases: /sellenchantments
     trigger:
         set {-enchantment sell gui::%player%} to chest inventory with 6 rows named "Sell Enchantments"
         set slot integers between 0 and 8 of {-enchantment sell gui::%player%} to black stained glass pane named ""

@@ -54,7 +54,7 @@ command /tutorial:
             wait 3 seconds
             send "&7You can spin for a specific enchantment&8, &7but spinning a random one has increased odds for a higher level enchantment&8."
             wait 3 seconds
-            send "&7If you don't like the enchantment you get&8, &7you can sell it with /sellenchantments&8."
+            send "&7If you don't like the enchantment you get&8, &7you can sell it with &8/&7quicksell&8."
             send "&7Or, you can even sell it to players who are interested once you reach a certain level&8."
 
             wait 3 seconds
