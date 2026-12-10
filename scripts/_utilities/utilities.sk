@@ -132,7 +132,7 @@ function timedTP(player: player, location: location):
 ###
 
 import:
-    java.lang.String
+    java.lang.String as JavaString
 
 function kdrDisplay(kdr: number) :: text:
     if any:
@@ -142,7 +142,7 @@ function kdrDisplay(kdr: number) :: text:
     then:
         return "?"
     else:
-        set {_result} to String.format("%%.2f", {_kdr})
+        set {_result} to JavaString.format("%%.2f", {_kdr})
         if {_result} is "NaN" or "Infinity":
             return "?"
         else:
