@@ -12,6 +12,7 @@ armor enchantment:
         lvl. 3: 1.0%
         lvl. 4: 1.25%
         lvl. 5: 1.75%
+        ascended: 2.5%
 
     > "speed":
         lvl. 1: potion effect of speed 1 for 3 seconds
@@ -19,6 +20,7 @@ armor enchantment:
         lvl. 3: potion effect of speed 2 for 4 seconds
         lvl. 4: potion effect of speed 2 for 4 seconds
         lvl. 5: potion effect of speed 2 for 5 seconds
+        ascended: potion effect of speed 3 for 5 seconds
 
 local function getDescription(level: integer) :: string:
     set {_effect} to "speed" of "dodge" at {_level}
