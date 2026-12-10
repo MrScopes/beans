@@ -388,7 +388,7 @@ h1 { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: .2px; }
 .lvl.on { border-color: var(--type-color, var(--accent)); background: #2a303a; }
 /* ascended level button: rainbow text, rainbow fill when selected */
 .lvl.asc { margin-left: 6px; border-style: dashed; font-weight: 650; }
-.lvl.asc, .ascended .desc .num {
+.lvl.asc, .ascended .desc .num, .ascended .desc sup {
   background-image: var(--rainbow); background-size: 200% 100%;
   -webkit-background-clip: text; background-clip: text; color: transparent;
   animation: rainbow 6s linear infinite;
