@@ -359,7 +359,7 @@ h1 { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: .2px; }
 }
 @keyframes rainbow { from { background-position: 200% 0; } to { background-position: 0 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .card.ultimate::before, .card.ultimate::after, .card.ultimate h2, .badge.ult, .lvl.asc, .ascended .desc .num { animation: none; }
+  .card.ultimate::before, .card.ultimate::after, .card.ultimate h2, .badge.ult, .lvl.asc, .ascended .desc .num, .ascended .desc sup { animation: none; }
   .card.ultimate:hover { transform: none; }
 }
 
