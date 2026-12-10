@@ -159,6 +159,7 @@ function reset(player: player):
     delete {tutorial::%{_player}%}
     delete {quests::%{_player}%::*}
     delete {beacons::%{_player}%}
+    delete {wheel spins::%{_player}%}
     delete {vault::%{_player}%::*}
     delete {unlocked vaults::%{_player}%}
     delete {cached xp::%{_player}%}
