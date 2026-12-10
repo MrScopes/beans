@@ -279,35 +279,35 @@
     "levels": [
       {
         "level": 1,
-        "description": "after 6 hits without taking damage, unleash an explosion after 4s. (25m, 40% max hp damage, {poison:1} 3s {blindness:1} 3s)"
+        "description": "after 6 hits within 25s without taking damage,unleash an explosion after 4s. (25m, 40% max hp damage, {poison:1} 3s {blindness:1} 3s)"
       },
       {
         "level": 2,
         "money cost": 500000,
         "dust cost": 500,
-        "description": "after 6 hits without taking damage, unleash an explosion after 4s. (25m, 45% max hp damage, {poison:1} 3s {blindness:1} 3s)"
+        "description": "after 6 hits within 25s without taking damage,unleash an explosion after 4s. (25m, 45% max hp damage, {poison:1} 3s {blindness:1} 3s)"
       },
       {
         "level": 3,
         "money cost": 2000000,
         "dust cost": 2500,
-        "description": "after 6 hits without taking damage, unleash an explosion after 4s. (25m, 50% max hp damage, {poison:1} 3s {blindness:1} 3s)"
+        "description": "after 6 hits within 25s without taking damage,unleash an explosion after 4s. (25m, 50% max hp damage, {poison:1} 3s {blindness:1} 3s)"
       },
       {
         "level": 4,
         "money cost": 6000000,
         "dust cost": 12500,
-        "description": "after 6 hits without taking damage, unleash an explosion after 4s. (25m, 55% max hp damage, {poison:1} 3s {blindness:1} 3s)"
+        "description": "after 6 hits within 25s without taking damage,unleash an explosion after 4s. (25m, 55% max hp damage, {poison:1} 3s {blindness:1} 3s)"
       },
       {
         "level": 5,
         "money cost": 12500000,
         "dust cost": 40000,
-        "description": "after 5 hits without taking damage, unleash an explosion after 4s. (25m, 60% max hp damage, {poison:1} 3s {blindness:1} 3s)"
+        "description": "after 5 hits within 25s without taking damage,unleash an explosion after 4s. (25m, 60% max hp damage, {poison:1} 3s {blindness:1} 3s)"
       },
       {
         "level": 8,
-        "description": "after 2.89 hits without taking damage, unleash an explosion after 4s. (25m, 75% max hp damage, {poison:1} 3s {blindness:1} 3s)"
+        "description": "after 2.89 hits within 25s without taking damage,unleash an explosion after 4s. (25m, 75% max hp damage, {poison:1} 3s {blindness:1} 3s)"
       }
     ]
   },
