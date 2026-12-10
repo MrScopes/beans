@@ -67,6 +67,6 @@ local function onBreak(player: player, level: integer, block: block):
                 {_b} is within bound with id "mine"
                 {_b} isn't air, bedrock, beacon, obsidian, packed ice, or black concrete
 
-                blockReward({_player}, {_tool}, {_b}, "jackhammer enchantment")
+                blockReward({_player}, {_player}'s tool, {_b}, "jackhammer enchantment")
                 
                 set block within {_b} to air
