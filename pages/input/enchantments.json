@@ -128,8 +128,8 @@
       }
     ],
     "ascended": {
-      "cooldown": 11.3,
-      "description": "set black flames to your target for 7s (0.85{heart}/s, disable natural healing, Recoil: 1.25% for {blindness:1} 3s)"
+      "cooldown": 17.0,
+      "description": "set black flames to your target for 7s (0.75{heart}/s, disable natural healing)"
     }
   },
   {

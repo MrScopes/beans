@@ -16,6 +16,7 @@ ultimate sword enchantment:
             lvl. 3: 0.6
             lvl. 4: 0.65
             lvl. 5: 0.7
+            ascended: 0.75
 
         > "blindness":
             lvl. 1: potion effect of blindness 1 for 3 seconds
@@ -30,6 +31,7 @@ ultimate sword enchantment:
             lvl. 3: 25%
             lvl. 4: 20%
             lvl. 5: 10%
+            ascended: 0%
 
         > "cooldown":
             lvl. 1: 30 seconds
@@ -37,12 +39,16 @@ ultimate sword enchantment:
             lvl. 3: 24 seconds
             lvl. 4: 21 seconds
             lvl. 5: 18 seconds
+            ascended: 17 seconds
 
 local function getDescription(level: integer) :: string:
     set {_dps} to "dps" of "amatarasu" at {_level}
     set {_blindness chance} to "blindness chance" of "amatarasu" at {_level}
     set {_blindness} to "blindness" of "amatarasu" at {_level}
-    return "&e[<amatarasu>] &7set black flames to your target for &f7s &8(&c%{_dps}%&4<sprite:gui:hud/heart/full>&8/&fs&8, &7disable natural healing&8, &7Recoil&8: &f%{_blindness chance} * 100%%% &7for &f%effectDisplay({_blindness})%&8)"
+    if {_level} is 100:
+        return "&e[<amatarasu>] &7set black flames to your target for &f7s &8(&c%{_dps}%&4<sprite:gui:hud/heart/full>&8/&fs&8, &7disable natural healing&8)"
+    else:
+        return "&e[<amatarasu>] &7set black flames to your target for &f7s &8(&c%{_dps}%&4<sprite:gui:hud/heart/full>&8/&fs&8, &7disable natural healing&8, &7Recoil&8: &f%{_blindness chance} * 100%%% &7for &f%effectDisplay({_blindness})%&8)"
 
 local function amatarasu(player: player, level: integer):
     set {_target} to {_player}'s target entity
