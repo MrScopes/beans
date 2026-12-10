@@ -531,7 +531,7 @@ function app(DATA) {
                 .map((l) => `<button class="lvl${l.level === lvl ? ' on' : ''}" data-level="${l.level}" title="Level ${l.level}">${roman(l.level)}</button>`)
                 .join('') +
             (e.ascended
-                ? `<button class="lvl asc${isAscended ? ' on' : ''}" data-level="ascended" title="Ascended (not purchasable)">✦ Ascended</button>`
+                ? `<button class="lvl asc${isAscended ? ' on' : ''}" data-level="ascended" title="Ascended (not purchasable)">✦</button>`
                 : '');
 
         const stats = [];
