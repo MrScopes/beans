@@ -134,7 +134,7 @@ function giveWheelReward(p: player):
 
     set {-wheel paid::%{_p}%} to true
     give {_reward} to {_p}
-    send "&eYou won: &f%{_reward}%&e!" to {_p}
+    send "&eYou won: &f%item amount of {_reward}%x %name of {_reward}%&e!" to {_p}
 
 function finishWheelEarly(p: player):
     if {-wheel spinning::%{_p}%} is not true:

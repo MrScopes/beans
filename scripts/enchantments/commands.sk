@@ -129,7 +129,10 @@ function refreshEnchantmentGui():
             set name of {_item} to formatted "&f%{-ce::%{_enchantment}%::display}%"
             set data tag "custom_enchantment" of {_item} to {_enchantment}
             for {_level} in integers between 1 and {-ce::%{_enchantment}%::max level}:
-                add formatted getDescription({_enchantment}, {_level}) + " &b(Upgrade Cost: &a$%kNumber({-ce::%{_enchantment}%::money cost::%{_level}%})%&b, &f%{-dust sprite}%%kNumber({-ce::%{_enchantment}%::dust cost::%{_level}%})%)" to lore of {_item}
+                set {_lore::*} to getDescription({_enchantment}, {_level})
+                if {_level} > 1:
+                    add " &b(Cost: &a$%kNumber({-ce::%{_enchantment}%::money cost::%{_level}%})%&b, &f%{-dust sprite}%%kNumber({-ce::%{_enchantment}%::dust cost::%{_level}%})%)" to {_lore::*}
+                add formatted (join {_lore::*}) to lore of {_item}
             add {_item} to {-enchantments gui::%{_enchantment type}%}
 
 command /enchantments [<text>]:
