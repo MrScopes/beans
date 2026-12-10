@@ -56,7 +56,7 @@ local function getDescription(level: integer) :: string:
     set {_poison} to "poison" of "atomic" at {_level}
     set {_blindness} to "blindness" of "atomic" at {_level}
 
-    return "&7after &f%{_required combo}% &7hits within &f%timeFormat({_window})% &7without taking damage&8,&7unleash an explosion after 4s&8. (&f%{_radius}%m&8, &f%{_percentage} * 100%%% max hp damage&8, &f%effectDisplay({_poison})% &f%effectDisplay({_blindness})%&8)"
+    return "&7after &f%{_required combo}% &7hits within &f%timeFormat({_window})% &7without taking damage&8, &7unleash an explosion after 4s&8. (&f%{_radius}%m&8, &f%{_percentage} * 100%%% max hp damage&8, &f%effectDisplay({_poison})% &f%effectDisplay({_blindness})%&8)"
 
 local function onAttack(attacker: entity, sword: item, level: integer, victim: entity, damage: number) :: number:
     {_victim} isn't an armor stand
