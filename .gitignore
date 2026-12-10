@@ -16,3 +16,4 @@ plugin/bin
 .vscode/
 
 pages/input/**.jar
+pages/static/

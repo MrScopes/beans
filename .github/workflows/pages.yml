@@ -1,0 +1,74 @@
+# Builds the enchantment viewer (pages/gen.js) and deploys it to GitHub Pages.
+# Commit pages/input/enchantments.json and pages/input/effects.json; this does the rest.
+name: Deploy enchantment viewer to Pages
+
+on:
+  push:
+    branches: ["master"]
+    paths:
+      - "pages/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+env:
+  # client jar the sprites are taken from
+  MC_VERSION: "26.2"
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Cache Minecraft client jar
+        id: cache-jar
+        uses: actions/cache@v4
+        with:
+          path: pages/input/client.jar
+          key: minecraft-client-${{ env.MC_VERSION }}
+
+      - name: Download Minecraft client jar
+        if: steps.cache-jar.outputs.cache-hit != 'true'
+        run: |
+          version_url=$(curl -fsSL https://piston-meta.mojang.com/mc/game/version_manifest_v2.json \
+            | jq -r --arg v "$MC_VERSION" '.versions[] | select(.id == $v) | .url')
+          if [ -z "$version_url" ]; then
+            echo "Minecraft version $MC_VERSION not found in Mojang's version manifest" >&2
+            exit 1
+          fi
+          client_url=$(curl -fsSL "$version_url" | jq -r '.downloads.client.url')
+          curl -fsSL "$client_url" -o pages/input/client.jar
+
+      - name: Build viewer
+        working-directory: pages
+        run: node gen.js
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: pages/static
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
