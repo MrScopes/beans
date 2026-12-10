@@ -276,7 +276,8 @@ h1 { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: .2px; }
   max-width: 1280px; margin: 0 auto; padding: 20px;
   display: grid; gap: 14px;
   grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-  align-items: start;
+  /* every row as tall as the tallest card, so all cards match */
+  grid-auto-rows: 1fr;
 }
 #empty { text-align: center; color: var(--muted); }
 #foot { text-align: center; color: var(--muted); font-size: 12px; padding: 8px 20px 28px; }
@@ -293,7 +294,38 @@ h1 { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: .2px; }
 .card.sword { --type-color: var(--sword); }
 .card.armor { --type-color: var(--armor); }
 .card.bow { --type-color: var(--bow); }
-.card.ultimate { box-shadow: inset 0 0 0 1px rgba(242, 193, 78, .25); }
+
+/* ultimates: gold frame, warm glow, shimmering top bar, gold title */
+.card { position: relative; overflow: hidden; }
+.card.ultimate {
+  --type-color: var(--ultimate);
+  border-color: rgba(242, 193, 78, .45);
+  border-top-width: 0; padding-top: 17px; /* the shimmer bar replaces the top border */
+  background:
+    radial-gradient(120% 60% at 0% 0%, rgba(242, 193, 78, .16), transparent 60%),
+    var(--panel);
+  box-shadow: 0 0 0 1px rgba(242, 193, 78, .2), 0 6px 28px -8px rgba(242, 193, 78, .45);
+  transition: box-shadow .2s, transform .2s;
+}
+.card.ultimate:hover {
+  box-shadow: 0 0 0 1px rgba(242, 193, 78, .45), 0 10px 36px -8px rgba(242, 193, 78, .65);
+  transform: translateY(-2px);
+}
+.card.ultimate::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, #b8862b, #f2c14e, #fff4cf, #f2c14e, #b8862b);
+  background-size: 200% 100%;
+  animation: shimmer 4s linear infinite;
+}
+.card.ultimate h2 {
+  background: linear-gradient(90deg, #ffe08a, #f2c14e);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .card.ultimate::before { animation: none; }
+  .card.ultimate:hover { transform: none; }
+}
 
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .card h2 { margin: 0; font-size: 17px; font-weight: 650; }
@@ -303,7 +335,11 @@ h1 { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: .2px; }
   font-size: 12px; padding: 2px 8px; border-radius: 999px;
   background: var(--panel-2); color: var(--type-color, var(--muted));
 }
-.badge.ult { color: var(--ultimate); background: rgba(242, 193, 78, .12); }
+.badge.ult {
+  color: #2a1f05; font-weight: 650;
+  background: linear-gradient(180deg, #ffe08a, #e8b33e);
+  box-shadow: 0 0 10px -2px rgba(242, 193, 78, .7);
+}
 
 .levels { display: flex; flex-wrap: wrap; gap: 4px; }
 .lvl {
@@ -316,7 +352,8 @@ h1 { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: .2px; }
 .lvl.over { color: var(--over); border-style: dashed; margin-left: 6px; }
 .lvl.over.on { border-color: var(--over); border-style: solid; }
 
-.desc { margin: 0; min-height: 3em; }
+/* description takes the spare height so stats + cost sit at the bottom of every card */
+.desc { margin: 0; flex: 1; }
 .desc .num { color: #fff; font-weight: 550; }
 
 .stats { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
@@ -443,7 +480,7 @@ function app(DATA) {
             <div class="card-head">
                 <h2>${esc(titleCase(e.enchantment))}</h2>
                 <div class="badges">
-                    ${e.ultimate ? '<span class="badge ult">Ultimate</span>' : ''}
+                    ${e.ultimate ? '<span class="badge ult">★ Ultimate</span>' : ''}
                     <span class="badge">${ui(e.type, '')}${esc(titleCase(e.type))}</span>
                 </div>
             </div>
