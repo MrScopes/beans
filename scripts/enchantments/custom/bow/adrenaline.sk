@@ -12,6 +12,7 @@ bow enchantment:
         lvl. 3: 40%
         lvl. 4: 40%
         lvl. 5: 40%
+        ascended: 45%
 
     > "cooldown":
         lvl. 1: 15 seconds
@@ -19,6 +20,7 @@ bow enchantment:
         lvl. 3: 13 seconds
         lvl. 4: 12 seconds
         lvl. 5: 10 seconds
+        ascended: 9 seconds
 
     > "speed":
         lvl. 1: potion effect of speed 1 for 3 seconds
@@ -26,6 +28,7 @@ bow enchantment:
         lvl. 3: potion effect of speed 2 for 4 seconds
         lvl. 4: potion effect of speed 2 for 5 seconds
         lvl. 5: potion effect of speed 3 for 6 seconds
+        ascended: potion effect of speed 3 for 7 seconds
 
     > "resistance":
         lvl. 1: potion effect of resistance 1 for 2 seconds
@@ -33,6 +36,7 @@ bow enchantment:
         lvl. 3: potion effect of resistance 2 for 3 seconds
         lvl. 4: potion effect of resistance 2 for 4 seconds
         lvl. 5: potion effect of resistance 3 for 4 seconds
+        ascended: potion effect of resistance 3 for 5 seconds
 
 local function getDescription(level: integer) :: string:
     set {_speed} to "speed" of "adrenaline" at {_level}
