@@ -1,0 +1,163 @@
+#
+# /clan shop - any member can buy upgrades for their clan with their own money
+#
+# {-clan shop gui::%player%} = the player's open shop inventory
+# {-clan shop pending::%player%} = upgrade key waiting for a confirm click
+#
+
+options:
+    confirm-time: 5 seconds
+    display-slot: 31
+
+on load:
+    delete {-clan shop slot::*}
+    delete {-clan shop slots::*}
+    delete {-clan shop item::*}
+    delete {-clan shop lore::*}
+
+    set {-clan shop slots::members} to 11
+    set {-clan shop item::members} to player head
+    set {-clan shop lore::members::*} to "&7Raise how many players can", "&7be in your clan (max 10)."
+
+    set {-clan shop slots::money} to 13
+    set {-clan shop item::money} to gold ingot
+    set {-clan shop lore::money::*} to "&7Every member earns more", "&7money from mining."
+
+    set {-clan shop slots::dust} to 15
+    set {-clan shop item::dust} to gunpowder
+    set {-clan shop lore::dust::*} to "&7Every member earns more", "&7dust from mining."
+
+    set {-clan shop slots::style} to 22
+    set {-clan shop item::style} to amethyst shard
+    set {-clan shop lore::style::*} to "&7Unlock styles for your clan display.", "", "&f1. Colors", "&7   &9blue&7, &agreen&7, &6gold&7...", "&f2. Advanced Styling", "&7   hex, gradients, rainbow, &lbold&7,", "&7   &oitalic&7, &nunderline&7, &mstrike&7, shadow", "&f3. Unicode Symbols", "&7   &f★ ✦ ⚔ ❤ ☠ ♛"
+
+    for {_key}, {_slot} in {-clan shop slots::*}:
+        set {-clan shop slot::%{_slot}%} to {_key}
+
+function clanItem(base: item, name: text, lore: texts) :: item:
+    set {_item} to {_base}
+    set name of {_item} to formatted {_name}
+    set lore of {_item} to formatted {_lore::*}
+    return {_item}
+
+function clanFiller() :: item:
+    set {_filler} to black stained glass pane
+    apply tooltip display component to {_filler}:
+        hide_tooltip: true
+    return {_filler}
+
+function clanShopPending(p: player, key: text) :: boolean:
+    if {-clan shop pending::%{_p}%::key} is {_key}:
+        if difference between {-clan shop pending::%{_p}%::time} and now < {@confirm-time}:
+            return true
+    return false
+
+function clanUpgradeItem(p: player, id: number, key: text) :: item:
+    set {_level} to clanUpgradeLevel({_id}, {_key})
+    set {_max} to clanUpgradeMax({_key})
+    set {_requires} to {-clan upgrade::%{_key}%::requires}
+    if {_requires} is set:
+        if clanHasUpgrade({_id}, {_requires}) is false:
+            set {_missing} to {-clan upgrade::%{_requires}%::name}
+
+    set {_lore::*} to {-clan shop lore::%{_key}%::*}
+    add "" to {_lore::*}
+    if {_max} > 1:
+        add "&7Level&8: &f%{_level}%/%{_max}%" and "&7Current&8: &f%clanUpgradeValue({_key}, {_level})%" to {_lore::*}
+    else:
+        add "&7Status&8: %clanUpgradeValue({_key}, {_level})%" to {_lore::*}
+
+    if {_level} >= {_max}:
+        add "" and "&a&lMAXED" to {_lore::*}
+    else:
+        if {_max} > 1:
+            add "&7Next&8: &f%clanUpgradeValue({_key}, {_level} + 1)%" to {_lore::*}
+        add "&7Price&8: %{-money sprite}%&f%kNumber({-clan upgrade::%{_key}%::prices::%{_level} + 1%})%" and "" to {_lore::*}
+        if {_missing} is set:
+            add "&cRequires %{_missing}%." to {_lore::*}
+        else if clanShopPending({_p}, {_key}) is true:
+            add "&e&lClick again to confirm!" to {_lore::*}
+        else:
+            add "&eClick to purchase." to {_lore::*}
+
+    return clanItem({-clan shop item::%{_key}%}, "&b&l%{-clan upgrade::%{_key}%::name}%", {_lore::*})
+
+function clanShopRender(p: player):
+    set {_inv} to {-clan shop gui::%{_p}%}
+    set {_id} to {clan::%{_p}%}
+    if {_inv} is set:
+        if {clans::%{_id}%::id} isn't set:
+            close {_p}'s inventory
+        else:
+            set slot (integers between 0 and 35) of {_inv} to clanFiller()
+
+            set {_info::*} to "&7Members: &f%size of {clans::%{_id}%::members::*}%/%clanMaxMembers({_id})%", "&7Money: &f%clanMoneyMultiplier({_p})%x", "&7Dust: &f%clanDustMultiplier({_p})%x", "", "&7Your balance: %{-money sprite}%&f%kNumber({money::%{_p}%} ? 0)%"
+            set slot 4 of {_inv} to clanItem(book, "&b&l%{clans::%{_id}%::name}%", {_info::*})
+
+            for {_key} in {-clan upgrades::*}:
+                set slot {-clan shop slots::%{_key}%} of {_inv} to clanUpgradeItem({_p}, {_id}, {_key})
+
+            if {clans::%{_id}%::owner} is {_p}:
+                set {_edit} to "&eClick to edit."
+            else:
+                set {_edit} to "&cOnly the clan owner can edit this."
+            set slot {@display-slot} of {_inv} to clanItem(oak sign, "&b&lEdit Clan Display", ("&7Change how your clan shows", "&7next to members' names.", "", {_edit}))
+
+function clanShop(p: player):
+    set {_id} to {clan::%{_p}%}
+    if {_id} isn't set:
+        send "&cYou aren't in a clan." to {_p}
+    else if {clans::%{_id}%::id} isn't set:
+        send "&cYou aren't in a clan." to {_p}
+    else:
+        set {_inv} to chest inventory with 4 rows named "&8Clan Shop"
+        set {-clan shop gui::%{_p}%} to {_inv}
+        clanShopRender({_p})
+        open {_inv} to {_p}
+
+function clanBuyUpgrade(p: player, key: text):
+    set {_id} to {clan::%{_p}%}
+    set {_level} to clanUpgradeLevel({_id}, {_key})
+    set {_price} to {-clan upgrade::%{_key}%::prices::%{_level} + 1%}
+    set {_name} to {-clan upgrade::%{_key}%::name}
+    set {_requires} to {-clan upgrade::%{_key}%::requires}
+    if {_requires} is set:
+        if clanHasUpgrade({_id}, {_requires}) is false:
+            set {_missing} to {-clan upgrade::%{_requires}%::name}
+
+    if {clans::%{_id}%::id} isn't set:
+        send "&cYou aren't in a clan." to {_p}
+    else if {_level} >= clanUpgradeMax({_key}):
+        send "&c%{_name}% is already maxed." to {_p}
+    else if {_missing} is set:
+        send "&cYou need %{_missing}% first." to {_p}
+    else if ({money::%{_p}%} ? 0) < {_price}:
+        send formatted "&cYou need %{-money sprite}%&f%kNumber({_price})% &cfor that (you have %{-money sprite}%&f%kNumber({money::%{_p}%} ? 0)%&c)." to {_p}
+    else if clanShopPending({_p}, {_key}) is false:
+        set {-clan shop pending::%{_p}%::key} to {_key}
+        set {-clan shop pending::%{_p}%::time} to now
+    else:
+        delete {-clan shop pending::%{_p}%::*}
+        remove {_price} from {money::%{_p}%}
+        set {clans::%{_id}%::upgrade::%{_key}%} to {_level} + 1
+        clanBroadcast({_id}, "%playerDisplay({_p})% &7bought &b%{_name}% &7(&f%clanUpgradeValue({_key}, {_level} + 1)%&7) for the clan!")
+    clanShopRender({_p})
+
+on inventory click:
+    {-clan shop gui::%player%} is set
+    player's current inventory is {-clan shop gui::%player%}
+    cancel event
+    event-inventory is {-clan shop gui::%player%}
+
+    set {_slot} to index of event-slot
+    if {_slot} is {@display-slot}:
+        close player's inventory
+        wait 1 tick
+        clanDisplayDialog(player)
+    else if {-clan shop slot::%{_slot}%} is set:
+        clanBuyUpgrade(player, {-clan shop slot::%{_slot}%})
+
+on inventory close:
+    event-inventory is {-clan shop gui::%player%}
+    delete {-clan shop gui::%player%}
+    delete {-clan shop pending::%player%::*}

@@ -90,7 +90,8 @@ import:
 function fastRadiusClear(player: player, location: location, radius: number):
     set {_drops} to FastBlocks.nuke({_location}, {_radius})
     set {_fortune} to {-cached enchantments::%{_player}%::pickaxe::vanilla::fortune}
-    set {_money mult} to 1 + ({_fortune} / 2)
+    set {_money mult} to (1 + ({_fortune} / 2)) * clanMoneyMultiplier({_player})
+    set {_dust mult} to (1 + ({_fortune} * 0.025)) * clanDustMultiplier({_player})
 
     async:
         loop ...{_drops}:
@@ -101,8 +102,7 @@ function fastRadiusClear(player: player, location: location, radius: number):
             set {_material} to "%{_material}%" parsed as item type
             
             set {_sell value} to {-sell::%{_material}%} * {_amount} * {_money mult}
-            set {_dust value} to {-dust::%{_material}%} * {_amount}
-            set {_dust value} to {_dust value} * (1 + ({_fortune} * 0.025))
+            set {_dust value} to {-dust::%{_material}%} * {_amount} * {_dust mult}
 
             add {_sell value} to {_total money}
             add {_dust value} to {_total dust}

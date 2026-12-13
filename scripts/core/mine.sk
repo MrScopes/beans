@@ -50,15 +50,16 @@ function blockReward(player: player, tool: item, block: block, reason: text):
     add 1 to {total level progress::%{_player}%}
 
     set {_fortune} to {-cached enchantments::%{_player}%::pickaxe::vanilla::fortune}
-    set {_dust} to {-dust::%type of {_block}%} * (1 + ({_fortune} * 0.025))
+    set {_dust} to {-dust::%type of {_block}%} * (1 + ({_fortune} * 0.025)) * clanDustMultiplier({_player})
     add {_dust} to {dust::%{_player}%}
 
     set {_drops::*} to drops of {_block} using {_tool}
     if type of {_block} is packed ice:
         add (({-cached enchantments::%{_player}%::pickaxe::vanilla::fortune} + 1) of packed ice) to {_drops::*}
 
+    set {_clan money mult} to clanMoneyMultiplier({_player})
     loop {_drops::*}:
-        set {_money} to ({-sell::%type of loop-value%} * item amount of loop-value)
+        set {_money} to ({-sell::%type of loop-value%} * item amount of loop-value) * {_clan money mult}
         add {_money} to {money::%{_player}%}
 
     if {_block} is a beacon:

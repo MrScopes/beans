@@ -1,43 +1,121 @@
+options:
+    default-max-members: 3
+
+# ---------- upgrades ----------
+#
+# {clans::%id%::upgrade::%key%} = purchased level of an upgrade (unset = 0)
+# {-clan upgrade::%key%::prices::*} = price of each level, so the max level is the size of this list
+#
+
+on load:
+    delete {-clan upgrade::*}
+    delete {-clan upgrades::*}
+    # display order in /clan shop
+    set {-clan upgrades::*} to "members", "money", "dust" and "style"
+
+    set {-clan upgrade::members::name} to "Member Slots"
+    set {-clan upgrade::members::prices::*} to 250000, 1000000, 3000000, 10000000, 20000000, 20000000 and 20000000
+
+    set {-clan upgrade::money::name} to "Money Multiplier"
+    set {-clan upgrade::money::prices::*} to 250000, 750000, 2000000, 5000000 and 10000000
+
+    set {-clan upgrade::dust::name} to "Dust Multiplier"
+    set {-clan upgrade::dust::prices::*} to 250000, 750000, 2000000, 5000000 and 10000000
+
+    # level 1 = colors, 2 = advanced styling, 3 = unicode symbols
+    set {-clan upgrade::style::name} to "Clan Style"
+    set {-clan upgrade::style::prices::*} to 250000, 1000000 and 2000000
+    set {-clan upgrade::style::levels::*} to "Colors", "Advanced Styling" and "Unicode Symbols"
+    set {-clan style tier::colors} to 1
+    set {-clan style tier::advanced} to 2
+    set {-clan style tier::symbols} to 3
+
+function clanUpgradeLevel(id: number, key: text) :: number:
+    return {clans::%{_id}%::upgrade::%{_key}%} ? 0
+
+function clanUpgradeMax(key: text) :: number:
+    return size of {-clan upgrade::%{_key}%::prices::*}
+
+# {_tier} = "colors", "advanced" or "symbols"
+function clanHasStyle(id: number, tier: text) :: boolean:
+    if clanUpgradeLevel({_id}, "style") >= {-clan style tier::%{_tier}%}:
+        return true
+    return false
+
+function clanHasUpgrade(id: number, key: text) :: boolean:
+    if clanUpgradeLevel({_id}, {_key}) > 0:
+        return true
+    return false
+
+# human readable value of an upgrade at a level
+function clanUpgradeValue(key: text, level: number) :: text:
+    if {_key} is "members":
+        return "%{@default-max-members} + {_level}% slots"
+    else if {_key} is "money" or "dust":
+        return "%1 + {_level} * 0.1%x"
+    else if {_key} is "style":
+        return {-clan upgrade::style::levels::%{_level}%} ? "None"
+    else if {_level} > 0:
+        return "&aUnlocked"
+    return "&cLocked"
+
+# ---------- multipliers (used by mining) ----------
+
+function clanMoneyMultiplier(p: offline player) :: number:
+    set {_id} to {clan::%{_p}%}
+    if {_id} is set:
+        return 1 + ({clans::%{_id}%::upgrade::money} ? 0) * 0.1
+    return 1
+
+function clanDustMultiplier(p: offline player) :: number:
+    set {_id} to {clan::%{_p}%}
+    if {_id} is set:
+        return 1 + ({clans::%{_id}%::upgrade::dust} ? 0) * 0.1
+    return 1
+
+# ---------- lookups ----------
+
+# resolves a clan id from a clan id, clan name or player name. O(1) lookups only.
 function searchClan(input: text) :: number:
-    if {clans::%{_input}%::id} is set:
-        return {clans::%{_input}%::id}
+    # clan id
+    set {_id} to {_input} parsed as integer
+    if {_id} is set:
+        if {clans::%{_id}%::id} is set:
+            return {_id}
 
-    set {_offlineplayer} to offlineplayer({_input}, false)
-    if {_offlineplayer} is set:
-        if {_offlineplayer}'s name is {_input}:
-            set {_offlineplayer clan} to {clan::%{_offlineplayer}%}
-            if {_offlineplayer clan} is set:
-                if {clans::%{_offlineplayer clan}%::id} is set:
-                    return {clans::%{_offlineplayer clan}%::id}
+    # clan name (in-memory index, rebuilt on load)
+    set {_id} to {-clan names::%lower case {_input}%}
+    if {_id} is set:
+        if {clans::%{_id}%::id} is set:
+            return {_id}
 
-    loop all players:
-        if {clan::%loop-player%} is set:
-            if loop-player's name is {_input}:
-                set {_player clan} to {clan::%loop-player%}
-                if {_player clan} is set:
-                    if {clans::%{_player clan}%::id} is set:
-                        return {clans::%{_player clan}%::id}
-    
-    loop indexes of {clans::*}:
-        if {clans::%loop-value%::name} is {_input}:
-            return {clans::%loop-value%::id}
-        else if {clans::%loop-value%::player::%{_input}%} is set:
-            return {clans::%loop-value%::id}
+    # player name (no web lookups)
+    set {_player} to offlineplayer({_input}, false)
+    if {_player} is set:
+        set {_id} to {clan::%{_player}%}
+        if {_id} is set:
+            if {clans::%{_id}%::id} is set:
+                return {_id}
 
 function clanMaxMembers(id: number) :: number:
-    return {-default max members}
+    if {clans::%{_id}%::max members} is set:
+        return {clans::%{_id}%::max members}
+    return {@default-max-members} + clanUpgradeLevel({_id}, "members")
 
-function clanNameValid(name: text) :: boolean:
-    if searchClan({_name}) is set:
-        return false
-        
+# {_ignore} lets a clan be renamed to a different capitalization of its own name
+function clanNameValid(name: text, ignore: number = 0) :: boolean:
     if length of {_name} < 3:
         return false
-
-    if length of {_name} > 16:
+    if length of {_name} > 10:
         return false
-
     if {_name} doesn't match "^[A-Za-z0-9]+$":
         return false
+    # all-digit names would be ambiguous with clan ids
+    if {_name} matches "^[0-9]+$":
+        return false
 
+    set {_found} to searchClan({_name})
+    if {_found} is set:
+        if {_found} isn't {_ignore}:
+            return false
     return true

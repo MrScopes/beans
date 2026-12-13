@@ -1,0 +1,295 @@
+#
+# clan display: the text shown as &8[ ... &8] next to members' names
+#
+# {clans::%id%::display} = sanitized display text (unset = the clan name, in white)
+# {clans::%id%::shadow enabled} = true if the owner turned the text shadow on (advanced styling)
+#
+# security: user input is tokenized into text and <tags>. every tag must match a strict
+# allowlist (colors, hex, gradient, transition, rainbow, shadow, decorations), so click/hover/insert/font/etc.
+# can never get through. backslashes (minimessage escapes) and &r / &x codes are rejected.
+# obfuscation (<obfuscated>, <obf>, &k) is never allowed, it makes the whole line shake.
+#
+
+import:
+    java.util.regex.Pattern as JavaPattern
+
+options:
+    max-visible: 12
+    shadow: <shadow:black:1>
+
+on load:
+    # a token is a <tag>, a run of plain text, or a stray <
+    set {-clan display tokens} to JavaPattern.compile("<[^<>]*>|[^<]+|<")
+
+    # in legacy order, so &0..&f map onto them
+    set {-clan display colors::*} to "black", "dark_blue", "dark_green", "dark_aqua", "dark_red", "dark_purple", "gold", "gray", "dark_gray", "blue", "green", "aqua", "red", "light_purple", "yellow" and "white"
+    set {-clan display legacy::*} to "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "a", "b", "c", "d", "e" and "f"
+    set {-clan display decoration codes::l} to "bold"
+    set {-clan display decoration codes::m} to "strikethrough"
+    set {-clan display decoration codes::n} to "underlined"
+    set {-clan display decoration codes::o} to "italic"
+    set {-clan display decoration regex} to "(bold|b|italic|i|em|underlined|u|strikethrough|st)"
+
+    set {_names} to join {-clan display colors::*} with "|"
+    set {-clan display color regex} to "(%{_names}%|grey|dark_grey)"
+
+# returns "colors" or "advanced" (advanced styling) for an allowed tag, nothing for a tag that's never allowed
+# opening tags must have valid arguments, otherwise minimessage would print them as
+# literal text, which would dodge the visible character limit
+function clanDisplayTagTier(tag: text) :: text:
+    set {_tag} to lower case {_tag}
+    set {_inner} to {_tag}.replaceAll("^</?|>$", "")
+    set {_color} to {-clan display color regex}
+    set {_hex} to "#[0-9a-f]{6}"
+    set {_any} to "(%{_color}%|%{_hex}%)"
+    set {_phase} to "(:-?(0(\.[0-9]+)?|1(\.0+)?))?"
+
+    if {_tag} starts with "</":
+        if {_inner} matches {_color}:
+            return "colors"
+        else if {_inner} matches "color|colour|c":
+            return "colors"
+        else if {_inner} matches {_hex}:
+            return "advanced"
+        else if {_inner} matches "gradient|transition|rainbow|shadow":
+            return "advanced"
+        else if {_inner} matches {-clan display decoration regex}:
+            return "advanced"
+    else if {_inner} matches {_color}:
+        return "colors"
+    else if {_inner} matches "(color|colour|c):%{_color}%":
+        return "colors"
+    else if {_inner} matches {_hex}:
+        return "advanced"
+    else if {_inner} matches "(color|colour|c):%{_hex}%":
+        return "advanced"
+    else if {_inner} matches "gradient":
+        return "advanced"
+    else if {_inner} matches "(gradient|transition)(:%{_any}%){2,}%{_phase}%":
+        return "advanced"
+    else if {_inner} matches "rainbow(:!?[0-9]+|:!)?":
+        return "advanced"
+    # <shadow:color>, <shadow:color:opacity> or <shadow:#rrggbbaa>
+    else if {_inner} matches "shadow:(%{_any}%(:(0(\.[0-9]+)?|1(\.0+)?))?|#[0-9a-f]{8})":
+        return "advanced"
+    else if {_inner} matches {-clan display decoration regex}:
+        return "advanced"
+
+# validates a display the player typed.
+# returns "ok", <sanitized display>   or   "error", <message>
+function clanParseDisplay(id: number, input: text) :: texts:
+    set {_name} to {clans::%{_id}%::name}
+    set {_colors} to clanHasStyle({_id}, "colors")
+    set {_advanced} to clanHasStyle({_id}, "advanced")
+    set {_symbols} to clanHasStyle({_id}, "symbols")
+    if {_advanced} is true:
+        set {_colors} to true
+
+    set {_input} to {_input}.trim()
+    # legacy &#hex / &0-&f become tags so they go through the same checks
+    set {_input} to {_input}.replaceAll("(?i)[&§]#([0-9a-f]{6})", "<#$1>")
+    for {_i}, {_digit} in {-clan display legacy::*}:
+        set {_input} to {_input}.replaceAll("(?i)[&§]%{_digit}%", "<%{-clan display colors::%{_i}%}%>")
+    for {_code}, {_decoration} in {-clan display decoration codes::*}:
+        set {_input} to {_input}.replaceAll("(?i)[&§]%{_code}%", "<%{_decoration}%>")
+
+    if {_input} is "":
+        return "error" and "Your display can't be empty."
+    else if {_input} contains "\":
+        return "error" and "Backslashes aren't allowed."
+    else if {_input} matches "(?is).*[&§][krx].*":
+        return "error" and "Obfuscated, reset and hex codes like that aren't allowed. Use \<#ff00aa> for hex colors."
+
+    set {_plain} to ""
+    set {_visible} to 0
+    set {_matcher} to {-clan display tokens}.matcher({_input})
+    while {_matcher}.find() is true:
+        set {_token} to {_matcher}.group()
+        set {_shown} to {_token}.replace("<", "\<")
+
+        if {_token} is "<":
+            return "error" and "Every \< needs a closing >."
+        else if {_token} starts with "<":
+            set {_tier} to clanDisplayTagTier({_token})
+            if {_tier} isn't set:
+                return "error" and "%{_shown}% isn't allowed in clan displays."
+            else if {_tier} is "colors":
+                if {_colors} isn't true:
+                    return "error" and "%{_shown}% needs Clan Style 1 (Colors) from /clan shop."
+            else if {_advanced} isn't true:
+                return "error" and "%{_shown}% needs Clan Style 2 (Advanced Styling) from /clan shop."
+
+            add lower case {_token} to {_out::*}
+
+        else if {_token} matches "(?s).*[\[\]{}<>§\p{Cc}\p{Cf}\p{Co}\p{Cn}\p{Cs}].*":
+            return "error" and "Your display contains a character that isn't allowed."
+        else if {_symbols} isn't true:
+            if {_token} doesn't match "[A-Za-z0-9 _.,!?'&\-]*":
+                return "error" and "Symbols need Clan Style 3 (Unicode Symbols) from /clan shop."
+
+        if {_token} doesn't start with "<":
+            add {_token}.codePointCount(0, {_token}.length()) to {_visible}
+            set {_plain} to "%{_plain}%%{_token}%"
+            add {_token} to {_out::*}
+
+    if {_visible} > {@max-visible}:
+        return "error" and "Your display can only have {@max-visible} visible characters (yours has %{_visible}%)."
+    else if {_plain} doesn't contain {_name}:
+        return "error" and "Your display must contain your clan name (%{_name}%)."
+
+    return "ok" and (join {_out::*} with "")
+
+# wraps a sanitized display so its tags can never leak into surrounding text
+function clanRenderDisplay(display: text, shadow: boolean = false) :: text:
+    if {_shadow} is true:
+        return "{@shadow}<white>%{_display}%</white></shadow>"
+    return "<white>%{_display}%</white>"
+
+# {_shadow} = whether to apply the clan's shadow, if they turned it on
+function clanDisplay(id: number, shadow: boolean = false) :: text:
+    set {_display} to {clans::%{_id}%::display} ? {clans::%{_id}%::name}
+    if {_shadow} is true:
+        if {clans::%{_id}%::shadow enabled} is true:
+            if clanHasStyle({_id}, "advanced") is true:
+                return clanRenderDisplay({_display}, true)
+    return clanRenderDisplay({_display})
+
+function clanResetDisplay(id: number):
+    delete {clans::%{_id}%::display}
+    delete {clans::%{_id}%::shadow}
+    delete {clans::%{_id}%::shadow enabled}
+
+# ---------- dialog ----------
+
+# shows each tag written out, styled by itself: <blue> appears in blue, <bold> in bold, etc.
+# {_color} colors tags that don't set a color themselves (bold, italic...)
+function clanStyleExamples(tags: texts, color: text = "") :: text:
+    for {_tag} in {_tags::*}:
+        set {_close} to {_tag}.replaceAll("^<([^:>]+).*$", "$1")
+        if {_color} is "":
+            add "%{_tag}%\%{_tag}%</%{_close}%>" to {_examples::*}
+        else:
+            add "<%{_color}%>%{_tag}%\%{_tag}%</%{_close}%></%{_color}%>" to {_examples::*}
+    return join {_examples::*} with "&8, "
+
+function clanUnlockLine(unlocked: boolean, name: text, examples: text) :: text:
+    if {_unlocked} is true:
+        return "&a✔ &f%{_name}% &8- %{_examples}%"
+    return "&c✘ &7%{_name}% &8- &7buy in &f/clan shop"
+
+# {_input} = text to prefill, {_preview} = sanitized display to preview, {_message} = status line,
+# {_toggle} = "true"/"false" for the shadow toggle ("" = the saved setting), also used for the preview
+function clanDisplayDialog(p: player, input: text = "", preview: text = "", message: text = "", toggle: text = ""):
+    set {_id} to {clan::%{_p}%}
+    if {_id} isn't set:
+        send "&cYou aren't in a clan." to {_p}
+    else if {clans::%{_id}%::owner} isn't {_p}:
+        send "&cOnly the owner of the clan can change its display." to {_p}
+    else:
+        set {_name} to {clans::%{_id}%::name}
+        if {_input} is "":
+            set {_input} to {clans::%{_id}%::display} ? {_name}
+        set {_colors} to clanHasStyle({_id}, "colors")
+        set {_advanced} to clanHasStyle({_id}, "advanced")
+        set {_symbols} to clanHasStyle({_id}, "symbols")
+        if {_toggle} is "":
+            set {_shadow on} to {clans::%{_id}%::shadow enabled} ? false
+        else if {_toggle} is "true":
+            set {_shadow on} to true
+        else:
+            set {_shadow on} to false
+        if {_preview} is "":
+            set {_rendered} to clanDisplay({_id}, true)
+        else:
+            set {_rendered} to clanRenderDisplay({_preview}, {_shadow on})
+
+        set {_lines::*} to "&fType your clan's display below. It must include", "&fyour clan name (&b%{_name}%&f) and can have at most", "&f{@max-visible} visible characters. Tags don't count.", "", "&7Preview:", "%playerDisplay({_p}, "[level] [prefix][player]")% &8[%{_rendered}%&8]", "", "&fClan Style:"
+        add clanUnlockLine({_colors}, "<aqua>1<dark gray>. <white>Colors", "%clanStyleExamples(("<blue>", "<green>", "<gold>", "<red>" and "<light_purple>"))%&8...") to {_lines::*}
+        add clanUnlockLine({_advanced}, "<aqua>2<dark gray>. <white>Advanced Styling", "%clanStyleExamples(("<#ff00aa>", "<gradient:red:blue>" and "<rainbow>"))%&8, %clanStyleExamples(("<bold>", "<italic>", "<underlined>" and "<strikethrough>"), "aqua")%&8, {@shadow}&ftext shadow</shadow> <aqua>(\{@shadow})") to {_lines::*}
+        add clanUnlockLine({_symbols}, "<aqua>3<dark gray>. <white>Unicode Symbols", "<aqua>★ ✦ ⚔ ❤ ☠ ♛") to {_lines::*}
+        if {_symbols} isn't true:
+            add "" and "&eUpgrade your Clan Style in &f/clan shop&e!" to {_lines::*}
+        if {_message} isn't "":
+            add "" and {_message} to {_lines::*}
+        set {_body} to join {_lines::*} with nl
+
+        open multi action dialog to {_p}:
+            title: "Clan Display"
+            columns: 3
+            after_action: "none"
+            body:
+                add text body:
+                    contents: formatted {_body}
+                    width: 320
+            inputs:
+                add text input:
+                    key: "display"
+                    label: "&fDisplay"
+                    initial: {_input}
+                    max_length: 256
+                    width: 450
+                if {_advanced} is true:
+                    add boolean input:
+                        key: "shadow"
+                        label: "&fText Shadow"
+                        initial: {_shadow on}
+                        on_true: "true"
+                        on_false: "false"
+            actions:
+                add callback action button:
+                    label: "&ePreview"
+                    tooltip: "&7See how it looks without saving"
+                    width: 100
+                    trigger:
+                        set {_typed} to string tag "display" of event-nbt
+                        set {_toggled} to boolean tag "shadow" of event-nbt
+                        if {_toggled} isn't true:
+                            set {_toggled} to false
+                        set {_result::*} to clanParseDisplay({_id}, {_typed})
+                        if {_result::1} isn't "ok":
+                            clanDisplayDialog({_p}, {_typed}, "", "&c%{_result::2}%", "%{_toggled}%")
+                        else:
+                            clanDisplayDialog({_p}, {_typed}, {_result::2}, "&aLooks good! Press Save to apply it.", "%{_toggled}%")
+                add callback action button:
+                    label: "&aSave"
+                    tooltip: "&7Save this as your clan display"
+                    width: 100
+                    trigger:
+                        set {_typed} to string tag "display" of event-nbt
+                        set {_toggled} to boolean tag "shadow" of event-nbt
+                        if {_toggled} isn't true:
+                            set {_toggled} to false
+                        if {clan::%{_p}%} isn't {_id}:
+                            send "&cYou aren't in that clan anymore." to {_p}
+                        else if {clans::%{_id}%::owner} isn't {_p}:
+                            send "&cOnly the owner of the clan can change its display." to {_p}
+                        else:
+                            set {_result::*} to clanParseDisplay({_id}, {_typed})
+                            if {_result::1} is "ok":
+                                set {clans::%{_id}%::display} to {_result::2}
+                                if {_toggled} is true:
+                                    if clanHasStyle({_id}, "advanced") is true:
+                                        set {clans::%{_id}%::shadow enabled} to true
+                                    else:
+                                        delete {clans::%{_id}%::shadow enabled}
+                                else:
+                                    delete {clans::%{_id}%::shadow enabled}
+                                clanDisplayDialog({_p}, {_typed}, "", "&aSaved!")
+                            else:
+                                clanDisplayDialog({_p}, {_typed}, "", "&c%{_result::2}%", "%{_toggled}%")
+                add callback action button:
+                    label: "&cReset"
+                    tooltip: "&7Go back to the default display"
+                    width: 100
+                    trigger:
+                        if {clan::%{_p}%} is {_id}:
+                            if {clans::%{_id}%::owner} is {_p}:
+                                clanResetDisplay({_id})
+                                clanDisplayDialog({_p}, "", "", "&aReset to the default display.")
+            exit_action:
+                add callback action button:
+                    label: "Clan Shop"
+                    tooltip: "&7Buy more display styles"
+                    width: 150
+                    trigger:
+                        clanShop({_p})
