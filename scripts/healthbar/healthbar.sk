@@ -147,7 +147,7 @@ function updateNametag(entity: entity):
         set {_name} to {_entity}'s name
 
     if {_entity} is a player:
-        set {_display} to playerDisplay({_entity}, "[level] [prefix][player]")
+        set {_display} to playerDisplay({_entity}, "[level] [prefix][player] [clan]")
     else:
         set {_display} to {_name}
 
