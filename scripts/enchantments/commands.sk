@@ -212,7 +212,11 @@ on inventory click:
 on inventory close:
     event-inventory is {-enchantments gui::pickaxe}, {-enchantments gui::sword}, {-enchantments gui::armor}, or {-enchantments gui::bow}
     wait 1 tick
-    player command "/enchantments"
+    # set when the gui was closed on purpose (e.g. a voucher pick): leave it closed
+    if {-enchantments gui exit::%player%} is set:
+        delete {-enchantments gui exit::%player%}
+    else:
+        player command "/enchantments"
 
 import:
     com.google.gson.GsonBuilder
