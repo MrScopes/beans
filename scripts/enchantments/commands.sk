@@ -169,7 +169,7 @@ function refreshEnchantmentGui():
             for {_level} in integers between 1 and {-ce::%{_enchantment}%::max level}:
                 set {_lore::*} to getDescription({_enchantment}, {_level})
                 if {_level} > 1:
-                    add " &b(Cost: &a$%kNumber({-ce::%{_enchantment}%::money cost::%{_level}%})%&b, &f%{-dust sprite}%%kNumber({-ce::%{_enchantment}%::dust cost::%{_level}%})%)" to {_lore::*}
+                    add " &b(Cost: &a%{-money sprite}%%kNumber({-ce::%{_enchantment}%::money cost::%{_level}%})%&b, &f%{-dust sprite}%%kNumber({-ce::%{_enchantment}%::dust cost::%{_level}%})%)" to {_lore::*}
                 add formatted (join {_lore::*}) to lore of {_item}
             add {_item} to {-enchantments gui::%{_enchantment type}%}
 
