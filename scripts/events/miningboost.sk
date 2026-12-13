@@ -1,0 +1,160 @@
+# ---------------------------------------------------------------
+# Personal mining boost vouchers: right click for x money and dust
+# from mining for a set time. The time only counts down while the
+# player is online. A boss bar shows the time left.
+#
+#   {mining boost::%player%::multiplier}
+#   {mining boost::%player%::end}        unix timestamp (while online)
+#   {mining boost::%player%::length}     total seconds (for the bar)
+#   {mining boost::%player%::remaining}  seconds left (while offline)
+#
+# Give one with /miningboost <player> <multiplier> <duration>, or make
+# one in code with miningBoostVoucher(multiplier, seconds).
+# miningBoost(player) is the full mining multiplier: the server mining
+# event plus the player's own boost (additive).
+# ---------------------------------------------------------------
+
+options:
+    admin-permission: beans.admin
+
+on load:
+    for {_bar} in {-mining boost bar::*}:
+        remove all players from viewers of {_bar}
+    delete {-mining boost bar::*}
+    delete {-mining boost ticker::*}
+    for {_p} in all players:
+        miningBoostTicker({_p})
+
+function miningBoostVoucher(multiplier: number, seconds: number) :: item:
+    set {_item} to 1 gold nugget named "&a&lMining Boost &f%{_multiplier}%x &7(%eventTimeLeft({_seconds})%)" with lore "&7Right click for &f%{_multiplier}%x &7money and dust", "&7from mining for &f%eventTimeLeft({_seconds})%&7.", "", "&8Only counts down while you're online."
+    enchant {_item} with unbreaking 10
+    set {_item} to {_item} with all item flags
+    set data tag "mining_boost_multiplier" of {_item} to {_multiplier}
+    set data tag "mining_boost_seconds" of {_item} to {_seconds}
+    return {_item}
+
+# the player's own boost (1 when they don't have one)
+function personalMiningBoost(p: player) :: number:
+    if {mining boost::%{_p}%::end} > unix timestamp of now:
+        return {mining boost::%{_p}%::multiplier}
+    return 1
+
+# everything that boosts mining money and dust. the server event and personal
+# boost add together: a 2x event + a 2x boost = 3x (1 + 1 extra + 1 extra)
+function miningBoost(p: player) :: number:
+    return eventMultiplier("mining") + personalMiningBoost({_p}) - 1
+
+# the full mining multipliers, everything additive: event + personal boost + clan
+# upgrade. e.g. 2x event, 2x boost, 1.3x clan = 1 + 1 + 1 + 0.3 = 3.3x
+function miningMoneyMultiplier(p: player) :: number:
+    return miningBoost({_p}) + clanMoneyMultiplier({_p}) - 1
+
+function miningDustMultiplier(p: player) :: number:
+    return miningBoost({_p}) + clanDustMultiplier({_p}) - 1
+
+function miningBoostHideBar(p: player):
+    if {-mining boost bar::%{_p}%} is set:
+        remove all players from viewers of {-mining boost bar::%{_p}%}
+        delete {-mining boost bar::%{_p}%}
+
+# updates the bar and ends the boost when time is up. true while it's still running
+function miningBoostUpdate(p: player) :: boolean:
+    if any:
+        {_p} isn't online
+        {mining boost::%{_p}%::end} isn't set
+    then:
+        miningBoostHideBar({_p})
+        return false
+
+    set {_left} to {mining boost::%{_p}%::end} - unix timestamp of now
+    if {_left} <= 0:
+        delete {mining boost::%{_p}%::*}
+        miningBoostHideBar({_p})
+        send "&7Your &a&lMining Boost &7has ended." to {_p}
+        play sound "minecraft:block.beacon.deactivate" with volume 0.7 and pitch 1.2 to {_p}
+        return false
+
+    if {-mining boost bar::%{_p}%} isn't set:
+        set {-mining boost bar::%{_p}%} to a new boss bar
+        set color of {-mining boost bar::%{_p}%} to green
+        add {_p} to viewers of {-mining boost bar::%{_p}%}
+    set {_bar} to {-mining boost bar::%{_p}%}
+    set title of {_bar} to formatted "&a&lYOUR MINING BOOST &f%{mining boost::%{_p}%::multiplier}%x &8| &7Ends in &f%eventTimeLeft({_left})%"
+    set progress of {_bar} to min(1, max(0, {_left} / {mining boost::%{_p}%::length}))
+    return true
+
+# one per player, only while they have a boost
+function miningBoostTicker(p: player):
+    if {-mining boost ticker::%{_p}%} isn't set:
+        set {_id} to "%random uuid%"
+        set {-mining boost ticker::%{_p}%} to {_id}
+        while {-mining boost ticker::%{_p}%} is {_id}:
+            if miningBoostUpdate({_p}) is true:
+                wait 1 second
+            else:
+                delete {-mining boost ticker::%{_p}%}
+
+on right click:
+    set {_mult} to data tag "mining_boost_multiplier" of event-item
+    {_mult} is set
+    cancel event
+    set {_seconds} to data tag "mining_boost_seconds" of event-item
+    set {_current} to personalMiningBoost(player)
+
+    if all:
+        {_current} > 1
+        {_current} isn't {_mult}
+    then:
+        send "&cYou already have a &f%{_current}%x &cmining boost active. Use this one after it ends."
+    else if {_current} is {_mult}:
+        # same boost: add the time on
+        remove 1 from item amount of event-item
+        add {_seconds} to {mining boost::%player%::end}
+        add {_seconds} to {mining boost::%player%::length}
+        send "&aAdded &f%eventTimeLeft({_seconds})% &ato your &f%{_mult}%x &amining boost!"
+        play sound "minecraft:block.beacon.power_select" with volume 0.7 and pitch 1.4 to player
+        miningBoostTicker(player)
+    else:
+        remove 1 from item amount of event-item
+        set {mining boost::%player%::multiplier} to {_mult}
+        set {mining boost::%player%::end} to (unix timestamp of now) + {_seconds}
+        set {mining boost::%player%::length} to {_seconds}
+        send "&aActivated a &f%{_mult}%x &amining boost for &f%eventTimeLeft({_seconds})%&a!"
+        play sound "minecraft:block.beacon.activate" with volume 0.7 and pitch 1.4 to player
+        miningBoostTicker(player)
+
+# pause the timer while offline
+on quit:
+    if {mining boost::%player%::end} is set:
+        set {mining boost::%player%::remaining} to max(0, {mining boost::%player%::end} - unix timestamp of now)
+        delete {mining boost::%player%::end}
+    miningBoostHideBar(player)
+    delete {-mining boost ticker::%player%}
+
+on join:
+    if {mining boost::%player%::remaining} is set:
+        set {mining boost::%player%::end} to (unix timestamp of now) + {mining boost::%player%::remaining}
+        delete {mining boost::%player%::remaining}
+        miningBoostTicker(player)
+
+command /miningboost <player> <number> <text>:
+    permission: {@admin-permission}
+    usage: &c/miningboost <player> <multiplier> <duration>
+    trigger:
+        set {_span} to duration(arg-3)
+        if {_span} is a timespan:
+            set {_seconds} to unix timestamp of ({_span} from now) - unix timestamp of now
+        if arg-2 <= 1:
+            send "&cThe multiplier has to be more than 1."
+        else if {_seconds} isn't set:
+            send "&cThat isn't a valid duration. Try 30m, 1h or 1d12h."
+        else if {_seconds} < 1:
+            send "&cThat isn't a valid duration. Try 30m, 1h or 1d12h."
+        else:
+            set {_item} to miningBoostVoucher(arg-2, round({_seconds}))
+            giveORvaultORdrop(arg-1, {_item})
+            send "&aGave %arg-1% a %name of {_item}%&a."
+
+on tab complete of "/miningboost":
+    set tab completions for position 2 to "1.5", "2" and "3"
+    set tab completions for position 3 to "30m", "1h" and "2h"

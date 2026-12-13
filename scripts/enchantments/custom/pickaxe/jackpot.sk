@@ -40,6 +40,10 @@ local function onBreak(player: player, level: integer, block: block):
     set {_dust} to {_dust} * (1 + {_scale} * {level::%{_player}%})
     set {_money} to {_money} * (1 + {_scale} * {level::%{_player}%})
 
+    # clan upgrades, mining event and personal mining boost
+    set {_dust} to {_dust} * miningDustMultiplier({_player})
+    set {_money} to {_money} * miningMoneyMultiplier({_player})
+
     add {_dust} to {dust::%{_player}%}
     add {_money} to {money::%{_player}%}
 

@@ -37,4 +37,4 @@ local function getDescription(level: integer) :: string:
 local function onBreak(player: player, level: integer, block: block):
     set {_reward} to "reward" of "money_boost" at {_level}
     playEnchantmentSound("mining", "minecraft:entity.villager.celebrate", 0.1, 1, location of {_player}, all players, {_player})
-    add {_reward} to {money::%{_player}%}
+    add {_reward} * miningMoneyMultiplier({_player}) to {money::%{_player}%}

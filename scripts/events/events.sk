@@ -1,0 +1,239 @@
+# ---------------------------------------------------------------
+# Server events: timed multipliers started by an admin with /event.
+# Different event types can run at the same time. Starting a type
+# that's already running replaces it (new multiplier + duration).
+#
+#   {events::%key%::multiplier}  the multiplier (> 1)
+#   {events::%key%::end}         unix timestamp the event ends at
+#   {events::%key%::length}      total length in seconds (for the bar)
+#   {events::%key%::by}          who started it
+#
+# Read a multiplier anywhere with eventMultiplier("<key>") (1 = no event).
+# Each active event gets its own boss bar, updated by a ticker that only
+# runs while at least one event is active.
+# ---------------------------------------------------------------
+
+options:
+    admin-permission: beans.admin
+
+on load:
+    delete {-event types::*}
+    delete {-event::*}
+
+    eventType("ultimate", "&d&lULTIMATE ODDS", "Ultimate enchantment odds (beacon + wheel)", pink, 10, 0.5)
+    eventType("ascended", "&5&lASCENDED ODDS", "Ascended enchantment odds (beacon + wheel)", purple, 10, 0.5)
+    eventType("mining", "&a&lMINING BOOST", "Money and dust from mining", green, 5, 0.25)
+    eventType("super_wheel", "&b&lSUPER WHEEL ODDS", "Chance of a /wheel spin being a super wheel", blue, 10, 0.5)
+
+    # remove bars left over from before the reload; the ticker makes new ones
+    for {_bar} in {-event bar::*}:
+        remove all players from viewers of {_bar}
+    delete {-event bar::*}
+
+    # drop events that were saved without an end time
+    for {_key} in {-event types::*}:
+        if {events::%{_key}%::end} isn't set:
+            delete {events::%{_key}%::*}
+
+    # timers don't survive a reload, so pick up any events still running
+    delete {-event ticker}
+    eventTicker()
+
+function eventType(key: text, name: text, description: text, color: color, max: number, step: number):
+    add {_key} to {-event types::*}
+    set {-event::%{_key}%::name} to {_name}
+    set {-event::%{_key}%::description} to {_description}
+    set {-event::%{_key}%::color} to {_color}
+    set {-event::%{_key}%::max} to {_max}
+    set {-event::%{_key}%::step} to {_step}
+
+# 1 when the event isn't running
+function eventMultiplier(key: text) :: number:
+    if {events::%{_key}%::end} > unix timestamp of now:
+        return {events::%{_key}%::multiplier}
+    return 1
+
+function eventTimeLeft(seconds: number) :: text:
+    set {_s} to max(0, ceil({_seconds}))
+    set {_d} to floor({_s} / 86400)
+    set {_h} to floor(mod({_s}, 86400) / 3600)
+    set {_m} to floor(mod({_s}, 3600) / 60)
+    set {_sec} to mod({_s}, 60)
+    if {_d} > 0:
+        return "%{_d}%d %{_h}%h"
+    else if {_h} > 0:
+        return "%{_h}%h %{_m}%m"
+    else if {_m} > 0:
+        return "%{_m}%m %{_sec}%s"
+    else:
+        return "%{_sec}%s"
+
+function eventStart(key: text, multiplier: number, seconds: number, by: text):
+    set {events::%{_key}%::multiplier} to {_multiplier}
+    set {events::%{_key}%::end} to (unix timestamp of now) + {_seconds}
+    set {events::%{_key}%::length} to {_seconds}
+    set {events::%{_key}%::by} to {_by}
+
+    broadcast ""
+    broadcast formatted "<gradient:#ff55ff:#55ffff><bold>EVENT STARTED</bold></gradient> &8» %{-event::%{_key}%::name}% &f%{_multiplier}%x"
+    broadcast "&7%{-event::%{_key}%::description}% for &f%eventTimeLeft({_seconds})%&7!"
+    broadcast ""
+    play sound "minecraft:ui.toast.challenge_complete" with volume 0.7 and pitch 1.2 to all players
+
+    beaconRenderGui()
+    eventTicker()
+    eventUpdateBars()
+
+function eventEnd(key: text, stopped: boolean = false):
+    if {events::%{_key}%::end} is set:
+        delete {events::%{_key}%::*}
+        if {-event bar::%{_key}%} is set:
+            remove all players from viewers of {-event bar::%{_key}%}
+            delete {-event bar::%{_key}%}
+        if {_stopped} is true:
+            broadcast formatted "<gray>The %{-event::%{_key}%::name}% <gray>event was stopped."
+        else:
+            broadcast formatted "<gray>The %{-event::%{_key}%::name}% <gray>event has ended."
+        beaconRenderGui()
+
+# one boss bar per active event
+function eventShowBar(key: text, left: number):
+    if {-event bar::%{_key}%} isn't set:
+        set {-event bar::%{_key}%} to a new boss bar
+        set color of {-event bar::%{_key}%} to {-event::%{_key}%::color}
+    set {_bar} to {-event bar::%{_key}%}
+    set title of {_bar} to formatted "%{-event::%{_key}%::name}% &f%{events::%{_key}%::multiplier}%x &8| &7Ends in &f%eventTimeLeft({_left})%"
+    # 0 to 1
+    set progress of {_bar} to min(1, max(0, {_left} / {events::%{_key}%::length}))
+    add all players to viewers of {_bar}
+
+# updates every bar and ends expired events. true while any event is still running
+function eventUpdateBars() :: boolean:
+    set {_active} to false
+    for {_key} in {-event types::*}:
+        if {events::%{_key}%::end} is set:
+            set {_left} to {events::%{_key}%::end} - unix timestamp of now
+            if {_left} <= 0:
+                eventEnd({_key})
+            else:
+                set {_active} to true
+                eventShowBar({_key}, {_left})
+    return {_active}
+
+# only runs while an event is active (started again by eventStart)
+function eventTicker():
+    if {-event ticker} isn't set:
+        set {_id} to "%random uuid%"
+        set {-event ticker} to {_id}
+        while {-event ticker} is {_id}:
+            if eventUpdateBars() is true:
+                wait 1 second
+            else:
+                delete {-event ticker}
+
+function eventDialog(p: player, message: text = ""):
+    add "&fActive events:" to {_lines::*}
+    for {_key} in {-event types::*}:
+        if eventMultiplier({_key}) > 1:
+            add "&8- %{-event::%{_key}%::name}% &f%{events::%{_key}%::multiplier}%x &8(&7%eventTimeLeft({events::%{_key}%::end} - unix timestamp of now)% left&8)" to {_lines::*}
+    if size of {_lines::*} is 1:
+        add "&8- &7None" to {_lines::*}
+    add "" and "&7Set a slider above &f1x &7to start that event, or to &f1x &7to end it." and "&7Events you don't change keep running. Changed ones use the new duration." to {_lines::*}
+    if {_message} isn't "":
+        add "" and {_message} to {_lines::*}
+    set {_body} to join {_lines::*} with nl
+
+    open multi action dialog to {_p}:
+        title: "Events"
+        columns: 2
+        after_action: "none"
+        body:
+            add text body:
+                contents: formatted {_body}
+                width: 350
+        inputs:
+            for {_key} in {-event types::*}:
+                add number range input:
+                    key: "%{_key}%"
+                    label: "%{-event::%{_key}%::name}%"
+                    width: 300
+                    start: 1
+                    end: {-event::%{_key}%::max}
+                    step: {-event::%{_key}%::step}
+                    initial: eventMultiplier({_key})
+            add text input:
+                key: "duration"
+                label: "&fDuration &7(e.g. 30m, 1h, 1d12h)"
+                initial: "1h"
+                max_length: 32
+                width: 300
+        actions:
+            add callback action button:
+                label: "&aApply"
+                tooltip: "&7Start, change or end events to match the sliders"
+                width: 150
+                trigger:
+                    eventApply({_p}, event-nbt)
+            add callback action button:
+                label: "&cEnd All"
+                tooltip: "&7Stop every active event"
+                width: 150
+                trigger:
+                    if {_p} has permission "{@admin-permission}":
+                        for {_key} in {-event types::*}:
+                            eventEnd({_key}, true)
+                        eventDialog({_p}, "&aEnded all events.")
+
+function eventApply(p: player, nbt: nbt compound):
+    if {_p} has permission "{@admin-permission}":
+        for {_key} in {-event types::*}:
+            set {_mult} to round((float tag "%{_key}%" of {_nbt}) * 100) / 100
+            if {_mult} isn't eventMultiplier({_key}):
+                if {_mult} > 1:
+                    add {_key} to {_start::*}
+                    set {_mults::%{_key}%} to {_mult}
+                else:
+                    add {_key} to {_end::*}
+
+        set {_seconds} to 0
+        set {_span} to duration(string tag "duration" of {_nbt})
+        if {_span} is a timespan:
+            set {_seconds} to unix timestamp of ({_span} from now) - unix timestamp of now
+
+        if all:
+            {_start::*} isn't set
+            {_end::*} isn't set
+        then:
+            eventDialog({_p}, "&eNothing changed.")
+        else if all:
+            {_start::*} is set
+            {_seconds} < 1
+        then:
+            eventDialog({_p}, "&cThat isn't a valid duration.")
+        else:
+            for {_key} in {_end::*}:
+                eventEnd({_key}, true)
+            for {_key} in {_start::*}:
+                eventStart({_key}, {_mults::%{_key}%}, {_seconds}, "%{_p}%")
+            eventDialog({_p}, "&aEvents updated.")
+
+command /event:
+    permission: {@admin-permission}
+    trigger:
+        eventDialog(player)
+
+on join:
+    eventUpdateBars()
+
+# TEMP: remove once the bars work
+command /eventdebug:
+    permission: {@admin-permission}
+    trigger:
+        send "ticker: %{-event ticker} ? "none"%"
+        send "now: %unix timestamp of now%"
+        for {_key} in {-event types::*}:
+            send "%{_key}%: mult=%{events::%{_key}%::multiplier} ? "none"% end=%{events::%{_key}%::end} ? "none"% eventMultiplier=%eventMultiplier({_key})% bar=%{-event bar::%{_key}%} ? "none"%"
+        send "update returned: %eventUpdateBars()%"
+        for {_key} in {-event types::*}:
+            if {-event bar::%{_key}%} is set:
+                send "%{_key}% bar: title=%title of {-event bar::%{_key}%}% progress=%progress of {-event bar::%{_key}%}% viewers=%viewers of {-event bar::%{_key}%}%"

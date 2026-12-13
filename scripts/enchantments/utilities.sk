@@ -90,8 +90,8 @@ import:
 function fastRadiusClear(player: player, location: location, radius: number):
     set {_drops} to FastBlocks.nuke({_location}, {_radius})
     set {_fortune} to {-cached enchantments::%{_player}%::pickaxe::vanilla::fortune}
-    set {_money mult} to (1 + ({_fortune} / 2)) * clanMoneyMultiplier({_player})
-    set {_dust mult} to (1 + ({_fortune} * 0.025)) * clanDustMultiplier({_player})
+    set {_money mult} to (1 + ({_fortune} / 2)) * miningMoneyMultiplier({_player})
+    set {_dust mult} to (1 + ({_fortune} * 0.025)) * miningDustMultiplier({_player})
 
     async:
         loop ...{_drops}:
