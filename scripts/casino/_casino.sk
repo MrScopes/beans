@@ -108,11 +108,11 @@ function casinoAreaClear(origin: location, forward: vector, right: vector, x1: n
 # table up to 1.5 blocks, then moves it closer. returns nothing if there's no room anywhere.
 # {_height} = table center height relative to the player's eyes, x/y/depth = table extents.
 function casinoFindOrigin(p: player, forward: vector, right: vector, distances: numbers, height: number, x1: number, x2: number, y1: number, y2: number, d2: number) :: location:
-    loop {_distances::*}:
-        set {_distance} to loop-value-1
-        loop 6 times:
-            set {_raise} to (loop-number - 1) * 0.3
+    for {_distance} in {_distances::*}:
+        set {_raise} to 0
+        while {_raise} <= 1.5:
             set {_origin} to (location of {_p}'s head) ~ ({_forward} * {_distance}) ~ vector(0, {_height} + {_raise}, 0)
             # the table itself, plus the space between the player and the table
             if casinoAreaClear({_origin}, {_forward}, {_right}, {_x1}, {_x2}, {_y1}, {_y2}, 1 - {_distance}, {_d2}) is true:
                 return {_origin}
+            add 0.3 to {_raise}

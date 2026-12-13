@@ -211,8 +211,10 @@ function bjRenderTable(p: player):
         set {_y} to {-bjt hand y} - ({_h} - 1) * {-bjt hand spacing}
         if {_h} > {_hands}:
             bjtRemove({_p}, "label %{_h}%")
-            loop 12 times:
-                bjtRemove({_p}, "card %{_h}% %loop-number-2%")
+            set {_c} to 1
+            while {_c} <= 12:
+                bjtRemove({_p}, "card %{_h}% %{_c}%")
+                add 1 to {_c}
         else:
             set {_cards::*} to {-bj::%{_p}%::hand::%{_h}%::cards::*}
             set {_status} to {-bj::%{_p}%::hand::%{_h}%::status}

@@ -28,6 +28,8 @@ on load:
     set {-rlt spot scale} to 0.45
     set {-rlt wheel y} to 1.65
     set {-rlt wheel radius} to 0.9
+    # how long the ball spins (20 ticks = 1 second)
+    set {-rlt spin ticks} to 150
     # height of one line of text at scale 1, used to center padded panels
     set {-rlt line height} to 0.25
 
@@ -340,28 +342,41 @@ function rltSpin(p: player):
     play sound "minecraft:block.note_block.bell" with volume 1 and pitch 0.8 to {_p}
     play sound "minecraft:entity.experience_orb.pickup" with volume 0.6 and pitch 0.6 to {_p}
 
-    loop {_steps} times:
-        set {_remaining} to {_steps} - loop-number
-        set {_index} to mod({_start} - 1 - loop-number, 37) + 1
+    # the ball is moved a little every tick with a 3 tick glide, so the client is always
+    # mid-glide (smooth even if a tick runs late) and the ball follows the curve of the wheel
+    set teleport duration of {_ball} to 3 ticks
+
+    # one ease-out curve: fast at the start, rolling to a stop exactly on the target pocket
+    set {_duration} to {-rlt spin ticks}
+    set {_passed} to 0
+    loop {_duration} times:
+        set {_progress} to loop-number / {_duration}
+        set {_moved} to {_steps} * (1 - (1 - {_progress}) ^ 3)
+        set {_remaining} to {_steps} - {_moved}
+
         # rides the outer rim, then drops in over the last 12 pockets
         if {_remaining} > 12:
             set {_r} to {_radius} + 0.2
         else:
             set {_r} to {_radius} - 0.18 + 0.38 * {_remaining} / 12
-        set {_ticks} to rlDelay({_remaining})
+        teleport {_ball} to rltWheelPos({_p}, {_start} - {_moved}, {_r}, -0.06)
 
-        set teleport duration of {_ball} to {_ticks} * 1 ticks
-        teleport {_ball} to rltWheelPos({_p}, {_index}, {_r}, -0.06)
-        if {_remaining} <= 12:
-            play sound "minecraft:block.bamboo_wood.hit" with volume 0.8 and pitch (1.6 - {_remaining} * 0.05) to {_p}
-        else if mod(loop-number, 2) is 0:
-            play sound "minecraft:block.note_block.hat" with volume 0.4 and pitch 1.6 to {_p}
+        # click every time it passes a pocket
+        if floor({_moved}) > {_passed}:
+            set {_passed} to floor({_moved})
+            if {_remaining} <= 12:
+                play sound "minecraft:block.bamboo_wood.hit" with volume 0.8 and pitch (1.6 - {_remaining} * 0.05) to {_p}
+            else if mod({_passed}, 2) is 0:
+                play sound "minecraft:block.note_block.hat" with volume 0.4 and pitch 1.6 to {_p}
 
-        wait {_ticks} * 1 ticks
+        wait 1 tick
         if {-rl::%{_p}%::round} isn't {_round}:
             stop
         if {-rl::%{_p}%::spinning} isn't true:
             stop
+
+    # let the last glide finish
+    wait 3 ticks
 
     set {-rlt::%{_p}%::ball index} to {_target}
     play sound "minecraft:block.stone_button.click_on" with volume 1 and pitch 0.7 to {_p}
