@@ -9,14 +9,16 @@
 #   jump disable     = jump boost 100+ (quagmire uses jump boost 255), counting down to
 #                      {-jump disable::%entity%::*}: when quagmire's mud goes away
 #   ignite           = burning time
-# food always shows its value.
 #
-# nothing polls: the bar updates on events, and timed effects start a countdown for that one
-# entity (effectsBarCountdown) that stops by itself once nothing timed is left.
+# nothing polls globally: the bar updates on events, and anything temporary on it (custom effects
+# and potion effects that will run out) keeps a countdown going for that one entity
+# (effectsBarCountdown), which stops by itself once nothing temporary is left.
+# potion effects count as temporary because skript's potion event doesn't fire when one runs out,
+# so the countdown is what notices it's gone.
 #
 # {-effects bar::%entity%} = the text display
 # {-effects text::%entity%} = last text sent, so unchanged bars aren't re-sent
-# {-effects countdown::%entity%} = true while that entity's countdown is running
+# {-effects countdown::%entity%} = id of that entity's running countdown, if any
 #
 
 options:
@@ -26,6 +28,9 @@ options:
     countdown-rate: 10 ticks
 
 on load:
+    # countdowns don't survive a reload, but these flags would, and block new ones forever
+    delete {-effects countdown::*}
+
     # effects that are always on for everyone, not worth showing
     set {-effects bar hidden::*} to "night vision"
 
@@ -54,12 +59,17 @@ function customEffect(entity: entity, effect: text, duration: timespan, add: boo
     effectsBarCountdown({_entity})
 
 # keeps one entity's bar ticking while it has a timed effect. only one runs per entity.
+# each countdown has its own id, so an old one (from before a death/respawn) stops
+# as soon as a newer one takes over instead of both running or neither.
 function effectsBarCountdown(entity: entity):
     if {-effects countdown::%{_entity}%} isn't set:
-        set {-effects countdown::%{_entity}%} to true
-        while updateEffectsBar({_entity}) is true:
-            wait {@countdown-rate}
-        delete {-effects countdown::%{_entity}%}
+        set {_id} to "%random uuid%"
+        set {-effects countdown::%{_entity}%} to {_id}
+        while {-effects countdown::%{_entity}%} is {_id}:
+            if updateEffectsBar({_entity}) is true:
+                wait {@countdown-rate}
+            else:
+                delete {-effects countdown::%{_entity}%}
 
 # ---------- the bar ----------
 
@@ -84,10 +94,6 @@ function updateEffectsBar(entity: entity) :: boolean:
     if {_entity} isn't alive:
         return false
 
-    # food
-    if {_entity} is a player:
-        add effectBarEntry("saturation", {_entity}'s food level) to {_entries::*}
-
     # vanilla potion effects
     for {_effect} in potion effects of {_entity}:
         set {_type} to "%type of {_effect}%"
@@ -107,6 +113,11 @@ function updateEffectsBar(entity: entity) :: boolean:
             add effectBarEntry({_type}, {_level}) to {_entries::*}
         else:
             add effectBarEntry({_type}) to {_entries::*}
+        # anything under an hour will run out, so keep refreshing until it does
+        set {_effect ticks} to ticks of (duration of {_effect})
+        if {_effect ticks} > 0:
+            if {_effect ticks} < 72000:
+                set {_timed} to true
 
     # custom effects
     if {_jump disable} is set:
@@ -133,10 +144,16 @@ function updateEffectsBar(entity: entity) :: boolean:
         add effectBarEntry("ignite", effectBarSeconds(ticks of {_burning})) to {_entries::*}
         set {_timed} to true
 
-    set {_text} to join {_entries::*} with " "
+    # joining an empty list gives nothing (not ""), and comparing nothing always fails,
+    # so without the fallback the bar would never be cleared
+    set {_text} to (join {_entries::*} with " ") ? ""
     if {_text} isn't {-effects text::%{_entity}%}:
         set {-effects text::%{_entity}%} to {_text}
-        set text of {_bar} to {_text}
+        # a blank instead of formatted "", in case that gives nothing back
+        if {_text} is "":
+            set text of {_bar} to " "
+        else:
+            set text of {_bar} to formatted {_text}
 
     return {_timed} ? false
 
@@ -150,7 +167,4 @@ on combust:
 on entity potion effect:
     wait 1 tick
     updateEffectsBar(entity)
-
-on food level change:
-    wait 1 tick
-    updateEffectsBar(player)
+    effectsBarCountdown(entity)

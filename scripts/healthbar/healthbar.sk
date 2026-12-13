@@ -6,7 +6,7 @@ function bar(entity: entity):
 
     # healthbar
     spawn text display at {_entity}:
-        hide text display from {_entity}
+        #hide text display from {_entity}
         set {-healthbar::%{_entity}%} to text display
         make text display not persistent
         make text display ride {_entity}
@@ -21,7 +21,7 @@ function bar(entity: entity):
 
     # health number
     spawn text display at {_entity}:
-        hide text display from {_entity}
+        #hide text display from {_entity}
         set {-health number::%{_entity}%} to text display
         make text display not persistent
         make text display ride {_entity}
@@ -35,7 +35,7 @@ function bar(entity: entity):
 
     # nametag
     spawn text display at {_entity}:
-        hide text display from {_entity}
+        #hide text display from {_entity}
         set {-nametag::%{_entity}%} to text display
         make text display not persistent
         make text display ride {-healthbar::%{_entity}%}
@@ -50,13 +50,14 @@ function bar(entity: entity):
 
     # effects bar (see effects.sk)
     spawn text display at {_entity}:
-        hide text display from {_entity}
+        #hide text display from {_entity}
         set {-effects bar::%{_entity}%} to text display
         make text display not persistent
-        make text display ride {-healthbar::%{_entity}%}
+        make text display ride {_entity}
         set billboard of text display to center
         set color of text display to rgb(0, 0, 0, 0)
-        set transformation translation of text display to vector(0, 0.48 + {-bar height modifier::%{_entity}%}, 0)
+        # above the health bar (0.25) and health number (0.45)
+        set transformation translation of text display to vector(0, 0.7 + {-bar height modifier::%{_entity}%}, 0)
         set transformation scale of text display to vector(0.5, 0.5, 0.5)
         set line width of text display to 400
         set view range of text display to 0.5
