@@ -1,0 +1,156 @@
+#
+# effects bar: a row of effect icons above the nametag (spawned in bar(), see healthbar.sk)
+#
+# vanilla potion effects show their level as a small number (only if above 1).
+# custom effects have no level, so they show the seconds left instead:
+#   elytra disable   = elytra item cooldown
+#   firework disable = firework item cooldown, only while {-firework disable::%entity%} is set
+#                      (boosting also puts fireworks on cooldown, so the cooldown alone isn't enough)
+#   jump disable     = jump boost 100+ (quagmire uses jump boost 255), counting down to
+#                      {-jump disable::%entity%::*}: when quagmire's mud goes away
+#   ignite           = burning time
+# food always shows its value.
+#
+# nothing polls: the bar updates on events, and timed effects start a countdown for that one
+# entity (effectsBarCountdown) that stops by itself once nothing timed is left.
+#
+# {-effects bar::%entity%} = the text display
+# {-effects text::%entity%} = last text sent, so unchanged bars aren't re-sent
+# {-effects countdown::%entity%} = true while that entity's countdown is running
+#
+
+options:
+    # jump boost at or above this level is shown as jump disable
+    jump-disable-level: 100
+    # how often a running countdown refreshes the bar
+    countdown-rate: 10 ticks
+
+on load:
+    # effects that are always on for everyone, not worth showing
+    set {-effects bar hidden::*} to "night vision"
+
+# ---------- applying custom effects ----------
+
+# applies a custom effect and starts the bar's countdown for it.
+# {_add} adds to an elytra cooldown instead of replacing it.
+# {_since} (jump disable only) is when the duration started, if that wasn't now.
+function customEffect(entity: entity, effect: text, duration: timespan, add: boolean = false, since: date = {_}):
+    if {_effect} is "elytra disable":
+        if {_entity} is a player:
+            if {_add} is true:
+                add {_duration} to item cooldown of elytra for {_entity}
+            else:
+                set item cooldown of elytra for {_entity} to {_duration}
+    else if {_effect} is "firework disable":
+        if {_entity} is a player:
+            set item cooldown of firework for {_entity} to {_duration}
+            set {-firework disable::%{_entity}%} to true
+    else if {_effect} is "jump disable":
+        set {-jump disable::%{_entity}%::ticks} to ticks of {_duration}
+        set {-jump disable::%{_entity}%::since} to {_since} ? now
+    else if {_effect} is "ignite":
+        # ignite() fires a combust event, which starts the countdown too
+        ignite({_entity}, {_duration})
+    effectsBarCountdown({_entity})
+
+# keeps one entity's bar ticking while it has a timed effect. only one runs per entity.
+function effectsBarCountdown(entity: entity):
+    if {-effects countdown::%{_entity}%} isn't set:
+        set {-effects countdown::%{_entity}%} to true
+        while updateEffectsBar({_entity}) is true:
+            wait {@countdown-rate}
+        delete {-effects countdown::%{_entity}%}
+
+# ---------- the bar ----------
+
+# one icon, with a small number after it if {_number} is above 0
+function effectBarEntry(effect: text, number: number = 0) :: text:
+    set {_icon} to {-effect::%{_effect}%::display}
+    if {_number} > 0:
+        return "%{_icon}%%smallNumber({_number})%"
+    return {_icon}
+
+# whole seconds left, rounded up. nothing under a second
+function effectBarSeconds(ticks: number) :: number:
+    if {_ticks} >= 20:
+        return ceil({_ticks} / 20)
+    return 0
+
+# redraws the bar. returns true if something on it is still counting down
+function updateEffectsBar(entity: entity) :: boolean:
+    set {_bar} to {-effects bar::%{_entity}%}
+    if {_bar} isn't set:
+        return false
+    if {_entity} isn't alive:
+        return false
+
+    # food
+    if {_entity} is a player:
+        add effectBarEntry("saturation", {_entity}'s food level) to {_entries::*}
+
+    # vanilla potion effects
+    for {_effect} in potion effects of {_entity}:
+        set {_type} to "%type of {_effect}%"
+        set {_level} to amplifier of {_effect}
+        if {_type} is "jump boost":
+            if {_level} >= {@jump-disable-level}:
+                set {_jump disable} to 0
+                if {-jump disable::%{_entity}%::ticks} is set:
+                    set {_left} to {-jump disable::%{_entity}%::ticks} - ticks of (difference between {-jump disable::%{_entity}%::since} and now)
+                    set {_jump disable} to effectBarSeconds({_left})
+                continue
+        if {-effects bar hidden::*} contains {_type}:
+            continue
+        if {-effect::%{_type}%::display} isn't set:
+            continue
+        if {_level} > 1:
+            add effectBarEntry({_type}, {_level}) to {_entries::*}
+        else:
+            add effectBarEntry({_type}) to {_entries::*}
+
+    # custom effects
+    if {_jump disable} is set:
+        add effectBarEntry("jump disable", {_jump disable}) to {_entries::*}
+        set {_timed} to true
+    else:
+        delete {-jump disable::%{_entity}%::*}
+
+    if {_entity} is a player:
+        set {_elytra} to item cooldown of elytra for {_entity}
+        if {_elytra} > 0 seconds:
+            add effectBarEntry("elytra disable", effectBarSeconds(ticks of {_elytra})) to {_entries::*}
+            set {_timed} to true
+        if {-firework disable::%{_entity}%} is set:
+            set {_firework} to item cooldown of firework for {_entity}
+            if {_firework} > 0 seconds:
+                add effectBarEntry("firework disable", effectBarSeconds(ticks of {_firework})) to {_entries::*}
+                set {_timed} to true
+            else:
+                delete {-firework disable::%{_entity}%}
+
+    set {_burning} to burning time of {_entity}
+    if {_burning} > 0 seconds:
+        add effectBarEntry("ignite", effectBarSeconds(ticks of {_burning})) to {_entries::*}
+        set {_timed} to true
+
+    set {_text} to join {_entries::*} with " "
+    if {_text} isn't {-effects text::%{_entity}%}:
+        set {-effects text::%{_entity}%} to {_text}
+        set text of {_bar} to {_text}
+
+    return {_timed} ? false
+
+# ---------- events ----------
+
+# fire, lava, sunlight, fire aspect and ignite() all land here
+on combust:
+    wait 1 tick
+    effectsBarCountdown(entity)
+
+on entity potion effect:
+    wait 1 tick
+    updateEffectsBar(entity)
+
+on food level change:
+    wait 1 tick
+    updateEffectsBar(player)

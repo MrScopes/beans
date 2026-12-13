@@ -48,8 +48,24 @@ function bar(entity: entity):
         apply drop shadow to text display
         set data tag "bar" of text display to true
 
+    # effects bar (see effects.sk)
+    spawn text display at {_entity}:
+        hide text display from {_entity}
+        set {-effects bar::%{_entity}%} to text display
+        make text display not persistent
+        make text display ride {-healthbar::%{_entity}%}
+        set billboard of text display to center
+        set color of text display to rgb(0, 0, 0, 0)
+        set transformation translation of text display to vector(0, 0.48 + {-bar height modifier::%{_entity}%}, 0)
+        set transformation scale of text display to vector(0.5, 0.5, 0.5)
+        set line width of text display to 400
+        set view range of text display to 0.5
+        apply drop shadow to text display
+        set data tag "bar" of text display to true
+
     updateHealthbar({_entity})
     updateNametag({_entity})
+    effectsBarCountdown({_entity})
     updateVisibility({_entity})
 
 function canBeBarred(entity: entity) :: boolean:
@@ -60,8 +76,9 @@ function canBeBarred(entity: entity) :: boolean:
 
 function deleteBar(entity: entity):
     delete {-no bar::%{_entity}%}
-    kill {-healthbar::%{_entity}%}, {-nametag::%{_entity}%}, {-health number::%{_entity}%}
+    kill {-healthbar::%{_entity}%}, {-nametag::%{_entity}%}, {-health number::%{_entity}%}, {-effects bar::%{_entity}%}
     delete {-healthbar::%{_entity}%}, {-nametag::%{_entity}%}, {-health number::%{_entity}%}, {-lasthealth::%{_entity}%}
+    delete {-effects bar::%{_entity}%}, {-effects text::%{_entity}%}, {-effects countdown::%{_entity}%}, {-firework disable::%{_entity}%}, {-jump disable::%{_entity}%::*}
 
 function updateHealthbar(entity: entity):
     set {_currentHealth} to {_entity}'s health
@@ -163,6 +180,7 @@ function updateVisibility(entity: entity):
         set color of {-health number::%{_entity}%} to rgb(0, 0, 0, 0)
         set text opacity of {-healthbar::%{_entity}%} to 0
         set text opacity of {-health number::%{_entity}%} to 0
+        set text opacity of {-effects bar::%{_entity}%} to 0
     else:
         if any:
             {_entity} is sneaking
@@ -174,6 +192,7 @@ function updateVisibility(entity: entity):
             set text opacity of {-nametag::%{_entity}%} to 0
             set text opacity of {-healthbar::%{_entity}%} to 0
             set text opacity of {-health number::%{_entity}%} to 0
+            set text opacity of {-effects bar::%{_entity}%} to 0
         else:
             reset color of {-nametag::%{_entity}%}
             reset color of {-health number::%{_entity}%}
@@ -181,6 +200,7 @@ function updateVisibility(entity: entity):
             set text opacity of {-nametag::%{_entity}%} to 255
             set text opacity of {-healthbar::%{_entity}%} to 255
             set text opacity of {-health number::%{_entity}%} to 255
+            set text opacity of {-effects bar::%{_entity}%} to 255
 
 on load:
     resetBars()
