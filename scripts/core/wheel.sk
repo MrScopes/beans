@@ -202,6 +202,258 @@ function startWheelSpin(p: player):
     giveWheelReward({_p})
     forceCleanupWheel({_p})
 
+# ---------------------------------------------------------------
+# display wheel
+#
+# A wheel of floating reward items spawns in front of the player
+# (only they can see it). It spins clockwise, slows down and the
+# item that stops under the pointer at the top is the reward.
+# Sneak to skip. Falls back to the gui if there's no room.
+# ---------------------------------------------------------------
+
+on load:
+    # how many items sit on the wheel
+    set {-wheel d slots} to 16
+    set {-wheel d radius} to 1.05
+    set {-wheel d light radius} to 1.45
+    set {-wheel d lights} to 24
+    # how long the spin lasts (20 ticks = 1 second)
+    set {-wheel d spin ticks} to 140
+
+# true if there are no solid blocks in a box around {_origin}
+# (x along {_right}, y up, depth along {_forward})
+function wheelAreaClear(origin: location, forward: vector, right: vector, x1: number, x2: number, y1: number, y2: number, d1: number, d2: number) :: boolean:
+    set {_x} to {_x1}
+    while {_x} <= {_x2}:
+        set {_y} to {_y1}
+        while {_y} <= {_y2}:
+            set {_d} to {_d1}
+            while {_d} <= {_d2}:
+                if block at ({_origin} ~ ({_right} * {_x}) ~ vector(0, {_y}, 0) ~ ({_forward} * {_d})) is solid:
+                    return false
+                add 0.4 to {_d}
+            add 0.4 to {_y}
+        add 0.4 to {_x}
+    return true
+
+# position of slot {_slot} (0 = top, going clockwise) at {_radius} from the wheel center
+function wheelDisplayPos(p: player, slot: number, radius: number, count: number) :: location:
+    set {_angle} to 90 - {_slot} * 360 / {_count}
+    return {-wheel d::%{_p}%::origin} ~ ({-wheel d::%{_p}%::right} * ({_radius} * cos({_angle}))) ~ vector(0, {_radius} * sin({_angle}), 0)
+
+function wheelDisplayTrack(p: player, e: entity):
+    hide {_e} from all players where [input isn't {_p}]
+    add {_e} to {-wheel d hidden::*}
+    add {_e} to {-wheel d::%{_p}%::entities::*}
+
+function wheelDisplayText(p: player, loc: location, lines: texts, scale: number, bg: color) :: entity:
+    spawn text display at {_loc}:
+        set {_e} to display
+        make display not persistent
+        set billboard of display to fixed
+        set text of display to {_lines::*}
+        set color of display to {_bg}
+        set scale of display to vector({_scale}, {_scale}, {_scale})
+    wheelDisplayTrack({_p}, {_e})
+    return {_e}
+
+function wheelDisplayCleanup(p: player):
+    loop {-wheel d::%{_p}%::entities::*}:
+        remove loop-value from {-wheel d hidden::*}
+        delete entity within loop-value
+    delete {-wheel d::%{_p}%::*}
+
+# ticks between each step, based on how many steps are left
+function wheelDisplayTicks(remaining: number) :: number:
+    if {_remaining} > 30:
+        return 1
+    else if {_remaining} > 20:
+        return 2
+    else if {_remaining} > 12:
+        return 3
+    else if {_remaining} > 7:
+        return 4
+    else if {_remaining} > 4:
+        return 6
+    else if {_remaining} > 2:
+        return 9
+    return 13
+
+# returns false if there's no room for the wheel (the caller then uses the gui)
+function startWheelDisplay(p: player) :: boolean:
+    set {_forward} to vector from yaw (yaw of {_p}) and pitch 0
+    set {_right} to {_forward} cross vector(0, 1, 0)
+
+    # find a spot that doesn't clip into blocks: raise it, then bring it closer
+    for {_distance} in 3.5, 3 and 2.5:
+        set {_raise} to 0
+        while {_raise} <= 1.2:
+            set {_try} to (location of {_p}'s head) ~ ({_forward} * {_distance}) ~ vector(0, {_raise}, 0)
+            if wheelAreaClear({_try}, {_forward}, {_right}, -3.9, 1.9, -2.0, 2.1, 1 - {_distance}, 0.3) is true:
+                set {_origin} to {_try}
+                stop loop
+            add 0.3 to {_raise}
+        if {_origin} is set:
+            stop loop
+    if {_origin} isn't set:
+        return false
+
+    set yaw of {_origin} to (yaw of {_p}) + 180
+    set pitch of {_origin} to 0
+    set {-wheel d::%{_p}%::origin} to {_origin}
+    set {-wheel d::%{_p}%::right} to {_right}
+
+    set {-wheel spinning::%{_p}%} to true
+    set {-wheel paid::%{_p}%} to false
+    set {-wheel cancelled::%{_p}%} to false
+    set {-wheel reward::%{_p}%} to wheelReward()
+
+    set {_slots} to {-wheel d slots}
+    # at least 3 full turns, then however far the reward needs to go
+    set {_steps} to {_slots} * 3 + (random integer between 0 and {_slots} - 1)
+    # item k sits at slot mod(k + step, slots); this one ends up at the top
+    set {_winner} to mod(0 - {_steps}, {_slots})
+
+    loop {_slots} times:
+        set {_k} to loop-number - 1
+        if {_k} = {_winner}:
+            set {_item} to {-wheel reward::%{_p}%}
+        else:
+            set {_item} to wheelReward()
+        spawn item display at wheelDisplayPos({_p}, {_k}, {-wheel d radius}, {_slots}):
+            set {_e} to display
+            make display not persistent
+            set item of display to {_item}
+            set billboard of display to center
+            set scale of display to vector(0.45, 0.45, 0.45)
+        wheelDisplayTrack({_p}, {_e})
+        set {-wheel d::%{_p}%::items::%{_k}%} to {_e}
+
+    # rim lights
+    set {_count} to {-wheel d lights}
+    loop {_count} times:
+        set {_light} to wheelDisplayText({_p}, wheelDisplayPos({_p}, loop-number - 1, {-wheel d light radius}, {_count}) ~ vector(0, -0.1, 0), ("&e●"), 0.6, rgb(0, 0, 0, 0))
+        set {-wheel d::%{_p}%::lights::%loop-number%} to {_light}
+
+    # pointer above the top slot, hub, odds and hint
+    wheelDisplayText({_p}, {_origin} ~ vector(0, {-wheel d light radius} + 0.12, 0), ("&e&l▼"), 1.4, rgb(0, 0, 0, 0))
+    set {_hub} to wheelDisplayText({_p}, {_origin} ~ vector(0, -0.3, 0), (" ", " &e&lSPIN ", " &fTHE WHEEL ", " "), 0.6, rgb(0, 0, 0, 140))
+
+    add " " and " &e&lODDS " to {_odds::*}
+    loop {-wheel reward count} times:
+        add " &8- %{-wheel rewards::%loop-number%::display}% &8(&f%wheelChanceText({-wheel rewards::%loop-number%::chance})%&8) " to {_odds::*}
+    add " " to {_odds::*}
+    wheelDisplayText({_p}, {_origin} ~ ({_right} * -2.9) ~ vector(0, -0.9, 0), {_odds::*}, 0.5, rgb(0, 0, 0, 140))
+    wheelDisplayText({_p}, {_origin} ~ vector(0, -1.9, 0), (" &7Sneak to skip "), 0.5, rgb(0, 0, 0, 110))
+
+    set {-wheel d::%{_p}%::hub} to {_hub}
+    set {-wheel d::%{_p}%::winner} to {_winner}
+    set {-wheel d::%{_p}%::steps} to {_steps}
+
+    play sound "minecraft:block.beacon.activate" with volume 0.8 and pitch 1.4 to {_p}
+    wheelDisplaySpin({_p})
+    return true
+
+# the animation (kept separate because functions that wait can't return values)
+function wheelDisplaySpin(p: player):
+    set {_slots} to {-wheel d slots}
+    set {_count} to {-wheel d lights}
+    set {_steps} to {-wheel d::%{_p}%::steps}
+    set {_hub} to {-wheel d::%{_p}%::hub}
+
+    # every item gets a 3 tick teleport glide but is moved every tick, so the client is
+    # always mid-glide (no stop-start if a tick runs late) and the path follows the circle
+    set {_k} to 0
+    while {_k} < {_slots}:
+        set teleport duration of {-wheel d::%{_p}%::items::%{_k}%} to 3 ticks
+        add 1 to {_k}
+
+    wait 10 ticks
+
+    # the whole spin is one ease-out curve: fast at the start, gliding to a stop
+    # exactly {_steps} slots later, which puts the reward under the pointer
+    set {_duration} to {-wheel d spin ticks}
+    set {_passed} to 0
+    loop {_duration} times:
+        if {-wheel spinning::%{_p}%} isn't true:
+            stop
+        if {-wheel cancelled::%{_p}%} is true:
+            stop
+
+        set {_progress} to loop-number / {_duration}
+        set {_moved} to {_steps} * (1 - (1 - {_progress}) ^ 3)
+
+        set {_k} to 0
+        while {_k} < {_slots}:
+            teleport {-wheel d::%{_p}%::items::%{_k}%} to wheelDisplayPos({_p}, {_k} + {_moved}, {-wheel d radius}, {_slots})
+            add 1 to {_k}
+
+        # tick + chasing lights every time an item passes the pointer
+        if floor({_moved}) > {_passed}:
+            set {_passed} to floor({_moved})
+            play sound "minecraft:block.note_block.pling" with volume 0.8 and pitch (0.7 + 1.1 * {_passed} / {_steps}) to {_p}
+            set {_l} to 1
+            while {_l} <= {_count}:
+                if mod({_l} + {_passed}, 2) is 0:
+                    set text of {-wheel d::%{_p}%::lights::%{_l}%} to "&e●"
+                else:
+                    set text of {-wheel d::%{_p}%::lights::%{_l}%} to "&f●"
+                add 1 to {_l}
+
+        wait 1 tick
+
+    # let the last glide finish
+    wait 3 ticks
+
+    if {-wheel spinning::%{_p}%} isn't true:
+        stop
+    if {-wheel cancelled::%{_p}%} is true:
+        stop
+
+    # reveal: the winning item pops, everything else shrinks away
+    set {_reward} to {-wheel reward::%{_p}%}
+    set {_win} to {-wheel d::%{_p}%::items::%{-wheel d::%{_p}%::winner}%}
+    loop {_slots} times:
+        set {_e} to {-wheel d::%{_p}%::items::%loop-number - 1%}
+        set interpolation duration of {_e} to 10 ticks
+        if {_e} is {_win}:
+            set scale of {_e} to vector(1, 1, 1)
+        else:
+            set scale of {_e} to vector(0.2, 0.2, 0.2)
+        set interpolation delay of {_e} to 0 ticks
+    set {_reward name} to name of {_reward} ? "reward"
+    set text of {_hub} to " ", " &e&lYOU WON ", " &f%item amount of {_reward}%x %{_reward name}% ", " "
+    loop {_count} times:
+        set text of {-wheel d::%{_p}%::lights::%loop-number%} to "&a●"
+
+    play ((40 totem of undying particles) with particle speed of 0.35) at location of {_win}
+    play sound "minecraft:entity.player.levelup" with volume 1 and pitch 1 to {_p}
+    play sound "minecraft:entity.firework_rocket.twinkle" with volume 1 and pitch 1 to {_p}
+
+    giveWheelReward({_p})
+    forceCleanupWheel({_p})
+
+    wait 50 ticks
+    # a new spin may have started in the meantime
+    if {-wheel spinning::%{_p}%} isn't true:
+        wheelDisplayCleanup({_p})
+
+on sneak toggle:
+    {-wheel d::%player%::origin} is set
+    {-wheel spinning::%player%} is true
+    finishWheelEarly(player)
+    wheelDisplayCleanup(player)
+
+on join:
+    {-wheel d hidden::*} is set
+    hide {-wheel d hidden::*} from player
+
+on unload:
+    loop all players:
+        delete entities within {-wheel d::%loop-player%::entities::*}
+        delete {-wheel d::%loop-player%::*}
+    delete {-wheel d hidden::*}
+
 command /wheel [<text>]:
     trigger:
         if {wheel spins::%player%} isn't greater than 0:
@@ -226,6 +478,11 @@ command /wheel [<text>]:
                         stop
                     else:
                         forceCleanupWheel(player)
+
+                # leftover displays from a previous spin
+                wheelDisplayCleanup(player)
+                if startWheelDisplay(player) is true:
+                    stop
 
                 set {-wheel gui::%player%} to chest inventory with 3 rows named "            Spin The Wheel"
 
@@ -269,6 +526,7 @@ on quit:
         finishWheelEarly(player)
     else:
         forceCleanupWheel(player)
+    wheelDisplayCleanup(player)
 
 on right click:
     set {_voucher} to data tag "enchantment_voucher" of event-item
