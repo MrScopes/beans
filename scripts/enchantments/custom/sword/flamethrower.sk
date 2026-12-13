@@ -98,7 +98,7 @@ local function flamethrower(player: player, level: integer):
         for {_entity} in all living entities in radius ({_range} * 2) around {_player}:
             {_entity} is not {_player} or an armor stand
             if coneHit({_player}, {_entity}, {_range}, {_angle} * 1.25, 10) is true:
-                ignite({_entity}, 2 seconds)
+                customEffect({_entity}, "ignite", 2 seconds)
                 damage({_entity}, {_player}, {_damage})
 
         add {_addrange} to {_range}

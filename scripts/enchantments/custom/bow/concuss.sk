@@ -30,5 +30,5 @@ local function onHit(shooter: entity, tool: item, projectile: entity, level: int
     if {_victim} is a living entity:
         set {_effect} to "effect" of "concuss" at {_level}
         add {_effect} to {_victim}'s potion effects
-        set cooldown of firework for {_victim} to duration of {_effect}
+        customEffect({_victim}, "firework disable", duration of {_effect})
         playEnchantmentSound("combat", "entity.spider.ambient", 1, 1, location of {_victim}, all players)

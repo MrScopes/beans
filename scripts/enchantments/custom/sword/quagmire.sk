@@ -63,6 +63,7 @@ function quagmire(user: entity, level: number):
         set block within {_block} to mud
         playEnchantmentSound("combat", "minecraft:block.mud.place", 0.05, 1, location of {_user}, all players)
 
+    set {_mud start} to now
     loop (ticks of {_duration}) times:
         wait 1 tick
         for {_entity} in all entities in radius ({_radius} + 1) around {_target}:
@@ -80,6 +81,8 @@ function quagmire(user: entity, level: number):
 
             apply {_slowness} to {_entity}
             apply {_jump boost} to {_entity}
+            # counts down to when the mud goes away
+            customEffect({_entity}, "jump disable", {_duration}, since: {_mud start})
         
     wait 1 tick
 

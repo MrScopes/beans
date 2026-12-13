@@ -35,7 +35,7 @@ local function onHit(shooter: entity, tool: item, projectile: entity, level: int
         set {_duration} to "duration" of "grounding" at {_level}
         playEnchantmentSound("combat", "entity.shulker.hurt", 1, 1, location of {_victim}, all players)
         set gliding of {_victim} to false
-        set cooldown of elytra for {_victim} to {_duration}
+        customEffect({_victim}, "elytra disable", {_duration})
 
 on gliding state change:
     if gliding state of player is false:

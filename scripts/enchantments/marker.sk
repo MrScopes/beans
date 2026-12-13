@@ -33,7 +33,7 @@ command /proj:
 
             for {_entity} in all living entities in radius 2 around {_bullet location}:
                 {_entity} is not player or an armor stand
-                set cooldown of elytra for loop-entity to 3 seconds
+                customEffect({_entity}, "elytra disable", 3 seconds)
                 while distance between {_entity} and player > 2.5:
                     wait 1 tick
                     add 1 to {_ticks}

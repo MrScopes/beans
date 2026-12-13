@@ -48,5 +48,5 @@ local function onHit(shooter: entity, tool: item, projectile: entity, level: int
         show 100 portal particle at {_location}
         loop all living entities in radius {_radius} around {_location}:
             push loop-entity towards {_location} at speed 0.1
-            add 2 ticks to cooldown of elytra for loop-entity
+            customEffect(loop-entity, "elytra disable", 2 ticks, true)
             

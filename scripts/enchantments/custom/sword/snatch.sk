@@ -55,7 +55,7 @@ local function snatch(player: player, level: integer):
         draw 2 blue dust particle at {_bullet}
         loop all living entities in radius 2 around {_bullet}:
             if loop-entity is not {_player}:
-                set cooldown of elytra for loop-entity to 3 seconds
+                customEffect(loop-entity, "elytra disable", 3 seconds)
                 delete {_bullet}
                 while distance between loop-entity and {_player} > 2.5:
                     wait 1 tick
