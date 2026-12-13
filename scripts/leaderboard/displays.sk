@@ -1,5 +1,5 @@
 on load:
-    wait 1 tick
+    wait 10 ticks
     buildLeaderboardDisplays()
 
     async:
