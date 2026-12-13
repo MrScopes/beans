@@ -114,6 +114,14 @@ on load:
     set {-quests::blocks::repeatable::2::reward::money}  to 10_000
     set {-quests::blocks::repeatable::2::reward::beacon} to 1
 
+    set {-quests::blocks::repeatable::3::blocks}         to 100_000
+    set {-quests::blocks::repeatable::3::reward::wheel}  to 1
+
+    # players who already mined past a repeatable quest start counting from
+    # where they are now, instead of getting every past completion at once
+    for {_p} in all players:
+        questsInitRepeatables({_p})
+
     # ---- Level Quests ----
     set {-quests::level::0::reward::dust}    to 0
     set {-quests::level::0::reward::money} to 500
@@ -313,6 +321,14 @@ on load:
     set {-quests::playtime::21::reward::money}  to 2_000_000
     set {-quests::playtime::21::reward::beacon} to 20
 
+function questsInitRepeatables(p: player):
+    for {_n} in integers between 1 and 3:
+        if {quests::%{_p}%::blocks::repeatable::%{_n}%::completions} isn't set:
+            set {quests::%{_p}%::blocks::repeatable::%{_n}%::completions} to floor(({blocks::%{_p}%} ? 0) / {-quests::blocks::repeatable::%{_n}%::blocks})
+
+on join:
+    questsInitRepeatables(player)
+
 async every second:
     loop all players:
 
@@ -331,12 +347,17 @@ async every second:
                             giveORvaultORdrop(loop-player, {-quests::blocks::%loop-number%::reward::item})
 
         # -- Block quests (repeatable) --
-        loop 2 times:
+        loop 3 times:
             if {blocks::%loop-player%} >= {-quests::blocks::repeatable::%loop-number%::blocks} * ({quests::%loop-player%::blocks::repeatable::%loop-number%::completions} + 1):
                 add 1 to {quests::%loop-player%::blocks::repeatable::%loop-number%::completions}
                 if {blocks::%loop-player%} isn't 0:
-                    add {-quests::blocks::repeatable::%loop-number%::reward::dust} to {dust::%loop-player%}
-                    add {-quests::blocks::repeatable::%loop-number%::reward::money} to {money::%loop-player%}
+                    if {-quests::blocks::repeatable::%loop-number%::reward::dust} is set:
+                        add {-quests::blocks::repeatable::%loop-number%::reward::dust} to {dust::%loop-player%}
+                    if {-quests::blocks::repeatable::%loop-number%::reward::money} is set:
+                        add {-quests::blocks::repeatable::%loop-number%::reward::money} to {money::%loop-player%}
+                    if {-quests::blocks::repeatable::%loop-number%::reward::wheel} is set:
+                        add {-quests::blocks::repeatable::%loop-number%::reward::wheel} to {wheel spins::%loop-player%}
+                        send "&e&lQUEST &8» &fYou mined another &e%formatNumber({-quests::blocks::repeatable::%loop-number%::blocks})% &fblocks and earned &e%{-quests::blocks::repeatable::%loop-number%::reward::wheel}% wheel spin&f! &7(/wheel)" to loop-player
                     wait 1 tick
                     if {-quests::blocks::repeatable::%loop-number%::reward::beacon} is set:
                         giveBeacons(loop-player, {-quests::blocks::repeatable::%loop-number%::reward::beacon})

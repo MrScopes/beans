@@ -1,12 +1,29 @@
+function repeatableQuestItem(p: player, n: number) :: item:
+    set {_size} to {-quests::blocks::repeatable::%{_n}%::blocks}
+    set {_done} to {quests::%{_p}%::blocks::repeatable::%{_n}%::completions} ? 0
+    set {_left} to max(0, {_size} * ({_done} + 1) - ({blocks::%{_p}%} ? 0))
+    set {_item} to yellow stained glass pane named "&e&lRepeatable Quest"
+    add "&7Every &f%formatNumber({_size})% &7blocks.", "&7Mine &f%formatNumber({_left})% &7more blocks.", "", "&aReward:" to lore of {_item}
+    if {-quests::blocks::repeatable::%{_n}%::reward::dust} is set:
+        add formatted "&f%{-dust sprite}%%formatNumber({-quests::blocks::repeatable::%{_n}%::reward::dust})%" to lore of {_item}
+    if {-quests::blocks::repeatable::%{_n}%::reward::money} is set:
+        add "&7$%formatNumber({-quests::blocks::repeatable::%{_n}%::reward::money})%" to lore of {_item}
+    if {-quests::blocks::repeatable::%{_n}%::reward::beacon} is set:
+        add "&bBeacons: %formatNumber({-quests::blocks::repeatable::%{_n}%::reward::beacon})%" to lore of {_item}
+    if {-quests::blocks::repeatable::%{_n}%::reward::wheel} is set:
+        add "&eWheel Spins: %{-quests::blocks::repeatable::%{_n}%::reward::wheel}%" to lore of {_item}
+    add "", "&7Completed &f%formatNumber({_done})% &7times." to lore of {_item}
+    return {_item}
+
 command /quests [<text>]:
     trigger:
         if arg 1 is "blocks":
             set {-blocks quest gui::%player%} to chest inventory with 5 rows named formatNumber({blocks::%player%})
             set slot (integers between 0 and 8), 9, 17, 18, 26, 27, 35, (integers between 36 and 44) of {-blocks quest gui::%player%} to black stained glass pane named "&c&lMain Menu" with lore "&7Click to return to the main menu!"
 
-            # Repeatable quests header items
-            add yellow stained glass pane named "&e&lRepeatable Quest" with lore "&7Mine %formatNumber(difference between {blocks::%player%} and {-quests::blocks::repeatable::1::blocks})% more blocks.", "", "&aReward:", formatted "&f%{-dust sprite}%%formatNumber({-quests::blocks::repeatable::1::reward::dust})%", "&7$%formatNumber({-quests::blocks::repeatable::1::reward::money})%", "" to {-blocks quest gui::%player%}
-            add yellow stained glass pane named "&e&lRepeatable Quest" with lore "&7Mine %formatNumber(difference between {blocks::%player%} and {-quests::blocks::repeatable::2::blocks})% more blocks.", "", "&aReward:", formatted "&f%{-dust sprite}%%formatNumber({-quests::blocks::repeatable::2::reward::dust})%", "&7$%formatNumber({-quests::blocks::repeatable::2::reward::money})%", "&bBeacons: %formatNumber({-quests::blocks::repeatable::2::reward::beacon})%", "" to {-blocks quest gui::%player%}
+            # Repeatable quests, in the top row so the one-time quests have the middle
+            for {_n} in integers between 1 and 3:
+                set slot 2 + {_n} of {-blocks quest gui::%player%} to repeatableQuestItem(player, {_n})
 
             # One-time block quests
             loop 21 times:
