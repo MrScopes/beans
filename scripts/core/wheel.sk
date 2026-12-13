@@ -1,42 +1,130 @@
-function addWheelReward(chance: number, item: item stack, display: text):
-    add 1 to {-wheel reward count}
-    set {_id} to {-wheel reward count}
+options:
+    # % chance for a spin to be a SUPER WHEEL
+    super-chance: 1
 
-    set {-wheel rewards::%{_id}%::chance} to {_chance}
-    set {-wheel rewards::%{_id}%::item} to {_item}
-    set {-wheel rewards::%{_id}%::display} to {_display}
+# Two reward pools: "normal" and "super". Each spin rolls a pool first
+# ({-wheel pool::%player%}); a super wheel (1%) uses much better odds.
+# kind: "ultimate" or "ascended" makes the chance go up during those events
+function addWheelReward(pool: text, chance: number, item: item stack, display: text, kind: text = ""):
+    add 1 to {-wheel reward count::%{_pool}%}
+    set {_id} to {-wheel reward count::%{_pool}%}
+
+    set {-wheel rewards::%{_pool}%::%{_id}%::chance} to {_chance}
+    set {-wheel rewards::%{_pool}%::%{_id}%::item} to {_item}
+    set {-wheel rewards::%{_pool}%::%{_id}%::display} to {_display}
+    set {-wheel rewards::%{_pool}%::%{_id}%::kind} to {_kind}
+
+# a reward's weight with event multipliers applied
+function wheelChance(pool: text, id: number) :: number:
+    set {_chance} to {-wheel rewards::%{_pool}%::%{_id}%::chance}
+    set {_kind} to {-wheel rewards::%{_pool}%::%{_id}%::kind}
+    if {_kind} isn't "":
+        set {_chance} to {_chance} * eventMultiplier({_kind})
+    return {_chance}
+
+# the "choose an enchantment" vouchers: 1 = level 1, -1 = max
+function enchantVoucherItem(tier: number) :: item:
+    if {_tier} is -1:
+        set {_item} to 1 enchanted book named "&fEnchantment Voucher (MAX)" with lore "&7Use this to get a maxed common enchantment of your choice."
+    else:
+        set {_item} to 1 book named "&fEnchantment Voucher" with lore "&7Use this to get a common enchantment of your choice."
+    set data tag "enchantment_voucher" of {_item} to {_tier}
+    return {_item}
+
+# gives back the voucher of someone who left the choose gui without picking
+function refundEnchantVoucher(p: player):
+    if {choosing custom enchantment::%{_p}%} is set:
+        if {choosing custom enchantment::%{_p}%} is "max":
+            set {_item} to enchantVoucherItem(-1)
+        else:
+            set {_item} to enchantVoucherItem(1)
+        delete {choosing custom enchantment::%{_p}%}
+        giveORvaultORdrop({_p}, {_item})
+        send formatted "&7You didn't choose an enchantment, so your %name of {_item}% &7was given back." to {_p}
 
 function setupWheelRewards():
     delete {-wheel rewards::*}
-    delete {-wheel reward count}
+    delete {-wheel reward count::*}
 
-    addWheelReward(70, beaconItem(), "&f1x &b&lBEACON")
-    addWheelReward(25, 3 of beaconItem(), "&f3x &b&lBEACON")
-    addWheelReward(2.5, 6 of beaconItem(), "&f6x &b&lBEACON")
-
-    set {_voucher} to 1 book named "&fEnchantment Voucher" with lore "&7Use this to get a common enchantment of your choice."
-    set data tag "enchantment_voucher" of {_voucher} to 1
-    addWheelReward(1.65, {_voucher}, "&3Enchantment Voucher")
+    set {_voucher} to enchantVoucherItem(1)
 
     set {_ultimate} to 1 nether star named formatted "<rainbow>Ultimate Enchantment" with lore "&7Use this to get a random ultimate enchantment."
     set data tag "ultimate_enchantment" of {_ultimate} to 1
-    addWheelReward(0.5, {_ultimate}, formatted "<rainbow>Ultimate Enchantment")
 
-    set {_maxVoucher} to 1 enchanted book named "&fEnchantment Voucher (MAX)" with lore "&7Use this to get a maxed common enchantment of your choice."
-    set data tag "enchantment_voucher" of {_maxVoucher} to -1
-    addWheelReward(0.25, {_maxVoucher}, "&3Enchantment Voucher &b&l(MAX)")
+    set {_maxVoucher} to enchantVoucherItem(-1)
+
+    set {_maxUltimate} to 1 nether star named formatted "<rainbow>Ultimate Enchantment</rainbow> &b&l(MAX)" with lore "&7Use this to get a random maxed ultimate enchantment."
+    set data tag "enchantment_voucher" of {_maxUltimate} to -2
 
     set {_overleveled} to barrier named formatted "<rainbow><obf>!!</obf> <bold>ASCENDED</bold> <obf>!!</obf></rainbow> <white>Enchantment" with lore "&7Get a random ascended enchantment."
     set data tag "enchantment_voucher" of {_overleveled} to 99
-    addWheelReward(0.1, {_overleveled}, formatted "<rainbow><obf>!!</obf> <bold>ASCENDED</bold> <obf>!!</obf></rainbow>")
 
+    # highest chance first: the odds displays use this order
+    addWheelReward("normal", 60, beaconItem(), "&f1x &b&lBEACON")
+    addWheelReward("normal", 25, 3 of beaconItem(), "&f3x &b&lBEACON")
+    addWheelReward("normal", 10, miningBoostVoucher(2, 1800), "&a&lMining Boost &f2x &7(30m)")
+    addWheelReward("normal", 2.5, 6 of beaconItem(), "&f6x &b&lBEACON")
+    addWheelReward("normal", 1.65, {_voucher}, "&3Enchantment Voucher")
+    addWheelReward("normal", 0.5, {_ultimate}, formatted "<rainbow>Ultimate Enchantment", "ultimate")
+    addWheelReward("normal", 0.25, {_maxVoucher}, "&3Enchantment Voucher &b&l(MAX)")
+    addWheelReward("normal", 0.1, {_overleveled}, formatted "<rainbow><obf>!!</obf> <bold>ASCENDED</bold> <obf>!!</obf></rainbow>", "ascended")
 
-function wheelTotalChance() :: number:
+    addWheelReward("super", 50, 10 of beaconItem(), "&f10x &b&lBEACON")
+    addWheelReward("super", 35, {_maxVoucher}, "&3Enchantment Voucher &b&l(MAX)")
+    addWheelReward("super", 10, 5 of miningBoostVoucher(2, 3600), "&f5x &a&lMining Boost &f2x &7(1h)")
+    addWheelReward("super", 3, {_maxUltimate}, formatted "<rainbow>Ultimate Enchantment</rainbow> &b&l(MAX)", "ultimate")
+    addWheelReward("super", 2, {_overleveled}, formatted "<rainbow><obf>!!</obf> <bold>ASCENDED</bold> <obf>!!</obf></rainbow>", "ascended")
+
+# % chance of a super wheel, with the super wheel event applied
+function wheelSuperChance() :: number:
+    return min(100, {@super-chance} * eventMultiplier("super_wheel"))
+
+# odds line for the super wheel, e.g. "Super Wheel (1%)"
+function wheelSuperOddsLine() :: text:
+    set {_mult} to eventMultiplier("super_wheel")
+    set {_line} to "&d&lSUPER WHEEL &8(&f%wheelChanceText(wheelSuperChance())%&8)"
+    if {_mult} > 1:
+        set {_line} to "%{_line}% &d(%{_mult}%x event!)"
+    return {_line}
+
+function wheelPool(p: player) :: text:
+    return {-wheel pool::%{_p}%} ? "normal"
+
+function wheelRollPool(p: player):
+    if random number between 0 and 100 < wheelSuperChance():
+        set {-wheel pool::%{_p}%} to "super"
+        wheelSuperEffects({_p})
+    else:
+        set {-wheel pool::%{_p}%} to "normal"
+
+# a quick firework burst above the player, plus sounds and particles
+function wheelSuperEffects(p: player):
+    set {_loc} to location of {_p} ~ vector(0, 3, 0)
+    set {-wheel firework loc} to {_loc}
+    set {-wheel firework time} to now
+    launch flickering trailing large ball colored light purple, magenta and yellow fading to white at {_loc} timed 0
+    play sound "minecraft:entity.firework_rocket.launch" with volume 1 and pitch 1 to {_p}
+    play sound "minecraft:entity.firework_rocket.large_blast" with volume 1 and pitch 1 to {_p}
+    play sound "minecraft:ui.toast.challenge_complete" with volume 0.8 and pitch 1.2 to {_p}
+    play ((60 totem of undying particles) with particle speed of 0.5) at location of {_p}'s head
+    send title formatted "<light_purple><bold>SUPER WHEEL" with subtitle formatted "<white>Much better odds!" to {_p} for 2 seconds
+    broadcast formatted "<light_purple><bold>SUPER WHEEL</bold></light_purple> &8» &f%{_p}% &7landed a super wheel!"
+    wait 4 ticks
+    launch flickering large ball colored light purple and yellow fading to white at {_loc} ~ vector(0, 1.5, 0) timed 0
+    play sound "minecraft:entity.firework_rocket.twinkle" with volume 1 and pitch 1.3 to {_p}
+
+# the burst shouldn't hurt anyone
+on damage:
+    attacker is a firework
+    {-wheel firework time} is set
+    difference between {-wheel firework time} and now < 2 seconds
+    distance between victim and {-wheel firework loc} < 10
+    cancel event
+
+function wheelTotalChance(pool: text) :: number:
     set {_total} to 0
-
-    loop {-wheel reward count} times:
-        add {-wheel rewards::%loop-number%::chance} to {_total}
-
+    for {_id} in integers between 1 and {-wheel reward count::%{_pool}%}:
+        add wheelChance({_pool}, {_id}) to {_total}
     return {_total}
 
 function wheelChanceText(chance: number) :: text:
@@ -47,34 +135,40 @@ function wheelChanceText(chance: number) :: text:
 
     return "%{_text}%%%"
 
-function wheelReward() :: item stack:
-    if {-wheel reward count} is not set:
+function wheelReward(pool: text = "normal") :: item stack:
+    if {-wheel reward count::%{_pool}%} isn't set:
         setupWheelRewards()
 
-    set {_total} to wheelTotalChance()
-    set {_rng} to random number between 0 and {_total}
-
+    set {_rng} to random number between 0 and wheelTotalChance({_pool})
     set {_current} to 0
+    for {_id} in integers between 1 and {-wheel reward count::%{_pool}%}:
+        add wheelChance({_pool}, {_id}) to {_current}
+        if all:
+            {_rng} <= {_current}
+            {_won} isn't set
+        then:
+            set {_won} to {-wheel rewards::%{_pool}%::%{_id}%::item}
 
-    loop {-wheel reward count} times:
-        add {-wheel rewards::%loop-number%::chance} to {_current}
+    return {_won} ? {-wheel rewards::%{_pool}%::1::item}
 
-        if {_rng} <= {_current}:
-            return {-wheel rewards::%loop-number%::item}
 
-    return {-wheel rewards::1::item}
-
-function wheelOddsItem() :: item stack:
-    if {-wheel reward count} is not set:
+function wheelOddsItem(pool: text = "normal") :: item stack:
+    if {-wheel reward count::%{_pool}%} isn't set:
         setupWheelRewards()
 
-    set {_win} to yellow stained glass pane named "&e&lOdds&8:"
+    if {_pool} is "super":
+        set {_win} to magenta stained glass pane named "&d&lSUPER WHEEL Odds&8:"
+    else:
+        set {_win} to yellow stained glass pane named "&e&lOdds&8:"
 
-    loop {-wheel reward count} times:
-        set {_chance} to {-wheel rewards::%loop-number%::chance}
-        set {_display} to {-wheel rewards::%loop-number%::display}
+    set {_total} to wheelTotalChance({_pool})
+    for {_id} in integers between 1 and {-wheel reward count::%{_pool}%}:
+        # shown as a % of the total, which is over 100 during events
+        set {_chance} to wheelChance({_pool}, {_id}) / {_total} * 100
+        set {_display} to {-wheel rewards::%{_pool}%::%{_id}%::display}
         set {_chanceText} to wheelChanceText({_chance})
         add "&8- %{_display}% &8(&f%{_chanceText}%&8)" to lore of {_win}
+    add "" and "&7Chance of a super wheel:" and "&8- %wheelSuperOddsLine()%" to lore of {_win}
 
     return {_win}
 
@@ -122,6 +216,7 @@ function forceCleanupWheel(p: player):
     delete {-wheel reward::%{_p}%}
     delete {-wheel items::%{_p}%::*}
     delete {-wheel gui::%{_p}%}
+    delete {-wheel pool::%{_p}%}
 
 function giveWheelReward(p: player):
     if {-wheel paid::%{_p}%} is true:
@@ -134,7 +229,9 @@ function giveWheelReward(p: player):
 
     set {-wheel paid::%{_p}%} to true
     give {_reward} to {_p}
-    send "&eYou won: &f%item amount of {_reward}%x %name of {_reward}%&e!" to {_p}
+    send "&eYou won: &f%item amount of {_reward}%x %name of {_reward}%&e! &7(%{wheel spins::%{_p}%} ? 0% spins left)" to {_p}
+    if wheelPool({_p}) is "super":
+        broadcast formatted "<light_purple><bold>SUPER WHEEL</bold></light_purple> &8» &f%{_p}% &7won &f%item amount of {_reward}%x %name of {_reward}%&7!"
 
 function finishWheelEarly(p: player):
     if {-wheel spinning::%{_p}%} is not true:
@@ -153,11 +250,12 @@ function startWheelSpin(p: player):
     set {-wheel paid::%{_p}%} to false
     set {-wheel cancelled::%{_p}%} to false
 
-    set {-wheel reward::%{_p}%} to wheelReward()
+    set {_pool} to wheelPool({_p})
+    set {-wheel reward::%{_p}%} to wheelReward({_pool})
     set {_reward} to {-wheel reward::%{_p}%}
 
     loop 7 times:
-        set {-wheel items::%{_p}%::%loop-number%} to wheelReward()
+        set {-wheel items::%{_p}%::%loop-number%} to wheelReward({_pool})
 
     updateWheelGui({_p})
 
@@ -177,7 +275,7 @@ function startWheelSpin(p: player):
         if {_step} = {_rewardStep}:
             set {_incoming} to {_reward}
         else:
-            set {_incoming} to wheelReward()
+            set {_incoming} to wheelReward({_pool})
 
         advanceWheelGui({_p}, {_incoming})
 
@@ -257,6 +355,71 @@ function wheelDisplayText(p: player, loc: location, lines: texts, scale: number,
     wheelDisplayTrack({_p}, {_e})
     return {_e}
 
+# ---------------------------------------------------------------
+# auto spin toggle: a button under the wheel (text display + an
+# interaction hitbox). when on, the next spin starts by itself until
+# the player runs out of spins. {-wheel auto::%player%} = true while on
+# ---------------------------------------------------------------
+
+function wheelAutoToggleSpawn(p: player, loc: location):
+    set {-wheel d::%{_p}%::auto} to wheelDisplayText({_p}, {_loc}, " ", 0.5, rgb(0, 0, 0, 110))
+    spawn interaction at {_loc} ~ vector(0, -0.12, 0):
+        set {_hitbox} to entity
+        make entity not persistent
+        set interaction width of entity to 1.7
+        set interaction height of entity to 0.3
+    wheelDisplayTrack({_p}, {_hitbox})
+    set {-wheel d::%{_p}%::auto hitbox} to {_hitbox}
+    wheelAutoRender({_p})
+
+function wheelAutoRender(p: player):
+    set {_e} to {-wheel d::%{_p}%::auto}
+    if {_e} is set:
+        if {-wheel auto::%{_p}%} is true:
+            set text of {_e} to " &fSpin until no more spins left   &8[&a&lON&8] "
+            set color of {_e} to rgb(20, 90, 40, 170)
+        else:
+            set text of {_e} to " &7Spin until no more spins left   &8[&7OFF&8] "
+            set color of {_e} to rgb(0, 0, 0, 110)
+
+function wheelAutoToggle(p: player):
+    # clicks can fire more than once (both hands), so ignore repeats for a moment
+    if {-wheel auto cooldown::%{_p}%} isn't set:
+        set {-wheel auto cooldown::%{_p}%} to true
+        if {-wheel auto::%{_p}%} is true:
+            delete {-wheel auto::%{_p}%}
+            play sound "minecraft:block.stone_button.click_off" with volume 0.8 and pitch 1 to {_p}
+        else:
+            set {-wheel auto::%{_p}%} to true
+            play sound "minecraft:block.stone_button.click_on" with volume 0.8 and pitch 1.3 to {_p}
+        wheelAutoRender({_p})
+        wait 4 ticks
+        delete {-wheel auto cooldown::%{_p}%}
+
+# starts the next spin if auto spin is on and there are spins left
+function wheelAutoNext(p: player):
+    if all:
+        {_p} is online
+        {-wheel auto::%{_p}%} is true
+        {-wheel spinning::%{_p}%} isn't true
+    then:
+        if {wheel spins::%{_p}%} > 0:
+            make {_p} execute command "/wheel"
+        else:
+            delete {-wheel auto::%{_p}%}
+            send "&7You're out of wheel spins." to {_p}
+
+on right click on entity:
+    event-entity is {-wheel d::%player%::auto hitbox}
+    cancel event
+    wheelAutoToggle(player)
+
+on damage:
+    attacker is a player
+    victim is {-wheel d::%attacker%::auto hitbox}
+    cancel event
+    wheelAutoToggle(attacker)
+
 function wheelDisplayCleanup(p: player):
     loop {-wheel d::%{_p}%::entities::*}:
         remove loop-value from {-wheel d hidden::*}
@@ -281,7 +444,9 @@ function wheelDisplayTicks(remaining: number) :: number:
 
 # returns false if there's no room for the wheel (the caller then uses the gui)
 function startWheelDisplay(p: player) :: boolean:
-    set {_forward} to vector from yaw (yaw of {_p}) and pitch 0
+    # snap to the nearest cardinal direction so the wheel is always perfectly straight
+    set {_yaw} to round((yaw of {_p}) / 90) * 90
+    set {_forward} to vector from yaw {_yaw} and pitch 0
     set {_right} to {_forward} cross vector(0, 1, 0)
 
     # find a spot that doesn't clip into blocks: raise it, then bring it closer
@@ -298,7 +463,7 @@ function startWheelDisplay(p: player) :: boolean:
     if {_origin} isn't set:
         return false
 
-    set yaw of {_origin} to (yaw of {_p}) + 180
+    set yaw of {_origin} to {_yaw} + 180
     set pitch of {_origin} to 0
     set {-wheel d::%{_p}%::origin} to {_origin}
     set {-wheel d::%{_p}%::right} to {_right}
@@ -306,7 +471,15 @@ function startWheelDisplay(p: player) :: boolean:
     set {-wheel spinning::%{_p}%} to true
     set {-wheel paid::%{_p}%} to false
     set {-wheel cancelled::%{_p}%} to false
-    set {-wheel reward::%{_p}%} to wheelReward()
+    set {_pool} to wheelPool({_p})
+    set {-wheel reward::%{_p}%} to wheelReward({_pool})
+    if {_pool} is "super":
+        set {_color} to "&d"
+        set {_hub lines::*} to " ", " &d&lSUPER ", " &fWHEEL ", " "
+    else:
+        set {_color} to "&e"
+        set {_hub lines::*} to " ", " &e&lSPIN ", " &fTHE WHEEL ", " "
+    set {-wheel d::%{_p}%::light} to "%{_color}%●"
 
     set {_slots} to {-wheel d slots}
     # at least 3 full turns, then however far the reward needs to go
@@ -319,7 +492,7 @@ function startWheelDisplay(p: player) :: boolean:
         if {_k} = {_winner}:
             set {_item} to {-wheel reward::%{_p}%}
         else:
-            set {_item} to wheelReward()
+            set {_item} to wheelReward({_pool})
         spawn item display at wheelDisplayPos({_p}, {_k}, {-wheel d radius}, {_slots}):
             set {_e} to display
             make display not persistent
@@ -332,19 +505,22 @@ function startWheelDisplay(p: player) :: boolean:
     # rim lights
     set {_count} to {-wheel d lights}
     loop {_count} times:
-        set {_light} to wheelDisplayText({_p}, wheelDisplayPos({_p}, loop-number - 1, {-wheel d light radius}, {_count}) ~ vector(0, -0.1, 0), ("&e●"), 0.6, rgb(0, 0, 0, 0))
+        set {_light} to wheelDisplayText({_p}, wheelDisplayPos({_p}, loop-number - 1, {-wheel d light radius}, {_count}) ~ vector(0, -0.1, 0), "%{_color}%●", 0.6, rgb(0, 0, 0, 0))
         set {-wheel d::%{_p}%::lights::%loop-number%} to {_light}
 
     # pointer above the top slot, hub, odds and hint
-    wheelDisplayText({_p}, {_origin} ~ vector(0, {-wheel d light radius} + 0.12, 0), ("&e&l▼"), 1.4, rgb(0, 0, 0, 0))
-    set {_hub} to wheelDisplayText({_p}, {_origin} ~ vector(0, -0.3, 0), (" ", " &e&lSPIN ", " &fTHE WHEEL ", " "), 0.6, rgb(0, 0, 0, 140))
+    wheelDisplayText({_p}, {_origin} ~ vector(0, {-wheel d light radius} + 0.12, 0), "%{_color}%&l▼", 1.4, rgb(0, 0, 0, 0))
+    set {_hub} to wheelDisplayText({_p}, {_origin} ~ vector(0, -0.3, 0), {_hub lines::*}, 0.6, rgb(0, 0, 0, 140))
 
-    add " " and " &e&lODDS " to {_odds::*}
-    loop {-wheel reward count} times:
-        add " &8- %{-wheel rewards::%loop-number%::display}% &8(&f%wheelChanceText({-wheel rewards::%loop-number%::chance})%&8) " to {_odds::*}
-    add " " to {_odds::*}
+    add " " and " %{_color}%&lODDS " to {_odds::*}
+    set {_total} to wheelTotalChance({_pool})
+    for {_id} in integers between 1 and {-wheel reward count::%{_pool}%}:
+        add " &8- %{-wheel rewards::%{_pool}%::%{_id}%::display}% &8(&f%wheelChanceText(wheelChance({_pool}, {_id}) / {_total} * 100)%&8) " to {_odds::*}
+    add " " and " &7Chance of a super wheel: " and " &8- %wheelSuperOddsLine()% " and " " to {_odds::*}
     wheelDisplayText({_p}, {_origin} ~ ({_right} * -2.9) ~ vector(0, -0.9, 0), {_odds::*}, 0.5, rgb(0, 0, 0, 140))
-    wheelDisplayText({_p}, {_origin} ~ vector(0, -1.9, 0), (" &7Sneak to skip "), 0.5, rgb(0, 0, 0, 110))
+    wheelDisplayText({_p}, {_origin} ~ vector(0, -1.9, 0), (" &7Spins left: &f%{wheel spins::%{_p}%} ? 0% ", " &7Sneak to skip "), 0.5, rgb(0, 0, 0, 110))
+    # under the odds panel (below the hint would be in the floor)
+    wheelAutoToggleSpawn({_p}, {_origin} ~ ({_right} * -2.9) ~ vector(0, -1.4, 0))
 
     set {-wheel d::%{_p}%::hub} to {_hub}
     set {-wheel d::%{_p}%::winner} to {_winner}
@@ -395,7 +571,7 @@ function wheelDisplaySpin(p: player):
             set {_l} to 1
             while {_l} <= {_count}:
                 if mod({_l} + {_passed}, 2) is 0:
-                    set text of {-wheel d::%{_p}%::lights::%{_l}%} to "&e●"
+                    set text of {-wheel d::%{_p}%::lights::%{_l}%} to {-wheel d::%{_p}%::light}
                 else:
                     set text of {-wheel d::%{_p}%::lights::%{_l}%} to "&f●"
                 add 1 to {_l}
@@ -433,7 +609,11 @@ function wheelDisplaySpin(p: player):
     giveWheelReward({_p})
     forceCleanupWheel({_p})
 
-    wait 50 ticks
+    if {-wheel auto::%{_p}%} is true:
+        wait 30 ticks
+        wheelAutoNext({_p})
+    else:
+        wait 50 ticks
     # a new spin may have started in the meantime
     if {-wheel spinning::%{_p}%} isn't true:
         wheelDisplayCleanup({_p})
@@ -443,6 +623,10 @@ on sneak toggle:
     {-wheel spinning::%player%} is true
     finishWheelEarly(player)
     wheelDisplayCleanup(player)
+    # with auto spin on, sneaking just skips to the next spin
+    if {-wheel auto::%player%} is true:
+        wait 5 ticks
+        wheelAutoNext(player)
 
 on join:
     {-wheel d hidden::*} is set
@@ -461,7 +645,8 @@ command /wheel [<text>]:
         else:
             remove 1 from {wheel spins::%player%}
             if setting "instant wheel" for player is "enabled":
-                set {-wheel reward::%player%} to wheelReward()
+                wheelRollPool(player)
+                set {-wheel reward::%player%} to wheelReward(wheelPool(player))
                 giveWheelReward(player)
                 forceCleanupWheel(player)
             else:
@@ -481,10 +666,14 @@ command /wheel [<text>]:
 
                 # leftover displays from a previous spin
                 wheelDisplayCleanup(player)
+                wheelRollPool(player)
                 if startWheelDisplay(player) is true:
                     stop
 
-                set {-wheel gui::%player%} to chest inventory with 3 rows named "            Spin The Wheel"
+                if wheelPool(player) is "super":
+                    set {-wheel gui::%player%} to chest inventory with 3 rows named "             &d&lSUPER WHEEL"
+                else:
+                    set {-wheel gui::%player%} to chest inventory with 3 rows named "            Spin The Wheel"
 
                 set {_filler} to black stained glass pane
                 apply tooltip display component to {_filler}:
@@ -492,7 +681,7 @@ command /wheel [<text>]:
 
                 set slot (numbers between 0 and 26) of {-wheel gui::%player%} to {_filler}
 
-                set {_win} to wheelOddsItem()
+                set {_win} to wheelOddsItem(wheelPool(player))
 
                 set slot 4 of {-wheel gui::%player%} to {_win}
                 set slot 22 of {-wheel gui::%player%} to {_win}
@@ -527,36 +716,88 @@ on quit:
     else:
         forceCleanupWheel(player)
     wheelDisplayCleanup(player)
+    delete {-wheel auto::%player%}
 
 on right click:
     set {_voucher} to data tag "enchantment_voucher" of event-item
     {_voucher} is set
 
+    # already choosing: don't use another voucher, just reopen the gui
+    if all:
+        {_voucher} is 1 or -1
+        {choosing custom enchantment::%player%} is set
+    then:
+        player command "/enchantments"
+    else:
+        remove 1 from item amount of event-item
+
+        if {_voucher} is 1:
+            set {choosing custom enchantment::%player%} to "level 1"
+            player command "/enchantments"
+
+        else if {_voucher} is -1:
+            set {choosing custom enchantment::%player%} to "max"
+            player command "/enchantments"
+
+        else if {_voucher} is -2:
+            set {_enchantment} to randomUltimateEnchantment()
+            set {_item} to createStoredCustomBook({_enchantment}, {-ce::%{_enchantment}%::max level}, "Wheel Reward")
+
+            wait 1 tick
+            give player 1 of {_item}
+            broadcast formatted "%player% rolled %name of {_item}%&f!"
+
+        else if {_voucher} is 99:
+            loop indexes of {-ce::*}:
+                # any enchantment that can ascend, ultimate or not
+                {-ce::%loop-value%::disabled} isn't true
+                set {_max} to {-ce::%loop-value%::max level}
+                {_max} > 1
+
+                set {_random enchantment::%loop-value%} to ascendedLevel()
+
+            set {_random enchantment} to random element out of indexes of {_random enchantment::*}
+            set {_item} to createStoredCustomBook({_random enchantment}, {_random enchantment::%{_random enchantment}%}, "Wheel Reward")
+
+            wait 1 tick
+            give player 1 of {_item}
+            broadcast formatted "%player% rolled %name of {_item}%&f!"
+
+# random enabled ultimate enchantment
+function randomUltimateEnchantment() :: text:
+    for {_enchantment} in indexes of {-ce::*}:
+        if all:
+            {-ce::%{_enchantment}%::ultimate} is true
+            {-ce::%{_enchantment}%::disabled} isn't true
+        then:
+            add {_enchantment} to {_ultimates::*}
+    return random element out of {_ultimates::*}
+
+# Ultimate Enchantment voucher (wheel reward): a random ultimate, with its level
+# rolled like a beacon ultimate (level 1 / 2-3 / 3+ weights)
+on right click:
+    data tag "ultimate_enchantment" of event-item is set
+    cancel event
     remove 1 from item amount of event-item
 
-    if {_voucher} is 1:
-        set {choosing custom enchantment::%player%} to "level 1"
-        player command "/enchantments"
+    set {_enchantment} to randomUltimateEnchantment()
+    set {_max} to {-ce::%{_enchantment}%::max level}
+    set {_level1} to {-beacon chance random::1}
+    set {_lucky} to {-beacon chance random::2}
+    set {_roll} to random number between 0 and ({_level1} + {_lucky} + {-beacon chance random::3})
+    if {_max} <= 1:
+        set {_level} to 1
+    else if {_roll} < {_level1}:
+        set {_level} to 1
+    else if {_roll} < {_level1} + {_lucky}:
+        set {_level} to random integer between 2 and min(3, {_max})
+    else:
+        set {_level} to random integer between min(3, {_max}) and {_max}
 
-    else if {_voucher} is -1:
-        set {choosing custom enchantment::%player%} to "max"
-        player command "/enchantments"
-
-    else if {_voucher} is 99:
-        loop indexes of {-ce::*}:
-            # any enchantment that can ascend, ultimate or not
-            {-ce::%loop-value%::disabled} isn't true
-            set {_max} to {-ce::%loop-value%::max level}
-            {_max} > 1
-
-            set {_random enchantment::%loop-value%} to ascendedLevel()
-
-        set {_random enchantment} to random element out of indexes of {_random enchantment::*}
-        set {_item} to createStoredCustomBook({_random enchantment}, {_random enchantment::%{_random enchantment}%}, "Wheel Reward")
-
-        wait 1 tick
-        give player 1 of {_item}
-        broadcast formatted "%player% rolled %name of {_item}%&f!"
+    set {_item} to createStoredCustomBook({_enchantment}, {_level}, "Wheel Reward")
+    wait 1 tick
+    giveORvaultORdrop(player, {_item})
+    broadcast formatted "%player% rolled %name of {_item}%&f!"
 
 on any inventory click:
     {choosing custom enchantment::%player%} is set
@@ -575,16 +816,21 @@ on any inventory click:
     give player 1 of {_item}
 
     delete {choosing custom enchantment::%player%}
+    set {-enchantments gui exit::%player%} to true
     close player's inventory
     send formatted "You chose %name of {_item}%&f!"
 
+# left while choosing (quit / restart): give the voucher back
 on join:
-    if {choosing custom enchantment::%player%} is set:
-        player command "/enchantments"
-    
+    refundEnchantVoucher(player)
+
+# closing a category gui goes back to the main one, so closing the main one means they left
 on inventory close:
     event-inventory is {-all enchantments gui}
     {choosing custom enchantment::%player%} is set
     wait 2 ticks
-    player's current inventory isn't {-enchantments gui::pickaxe}, {-enchantments gui::sword}, {-enchantments gui::armor}, or {-enchantments gui::bow}
-    player command "/enchantments"
+    if all:
+        player is online
+        player's current inventory isn't {-all enchantments gui}, {-enchantments gui::pickaxe}, {-enchantments gui::sword}, {-enchantments gui::armor}, or {-enchantments gui::bow}
+    then:
+        refundEnchantVoucher(player)
