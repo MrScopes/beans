@@ -34,9 +34,19 @@ function playerDisplay(player: offline player, show: text = "[level] [prefix][pl
     if {_show} contains "[clan]":
         set {_clan} to {clan::%{_player}%}
         if {_clan} is set:
-            replace all "[clan]" with "&3(&b%{clans::%{_clan}%::name}%&3)" in {_show}
+            replace all "[clan]" with "&8[%clanDisplay({_clan}, true)%&8]" in {_show}
         else:
             replace all "[clan]" with "{REMOVE}" in {_show}
+
+    if {_show} contains "[clan hover]":
+        set {_clan} to {clan::%{_player}%}
+        if {clans::%{_clan}%::id} is set:
+            # quotes would end the hover argument early; clan displays can contain them
+            set {_hover} to join clanInfoLines({_clan}) with "<newline>"
+            replace all "'" with "\'" in {_hover}
+            replace all "[clan hover]" with "<hover:show_text:'%{_hover}%'>&8[%clanDisplay({_clan}, true)%&8]</hover>" in {_show}
+        else:
+            replace all "[clan hover]" with "{REMOVE}" in {_show}
 
     if {_show} contains "[tag hover]":
         set {_selected tag} to {tag::%{_player}%}
@@ -66,7 +76,7 @@ function playerDisplay(player: offline player, show: text = "[level] [prefix][pl
     regex replace " +" with " " in {_show}
     regex replace "^ | $" with "" in {_show}
 
-    return {_show}
+    return "%{_show}%<reset>"
 
 command /daily:
     trigger:
@@ -236,6 +246,9 @@ command /help <integer=1> [<integer=7>]:
         add "balance:Check your balance." to {_commands::*}
         add "pay:Pay another player." to {_commands::*}
         add "bounty:View and manage bounties." to {_commands::*}
+        add "blackjack:Play blackjack against the dealer." to {_commands::*}
+        add "coinflip:Bet money on a coinflip against another player." to {_commands::*}
+        add "roulette:Play roulette." to {_commands::*}
         add "link:Link your discord account." to {_commands::*}
         add "unlink:Unlink your discord account." to {_commands::*}
 
