@@ -62,7 +62,7 @@ function setupWheelRewards():
     # highest chance first: the odds displays use this order
     addWheelReward("normal", 60, beaconItem(), "&f1x &b&lBEACON")
     addWheelReward("normal", 25, 3 of beaconItem(), "&f3x &b&lBEACON")
-    addWheelReward("normal", 10, miningBoostVoucher(2, 1800), "&a&lMining Boost &f2x &7(30m)")
+    addWheelReward("normal", 10, miningBoostVoucher(2, 30 minutes), "&a&lMining Boost &f2x &7(30m)")
     addWheelReward("normal", 2.5, 6 of beaconItem(), "&f6x &b&lBEACON")
     addWheelReward("normal", 1.65, {_voucher}, "&3Enchantment Voucher")
     addWheelReward("normal", 0.5, {_ultimate}, formatted "<rainbow>Ultimate Enchantment", "ultimate")
@@ -71,7 +71,7 @@ function setupWheelRewards():
 
     addWheelReward("super", 50, 10 of beaconItem(), "&f10x &b&lBEACON")
     addWheelReward("super", 35, {_maxVoucher}, "&3Enchantment Voucher &b&l(MAX)")
-    addWheelReward("super", 10, 5 of miningBoostVoucher(2, 3600), "&f5x &a&lMining Boost &f2x &7(1h)")
+    addWheelReward("super", 10, 5 of miningBoostVoucher(2, 1 hour), "&f5x &a&lMining Boost &f2x &7(1h)")
     addWheelReward("super", 3, {_maxUltimate}, formatted "<rainbow>Ultimate Enchantment</rainbow> &b&l(MAX)", "ultimate")
     addWheelReward("super", 2, {_overleveled}, formatted "<rainbow><obf>!!</obf> <bold>ASCENDED</bold> <obf>!!</obf></rainbow>", "ascended")
 
@@ -307,6 +307,7 @@ function startWheelSpin(p: player):
 # (only they can see it). It spins clockwise, slows down and the
 # item that stops under the pointer at the top is the reward.
 # Sneak to skip. Falls back to the gui if there's no room.
+# With "wheel follows you" on (default) the wheel rides the player instead.
 # ---------------------------------------------------------------
 
 on load:
@@ -317,6 +318,14 @@ on load:
     set {-wheel d lights} to 24
     # how long the spin lasts (20 ticks = 1 second)
     set {-wheel d spin ticks} to 140
+    # follow mode: the wheel rides the player and turns left/right with them
+    set {-wheel d follow distance} to 3.5
+    # how far above eye level the wheel's center sits in follow mode
+    set {-wheel d follow lift} to 0.7
+    # things riding a player sit at the top of their head, a bit above their eyes
+    set {-wheel d follow seat} to -0.2
+    # how far from the player's eyes the button hitboxes go (must be within click reach)
+    set {-wheel d hitbox reach} to 2.2
 
 # true if there are no solid blocks in a box around {_origin}
 # (x along {_right}, y up, depth along {_forward})
@@ -334,67 +343,207 @@ function wheelAreaClear(origin: location, forward: vector, right: vector, x1: nu
         add 0.4 to {_x}
     return true
 
-# position of slot {_slot} (0 = top, going clockwise) at {_radius} from the wheel center
-function wheelDisplayPos(p: player, slot: number, radius: number, count: number) :: location:
-    set {_angle} to 90 - {_slot} * 360 / {_count}
-    return {-wheel d::%{_p}%::origin} ~ ({-wheel d::%{_p}%::right} * ({_radius} * cos({_angle}))) ~ vector(0, {_radius} * sin({_angle}), 0)
+# the player's "wheel follows you" setting (on by default)
+function wheelFollows(p: player) :: boolean:
+    if {wheel follow off::%{_p}%} is true:
+        return false
+    return true
+
+# slot positions: slot 0 is the top, going clockwise. x is right of the center, y is up
+function wheelSlotX(slot: number, radius: number, count: number) :: number:
+    return {_radius} * cos(90 - {_slot} * 360 / {_count})
+
+function wheelSlotY(slot: number, radius: number, count: number) :: number:
+    return {_radius} * sin(90 - {_slot} * 360 / {_count})
+
+# world position of a point on the wheel (x right, y up from the center)
+function wheelWorldPos(p: player, x: number, y: number) :: location:
+    if {-wheel d::%{_p}%::follow} is true:
+        set {_forward} to vector from yaw (yaw of {_p}) and pitch 0
+        set {_right} to {_forward} cross vector(0, 1, 0)
+        return (location of {_p}'s head) ~ ({_forward} * {-wheel d follow distance}) ~ ({_right} * {_x}) ~ vector(0, {_y} + {-wheel d follow lift}, 0)
+    return {-wheel d::%{_p}%::origin} ~ ({-wheel d::%{_p}%::right} * {_x}) ~ vector(0, {_y}, 0)
 
 function wheelDisplayTrack(p: player, e: entity):
     hide {_e} from all players where [input isn't {_p}]
     add {_e} to {-wheel d hidden::*}
     add {_e} to {-wheel d::%{_p}%::entities::*}
 
-function wheelDisplayText(p: player, loc: location, lines: texts, scale: number, bg: color) :: entity:
-    spawn text display at {_loc}:
+# Every part of the wheel is registered here with its position in both modes
+# (fixed: placed in the world, follow: riding the player).
+#   kind: "text", "item" or "hitbox"
+function wheelAdd(p: player, e: entity, kind: text, fx: number, fy: number, wx: number, wy: number) :: number:
+    wheelDisplayTrack({_p}, {_e})
+    add 1 to {-wheel d::%{_p}%::count}
+    set {_n} to {-wheel d::%{_p}%::count}
+    set {-wheel d::%{_p}%::part::%{_n}%} to {_e}
+    set {-wheel d::%{_p}%::kind::%{_n}%} to {_kind}
+    set {-wheel d::%{_p}%::fx::%{_n}%} to {_fx}
+    set {-wheel d::%{_p}%::fy::%{_n}%} to {_fy}
+    set {-wheel d::%{_p}%::wx::%{_n}%} to {_wx}
+    set {-wheel d::%{_p}%::wy::%{_n}%} to {_wy}
+    if {_kind} is "hitbox":
+        add {_n} to {-wheel d::%{_p}%::hitboxes::*}
+    wheelAttach({_p}, {_n})
+    return {_n}
+
+# puts part {_n} where it belongs in the current mode
+function wheelAttach(p: player, n: number):
+    set {_e} to {-wheel d::%{_p}%::part::%{_n}%}
+    set {_kind} to {-wheel d::%{_p}%::kind::%{_n}%}
+    if {-wheel d::%{_p}%::follow} is true:
+        set {_x} to {-wheel d::%{_p}%::wx::%{_n}%}
+        set {_y} to {-wheel d::%{_p}%::wy::%{_n}%}
+    else:
+        set {_x} to {-wheel d::%{_p}%::fx::%{_n}%}
+        set {_y} to {-wheel d::%{_p}%::fy::%{_n}%}
+
+    if {_kind} is "hitbox":
+        wheelPlaceHitbox({_p}, {_e}, {_x}, {_y})
+    else if {-wheel d::%{_p}%::follow} is true:
+        # riding + vertical billboard: the offset turns left/right with the player's view
+        set billboard of {_e} to vertical
+        # no position glide while riding: the game moves riders every tick and a
+        # glide on top makes them lag/bob
+        set teleport duration of {_e} to 0 ticks
+        make {_e} ride {_p}
+        set display translation of {_e} to vector({_x}, {_y} + {-wheel d follow lift} + {-wheel d follow seat}, 0 - {-wheel d follow distance})
+    else:
+        make {_e} dismount
+        if {_kind} is "item":
+            set teleport duration of {_e} to 3 ticks
+        set display translation of {_e} to vector(0, 0, 0)
+        if {_kind} is "text":
+            set billboard of {_e} to fixed
+        teleport {_e} to wheelWorldPos({_p}, {_x}, {_y})
+
+# moves a part (used for the spinning items), gliding over {_glide} ticks
+function wheelMove(p: player, n: number, x: number, y: number, glide: number = 3):
+    set {-wheel d::%{_p}%::fx::%{_n}%} to {_x}
+    set {-wheel d::%{_p}%::fy::%{_n}%} to {_y}
+    set {-wheel d::%{_p}%::wx::%{_n}%} to {_x}
+    set {-wheel d::%{_p}%::wy::%{_n}%} to {_y}
+    set {_e} to {-wheel d::%{_p}%::part::%{_n}%}
+    if {-wheel d::%{_p}%::follow} is true:
+        set interpolation duration of {_e} to {_glide} * 1 tick
+        set display translation of {_e} to vector({_x}, {_y} + {-wheel d follow lift} + {-wheel d follow seat}, 0 - {-wheel d follow distance})
+        set interpolation delay of {_e} to 0 ticks
+    else:
+        teleport {_e} to wheelWorldPos({_p}, {_x}, {_y})
+
+# The buttons are further away than a player can reach, so each hitbox sits on
+# the line from the player's eyes to its button, within reach, and is shrunk by
+# the same amount: it covers the button exactly on screen. Re-placed every tick
+# (wheelFollowLoop) so it stays lined up as the player moves.
+function wheelPlaceHitbox(p: player, e: entity, x: number, y: number):
+    set {_eye} to location of {_p}'s head
+    set {_offset} to vector from {_eye} to wheelWorldPos({_p}, {_x}, {_y})
+    set {_k} to min(1, {-wheel d hitbox reach} / max(0.01, vector length of {_offset}))
+    teleport {_e} to {_eye} ~ ({_offset} * {_k})
+    set interaction width of {_e} to 1.6 * {_k}
+    set interaction height of {_e} to 0.22 * {_k}
+
+function wheelDisplayText(p: player, fx: number, fy: number, wx: number, wy: number, lines: texts, scale: number, bg: color) :: entity:
+    spawn text display at wheelWorldPos({_p}, {_fx}, {_fy}):
         set {_e} to display
         make display not persistent
         set billboard of display to fixed
         set text of display to {_lines::*}
         set color of display to {_bg}
         set scale of display to vector({_scale}, {_scale}, {_scale})
-    wheelDisplayTrack({_p}, {_e})
+    wheelAdd({_p}, {_e}, "text", {_fx}, {_fy}, {_wx}, {_wy})
     return {_e}
 
-# ---------------------------------------------------------------
-# auto spin toggle: a button under the wheel (text display + an
-# interaction hitbox). when on, the next spin starts by itself until
-# the player runs out of spins. {-wheel auto::%player%} = true while on
-# ---------------------------------------------------------------
-
-function wheelAutoToggleSpawn(p: player, loc: location):
-    set {-wheel d::%{_p}%::auto} to wheelDisplayText({_p}, {_loc}, " ", 0.5, rgb(0, 0, 0, 110))
-    spawn interaction at {_loc} ~ vector(0, -0.12, 0):
-        set {_hitbox} to entity
+function wheelHitbox(p: player, fx: number, fy: number, wx: number, wy: number) :: entity:
+    spawn interaction at wheelWorldPos({_p}, {_fx}, {_fy}):
+        set {_e} to entity
         make entity not persistent
-        set interaction width of entity to 1.7
-        set interaction height of entity to 0.3
-    wheelDisplayTrack({_p}, {_hitbox})
-    set {-wheel d::%{_p}%::auto hitbox} to {_hitbox}
-    wheelAutoRender({_p})
+        set interaction width of entity to 1.6
+        set interaction height of entity to 0.22
+    wheelAdd({_p}, {_e}, "hitbox", {_fx}, {_fy} - 0.05, {_wx}, {_wy} - 0.05)
+    return {_e}
 
-function wheelAutoRender(p: player):
-    set {_e} to {-wheel d::%{_p}%::auto}
+# switches the wheel that's showing between fixed and follow
+function wheelSetMode(p: player):
+    if {-wheel d::%{_p}%::origin} is set:
+        if wheelFollows({_p}) is true:
+            set {-wheel d::%{_p}%::follow} to true
+        else:
+            # leave the wheel in the world where the player is looking now
+            set {_yaw} to yaw of {_p}
+            set {_forward} to vector from yaw {_yaw} and pitch 0
+            set {_origin} to (location of {_p}'s head) ~ ({_forward} * {-wheel d follow distance}) ~ vector(0, {-wheel d follow lift}, 0)
+            set yaw of {_origin} to {_yaw} + 180
+            set pitch of {_origin} to 0
+            set {-wheel d::%{_p}%::origin} to {_origin}
+            set {-wheel d::%{_p}%::right} to {_forward} cross vector(0, 1, 0)
+            delete {-wheel d::%{_p}%::follow}
+        for {_n} in integers between 1 and {-wheel d::%{_p}%::count}:
+            wheelAttach({_p}, {_n})
+
+# keeps the toggle hitboxes lined up with their buttons. runs while the wheel is up
+function wheelFollowLoop(p: player):
+    set {_id} to "%random uuid%"
+    set {-wheel d::%{_p}%::loop} to {_id}
+    while {-wheel d::%{_p}%::loop} is {_id}:
+        for {_n} in {-wheel d::%{_p}%::hitboxes::*}:
+            wheelAttach({_p}, {_n})
+        wait 1 tick
+
+# ---------------------------------------------------------------
+# toggles under the wheel (text display + interaction hitbox):
+#   auto:   keep spinning until out of spins ({-wheel auto::%player%})
+#   follow: the wheel follows the player ({wheel follow off::%player%})
+# ---------------------------------------------------------------
+
+function wheelToggleSpawn(p: player, which: text, fx: number, fy: number, wx: number, wy: number):
+    set {-wheel d::%{_p}%::toggle::%{_which}%} to wheelDisplayText({_p}, {_fx}, {_fy}, {_wx}, {_wy}, " ", 0.5, rgb(0, 0, 0, 110))
+    set {-wheel d::%{_p}%::toggle part::%{_which}%} to {-wheel d::%{_p}%::count}
+    set {-wheel d::%{_p}%::toggle hitbox::%{_which}%} to wheelHitbox({_p}, {_fx}, {_fy}, {_wx}, {_wy})
+    wheelToggleRender({_p}, {_which})
+
+function wheelToggleRender(p: player, which: text):
+    set {_e} to {-wheel d::%{_p}%::toggle::%{_which}%}
     if {_e} is set:
-        if {-wheel auto::%{_p}%} is true:
-            set text of {_e} to " &fSpin until no more spins left   &8[&a&lON&8] "
+        if {_which} is "auto":
+            set {_label} to "Spin until no more spins left"
+            set {_on} to ({-wheel auto::%{_p}%} ? false)
+        else:
+            set {_label} to "Wheel follows you"
+            set {_on} to wheelFollows({_p})
+        if {_on} is true:
+            set text of {_e} to " &f%{_label}%   &8[&a&lON&8] "
             set color of {_e} to rgb(20, 90, 40, 170)
         else:
-            set text of {_e} to " &7Spin until no more spins left   &8[&7OFF&8] "
+            set text of {_e} to " &7%{_label}%   &8[&7OFF&8] "
             set color of {_e} to rgb(0, 0, 0, 110)
 
-function wheelAutoToggle(p: player):
+function wheelToggle(p: player, which: text):
     # clicks can fire more than once (both hands), so ignore repeats for a moment
-    if {-wheel auto cooldown::%{_p}%} isn't set:
-        set {-wheel auto cooldown::%{_p}%} to true
-        if {-wheel auto::%{_p}%} is true:
-            delete {-wheel auto::%{_p}%}
-            play sound "minecraft:block.stone_button.click_off" with volume 0.8 and pitch 1 to {_p}
+    if {-wheel toggle cooldown::%{_p}%} isn't set:
+        set {-wheel toggle cooldown::%{_p}%} to true
+        if {_which} is "auto":
+            if {-wheel auto::%{_p}%} is true:
+                delete {-wheel auto::%{_p}%}
+                set {_on} to false
+            else:
+                set {-wheel auto::%{_p}%} to true
+                set {_on} to true
         else:
-            set {-wheel auto::%{_p}%} to true
+            if wheelFollows({_p}) is true:
+                set {wheel follow off::%{_p}%} to true
+                set {_on} to false
+            else:
+                delete {wheel follow off::%{_p}%}
+                set {_on} to true
+            wheelSetMode({_p})
+        if {_on} is true:
             play sound "minecraft:block.stone_button.click_on" with volume 0.8 and pitch 1.3 to {_p}
-        wheelAutoRender({_p})
+        else:
+            play sound "minecraft:block.stone_button.click_off" with volume 0.8 and pitch 1 to {_p}
+        wheelToggleRender({_p}, {_which})
         wait 4 ticks
-        delete {-wheel auto cooldown::%{_p}%}
+        delete {-wheel toggle cooldown::%{_p}%}
 
 # starts the next spin if auto spin is on and there are spins left
 function wheelAutoNext(p: player):
@@ -409,16 +558,40 @@ function wheelAutoNext(p: player):
             delete {-wheel auto::%{_p}%}
             send "&7You're out of wheel spins." to {_p}
 
+# The hitboxes are deep boxes, so aiming at one button can clip the other's box.
+# A click on either one just means "a button was clicked": the button the player
+# is actually looking at (closest to their crosshair) is the one that toggles.
+function wheelToggleClicked(p: player, e: entity):
+    set {_eye} to location of {_p}'s head
+    set {_look} to {_p}.getEyeLocation().getDirection()
+    set {_best score} to -2
+    for {_which} in "auto" and "follow":
+        set {_n} to {-wheel d::%{_p}%::toggle part::%{_which}%}
+        if {-wheel d::%{_p}%::follow} is true:
+            set {_x} to {-wheel d::%{_p}%::wx::%{_n}%}
+            set {_y} to {-wheel d::%{_p}%::wy::%{_n}%}
+        else:
+            set {_x} to {-wheel d::%{_p}%::fx::%{_n}%}
+            set {_y} to {-wheel d::%{_p}%::fy::%{_n}%}
+        # middle of the button (the text sits on top of its position)
+        set {_to} to normalized (vector from {_eye} to wheelWorldPos({_p}, {_x}, {_y} + 0.08))
+        set {_score} to {_look} dot {_to}
+        if {_score} > {_best score}:
+            set {_best score} to {_score}
+            set {_best} to {_which}
+    if {_best} is set:
+        wheelToggle({_p}, {_best})
+
 on right click on entity:
-    event-entity is {-wheel d::%player%::auto hitbox}
+    event-entity is {-wheel d::%player%::toggle hitbox::auto} or {-wheel d::%player%::toggle hitbox::follow}
     cancel event
-    wheelAutoToggle(player)
+    wheelToggleClicked(player, event-entity)
 
 on damage:
     attacker is a player
-    victim is {-wheel d::%attacker%::auto hitbox}
+    victim is {-wheel d::%attacker%::toggle hitbox::auto} or {-wheel d::%attacker%::toggle hitbox::follow}
     cancel event
-    wheelAutoToggle(attacker)
+    wheelToggleClicked(attacker, victim)
 
 function wheelDisplayCleanup(p: player):
     loop {-wheel d::%{_p}%::entities::*}:
@@ -426,40 +599,27 @@ function wheelDisplayCleanup(p: player):
         delete entity within loop-value
     delete {-wheel d::%{_p}%::*}
 
-# ticks between each step, based on how many steps are left
-function wheelDisplayTicks(remaining: number) :: number:
-    if {_remaining} > 30:
-        return 1
-    else if {_remaining} > 20:
-        return 2
-    else if {_remaining} > 12:
-        return 3
-    else if {_remaining} > 7:
-        return 4
-    else if {_remaining} > 4:
-        return 6
-    else if {_remaining} > 2:
-        return 9
-    return 13
-
 # returns false if there's no room for the wheel (the caller then uses the gui)
 function startWheelDisplay(p: player) :: boolean:
-    # snap to the nearest cardinal direction so the wheel is always perfectly straight
-    set {_yaw} to round((yaw of {_p}) / 90) * 90
+    # face the way the player is looking, but always upright (pitch 0)
+    set {_yaw} to yaw of {_p}
     set {_forward} to vector from yaw {_yaw} and pitch 0
     set {_right} to {_forward} cross vector(0, 1, 0)
 
-    # find a spot that doesn't clip into blocks: raise it, then bring it closer
-    for {_distance} in 3.5, 3 and 2.5:
-        set {_raise} to 0
-        while {_raise} <= 1.2:
-            set {_try} to (location of {_p}'s head) ~ ({_forward} * {_distance}) ~ vector(0, {_raise}, 0)
-            if wheelAreaClear({_try}, {_forward}, {_right}, -3.9, 1.9, -2.0, 2.1, 1 - {_distance}, 0.3) is true:
-                set {_origin} to {_try}
+    if wheelFollows({_p}) is true:
+        set {_origin} to (location of {_p}'s head) ~ ({_forward} * {-wheel d follow distance}) ~ vector(0, {-wheel d follow lift}, 0)
+    else:
+        # find a spot that doesn't clip into blocks: raise it, then bring it closer
+        for {_distance} in 3.5, 3 and 2.5:
+            set {_raise} to 0
+            while {_raise} <= 1.2:
+                set {_try} to (location of {_p}'s head) ~ ({_forward} * {_distance}) ~ vector(0, {_raise}, 0)
+                if wheelAreaClear({_try}, {_forward}, {_right}, -3.9, 1.9, -2.0, 2.1, 1 - {_distance}, 0.3) is true:
+                    set {_origin} to {_try}
+                    stop loop
+                add 0.3 to {_raise}
+            if {_origin} is set:
                 stop loop
-            add 0.3 to {_raise}
-        if {_origin} is set:
-            stop loop
     if {_origin} isn't set:
         return false
 
@@ -467,6 +627,8 @@ function startWheelDisplay(p: player) :: boolean:
     set pitch of {_origin} to 0
     set {-wheel d::%{_p}%::origin} to {_origin}
     set {-wheel d::%{_p}%::right} to {_right}
+    if wheelFollows({_p}) is true:
+        set {-wheel d::%{_p}%::follow} to true
 
     set {-wheel spinning::%{_p}%} to true
     set {-wheel paid::%{_p}%} to false
@@ -493,40 +655,50 @@ function startWheelDisplay(p: player) :: boolean:
             set {_item} to {-wheel reward::%{_p}%}
         else:
             set {_item} to wheelReward({_pool})
-        spawn item display at wheelDisplayPos({_p}, {_k}, {-wheel d radius}, {_slots}):
+        set {_x} to wheelSlotX({_k}, {-wheel d radius}, {_slots})
+        set {_y} to wheelSlotY({_k}, {-wheel d radius}, {_slots})
+        spawn item display at wheelWorldPos({_p}, {_x}, {_y}):
             set {_e} to display
             make display not persistent
             set item of display to {_item}
-            set billboard of display to center
+            # vertical: items turn to face the player but never tilt
+            set billboard of display to vertical
             set scale of display to vector(0.45, 0.45, 0.45)
-        wheelDisplayTrack({_p}, {_e})
         set {-wheel d::%{_p}%::items::%{_k}%} to {_e}
+        set {-wheel d::%{_p}%::item part::%{_k}%} to wheelAdd({_p}, {_e}, "item", {_x}, {_y}, {_x}, {_y})
 
     # rim lights
     set {_count} to {-wheel d lights}
     loop {_count} times:
-        set {_light} to wheelDisplayText({_p}, wheelDisplayPos({_p}, loop-number - 1, {-wheel d light radius}, {_count}) ~ vector(0, -0.1, 0), "%{_color}%●", 0.6, rgb(0, 0, 0, 0))
-        set {-wheel d::%{_p}%::lights::%loop-number%} to {_light}
+        set {_x} to wheelSlotX(loop-number - 1, {-wheel d light radius}, {_count})
+        set {_y} to wheelSlotY(loop-number - 1, {-wheel d light radius}, {_count}) - 0.1
+        set {-wheel d::%{_p}%::lights::%loop-number%} to wheelDisplayText({_p}, {_x}, {_y}, {_x}, {_y}, "%{_color}%●", 0.6, rgb(0, 0, 0, 0))
 
     # pointer above the top slot, hub, odds and hint
-    wheelDisplayText({_p}, {_origin} ~ vector(0, {-wheel d light radius} + 0.12, 0), "%{_color}%&l▼", 1.4, rgb(0, 0, 0, 0))
-    set {_hub} to wheelDisplayText({_p}, {_origin} ~ vector(0, -0.3, 0), {_hub lines::*}, 0.6, rgb(0, 0, 0, 140))
+    set {_top} to {-wheel d light radius} + 0.12
+    wheelDisplayText({_p}, 0, {_top}, 0, {_top}, "%{_color}%&l▼", 1.4, rgb(0, 0, 0, 0))
+    set {_hub} to wheelDisplayText({_p}, 0, -0.3, 0, -0.3, {_hub lines::*}, 0.6, rgb(0, 0, 0, 140))
 
     add " " and " %{_color}%&lODDS " to {_odds::*}
     set {_total} to wheelTotalChance({_pool})
     for {_id} in integers between 1 and {-wheel reward count::%{_pool}%}:
         add " &8- %{-wheel rewards::%{_pool}%::%{_id}%::display}% &8(&f%wheelChanceText(wheelChance({_pool}, {_id}) / {_total} * 100)%&8) " to {_odds::*}
     add " " and " &7Chance of a super wheel: " and " &8- %wheelSuperOddsLine()% " and " " to {_odds::*}
-    wheelDisplayText({_p}, {_origin} ~ ({_right} * -2.9) ~ vector(0, -0.9, 0), {_odds::*}, 0.5, rgb(0, 0, 0, 140))
-    wheelDisplayText({_p}, {_origin} ~ vector(0, -1.9, 0), (" &7Spins left: &f%{wheel spins::%{_p}%} ? 0% ", " &7Sneak to skip "), 0.5, rgb(0, 0, 0, 110))
-    # under the odds panel (below the hint would be in the floor)
-    wheelAutoToggleSpawn({_p}, {_origin} ~ ({_right} * -2.9) ~ vector(0, -1.4, 0))
+    wheelDisplayText({_p}, -2.9, -0.9, -2.9, -0.9, {_odds::*}, 0.5, rgb(0, 0, 0, 140))
+    wheelDisplayText({_p}, 0, -1.9, 0, -1.75, (" &7Spins left: &f%{wheel spins::%{_p}%} ? 0% ", " &7Sneak to skip "), 0.5, rgb(0, 0, 0, 110))
+
+    # toggles. fixed: under the odds panel (below the hint would be in the floor).
+    # follow: under the hint, since anything off to the side turns with the player
+    # and can't be looked at
+    wheelToggleSpawn({_p}, "auto", -2.9, -1.4, 0, -2.0)
+    wheelToggleSpawn({_p}, "follow", -2.9, -1.7, 0, -2.25)
 
     set {-wheel d::%{_p}%::hub} to {_hub}
     set {-wheel d::%{_p}%::winner} to {_winner}
     set {-wheel d::%{_p}%::steps} to {_steps}
 
     play sound "minecraft:block.beacon.activate" with volume 0.8 and pitch 1.4 to {_p}
+    wheelFollowLoop({_p})
     wheelDisplaySpin({_p})
     return true
 
@@ -537,12 +709,13 @@ function wheelDisplaySpin(p: player):
     set {_steps} to {-wheel d::%{_p}%::steps}
     set {_hub} to {-wheel d::%{_p}%::hub}
 
-    # every item gets a 3 tick teleport glide but is moved every tick, so the client is
+    # every item gets a 3 tick glide but is moved every tick, so the client is
     # always mid-glide (no stop-start if a tick runs late) and the path follows the circle
-    set {_k} to 0
-    while {_k} < {_slots}:
-        set teleport duration of {-wheel d::%{_p}%::items::%{_k}%} to 3 ticks
-        add 1 to {_k}
+    if {-wheel d::%{_p}%::follow} isn't true:
+        set {_k} to 0
+        while {_k} < {_slots}:
+            set teleport duration of {-wheel d::%{_p}%::items::%{_k}%} to 3 ticks
+            add 1 to {_k}
 
     wait 10 ticks
 
@@ -561,7 +734,7 @@ function wheelDisplaySpin(p: player):
 
         set {_k} to 0
         while {_k} < {_slots}:
-            teleport {-wheel d::%{_p}%::items::%{_k}%} to wheelDisplayPos({_p}, {_k} + {_moved}, {-wheel d radius}, {_slots})
+            wheelMove({_p}, {-wheel d::%{_p}%::item part::%{_k}%}, wheelSlotX({_k} + {_moved}, {-wheel d radius}, {_slots}), wheelSlotY({_k} + {_moved}, {-wheel d radius}, {_slots}))
             add 1 to {_k}
 
         # tick + chasing lights every time an item passes the pointer
@@ -588,7 +761,9 @@ function wheelDisplaySpin(p: player):
 
     # reveal: the winning item pops, everything else shrinks away
     set {_reward} to {-wheel reward::%{_p}%}
-    set {_win} to {-wheel d::%{_p}%::items::%{-wheel d::%{_p}%::winner}%}
+    set {_winner} to {-wheel d::%{_p}%::winner}
+    set {_win} to {-wheel d::%{_p}%::items::%{_winner}%}
+    set {_win part} to {-wheel d::%{_p}%::item part::%{_winner}%}
     loop {_slots} times:
         set {_e} to {-wheel d::%{_p}%::items::%loop-number - 1%}
         set interpolation duration of {_e} to 10 ticks
@@ -602,7 +777,8 @@ function wheelDisplaySpin(p: player):
     loop {_count} times:
         set text of {-wheel d::%{_p}%::lights::%loop-number%} to "&a●"
 
-    play ((40 totem of undying particles) with particle speed of 0.35) at location of {_win}
+    set {_win loc} to wheelWorldPos({_p}, {-wheel d::%{_p}%::fx::%{_win part}%}, {-wheel d::%{_p}%::fy::%{_win part}%})
+    play ((40 totem of undying particles) with particle speed of 0.35) at {_win loc}
     play sound "minecraft:entity.player.levelup" with volume 1 and pitch 1 to {_p}
     play sound "minecraft:entity.firework_rocket.twinkle" with volume 1 and pitch 1 to {_p}
 
@@ -834,3 +1010,18 @@ on inventory close:
         player's current inventory isn't {-all enchantments gui}, {-enchantments gui::pickaxe}, {-enchantments gui::sword}, {-enchantments gui::armor}, or {-enchantments gui::bow}
     then:
         refundEnchantVoucher(player)
+# TEMP: debugging the follow wheel drifting up between spins
+command /wheeldebug:
+    permission: beans.admin
+    trigger:
+        send "&eeye y: &f%y-coordinate of location of player's head%  &efollow: &f%{-wheel d::%player%::follow} ? false%"
+        send "&epassengers on you: &f%size of passengers of player%  &ewheel parts: &f%{-wheel d::%player%::count} ? 0%  &etracked entities: &f%size of {-wheel d::%player%::entities::*}%"
+        send "&ehidden list size: &f%size of {-wheel d hidden::*}%"
+        set {_e} to {-wheel d::%player%::part::1}
+        if {_e} is set:
+            send "&epart 1: y=&f%y-coordinate of {_e}%  &evehicle=&f%vehicle of {_e} ? "none"%  &etranslation=&f%display translation of {_e}%"
+        set {_n} to 0
+        for {_e} in all text displays:
+            if distance between {_e} and player < 12:
+                add 1 to {_n}
+        send "&etext displays within 12 blocks: &f%{_n}%"
