@@ -101,7 +101,7 @@ function topEntryDisplay(player: offline player, stat: text) :: text:
     set {_stat display} to {-leaderboard::%{_stat}%::display}
     replace all "value" in {_stat display} with "%{_value}%"
 
-    return "&b#%{_index}% &f<head:%{_player}%> &7%playerDisplay({_player}, "[level] [prefix][player]")%&8: &f%{_stat display}%"
+    return "&b#%{_index}% &f<head:%{_player}%> &7%playerDisplay({_player}, "[level] [prefix][player]")%<reset>&8: &f%{_stat display}%"
 
 async every 5 minutes:
     calculateTops()
