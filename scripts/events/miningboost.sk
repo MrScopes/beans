@@ -8,14 +8,11 @@
 #   {mining boost::%player%::length}     total seconds (for the bar)
 #   {mining boost::%player%::remaining}  seconds left (while offline)
 #
-# Give one with /miningboost <player> <multiplier> <duration>, or make
-# one in code with miningBoostVoucher(multiplier, seconds).
+# Make a voucher with miningBoostVoucher(multiplier, duration), e.g. (2, 30 minutes) (give it with
+# giveORvaultORdrop) and end a boost with endMiningBoost(player).
 # miningBoost(player) is the full mining multiplier: the server mining
 # event plus the player's own boost (additive).
 # ---------------------------------------------------------------
-
-options:
-    admin-permission: beans.admin
 
 on load:
     for {_bar} in {-mining boost bar::*}:
@@ -25,7 +22,8 @@ on load:
     for {_p} in all players:
         miningBoostTicker({_p})
 
-function miningBoostVoucher(multiplier: number, seconds: number) :: item:
+function miningBoostVoucher(multiplier: number, duration: timespan) :: item:
+    set {_seconds} to round(unix timestamp of ({_duration} from now) - unix timestamp of now)
     set {_item} to 1 gold nugget named "&a&lMining Boost &f%{_multiplier}%x &7(%eventTimeLeft({_seconds})%)" with lore "&7Right click for &f%{_multiplier}%x &7money and dust", "&7from mining for &f%eventTimeLeft({_seconds})%&7.", "", "&8Only counts down while you're online."
     enchant {_item} with unbreaking 10
     set {_item} to {_item} with all item flags
@@ -137,24 +135,16 @@ on join:
         delete {mining boost::%player%::remaining}
         miningBoostTicker(player)
 
-command /miningboost <player> <number> <text>:
-    permission: {@admin-permission}
-    usage: &c/miningboost <player> <multiplier> <duration>
-    trigger:
-        set {_span} to duration(arg-3)
-        if {_span} is a timespan:
-            set {_seconds} to unix timestamp of ({_span} from now) - unix timestamp of now
-        if arg-2 <= 1:
-            send "&cThe multiplier has to be more than 1."
-        else if {_seconds} isn't set:
-            send "&cThat isn't a valid duration. Try 30m, 1h or 1d12h."
-        else if {_seconds} < 1:
-            send "&cThat isn't a valid duration. Try 30m, 1h or 1d12h."
-        else:
-            set {_item} to miningBoostVoucher(arg-2, round({_seconds}))
-            giveORvaultORdrop(arg-1, {_item})
-            send "&aGave %arg-1% a %name of {_item}%&a."
-
-on tab complete of "/miningboost":
-    set tab completions for position 2 to "1.5", "2" and "3"
-    set tab completions for position 3 to "30m", "1h" and "2h"
+# ends a player's mining boost (online or offline). returns false if they didn't have one
+function endMiningBoost(p: offline player) :: boolean:
+    if all:
+        {mining boost::%{_p}%::end} isn't set
+        {mining boost::%{_p}%::remaining} isn't set
+    then:
+        return false
+    delete {mining boost::%{_p}%::*}
+    for {_online} in all players:
+        if {_online} is {_p}:
+            miningBoostHideBar({_online})
+            send "&7Your &a&lMining Boost &7has ended." to {_online}
+    return true
