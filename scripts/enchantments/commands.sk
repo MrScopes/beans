@@ -145,6 +145,7 @@ on load:
     set slot 2 of {-all enchantments gui} to diamond sword named "&bSword Enchantments" with lore "&7Sword enchantments."
     set slot 6 of {-all enchantments gui} to diamond chestplate named "&7Armor Enchantments" with lore "&7Armor enchantments."
     set slot 8 of {-all enchantments gui} to bow named "&eBow Enchantments" with lore "&7Bow enchantments."
+    set slot 4 of {-all enchantments gui} to allay spawn egg named "&5Website" with lore "&7Click to visit our website for a better experience."
 
 function refreshEnchantmentGui():
     for {_enchantment type} in "pickaxe", "sword", "armor", "bow":
@@ -197,6 +198,9 @@ on inventory click:
         set {_type} to "armor"
     else if event-item is a bow:
         set {_type} to "bow"
+    else if event-item is allay spawn egg:
+        close player's inventory
+        send formatted "<click:open_url:'https://mrscopes.github.io/beans/'>Click to visit our website!</click>"
 
     {_type} is set
     player command "/enchantments %{_type}%"
