@@ -50,14 +50,14 @@ function blockReward(player: player, tool: item, block: block, reason: text):
     add 1 to {total level progress::%{_player}%}
 
     set {_fortune} to {-cached enchantments::%{_player}%::pickaxe::vanilla::fortune}
-    set {_dust} to {-dust::%type of {_block}%} * (1 + ({_fortune} * 0.025)) * clanDustMultiplier({_player})
+    set {_dust} to {-dust::%type of {_block}%} * (1 + ({_fortune} * 0.025)) * miningDustMultiplier({_player})
     add {_dust} to {dust::%{_player}%}
 
     set {_drops::*} to drops of {_block} using {_tool}
     if type of {_block} is packed ice:
         add (({-cached enchantments::%{_player}%::pickaxe::vanilla::fortune} + 1) of packed ice) to {_drops::*}
 
-    set {_clan money mult} to clanMoneyMultiplier({_player})
+    set {_clan money mult} to miningMoneyMultiplier({_player})
     loop {_drops::*}:
         set {_money} to ({-sell::%type of loop-value%} * item amount of loop-value) * {_clan money mult}
         add {_money} to {money::%{_player}%}
@@ -65,6 +65,11 @@ function blockReward(player: player, tool: item, block: block, reason: text):
     if {_block} is a beacon:
         broadcast "%{_player}% found a beacon!"
         giveBeacons({_player}, 2)
+        # 10% chance of a bonus wheel spin
+        if chance of 10%:
+            add 1 to {wheel spins::%{_player}%}
+            send "&e&lBONUS! &fThe beacon also gave you a &ewheel spin&f! &7(/wheel)" to {_player}
+            play sound "minecraft:entity.player.levelup" with volume 0.7 and pitch 1.5 to {_player}
         async:
             loop all blocks within bound (bound with id "mine"):
                 if loop-block is a beacon:
