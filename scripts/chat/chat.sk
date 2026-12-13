@@ -29,7 +29,7 @@ on async chat:
 		cancel event
 		stop
 
-	set {_m::1} to formatted "%playerDisplay(player, "[level] [prefix][player] [trophies] [tag hover]")%&8: "
+	set {_m::1} to formatted "%playerDisplay(player, "[level] [prefix][player] [clan hover] [tag hover]")%&8: "
 	set {_m::2} to async chat message
 	set color format of {_m::2} to group chat color of {_rank}
 
