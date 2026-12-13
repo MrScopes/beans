@@ -4,6 +4,8 @@
 # {clans::%id%::name} = name of the clan
 # {clans::%id%::owner} = the owner of the clan
 # {clans::%id%::created at} = date of when the clan was created
+# {clans::%id%::name history::*} / {clans::%id%::name dates::*} = every name the clan has had and when
+#   it was set, oldest first. the first entry is the original name, dated at clan creation.
 # {clans::%id%::members::*} = members of the clan
 # {clans::%id%::display} / {clans::%id%::shadow enabled} = clan display (see display.sk)
 # {clans::%id%::upgrade::%key%} = purchased upgrade levels (see utilities.sk / shop.sk)
@@ -24,6 +26,7 @@ on load:
     for {_id} in indexes of {clans::*}:
         if {clans::%{_id}%::name} is set:
             set {-clan names::%lower case {clans::%{_id}%::name}%} to {clans::%{_id}%::id}
+            clanInitNameHistory({clans::%{_id}%::id})
         if {clans::%{_id}%::id} > {_max}:
             set {_max} to {clans::%{_id}%::id}
     if {clan-next-id} isn't set:
@@ -43,14 +46,38 @@ function clanCreate(name: text, owner: offline player) :: number:
     set {clans::%{_id}%::created at} to now
     set {clan::%{_owner}%} to {_id}
     set {-clan names::%lower case {_name}%} to {_id}
+    clanInitNameHistory({_id})
     return {_id}
 
+# clans made before name history existed start with their current name, dated at creation
+function clanInitNameHistory(id: number):
+    if {clans::%{_id}%::name history::*} isn't set:
+        set {clans::%{_id}%::name history::1} to {clans::%{_id}%::name}
+        set {clans::%{_id}%::name dates::1} to {clans::%{_id}%::created at} ? now
+
 function clanRename(id: number, name: text):
+    clanInitNameHistory({_id})
     delete {-clan names::%lower case {clans::%{_id}%::name}%}
     set {clans::%{_id}%::name} to {_name}
     set {-clan names::%lower case {_name}%} to {_id}
+    set {_index} to size of {clans::%{_id}%::name history::*} + 1
+    set {clans::%{_id}%::name history::%{_index}%} to {_name}
+    set {clans::%{_id}%::name dates::%{_index}%} to now
     # the display has to contain the clan name, so the old one is no longer valid
     clanResetDisplay({_id})
+
+function clanHistory(viewer: player, id: number):
+    clanInitNameHistory({_id})
+    set {_last} to size of {clans::%{_id}%::name history::*}
+    send "" to {_viewer}
+    send " &3&l| &bName History &7(%{_last}%)" to {_viewer}
+    for {_i}, {_name} in {clans::%{_id}%::name history::*}:
+        set {_date} to {clans::%{_id}%::name dates::%{_i}%}
+        if {_i} is "%{_last}%":
+            send "   &7%{_date} formatted as "MMM d, yyyy"% &8- &f%{_name}% &b(current)" to {_viewer}
+        else:
+            send "   &7%{_date} formatted as "MMM d, yyyy"% &8- &f%{_name}%" to {_viewer}
+    send "" to {_viewer}
 
 function clanAddMember(id: number, p: offline player):
     add {_p} to {clans::%{_id}%::members::*}
@@ -77,11 +104,14 @@ function clanInfoLines(id: number) :: texts:
         add {_member}'s name to {_names::*}
     set {_members} to join {_names::*} with "&8, &f"
     add " &3&l| &8[%clanDisplay({_id}, true)%&8]" to {_lines::*}
+    add "   &7Name: &f%{clans::%{_id}%::name}%" to {_lines::*}
     add "   &7ID: &f%{_id}%" to {_lines::*}
     add "" to {_lines::*}
     add " &3&l| &bOwner: &f%{clans::%{_id}%::owner}%" to {_lines::*}
     add " &3&l| &bMembers &7(%size of {clans::%{_id}%::members::*}%/%clanMaxMembers({_id})%)&b: &f%{_members}%" to {_lines::*}
     add " &3&l| &bMultipliers: &f%clanUpgradeValue("money", clanUpgradeLevel({_id}, "money"))% &7money&8, &f%clanUpgradeValue("dust", clanUpgradeLevel({_id}, "dust"))% &7dust" to {_lines::*}
+    if size of {clans::%{_id}%::name history::*} > 1:
+        add " &3&l| &bPrevious Names: &f%size of {clans::%{_id}%::name history::*} - 1% &7(/clan history %{_id}%)" to {_lines::*}
     return {_lines::*}
 
 function clanInfo(viewer: player, id: number):
@@ -147,9 +177,9 @@ function clanConfirm(p: player, action: text) :: boolean:
 
 function clanUsage(p: player):
     if {_p} has permission "{@admin-permission}":
-        send "&c/clan <info | shop | manage | join | leave | &4admin&c> (...)" to {_p}
+        send "&c/clan <info | history | shop | manage | join | leave | &4admin&c> (...)" to {_p}
     else:
-        send "&c/clan <info | shop | manage | join | leave> (...)" to {_p}
+        send "&c/clan <info | history | shop | manage | join | leave> (...)" to {_p}
 
 # ---------- command ----------
 
@@ -179,6 +209,20 @@ command /clan [<text>] [<text>] [<text>] [<text>] [<text>]:
             else:
                 send "&c/clan info (clan name | player name | clan id)"
 
+        # ----- history -----
+        else if arg 1 is "history":
+            if arg 2 is set:
+                set {_id} to searchClan(arg 2)
+            else:
+                set {_id} to {_clan}
+
+            if {_id} is set:
+                clanHistory(player, {_id})
+            else if arg 2 is set:
+                send "&cClan not found."
+            else:
+                send "&c/clan history (clan name | player name | clan id)"
+
         # ----- shop -----
         else if arg 1 is "shop":
             clanShop(player)
@@ -198,8 +242,8 @@ command /clan [<text>] [<text>] [<text>] [<text>] [<text>]:
                 else:
                     clanInfo(player, clanCreate(arg 3, player))
 
-            else if arg 2 isn't "disband", "transfer", "invite", "kick" or "display":
-                send "&c/clan manage <create | disband | transfer | invite | kick | display> (...)"
+            else if arg 2 isn't "disband", "rename", "transfer", "invite", "kick" or "display":
+                send "&c/clan manage <create | disband | rename | transfer | invite | kick | display> (...)"
             else if {_clan} isn't set:
                 send "&cYou aren't in a clan."
             else if {clans::%{_clan}%::owner} isn't player:
@@ -210,6 +254,21 @@ command /clan [<text>] [<text>] [<text>] [<text>] [<text>]:
 
             else if arg 2 is "display":
                 clanDisplayDialog(player)
+
+            else if arg 2 is "rename":
+                if arg 3 isn't set:
+                    send "&c/clan manage rename (new name)"
+                else if {clans::%{_clan}%::name}.equals(arg 3) is true:
+                    send "&cThat's already your clan's name."
+                else if clanNameValid(arg 3, {_clan}) is false:
+                    send "&cChoose another name. Names must be 3-10 letters/numbers and not taken."
+                else:
+                    set {_old} to {clans::%{_clan}%::name}
+                    set {_had display} to {clans::%{_clan}%::display}
+                    clanRename({_clan}, arg 3)
+                    clanBroadcast({_clan}, "%playerDisplay(player)% &7renamed the clan from &f%{_old}% &7to &f%arg 3%&7.")
+                    if {_had display} is set:
+                        send "&7Your clan display was reset since it has to contain the new name. Set a new one with &f/clan manage display&7."
 
             # invite / transfer / kick need a target player
             else if arg 3 isn't set:
@@ -402,16 +461,16 @@ command /clan [<text>] [<text>] [<text>] [<text>] [<text>]:
             clanUsage(player)
 
 on tab complete of "/clan":
-    set {_first::*} to "info", "shop", "manage", "join" and "leave"
+    set {_first::*} to "info", "history", "shop", "manage", "join" and "leave"
     if player has permission "{@admin-permission}":
         add "admin" to {_first::*}
     set tab completions for position 1 to {_first::*}
 
-    if tab arg 1 is "info":
+    if tab arg 1 is "info" or "history":
         set tab completions for position 2 to all players
 
     else if tab arg 1 is "manage":
-        set tab completions for position 2 to "create", "disband", "transfer", "invite", "kick" and "display"
+        set tab completions for position 2 to "create", "disband", "rename", "transfer", "invite", "kick" and "display"
         set {_clan} to {clan::%player%}
         if tab arg 2 is "transfer" or "kick":
             for {_member} in {clans::%{_clan}%::members::*}:
