@@ -1,0 +1,56 @@
+armor enchantment:
+    id: "retaliate"
+    display: "&f<sprite:items:item/iron_sword> &cRetaliate"
+    max level: 5
+    priority: 0
+    item: iron sword
+    cost: "normal"
+
+    # extra damage on your next melee hit after taking one
+    > "damage boost":
+        lvl. 1: 10%
+        lvl. 2: 13%
+        lvl. 3: 17%
+        lvl. 4: 20%
+        lvl. 5: 25%
+
+    > "window":
+        lvl. 1: 2 seconds
+        lvl. 2: 2 seconds
+        lvl. 3: 2 seconds
+        lvl. 4: 2 seconds
+        lvl. 5: 2 seconds
+
+local function getDescription(level: integer) :: string:
+    set {_boost} to "damage boost" of "retaliate" at {_level}
+    set {_window} to "window" of "retaliate" at {_level}
+    return "after taking a melee hit&8, &7your next hit within &f%timeFormat({_window})% &7deals &f+%{_boost} * 100%%% &7damage"
+
+# {-retaliate::%player%} = until when the counter hit is ready
+
+local function onAttacked(victim: entity, armor: item, level: integer, attacker: entity = {_}, damage: number, damage cause: damage cause) :: number:
+    if all:
+        {_damage cause} is attack (damage cause)
+        {_attacker} isn't {_victim}
+    then:
+        set {-retaliate::%{_victim}%} to now + ("window" of "retaliate" at {_level})
+    return 0
+
+# armor onAttack runs from the helmet loop, on any damage the wearer deals
+local function onAttack(attacker: entity, armor: item, level: integer, victim: entity, damage: number, damage cause: damage cause) :: number:
+    set {_until} to {-retaliate::%{_attacker}%}
+    if all:
+        {_damage cause} is attack (damage cause)
+        {_until} is set
+        {_until} is in the future
+    then:
+        delete {-retaliate::%{_attacker}%}
+        playEnchantmentSound("combat", "minecraft:entity.player.attack.knockback", 1, 0.7, location of {_victim}, all players)
+        set {_at} to (location of {_victim}) ~ vector(0, 1, 0)
+        set {_spread} to vector(0.3, 0.4, 0.3)
+        draw (6 crit particles) with a distribution of {_spread} at {_at}
+        return {_damage} * ("damage boost" of "retaliate" at {_level})
+    return 0
+
+on quit:
+    delete {-retaliate::%player%}
