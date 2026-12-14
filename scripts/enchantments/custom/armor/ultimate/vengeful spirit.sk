@@ -1,0 +1,106 @@
+options:
+    # how often the spirit hits the killer with wither
+    wither-rate: 20
+    # how often it pulses darkness, in ticks
+    darkness-rate: 60
+
+ultimate armor enchantment:
+    id: "vengeful_spirit"
+    display: "&f<sprite:items:item/ghast_tear> <rainbow><bold>Vengeful Spirit"
+    max level: 5
+    priority: 0
+    item: ghast tear
+    cost: "expensive"
+
+    > "haunt":
+        lvl. 1: 8 seconds
+        lvl. 2: 10 seconds
+        lvl. 3: 11 seconds
+        lvl. 4: 13 seconds
+        lvl. 5: 15 seconds
+
+    > "wither":
+        lvl. 1: potion effect of wither 1 for 1.5 seconds
+        lvl. 2: potion effect of wither 1 for 1.5 seconds
+        lvl. 3: potion effect of wither 1 for 1.5 seconds
+        lvl. 4: potion effect of wither 2 for 1.5 seconds
+        lvl. 5: potion effect of wither 2 for 1.5 seconds
+
+local function getDescription(level: integer) :: string:
+    set {_haunt} to "haunt" of "vengeful_spirit" at {_level}
+    set {_wither} to "wither" of "vengeful_spirit" at {_level}
+    return "when you die&8, &7you haunt your killer for &f%timeFormat({_haunt})%&8. &7they glow &7and take &f%effectDisplay({_wither}, showDuration: false)%"
+
+# The spirit is a skull display circling the killer's head, not a mob: nothing can hit it,
+# target it, or give it a healthbar.
+# {-vengeful spirit::%killer%} = token of the haunt that counts (a newer one takes over)
+
+local function onDeath(victim: entity, armor: item, level: integer, attacker: entity = {_}):
+    set {_killer} to {-last attacker::%{_victim}%} ? {_attacker}
+    if all:
+        {_killer} is set
+        {_killer} isn't {_victim}
+        {_killer} is alive
+    then:
+        vengefulHaunt({_killer}, {_victim}, {_level})
+
+local function vengefulHaunt(killer: entity, victim: entity, level: integer):
+    set {_token} to "%random uuid%"
+    set {-vengeful spirit::%{_killer}%} to {_token}
+
+    set {_from} to (location of {_victim}) ~ vector(0, 1.2, 0)
+    spawn item display at {_from}:
+        set {_spirit} to display
+        make display not persistent
+        set item of display to wither skeleton skull
+        set billboard of display to center
+        set display scale of display to vector(0.55, 0.55, 0.55)
+        set brightness override of display to 15
+        set teleport duration of display to 2 ticks
+
+    playEnchantmentSound("combat", "minecraft:entity.ghast.scream", 0.6, 0.5, {_from}, all players)
+    playEnchantmentSound("combat", "minecraft:entity.vex.charge", 1, 0.6, location of {_killer}, all players)
+    if {_killer} is a player:
+        send title "" with subtitle "&8you are &5haunted" to {_killer} for 2 seconds
+
+    set {_haunt} to ticks of ("haunt" of "vengeful_spirit" at {_level})
+    add potion effect of glowing for ("haunt" of "vengeful_spirit" at {_level}) to {_killer}'s potion effects
+
+    set {_wisp} to vector(0.1, 0.1, 0.1)
+    set {_black} to rgb(20, 10, 30)
+    set {_t} to 0
+    while {_t} < {_haunt}:
+        if any:
+            {_killer} isn't alive
+            {-vengeful spirit::%{_killer}%} isn't {_token}
+            {_spirit} isn't valid
+        then:
+            set {_t} to {_haunt}
+        else:
+            # circle the killer's head
+            set {_angle} to {_t} * 9
+            set {_at} to (location of {_killer}) ~ vector(0.8 * cos({_angle}), 2.1 + 0.15 * sin({_t} * 6), 0.8 * sin({_angle}))
+            teleport {_spirit} to {_at}
+            draw (2 soul particles) with a distribution of {_wisp} at {_at}
+            draw 1 {_black} dust particle of size 1.2 at {_at}
+
+            if mod({_t}, {@wither-rate}) is 0:
+                add ("wither" of "vengeful_spirit" at {_level}) to {_killer}'s potion effects
+            if mod({_t}, {@darkness-rate}) is 0:
+                add potion effect of darkness for 2 seconds to {_killer}'s potion effects
+                playEnchantmentSound("combat", "minecraft:entity.vex.ambient", 1, 0.5, {_at}, all players)
+
+            add 2 to {_t}
+            wait 2 ticks
+
+    delete entity within {_spirit}
+    if {-vengeful spirit::%{_killer}%} is {_token}:
+        delete {-vengeful spirit::%{_killer}%}
+        if {_killer} is alive:
+            playEnchantmentSound("combat", "minecraft:particle.soul_escape", 1.5, 0.5, location of {_killer}, all players)
+
+on quit:
+    delete {-vengeful spirit::%player%}
+
+on death:
+    delete {-vengeful spirit::%victim%}
