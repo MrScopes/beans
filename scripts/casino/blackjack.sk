@@ -342,13 +342,13 @@ function bjSettle(p: player):
     send "&8[&6Blackjack&8] &7Net: %casinoSigned({_net})%" to {_p}
 
     if {_net} > 0:
-        send title "&a&lYOU WIN" with subtitle casinoSigned({_net}) to {_p} for 2 seconds
+        send title "" with subtitle "&a&lYOU WIN &8» %casinoSigned({_net})%" to {_p} for 2 seconds
         play sound "minecraft:entity.player.levelup" with volume 1 and pitch 1.2 to {_p}
     else if {_net} = 0:
-        send title "&e&lPUSH" with subtitle "&7Bet returned" to {_p} for 2 seconds
+        send title "" with subtitle "&e&lPUSH &8» &7Bet returned" to {_p} for 2 seconds
         play sound "minecraft:block.note_block.bass" with volume 1 and pitch 1 to {_p}
     else:
-        send title "&c&lDEALER WINS" with subtitle casinoSigned({_net}) to {_p} for 2 seconds
+        send title "" with subtitle "&c&lDEALER WINS &8» %casinoSigned({_net})%" to {_p} for 2 seconds
         play sound "minecraft:entity.villager.no" with volume 1 and pitch 0.8 to {_p}
 
 # finishes a hand instantly with no animations (used when the player leaves)

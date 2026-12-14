@@ -16,14 +16,22 @@ on load:
     # table is removed if the player walks this far from it
     set {-bjt max distance} to 12
 
-    set {-bjt card x} to -1.0
+    set {-bjt card x} to -0.9
     set {-bjt card spacing} to 0.42
     set {-bjt card scale} to 0.8
     set {-bjt label x} to -1.85
     set {-bjt button x} to 2.2
-    set {-bjt dealer y} to 0.8
-    set {-bjt hand y} to 0.05
-    set {-bjt hand spacing} to 0.85
+    # (heights are from the table's origin, which sits a bit below eye level)
+    set {-bjt dealer y} to 0.68
+    set {-bjt hand y} to 0
+    set {-bjt hand spacing} to 0.75
+    set {-bjt title y} to 1.62
+    # top button's height, and the gap between buttons
+    # (the top one stays under the title so a wide title can't overlap it)
+    set {-bjt button top} to 0.88
+    set {-bjt button spacing} to 0.3
+    # table origin relative to the player's eyes
+    set {-bjt height} to -0.6
     # height of one line of text at scale 1, used to center padded panels
     set {-bjt line height} to 0.25
     # cards are 2 lines at card scale; panels are centered on their middle
@@ -42,8 +50,21 @@ on load:
 # entity helpers
 # ---------------------------------------------------------------
 
+# {-bjt::%p%::lift}: split hands are added below the first one, and the whole
+# table moves up to make room (see bjtLift), so a single hand stays compact
 function bjtPos(p: player, x: number, y: number) :: location:
-    return {-bjt::%{_p}%::origin} ~ ({-bjt::%{_p}%::right} * {_x}) ~ vector(0, {_y}, 0)
+    return {-bjt::%{_p}%::origin} ~ ({-bjt::%{_p}%::right} * {_x}) ~ vector(0, {_y} + ({-bjt::%{_p}%::lift} ? 0), 0)
+
+# moves everything up/down so {_hands} hands fit under the dealer.
+# text displays have a 5 tick teleport duration, so the table slides
+function bjtLift(p: player, hands: number):
+    set {_lift} to (max({_hands}, 1) - 1) * {-bjt hand spacing}
+    set {_old} to {-bjt::%{_p}%::lift} ? 0
+    if {_lift} isn't {_old}:
+        set {-bjt::%{_p}%::lift} to {_lift}
+        for {_e} in {-bjt::%{_p}%::ent::*}:
+            if {_e} is valid:
+                teleport {_e} to (location of {_e}) ~ vector(0, {_lift} - {_old}, 0)
 
 # creates or updates the text display stored under {_key}.
 # new ones with slide = true fly in from the shoe (top right).
@@ -111,7 +132,7 @@ function bjtRemoveAll(p: player):
 
 # button slot 1-5 down the right side of the table
 function bjtButton(p: player, slot: number, action: text, label: text, bg: color):
-    set {_y} to 0.9 - ({_slot} - 1) * 0.4
+    set {_y} to {-bjt button top} - ({_slot} - 1) * {-bjt button spacing}
     bjtText({_p}, "button %{_slot}%", {-bjt button x}, {_y}, (" %{_label}% "), 0.9, {_bg})
     set {-bjt::%{_p}%::action::%{_slot}%} to {_action}
 
@@ -124,7 +145,7 @@ function bjtButton(p: player, slot: number, action: text, label: text, bg: color
     set {_box} to last spawned entity
     make {_box} not persistent
     set interaction width of {_box} to 0.8
-    set interaction height of {_box} to 0.32
+    set interaction height of {_box} to 0.26
     make {_box} responsive
     hide {_box} from all players where [input isn't {_p}]
     add {_box} to {-bjt hidden::*}
@@ -146,8 +167,11 @@ function bjtCreate(p: player) :: boolean:
     bjtRemoveAll({_p})
     set {_forward} to vector from yaw (yaw of {_p}) and pitch 0
     set {_right} to {_forward} cross vector(0, 1, 0)
-    # find somewhere the table doesn't clip into blocks (room for all 4 split hands)
-    set {_origin} to casinoFindOrigin({_p}, {_forward}, {_right}, ({-bjt distance}, {-bjt distance} - 0.4, {-bjt distance} - 0.8), 1.15, -2.45, 2.85, -2.7, 2.35, 0.85)
+    # find somewhere the table doesn't clip into blocks. it only grows upward
+    # (split hands lift it), so check from the lowest hand's label up to the
+    # title with all 4 hands
+    set {_top} to {-bjt title y} + 0.45 + 3 * {-bjt hand spacing}
+    set {_origin} to casinoFindOrigin({_p}, {_forward}, {_right}, ({-bjt distance}, {-bjt distance} - 0.4, {-bjt distance} - 0.8), {-bjt height}, -2.45, 2.85, -0.4, {_top}, 0.85)
     if {_origin} isn't set:
         return false
     # always upright and facing straight back at the player
@@ -157,6 +181,7 @@ function bjtCreate(p: player) :: boolean:
     set {-bjt::%{_p}%::right} to {_right}
     set {-bjt::%{_p}%::forward} to {_forward}
     play sound "minecraft:block.chain.place" with volume 1 and pitch 0.8 to {_p}
+    casinoHoverLoop({_p}, "bj")
     return true
 
 function bjtCardLines(card: number) :: texts:
@@ -188,7 +213,9 @@ function bjRenderTable(p: player):
         stop
     set {_phase} to {-bj::%{_p}%::phase}
 
-    bjtPanel({_p}, "title", 0, 1.85, ("&6&lBLACKJACK", "&7Total bet: &f%casinoMoney({-bj::%{_p}%::staked} ? 0)% &8| &7Balance: &f%casinoMoney(casinoBalance({_p}))%"), 0.9)
+    set {_hands} to {-bj::%{_p}%::hands} ? 0
+    bjtLift({_p}, {_hands})
+    bjtPanel({_p}, "title", 0, {-bjt title y}, ("&6&lBLACKJACK", "&7Total bet: &f%casinoMoney({-bj::%{_p}%::staked} ? 0)% &8| &7Balance: &f%casinoMoney(casinoBalance({_p}))%"), 0.8)
 
     # dealer
     set {_dealer::*} to {-bj::%{_p}%::dealer::*}
@@ -198,14 +225,13 @@ function bjRenderTable(p: player):
         set {_dealer text} to "&7showing &f%bjTotal({_dealer::1})%"
     else:
         set {_dealer text} to "&7..."
-    bjtPanel({_p}, "label dealer", {-bjt label x}, {-bjt dealer y} + {-bjt card mid}, ("&c&lDEALER", {_dealer text}), 0.7)
+    bjtPanel({_p}, "label dealer", {-bjt label x}, {-bjt dealer y} + {-bjt card mid}, ("&c&lDEALER", {_dealer text}), 0.6)
     set {_hide} to true
     if {-bj::%{_p}%::reveal} is true:
         set {_hide} to false
     bjtSyncCards({_p}, "dealer", {_dealer::*}, {-bjt dealer y}, {_hide})
 
     # hands
-    set {_hands} to {-bj::%{_p}%::hands} ? 0
     loop 4 times:
         set {_h} to loop-number
         set {_y} to {-bjt hand y} - ({_h} - 1) * {-bjt hand spacing}
@@ -220,6 +246,8 @@ function bjRenderTable(p: player):
             set {_status} to {-bj::%{_p}%::hand::%{_h}%::status}
             if {-bj::%{_p}%::hand::%{_h}%::result} is set:
                 set {_status text} to {-bj::%{_p}%::hand::%{_h}%::result}
+                # the dealer's label already shows bust/blackjack, keep the hand label narrow
+                replace all " &7(dealer bust)" and " &7(dealer blackjack)" with "" in {_status text}
             else if {_status} is "bust":
                 set {_status text} to "&c&lBUST"
             else if {_status} is "blackjack":
@@ -242,7 +270,14 @@ function bjRenderTable(p: player):
             then:
                 set {_name} to "&a▶ %{_name}%"
 
-            bjtPanel({_p}, "label %{_h}%", {-bjt label x}, {_y} + {-bjt card mid}, ("%{_name}% &7%casinoMoney({-bj::%{_p}%::hand::%{_h}%::bet})%", bjTotalText({_cards::*}), {_status text}), 0.6)
+            # the status line already says BLACKJACK! / BUST, so just the number
+            if {_status} is "blackjack":
+                set {_total text} to "&6&l%bjTotal({_cards::*})%"
+            else if {_status} is "bust":
+                set {_total text} to "&c%bjTotal({_cards::*})%"
+            else:
+                set {_total text} to bjTotalText({_cards::*})
+            bjtPanel({_p}, "label %{_h}%", {-bjt label x}, {_y} + {-bjt card mid}, ("%{_name}% &7%casinoMoney({-bj::%{_p}%::hand::%{_h}%::bet})%", {_total text}, {_status text}), 0.55)
             bjtSyncCards({_p}, "%{_h}%", {_cards::*}, {_y}, false)
             delete {_cards::*}
 

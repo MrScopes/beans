@@ -484,14 +484,14 @@ function rlSettle(p: player):
     send "&8[&cRoulette&8] &7Bet &f%casinoMoney({_total})%&7, got back &f%casinoMoney({_returned})% &8(%casinoSigned({_net})%&8)" to {_p}
 
     if {_net} > 0:
-        send title {_name} with subtitle casinoSigned({_net}) to {_p} for 2 seconds
+        send title "" with subtitle "%{_name}% &8» %casinoSigned({_net})%" to {_p} for 2 seconds
         play sound "minecraft:entity.player.levelup" with volume 1 and pitch 1.2 to {_p}
         play sound "minecraft:entity.firework_rocket.twinkle" with volume 1 and pitch 1 to {_p}
     else if {_returned} > 0:
-        send title {_name} with subtitle casinoSigned({_net}) to {_p} for 2 seconds
+        send title "" with subtitle "%{_name}% &8» %casinoSigned({_net})%" to {_p} for 2 seconds
         play sound "minecraft:block.note_block.chime" with volume 1 and pitch 1 to {_p}
     else:
-        send title {_name} with subtitle "&cNo winning bets" to {_p} for 2 seconds
+        send title "" with subtitle "%{_name}% &8» &cNo winning bets" to {_p} for 2 seconds
         play sound "minecraft:block.note_block.bass" with volume 1 and pitch 0.6 to {_p}
 
 on inventory click:

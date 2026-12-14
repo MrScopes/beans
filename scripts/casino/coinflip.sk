@@ -389,10 +389,10 @@ function cfPlay(a: offline player, b: player, amount: number):
         if {_v} is {_winner}:
             play sound "minecraft:entity.player.levelup" with volume 1 and pitch 1 to {_v}
             play sound "minecraft:entity.firework_rocket.twinkle" with volume 1 and pitch 1 to {_v}
-            send title "&a&lYOU WON!" with subtitle "&f+%casinoMoney({_payout})%" to {_v} for 2 seconds
+            send title "" with subtitle "&a&lYOU WON! &8» &f+%casinoMoney({_payout})%" to {_v} for 2 seconds
         else:
             play sound "minecraft:entity.villager.no" with volume 1 and pitch 0.8 to {_v}
-            send title "&c&lYOU LOST" with subtitle "&f%{_name::%{_win key}%}% took the pot" to {_v} for 2 seconds
+            send title "" with subtitle "&c&lYOU LOST &8» &f%{_name::%{_win key}%}% &7took the pot" to {_v} for 2 seconds
 
     send "&8[&eCoinflip&8] &aYou won the coinflip against &b%{_loser}%&a and got &f%casinoMoney({_payout})%&a!" to {_viewers::*} where [input is {_winner}]
     send "&8[&eCoinflip&8] &cYou lost the &f%casinoMoney({_amount})% &ccoinflip to &b%{_winner}%&c." to {_viewers::*} where [input is {_loser}]

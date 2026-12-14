@@ -49,9 +49,10 @@ on load:
     delete {-rlt spot::*}
     set {_cell} to {-rlt cell}
     set {_x0} to {-rlt board x}
+    # rows are one cell apart, like the columns, so every gap is the same
     set {_top} to -0.05
-    set {_mid} to -0.38
-    set {_bottom} to -0.71
+    set {_mid} to {_top} - {_cell}
+    set {_bottom} to {_top} - 2 * {_cell}
 
     loop 36 times:
         set {_n} to loop-number
@@ -63,36 +64,38 @@ on load:
             set {_y} to {_mid}
         else:
             set {_y} to {_bottom}
-        rltAddSpot("n%{_n}%", {_x}, {_y}, {_cell} - 0.03, " &f&l%{_n}% ", {-rlt bg::%rlColor({_n})%})
-    rltAddSpot("n0", {_x0} - {_cell} * 1.25, {_mid}, {_cell} - 0.03, " &f&l0 ", {-rlt bg::green})
+        rltAddSpot("n%{_n}%", {_x}, {_y}, {_cell} - 0.03, "&f&l%{_n}%", rlColor({_n}))
+    rltAddSpot("n0", {_x0} - {_cell} * 1.25, {_mid}, {_cell} - 0.03, "&f&l0", "green")
 
     set {_right} to {_x0} + 11 * {_cell} + {_cell} * 1.25
-    rltAddSpot("col3", {_right}, {_top}, {_cell} - 0.03, " &f&l2:1 ", {-rlt bg::felt})
-    rltAddSpot("col2", {_right}, {_mid}, {_cell} - 0.03, " &f&l2:1 ", {-rlt bg::felt})
-    rltAddSpot("col1", {_right}, {_bottom}, {_cell} - 0.03, " &f&l2:1 ", {-rlt bg::felt})
+    rltAddSpot("col3", {_right}, {_top}, {_cell} - 0.03, "&f&l2:1", "felt")
+    rltAddSpot("col2", {_right}, {_mid}, {_cell} - 0.03, "&f&l2:1", "felt")
+    rltAddSpot("col1", {_right}, {_bottom}, {_cell} - 0.03, "&f&l2:1", "felt")
 
     set {_labels::*} to "1st 12", "2nd 12", "3rd 12"
     loop 3 times:
         set {_x} to {_x0} + (4 * loop-number - 2.5) * {_cell}
-        rltAddSpot("dozen%loop-number%", {_x}, -1.04, 4 * {_cell} - 0.03, "        &f&l%{_labels::%loop-number%}%        ", {-rlt bg::felt})
+        rltAddSpot("dozen%loop-number%", {_x}, {_top} - 3 * {_cell}, 4 * {_cell} - 0.03, "&f&l%{_labels::%loop-number%}%", "felt")
 
     set {_keys::*} to "low", "even", "red", "black", "odd", "high"
     set {_labels::*} to "1-18", "EVEN", "RED", "BLACK", "ODD", "19-36"
     loop 6 times:
         set {_x} to {_x0} + (2 * loop-number - 1.5) * {_cell}
-        set {_bg} to {-rlt bg::felt}
+        set {_tile} to "felt"
         if loop-number is 3:
-            set {_bg} to {-rlt bg::red}
+            set {_tile} to "red"
         else if loop-number is 4:
-            set {_bg} to {-rlt bg::black}
-        rltAddSpot({_keys::%loop-number%}, {_x}, -1.37, 2 * {_cell} - 0.03, "   &f&l%{_labels::%loop-number%}%   ", {_bg})
+            set {_tile} to "black"
+        rltAddSpot({_keys::%loop-number%}, {_x}, {_top} - 4 * {_cell}, 2 * {_cell} - 0.03, "&f&l%{_labels::%loop-number%}%", {_tile})
 
-function rltAddSpot(key: text, x: number, y: number, width: number, label: text, bg: color):
+# every spot is a tile (block display, exact size) with its label on top.
+# y is the tile's bottom edge, tile: red, black, green or felt
+function rltAddSpot(key: text, x: number, y: number, width: number, label: text, tile: text):
     set {-rlt spot::%{_key}%::x} to {_x}
     set {-rlt spot::%{_key}%::y} to {_y}
     set {-rlt spot::%{_key}%::width} to {_width}
     set {-rlt spot::%{_key}%::label} to {_label}
-    set {-rlt spot::%{_key}%::bg} to {_bg}
+    set {-rlt spot::%{_key}%::tile} to {_tile}
 
 # ---------------------------------------------------------------
 # entity helpers
@@ -142,6 +145,7 @@ function rltBox(p: player, key: text, x: number, y: number, width: number, heigh
     rltTrack({_p}, {_key}, {_e})
     set {-rlt btn::%uuid of {_e}%::owner} to "%{_p}%"
     set {-rlt btn::%uuid of {_e}%::action} to {_action}
+    set {-rlt btn::%uuid of {_e}%::key} to {_key}
 
 # a blank line above and below, and a space either side of each line
 function rltPad(lines: texts) :: texts:
@@ -163,19 +167,38 @@ function rltButton(p: player, key: text, x: number, y: number, label: text, bg: 
     rltBox({_p}, "box %{_key}%", {_x}, {_y} - 0.02, 0.8, 0.3, {_action})
 
 # a flat panel made from a block display, centered on x, bottom edge at y
+# (an existing one just gets its block changed, used to light up winning spots)
 function rltPanel(p: player, key: text, x: number, y: number, depth: number, width: number, height: number, kind: text):
+    set {_e} to {-rlt::%{_p}%::ent::%{_key}%}
+    if {_e} is set:
+        if {_e} is valid:
+            rltPanelBlock({_e}, {_kind})
+            stop
     spawn block display at rltPos({_p}, {_x}, {_y}, {_depth}):
         set {_e} to display
         make display not persistent
-        if {_kind} is "wood":
-            set block data of display to dark oak planks
-        else if {_kind} is "felt":
-            set block data of display to green wool
-        else:
-            set block data of display to green terracotta
         set transformation scale of display to vector({_width}, {_height}, 0.02)
         set transformation translation of display to vector({_width} / -2, 0, -0.01)
+    rltPanelBlock({_e}, {_kind})
     rltTrack({_p}, {_key}, {_e})
+
+function rltPanelBlock(e: entity, kind: text):
+    if {_kind} is "wood":
+        set block data of {_e} to dark oak planks
+    else if {_kind} is "felt":
+        set block data of {_e} to green wool
+    else if {_kind} is "red":
+        set block data of {_e} to red concrete
+    else if {_kind} is "black":
+        set block data of {_e} to black concrete
+    else if {_kind} is "green":
+        set block data of {_e} to lime concrete
+    else if {_kind} is "gold":
+        set block data of {_e} to gold block
+    else if {_kind} is "tile":
+        set block data of {_e} to green concrete
+    else:
+        set block data of {_e} to green terracotta
 
 function rltRemoveAll(p: player):
     loop indexes of {-rlt::%{_p}%::ent::*}:
@@ -204,7 +227,7 @@ function rltCreate(p: player) :: boolean:
     set {_right} to {_forward} cross vector(0, 1, 0)
 
     # find somewhere the table doesn't clip into blocks (bottom of the table sits just above flat ground)
-    set {_origin} to casinoFindOrigin({_p}, {_forward}, {_right}, ({-rlt distance}, {-rlt distance} - 0.5, {-rlt distance} - 1), 0.4, -3.25, 3.25, -2.0, 2.95, 0.7)
+    set {_origin} to casinoFindOrigin({_p}, {_forward}, {_right}, ({-rlt distance}, {-rlt distance} - 0.5, {-rlt distance} - 1), 0.4, -3.0, 3.0, -2.1, 2.95, 0.7)
     if {_origin} isn't set:
         return false
 
@@ -215,8 +238,9 @@ function rltCreate(p: player) :: boolean:
     set {-rlt::%{_p}%::right} to {_right}
 
     # backgrounds
-    rltPanel({_p}, "board frame", 0, -1.55, 0.14, 5.25, 1.95, "wood")
-    rltPanel({_p}, "board felt", 0, -1.47, 0.1, 5.05, 1.79, "felt")
+    # spots run from x -2.31 to 2.31 and y -1.33 to 0.24
+    rltPanel({_p}, "board frame", 0, -1.5, 0.14, 4.95, 1.91, "wood")
+    rltPanel({_p}, "board felt", 0, -1.43, 0.1, 4.8, 1.77, "felt")
     rltPanel({_p}, "wheel frame", 0, {-rlt wheel y} - 1.2, 0.14, 2.4, 2.4, "wood")
     rltPanel({_p}, "wheel center", 0, {-rlt wheel y} - 0.6, 0.1, 1.2, 1.2, "terracotta")
 
@@ -248,8 +272,8 @@ function rltCreate(p: player) :: boolean:
     rltTrack({_p}, "ball", {_e})
     set {-rlt::%{_p}%::ball index} to {_rest}
 
-    rltPanelText({_p}, "hint", 0, -1.78, ("&7Right-click &fa spot to place a chip &8| &7Sneak + right-click &fto take one off"), 0.5)
     play sound "minecraft:block.chain.place" with volume 1 and pitch 0.8 to {_p}
+    casinoHoverLoop({_p}, "rl")
     return true
 
 function rltRender(p: player):
@@ -267,13 +291,18 @@ function rltRender(p: player):
             set {_bet line} to "&6● &e%casinoMoney({_bet})%"
         else:
             set {_bet line} to " "
-        set {_bg} to {-rlt spot::%{_key}%::bg}
+        set {_tile} to {-rlt spot::%{_key}%::tile}
+        if {_tile} is "felt":
+            set {_tile} to "tile"
         if {-rlt::%{_p}%::highlight::%{_key}%} is true:
-            set {_bg} to {-rlt bg::gold}
+            set {_tile} to "gold"
         set {_x} to {-rlt spot::%{_key}%::x}
         set {_y} to {-rlt spot::%{_key}%::y}
-        rltText({_p}, "spot %{_key}%", {_x}, {_y}, ({-rlt spot::%{_key}%::label}, {_bet line}), {-rlt spot scale}, {_bg})
-        rltBox({_p}, "box spot %{_key}%", {_x}, {_y}, {-rlt spot::%{_key}%::width}, 0.27, "bet:%{_key}%")
+        set {_h} to {-rlt cell} - 0.03
+        rltPanel({_p}, "tile %{_key}%", {_x}, {_y}, 0.04, {-rlt spot::%{_key}%::width}, {_h}, {_tile})
+        # 2 lines of text, centered on the tile
+        rltText({_p}, "spot %{_key}%", {_x}, {_y} + ({_h} - 2 * {-rlt line height} * {-rlt spot scale}) / 2, ({-rlt spot::%{_key}%::label}, {_bet line}), {-rlt spot scale}, {-rlt bg::none})
+        rltBox({_p}, "box spot %{_key}%", {_x}, {_y}, {-rlt spot::%{_key}%::width}, {_h}, "bet:%{_key}%")
 
     # the middle of the wheel doubles as a spin button
     if all:
@@ -288,26 +317,26 @@ function rltRender(p: player):
     rltBox({_p}, "box hub", 0, {-rlt wheel y} - 0.35, 1.0, 0.7, "spin")
 
     # left side: balance + chips
-    rltPanelText({_p}, "balance", -2.45, 2.45, ("&7Balance", "&f%casinoMoney(casinoBalance({_p}))%", "&7On the table: &e%casinoMoney({_total})%"), 0.55)
-    rltPanelText({_p}, "chip", -2.45, 1.7, ("&e&lCHIP", "&f%casinoMoney(rlChip({_p}))%"), 0.7)
-    rltButton({_p}, "chip down", -2.8, 0.95, "&f&l-", {-rlt bg::button gray}, "chip-")
-    rltButton({_p}, "chip up", -2.1, 0.95, "&f&l+", {-rlt bg::button gray}, "chip+")
+    rltPanelText({_p}, "balance", -2.2, 2.45, ("&7Balance", "&f%casinoMoney(casinoBalance({_p}))%", "&7On the table: &e%casinoMoney({_total})%"), 0.55)
+    rltPanelText({_p}, "chip", -2.2, 1.7, ("&e&lCHIP", "&f%casinoMoney(rlChip({_p}))%"), 0.7)
+    rltButton({_p}, "chip down", -2.5, 0.95, "&f&l-", {-rlt bg::button gray}, "chip-")
+    rltButton({_p}, "chip up", -1.9, 0.95, "&f&l+", {-rlt bg::button gray}, "chip+")
 
     # right side: spin / rebet / clear / history
     if {_spinning} is true:
-        rltButton({_p}, "spin", 2.45, 2.3, "&7&lSPINNING...", {-rlt bg::button gray}, "spin")
+        rltButton({_p}, "spin", 2.2, 2.3, "&7&lSPINNING...", {-rlt bg::button gray}, "spin")
     else if {_total} > 0:
-        rltButton({_p}, "spin", 2.45, 2.3, "&f&lSPIN &7(%casinoMoney({_total})%)", {-rlt bg::button green}, "spin")
+        rltButton({_p}, "spin", 2.2, 2.3, "&f&lSPIN &7(%casinoMoney({_total})%)", {-rlt bg::button green}, "spin")
     else:
-        rltButton({_p}, "spin", 2.45, 2.3, "&7&lSPIN", {-rlt bg::button gray}, "spin")
+        rltButton({_p}, "spin", 2.2, 2.3, "&7&lSPIN", {-rlt bg::button gray}, "spin")
 
     set {_last} to rlLastTotal({_p})
     if {_last} > 0:
-        rltButton({_p}, "rebet", 2.45, 1.9, "&f&lREBET &7(%casinoMoney({_last})%)", {-rlt bg::button gold}, "rebet")
+        rltButton({_p}, "rebet", 2.2, 1.9, "&f&lREBET &7(%casinoMoney({_last})%)", {-rlt bg::button gold}, "rebet")
     else:
-        rltButton({_p}, "rebet", 2.45, 1.9, "&7&lREBET", {-rlt bg::button gray}, "rebet")
-    rltButton({_p}, "clear", 2.45, 1.5, "&f&lCLEAR", {-rlt bg::button gray}, "clear")
-    rltButton({_p}, "leave", 2.45, 1.1, "&f&lLEAVE", {-rlt bg::button red}, "leave")
+        rltButton({_p}, "rebet", 2.2, 1.9, "&7&lREBET", {-rlt bg::button gray}, "rebet")
+    rltButton({_p}, "clear", 2.2, 1.5, "&f&lCLEAR", {-rlt bg::button gray}, "clear")
+    rltButton({_p}, "leave", 2.2, 1.1, "&f&lLEAVE", {-rlt bg::button red}, "leave")
 
     if {-rl::%{_p}%::history::*} is set:
         loop first 6 elements out of {-rl::%{_p}%::history::*}:
@@ -315,7 +344,25 @@ function rltRender(p: player):
         set {_history} to join {_history::*} with " "
     else:
         set {_history} to "&8-"
-    rltPanelText({_p}, "history", 2.45, 0.75, ("&7Last results", {_history}), 0.5)
+    rltHoverInfo({_p})
+    rltPanelText({_p}, "history", 2.2, 0.75, ("&7Last results", {_history}), 0.5)
+
+# the panel under the board: the payout of the spot the player is aiming at
+# ({-rlt::%p%::hover spot}, set by casinoHoverUpdate), or how to bet
+function rltHoverInfo(p: player):
+    if {-rlt::%{_p}%::origin} is set:
+        set {_key} to {-rlt::%{_p}%::hover spot}
+        if {_key} is set:
+            set {_pays} to {-roulette spot::%{_key}%::multiplier} - 1
+            set {_bet} to {-rl::%{_p}%::bets::%{_key}%} ? 0
+            if {_bet} <= 0:
+                set {_bet} to rlChip({_p})
+            add "%{-roulette spot::%{_key}%::name}% &8» &7pays &a%{_pays}%:1" to {_lines::*}
+            add "&7Bet &e%casinoMoney({_bet})% &8» &7win &a+%casinoMoney({_bet} * {_pays})%" to {_lines::*}
+        else:
+            add "&7Right-click a spot to place a chip" to {_lines::*}
+            add "&7Sneak + right-click to take one off" to {_lines::*}
+        rltPanelText({_p}, "hint", 0, -1.82, {_lines::*}, 0.5)
 
 # ---------------------------------------------------------------
 # spinning

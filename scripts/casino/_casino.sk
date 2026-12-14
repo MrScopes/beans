@@ -4,6 +4,7 @@
 #   /coinflip    - coinflip.sk
 #   /blackjack   - blackjack.sk
 #   /roulette    - roulette.sk
+#   /slots       - slots.sk
 # ---------------------------------------------------------------
 
 on load:
@@ -79,11 +80,13 @@ command /casino [<offline player>]:
         send "&e/coinflip &8- &7browse open coinflips"
         send "&e/blackjack <bet> &8- &7play blackjack against the dealer"
         send "&e/roulette &8- &7spin the roulette wheel"
+        send "&e/slots [bet] &8- &7play the slot machine"
         send ""
         send "&7Stats for &b%name of {_target}%&7:"
         send casinoStatLine({_target}, "coinflip", "&eCoinflip")
         send casinoStatLine({_target}, "blackjack", "&6Blackjack")
         send casinoStatLine({_target}, "roulette", "&cRoulette")
+        send casinoStatLine({_target}, "slots", "&dSlots")
         send ""
 
 # test abc
@@ -116,3 +119,139 @@ function casinoFindOrigin(p: player, forward: vector, right: vector, distances: 
             if casinoAreaClear({_origin}, {_forward}, {_right}, {_x1}, {_x2}, {_y1}, {_y2}, 1 - {_distance}, {_d2}) is true:
                 return {_origin}
             add 0.3 to {_raise}
+
+# ---------------------------------------------------------------
+# button hover for the in-world tables: the button the player is
+# aiming at grows a little so they know what they're about to click.
+# runs while that player's table is up ({_game}: "bj", "rl" or "sl").
+# ---------------------------------------------------------------
+
+# how much bigger the aimed-at button gets
+on load:
+    set {-casino hover grow} to 1.1
+
+function casinoScale(e: entity, scale: number):
+    if {_e} is valid:
+        set interpolation duration of {_e} to 2 ticks
+        set display scale of {_e} to vector({_scale}, {_scale}, {_scale})
+        set interpolation delay of {_e} to 0 ticks
+
+function casinoHoverLoop(p: player, game: text):
+    set {_id} to "%random uuid%"
+    set {-casino hover loop::%{_game}%::%{_p}%} to {_id}
+    while {-casino hover loop::%{_game}%::%{_p}%} is {_id}:
+        if {_p} isn't online:
+            delete {-casino hover loop::%{_game}%::%{_p}%}
+        else if all:
+            {_game} is "bj"
+            {-bjt::%{_p}%::origin} isn't set
+        then:
+            delete {-casino hover loop::%{_game}%::%{_p}%}
+        else if all:
+            {_game} is "rl"
+            {-rlt::%{_p}%::origin} isn't set
+        then:
+            delete {-casino hover loop::%{_game}%::%{_p}%}
+        else if all:
+            {_game} is "sl"
+            {-slt::%{_p}%::origin} isn't set
+        then:
+            delete {-casino hover loop::%{_game}%::%{_p}%}
+        else:
+            casinoHoverUpdate({_p}, {_game})
+            wait 1 tick
+    delete {-casino hover::%{_game}%::%{_p}%::*}
+
+# finds the button display behind the click box the player is aiming at
+# and grows it (and shrinks the one that was grown before)
+function casinoHoverUpdate(p: player, game: text):
+    set {_box} to {_p}.getTargetEntity(8)
+    if {_box} is set:
+        set {_uuid} to "%uuid of {_box}%"
+        if {_game} is "bj":
+            if {-bjt btn::%{_uuid}%::owner} is "%{_p}%":
+                set {_display} to {-bjt::%{_p}%::ent::button %{-bjt btn::%{_uuid}%::slot}%}
+                set {_scale} to 0.9
+        else if {_game} is "sl":
+            if {-slt btn::%{_uuid}%::owner} is "%{_p}%":
+                set {_display} to {-slt::%{_p}%::ent::%{-slt btn::%{_uuid}%::key}%}
+                set {_scale} to {-slt btn::%{_uuid}%::scale}
+        else if {-rlt btn::%{_uuid}%::owner} is "%{_p}%":
+            # click box "box <key>" belongs to the display "<key>" (the wheel hub is left alone,
+            # it has its own result animation)
+            set {_key} to {-rlt btn::%{_uuid}%::key}
+            if {_key} isn't "box hub":
+                replace first "box " with "" in {_key}
+                set {_display} to {-rlt::%{_p}%::ent::%{_key}%}
+                if {_key} starts with "spot ":
+                    set {_scale} to {-rlt spot scale}
+                else:
+                    set {_scale} to 0.8
+
+    set {_new id} to "none"
+    if {_display} is set:
+        set {_new id} to "%uuid of {_display}%"
+    if {_new id} isn't ({-casino hover::%{_game}%::%{_p}%::id} ? "none"):
+        if {-casino hover::%{_game}%::%{_p}%::entity} is set:
+            casinoScale({-casino hover::%{_game}%::%{_p}%::entity}, {-casino hover::%{_game}%::%{_p}%::scale})
+        delete {-casino hover::%{_game}%::%{_p}%::*}
+        if {_display} is set:
+            casinoScale({_display}, {_scale} * {-casino hover grow})
+            set {-casino hover::%{_game}%::%{_p}%::id} to {_new id}
+            set {-casino hover::%{_game}%::%{_p}%::entity} to {_display}
+            set {-casino hover::%{_game}%::%{_p}%::scale} to {_scale}
+            play sound "minecraft:ui.button.click" with volume 0.15 and pitch 2 to {_p}
+        # roulette: show the payout of the aimed-at spot under the board
+        if {_game} is "rl":
+            if all:
+                {_key} is set
+                {_key} starts with "spot "
+            then:
+                set {-rlt::%{_p}%::hover spot} to subtext of {_key} from characters 6 to length of {_key}
+            else:
+                delete {-rlt::%{_p}%::hover spot}
+            rltHoverInfo({_p})
+
+# ---------------------------------------------------------------
+# wipes everything casino for a player (used by reset() in core.sk):
+# ends any game in progress, removes their tables / machine, deletes
+# their stats, their open coinflip and any coinflip winnings still owed.
+# runs before reset() zeroes their money, so nothing paid out here sticks.
+# ---------------------------------------------------------------
+function casinoReset(p: player):
+    close {_p}'s inventory
+
+    # games in progress: finish them the same way logging off does
+    if {-bj::%{_p}%::phase} is set:
+        if {-bj::%{_p}%::phase} isn't "done":
+            bjForceFinish({_p})
+    bjCleanup({_p})
+    delete {-bj shoe::%{_p}%::*}
+    delete {-bj shoe pos::%{_p}%}
+    if {-rl::%{_p}%::spinning} is true:
+        rlSettle({_p})
+    rltRemoveAll({_p})
+    delete {-rl::%{_p}%::*}
+    delete {-rl gui::%{_p}%}
+    delete {-rl spin::%{_p}%}
+    delete {-rl mode::%{_p}%}
+    if {-sl::%{_p}%::spinning} is true:
+        slSettle({_p})
+    sltRemoveAll({_p})
+    delete {-sl::%{_p}%::*}
+    delete {-sl gui::%{_p}%}
+    delete {-sl mode::%{_p}%}
+    for {_game} in indexes of {-casino hover loop::*}:
+        delete {-casino hover loop::%{_game}%::%{_p}%}
+
+    # stats
+    for {_game} in indexes of {casino stats::*}:
+        delete {casino stats::%{_game}%::%{_p}%::*}
+
+    # their open coinflip (not refunded) and winnings not paid out yet
+    if {coinflips::%{_p}%::amount} is set:
+        delete {coinflips::%{_p}%::*}
+        cfRefreshAll()
+    for {_id} in indexes of {coinflip pending::*}:
+        if "%{coinflip pending::%{_id}%::winner}%" is "%{_p}%":
+            delete {coinflip pending::%{_id}%::*}
