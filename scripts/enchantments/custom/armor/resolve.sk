@@ -1,0 +1,22 @@
+armor enchantment:
+    id: "resolve"
+    display: "&f<sprite:items:item/barrier> &bResolve"
+    max level: 5
+    priority: 0
+    item: barrier
+    cost: "normal"
+
+    # how much shorter disables applied to you are
+    > "reduction":
+        lvl. 1: 10%
+        lvl. 2: 15%
+        lvl. 3: 20%
+        lvl. 4: 25%
+        lvl. 5: 30%
+
+local function getDescription(level: integer) :: string:
+    set {_reduction} to "reduction" of "resolve" at {_level}
+    return "&f%{-effect::elytra disable::display}% %{-effect::firework disable::display}% %{-effect::ability disable::display}% %{-effect::passive disable::display}% &7disables on you last &f%{_reduction} * 100%%% &7shorter"
+
+# the work is done in customEffect() (healthbar/effects.sk), it reads this enchant's
+# level from the cache as each disable is applied
