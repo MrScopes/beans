@@ -12,7 +12,7 @@ ultimate bow enchantment:
         lvl. 3: 30 seconds
         lvl. 4: 30 seconds
         lvl. 5: 30 seconds
-        ascended: 27 seconds
+        ascended: 25 seconds
 
     > "threshold":
         lvl. 1: 100%
@@ -28,7 +28,7 @@ ultimate bow enchantment:
         lvl. 3: 5 seconds
         lvl. 4: 6 seconds
         lvl. 5: 7 seconds
-        ascended: 8 seconds
+        ascended: 9 seconds
 
     > "radius":
         lvl. 1: 2
@@ -36,7 +36,7 @@ ultimate bow enchantment:
         lvl. 3: 3
         lvl. 4: 3.5
         lvl. 5: 4
-        ascended: 4.5
+        ascended: 4.75
 
 local function getDescription(level: integer) :: string:
     set {_duration} to "duration" of "black_hole" at {_level}

@@ -13,7 +13,7 @@ ultimate sword enchantment:
         lvl. 3: 3
         lvl. 4: 3.5
         lvl. 5: 4
-        ascended: 4.5
+        ascended: 5
 
     # extra damage on your next hit after picking one up
     > "empower":
@@ -22,7 +22,7 @@ ultimate sword enchantment:
         lvl. 3: 25%
         lvl. 4: 30%
         lvl. 5: 40%
-        ascended: 45%
+        ascended: 55%
 
     > "speed":
         lvl. 1: potion effect of speed 1 for 10 seconds
@@ -30,7 +30,7 @@ ultimate sword enchantment:
         lvl. 3: potion effect of speed 1 for 14 seconds
         lvl. 4: potion effect of speed 1 for 16 seconds
         lvl. 5: potion effect of speed 1 for 20 seconds
-        ascended: potion effect of speed 1 for 23 seconds
+        ascended: potion effect of speed 1 for 26 seconds
 
     > "soul duration":
         lvl. 1: 10 seconds
@@ -38,7 +38,7 @@ ultimate sword enchantment:
         lvl. 3: 10 seconds
         lvl. 4: 10 seconds
         lvl. 5: 10 seconds
-        ascended: 12 seconds
+        ascended: 14 seconds
 
 local function getDescription(level: integer) :: string:
     set {_heal} to "heal" of "reaper" at {_level}

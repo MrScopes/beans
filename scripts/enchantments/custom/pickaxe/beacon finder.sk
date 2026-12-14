@@ -12,7 +12,7 @@ pickaxe enchantment:
         lvl. 3: 0.003%
         lvl. 4: 0.004%
         lvl. 5: 0.005%
-        ascended: 0.006%
+        ascended: 0.007%
 
 local function getDescription(level: integer) :: string:
     return "instantly gives you a beacon"

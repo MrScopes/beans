@@ -20,7 +20,7 @@ bow enchantment:
         lvl. 3: 1
         lvl. 4: 1.25
         lvl. 5: 1.75
-        ascended: 2
+        ascended: 2.25
 
 local function getDescription(level: integer) :: string:
     set {_damage} to "damage" of "bullseye" at {_level}

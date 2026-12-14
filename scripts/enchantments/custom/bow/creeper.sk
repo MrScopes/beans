@@ -20,7 +20,7 @@ bow enchantment:
         lvl. 3: 30%
         lvl. 4: 35%
         lvl. 5: 50%
-        ascended: 55%
+        ascended: 60%
 
     > "threshold":
         lvl. 1: 50%
@@ -28,7 +28,7 @@ bow enchantment:
         lvl. 3: 35%
         lvl. 4: 30%
         lvl. 5: 20%
-        ascended: 15%
+        ascended: 12%
 
     > "manual cooldown::onHit":
         lvl. 1: true
@@ -44,7 +44,7 @@ bow enchantment:
         lvl. 3: 16 seconds
         lvl. 4: 15 seconds
         lvl. 5: 12 seconds
-        ascended: 11 seconds
+        ascended: 10 seconds
 
     > "radius":
         lvl. 1: 2.5
@@ -52,7 +52,7 @@ bow enchantment:
         lvl. 3: 3
         lvl. 4: 3.25
         lvl. 5: 3.75
-        ascended: 4
+        ascended: 4.25
 
     > "damage":
         lvl. 1: 0.5
@@ -60,7 +60,7 @@ bow enchantment:
         lvl. 3: 1
         lvl. 4: 1.25
         lvl. 5: 1.75
-        ascended: 2
+        ascended: 2.25
 
     > "fuse":
         lvl. 1: 20
@@ -68,7 +68,7 @@ bow enchantment:
         lvl. 3: 15
         lvl. 4: 13
         lvl. 5: 10
-        ascended: 9
+        ascended: 8
 
 local function getDescription(level: integer) :: string:
     set {_fuse} to "fuse" of "creeper" at {_level}

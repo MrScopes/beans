@@ -11,20 +11,20 @@ armor enchantment:
         lvl. 1: 4
         lvl. 2: 4
         lvl. 3: 4
-        ascended: 4.5
+        ascended: 5
 
     > "regeneration":
         lvl. 1: potion effect of regeneration 2 for 5 seconds
         lvl. 2: potion effect of regeneration 2 for 5.75 seconds
         lvl. 3: potion effect of regeneration 2 for 6.5 seconds
-        ascended: potion effect of regeneration 2 for 7.5 seconds
+        ascended: potion effect of regeneration 2 for 9 seconds
 
     # not "cooldown": the framework would restart that on every hit. set by hand when it triggers
     > "recharge":
         lvl. 1: 150 seconds
         lvl. 2: 135 seconds
         lvl. 3: 120 seconds
-        ascended: 105 seconds
+        ascended: 90 seconds
 
 local function getDescription(level: integer) :: string:
     set {_threshold} to "health threshold" of "second_wind" at {_level}

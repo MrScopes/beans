@@ -12,7 +12,7 @@ bow enchantment:
         lvl. 3: 50%
         lvl. 4: 60%
         lvl. 5: 70%
-        ascended: 75%
+        ascended: 80%
 
     > "threshold":
         lvl. 1: 50%
@@ -28,7 +28,7 @@ bow enchantment:
         lvl. 3: 12 seconds
         lvl. 4: 13 seconds
         lvl. 5: 15 seconds
-        ascended: 16 seconds
+        ascended: 18 seconds
 
 local function getDescription(level: integer) :: string:
     set {_duration} to "duration" of "grounding" at {_level}

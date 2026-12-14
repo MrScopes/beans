@@ -12,7 +12,7 @@ sword enchantment:
         lvl. 3: 21%
         lvl. 4: 24%
         lvl. 5: 30%
-        ascended: 34%
+        ascended: 38%
 
     # each proc adds a stack: poison 1, 2, 3...
     > "max stacks":
@@ -30,7 +30,7 @@ sword enchantment:
         lvl. 3: 4 seconds
         lvl. 4: 4.5 seconds
         lvl. 5: 5 seconds
-        ascended: 6 seconds
+        ascended: 6.5 seconds
 
 local function getDescription(level: integer) :: string:
     set {_max} to "max stacks" of "venom_edge" at {_level}

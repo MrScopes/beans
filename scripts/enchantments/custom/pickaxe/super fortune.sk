@@ -12,7 +12,7 @@ pickaxe enchantment:
         lvl. 3: 3%
         lvl. 4: 4%
         lvl. 5: 5%
-        ascended: 6%
+        ascended: 7%
 
     > "multiplier":
         lvl. 1: 20
@@ -20,7 +20,7 @@ pickaxe enchantment:
         lvl. 3: 60
         lvl. 4: 80
         lvl. 5: 100
-        ascended: 115
+        ascended: 130
 
 local function getDescription(level: integer) :: string:
     set {_multiplier} to "multiplier" of "super_fortune" at {_level}

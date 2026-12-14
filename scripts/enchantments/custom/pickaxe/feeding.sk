@@ -12,7 +12,7 @@ pickaxe enchantment:
         lvl. 3: 15%
         lvl. 4: 20%
         lvl. 5: 25%
-        ascended: 30%
+        ascended: 35%
 
     > "feed":
         lvl. 1: 1
@@ -20,7 +20,7 @@ pickaxe enchantment:
         lvl. 3: 3
         lvl. 4: 4
         lvl. 5: 5
-        ascended: 6
+        ascended: 7
 
 local function getDescription(level: integer) :: string:
     set {_feed} to "feed" of "feeding" at {_level}

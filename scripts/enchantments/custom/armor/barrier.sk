@@ -13,7 +13,7 @@ armor enchantment:
         lvl. 3: 2
         lvl. 4: 2.5
         lvl. 5: 3
-        ascended: 3.5
+        ascended: 4
 
     # time without taking damage before it refills
     > "delay":
@@ -22,7 +22,7 @@ armor enchantment:
         lvl. 3: 8 seconds
         lvl. 4: 8 seconds
         lvl. 5: 8 seconds
-        ascended: 7 seconds
+        ascended: 6.5 seconds
 
 local function getDescription(level: integer) :: string:
     set {_absorption} to "absorption" of "barrier" at {_level}

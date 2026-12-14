@@ -167,7 +167,7 @@
       }
     ],
     "ascended": {
-      "description": "when the victim hasn't taken damage within 20s, increase dmg by 35%"
+      "description": "when the victim hasn't taken damage within 20s, increase dmg by 42%"
     }
   },
   {
@@ -211,8 +211,8 @@
       }
     ],
     "ascended": {
-      "cooldown": 18.0,
-      "description": "seal the first enemy within 17m, apply {ability_disable} 7s"
+      "cooldown": 16.0,
+      "description": "seal the first enemy within 18m, apply {ability_disable} 8s"
     }
   },
   {
@@ -298,9 +298,9 @@
       }
     ],
     "ascended": {
-      "cooldown": 9.0,
+      "cooldown": 8.0,
       "threshold": 1.0,
-      "description": "on land, rain 28 arrows for 8s dealing 1.15{heart} each"
+      "description": "on land, rain 32 arrows for 9s dealing 1.3{heart} each"
     }
   },
   {
@@ -339,7 +339,7 @@
       }
     ],
     "ascended": {
-      "description": "after 5 hits within 25s without taking damage, unleash an explosion after 4s. (25m, 65% max hp damage, {poison:1} 4s {blindness:1} 3s)"
+      "description": "after 4 hits within 25s without taking damage, unleash an explosion after 4s. (25m, 70% max hp damage, {poison:1} 5s {blindness:1} 4s)"
     }
   },
   {
@@ -377,7 +377,7 @@
       }
     ],
     "ascended": {
-      "description": "refill 3.5{absorption_heart} absorption after 7s without damage"
+      "description": "refill 4{absorption_heart} absorption after 6.5s without damage"
     }
   },
   {
@@ -420,8 +420,8 @@
       }
     ],
     "ascended": {
-      "cooldown": 9.0,
-      "description": "summon 20 bats that travel 24m (AOE: 2.5m, Enemy: 3.5{heart}, {poison:1} 6s, You: +1.2{heart})"
+      "cooldown": 8.0,
+      "description": "summon 22 bats that travel 26m (AOE: 2.5m, Enemy: 4{heart}, {poison:1} 7s, You: +1.4{heart})"
     }
   },
   {
@@ -464,7 +464,7 @@
       }
     ],
     "ascended": {
-      "chance": 6.0E-5,
+      "chance": 7.0E-5,
       "description": "instantly gives you a beacon"
     }
   },
@@ -508,8 +508,8 @@
       }
     ],
     "ascended": {
-      "chance": 0.15,
-      "description": "break blocks in a 1.85m beam"
+      "chance": 0.17,
+      "description": "break blocks in a 2m beam"
     }
   },
   {
@@ -558,9 +558,9 @@
       }
     ],
     "ascended": {
-      "cooldown": 27.0,
+      "cooldown": 25.0,
       "threshold": 1.0,
-      "description": "on land, pull in entities within 4.5m for 8s, causing {elytra_disable}"
+      "description": "on land, pull in entities within 4.75m for 9s, causing {elytra_disable}"
     }
   },
   {
@@ -603,8 +603,8 @@
       }
     ],
     "ascended": {
-      "chance": 0.24,
-      "description": "break blocks within 2.55m"
+      "chance": 0.26,
+      "description": "break blocks within 2.7m"
     }
   },
   {
@@ -648,8 +648,8 @@
       }
     ],
     "ascended": {
-      "cooldown": 42.0,
-      "description": "for 11s, hits bleed and heal you (1.2{heart} over 3s, 34% lifesteal)"
+      "cooldown": 38.0,
+      "description": "for 12.5s, hits bleed and heal you (1.4{heart} over 3s, 38% lifesteal)"
     }
   },
   {
@@ -692,8 +692,8 @@
       }
     ],
     "ascended": {
-      "chance": 0.17,
-      "description": "drill through blocks in a small radius up to 22 blocks deep"
+      "chance": 0.19,
+      "description": "drill through blocks in a small radius up to 24 blocks deep"
     }
   },
   {
@@ -737,7 +737,7 @@
     ],
     "ascended": {
       "threshold": 0.75,
-      "description": "deals 2{heart} with headshots"
+      "description": "deals 2.25{heart} with headshots"
     }
   },
   {
@@ -780,8 +780,8 @@
       }
     ],
     "ascended": {
-      "cooldown": 12.0,
-      "description": "lightning that jumps to 6 enemies (4{heart}, 7m, -15% per jump)"
+      "cooldown": 11.0,
+      "description": "lightning that jumps to 6 enemies (4.5{heart}, 8m, -12% per jump)"
     }
   },
   {
@@ -824,8 +824,8 @@
       }
     ],
     "ascended": {
-      "chance": 0.11,
-      "description": "spin 5 random enchantments with 30% luck boost"
+      "chance": 0.125,
+      "description": "spin 6 random enchantments with 35% luck boost"
     }
   },
   {
@@ -895,14 +895,14 @@
         "dust cost": 12500
       },
       {
-        "description": "after 1 attacks, will cleave enemies. (1.75{heart}, 1{heart} over 3s, 9m range, 4m radius)",
+        "description": "after 2 attacks, will cleave enemies. (1.75{heart}, 1{heart} over 3s, 9m range, 4m radius)",
         "level": 5,
         "money cost": 12500000,
         "dust cost": 40000
       }
     ],
     "ascended": {
-      "description": "after 1 attacks, will cleave enemies. (2{heart}, 1.15{heart} over 3s, 10m range, 4.5m radius)"
+      "description": "after 2 attacks, will cleave enemies. (2.25{heart}, 1.3{heart} over 3.5s, 11m range, 5m radius)"
     }
   },
   {
@@ -945,8 +945,8 @@
       }
     ],
     "ascended": {
-      "chance": 0.45,
-      "description": "applies {slowness:3} 8s and {firework_disable} 8s"
+      "chance": 0.5,
+      "description": "applies {slowness:3} 9s and {firework_disable} 9s"
     }
   },
   {
@@ -989,8 +989,8 @@
       }
     ],
     "ascended": {
-      "chance": 0.06,
-      "description": "break blocks within 3m, expanding by 0.8 * 5"
+      "chance": 0.07,
+      "description": "break blocks within 3m, expanding by 0.9 * 5"
     }
   },
   {
@@ -1043,10 +1043,10 @@
       }
     ],
     "ascended": {
-      "cooldown": 11.0,
-      "chance": 0.55,
-      "threshold": 0.15,
-      "description": "Spawn creeper on arrow. 0.45s fuse, deals 2{heart}, within 4m"
+      "cooldown": 10.0,
+      "chance": 0.6,
+      "threshold": 0.12,
+      "description": "Spawn creeper on arrow. 0.4s fuse, deals 2.25{heart}, within 4.25m"
     }
   },
   {
@@ -1089,8 +1089,8 @@
       }
     ],
     "ascended": {
-      "chance": 0.23,
-      "description": "increase final damage by 23%"
+      "chance": 0.26,
+      "description": "increase final damage by 26%"
     }
   },
   {
@@ -1133,8 +1133,8 @@
       }
     ],
     "ascended": {
-      "cooldown": 9.0,
-      "description": "dash forward 20m"
+      "cooldown": 8.0,
+      "description": "dash forward 21m"
     }
   },
   {
@@ -1173,7 +1173,7 @@
       }
     ],
     "ascended": {
-      "description": "take 1/6.5 max health away for 22s or until hit, stacking down to 1{heart}."
+      "description": "take 1/6 max health away for 25s or until hit, stacking down to 1{heart}."
     }
   },
   {
@@ -1261,8 +1261,8 @@
       }
     ],
     "ascended": {
-      "cooldown": 55.0,
-      "description": "on hit, create an inescapable 11m domain for 16s"
+      "cooldown": 50.0,
+      "description": "on hit, create an inescapable 10m domain for 18s"
     }
   },
   {
@@ -1340,8 +1340,8 @@
       }
     ],
     "ascended": {
-      "chance": 0.8,
-      "description": "boost dust gain 11x for one block"
+      "chance": 0.85,
+      "description": "boost dust gain 12x for one block"
     }
   },
   {
@@ -1384,7 +1384,7 @@
       }
     ],
     "ascended": {
-      "chance": 0.17,
+      "chance": 0.19,
       "description": "make you break a nearby block"
     }
   },
@@ -1428,8 +1428,8 @@
       }
     ],
     "ascended": {
-      "threshold": 0.38,
-      "description": "deal +35% damage to targets below 38% health"
+      "threshold": 0.4,
+      "description": "deal +42% damage to targets below 40% health"
     }
   },
   {
@@ -1467,7 +1467,7 @@
       }
     ],
     "ascended": {
-      "description": "when the victim is below 33%{heart}, increases dmg by 60%"
+      "description": "when the victim is below 36%{heart}, increases dmg by 70%"
     }
   },
   {
@@ -1510,8 +1510,8 @@
       }
     ],
     "ascended": {
-      "chance": 0.3,
-      "description": "feed you by {saturation}6"
+      "chance": 0.35,
+      "description": "feed you by {saturation}7"
     }
   },
   {
@@ -1554,8 +1554,8 @@
       }
     ],
     "ascended": {
-      "cooldown": 11.0,
-      "description": "shoots a cone of fire (60°, 5m) dealing (0.75 - 3.75{heart}, and {ignite} 2s)"
+      "cooldown": 10.0,
+      "description": "shoots a cone of fire (65°, 5.25m) dealing (0.8 - 4.8{heart}, and {ignite} 2s)"
     }
   },
   {
@@ -1614,9 +1614,9 @@
       }
     ],
     "ascended": {
-      "chance": 0.33,
+      "chance": 0.36,
       "threshold": 0.75,
-      "description": "freeze victim for 5.5s and do 0.5{heart}/s"
+      "description": "freeze victim for 6s and do 0.55{heart}/s"
     }
   },
   {
@@ -1660,8 +1660,8 @@
       }
     ],
     "ascended": {
-      "cooldown": 110.0,
-      "description": "in each direction, shoot a beam of light 17m that will break blocks in a 13m radius"
+      "cooldown": 100.0,
+      "description": "in each direction, shoot a beam of light 18m that will break blocks in a 14m radius"
     }
   },
   {
@@ -1700,7 +1700,7 @@
       }
     ],
     "ascended": {
-      "description": "on kill, their effects and passive enchantments have 66% to be stolen, for 50s"
+      "description": "on kill, their effects and passive enchantments have 72% to be stolen, for 1m"
     }
   },
   {
@@ -1738,7 +1738,7 @@
       }
     ],
     "ascended": {
-      "description": "boost luck by 0.0035x every 70 blocks"
+      "description": "boost luck by 0.004x every 65 blocks"
     }
   },
   {
@@ -1786,9 +1786,9 @@
       }
     ],
     "ascended": {
-      "chance": 0.75,
+      "chance": 0.8,
       "threshold": 0.5,
-      "description": "Ground a player, applying {elytra_disable} 16s"
+      "description": "Ground a player, applying {elytra_disable} 18s"
     }
   },
   {
@@ -1824,8 +1824,8 @@
       }
     ],
     "ascended": {
-      "chance": 0.14,
-      "description": "apply {speed:4} 6s and {haste:5} 5s"
+      "chance": 0.16,
+      "description": "apply {speed:4} 7s and {haste:5} 6s"
     }
   },
   {
@@ -1868,8 +1868,8 @@
       }
     ],
     "ascended": {
-      "chance": 0.0165,
-      "description": "set ice within 2.4m"
+      "chance": 0.018,
+      "description": "set ice within 2.55m"
     }
   },
   {
@@ -1912,8 +1912,8 @@
       }
     ],
     "ascended": {
-      "chance": 0.16,
-      "description": "mine 9x9x3 area"
+      "chance": 0.17,
+      "description": "mine 10x10x3 area"
     }
   },
   {
@@ -1942,8 +1942,8 @@
       }
     ],
     "ascended": {
-      "chance": 5.0E-4,
-      "description": "gain $750k and {dust}400, scales by 2.5% per player level"
+      "chance": 6.0E-4,
+      "description": "gain $900k and {dust}450, scales by 3% per player level"
     }
   },
   {
@@ -2024,8 +2024,8 @@
       }
     ],
     "ascended": {
-      "cooldown": 4.5,
-      "description": "heals for 40% of damage over 3s"
+      "cooldown": 4.0,
+      "description": "heals for 45% of damage over 3s"
     }
   },
   {
@@ -2107,8 +2107,8 @@
       }
     ],
     "ascended": {
-      "chance": 0.035,
-      "description": "gain 33% luck for 7.5s"
+      "chance": 0.04,
+      "description": "gain 36% luck for 8s"
     }
   },
   {
@@ -2151,8 +2151,8 @@
       }
     ],
     "ascended": {
-      "cooldown": 18.0,
-      "description": "mark the victim, increasing dmg taken by 23% for 16s"
+      "cooldown": 16.0,
+      "description": "mark the victim, increasing dmg taken by 26% for 18s"
     }
   },
   {
@@ -2191,7 +2191,7 @@
       }
     ],
     "ascended": {
-      "description": "instantly devour targets you've hit within 10s, below 28% hp who run away"
+      "description": "instantly devour targets you've hit within 10s, below 32% hp who run away"
     }
   },
   {
@@ -2239,9 +2239,9 @@
       }
     ],
     "ascended": {
-      "cooldown": 18.0,
+      "cooldown": 16.0,
       "threshold": 1.0,
-      "description": "create an explosion when shot from above, 0.33{heart}/block, AOE 0.22m/block"
+      "description": "create an explosion when shot from above, 0.36{heart}/block, AOE 0.24m/block"
     }
   },
   {
@@ -2285,7 +2285,7 @@
       }
     ],
     "ascended": {
-      "cooldown": 50.0,
+      "cooldown": 45.0,
       "description": "activate most enchantments, bypassing chance and cooldown"
     }
   },
@@ -2324,7 +2324,7 @@
       }
     ],
     "ascended": {
-      "description": "consecutive hits stack +9% damage (max 5, 2.25s window)"
+      "description": "consecutive hits stack +10% damage (max 6, 2.5s window)"
     }
   },
   {
@@ -2402,8 +2402,8 @@
       }
     ],
     "ascended": {
-      "chance": 0.75,
-      "description": "gain $80"
+      "chance": 0.8,
+      "description": "gain $90"
     }
   },
   {
@@ -2446,8 +2446,8 @@
       }
     ],
     "ascended": {
-      "chance": 0.002,
-      "description": "nuke blocks within 14m"
+      "chance": 0.0023,
+      "description": "nuke blocks within 15m"
     }
   },
   {
@@ -2477,7 +2477,7 @@
       }
     ],
     "ascended": {
-      "chance": 0.115,
+      "chance": 0.13,
       "description": "spin 3 random enchantments on your tool, but at 3 levels higher"
     }
   },
@@ -2561,8 +2561,8 @@
       }
     ],
     "ascended": {
-      "cooldown": 23.0,
-      "description": "summon 6 orbiting blades for 13s, hits dealt or taken fire one (3.25{heart})"
+      "cooldown": 20.0,
+      "description": "summon 7 orbiting blades for 15s, hits dealt or taken fire one (3.6{heart})"
     }
   },
   {
@@ -2600,7 +2600,7 @@
       }
     ],
     "ascended": {
-      "description": "hitting a shot increases arrow damage by 35%. missing a shot resets the multiplier"
+      "description": "hitting a shot increases arrow damage by 40%. missing a shot resets the multiplier"
     }
   },
   {
@@ -2643,8 +2643,8 @@
       }
     ],
     "ascended": {
-      "cooldown": 36.0,
-      "description": "set disabling mud ({slowness:5}, {jump_disable}) within 6.5m for 13s"
+      "cooldown": 32.0,
+      "description": "set disabling mud ({slowness:5}, {jump_disable}) within 7m for 15s"
     }
   },
   {
@@ -2683,7 +2683,7 @@
       }
     ],
     "ascended": {
-      "description": "kills drop a soul for 12s (+4.5{heart}, {speed:1} 23s, +45% next hit)"
+      "description": "kills drop a soul for 14s (+5{heart}, {speed:1} 26s, +55% next hit)"
     }
   },
   {
@@ -2726,7 +2726,7 @@
       }
     ],
     "ascended": {
-      "chance": 0.2,
+      "chance": 0.22,
       "description": "retry enchantments"
     }
   },
@@ -2804,7 +2804,7 @@
       }
     ],
     "ascended": {
-      "description": "after a melee hit, your next hit within 2.25s deals +30%"
+      "description": "after a melee hit, your next hit within 2.5s deals +35%"
     }
   },
   {
@@ -2843,7 +2843,7 @@
       }
     ],
     "ascended": {
-      "description": "store 55% of damage taken for 5s, then release it as a shockwave (7.5m, max 11{heart}, 18s cooldown)"
+      "description": "store 62% of damage taken for 5s, then release it as a shockwave (8m, max 13{heart}, 15s cooldown)"
     }
   },
   {
@@ -2869,7 +2869,7 @@
       }
     ],
     "ascended": {
-      "description": "when below 4.5{heart}, gain {regeneration:2} 7.5s (1m 45s cooldown)"
+      "description": "when below 5{heart}, gain {regeneration:2} 9s (1m 30s cooldown)"
     }
   },
   {
@@ -2912,8 +2912,8 @@
       }
     ],
     "ascended": {
-      "cooldown": 13.0,
-      "description": "knock back enemies within 6.5m (2.4{heart})"
+      "cooldown": 12.0,
+      "description": "knock back enemies within 7m (2.75{heart})"
     }
   },
   {
@@ -2956,8 +2956,8 @@
       }
     ],
     "ascended": {
-      "cooldown": 9.0,
-      "description": "pull in a target within 32m, and apply {elytra_disable} 7s."
+      "cooldown": 8.0,
+      "description": "pull in a target within 34m, and apply {elytra_disable} 8s."
     }
   },
   {
@@ -2995,7 +2995,7 @@
       }
     ],
     "ascended": {
-      "description": "deals 0.12{heart} per block traveled by the arrow"
+      "description": "deals 0.13{heart} per block traveled by the arrow"
     }
   },
   {
@@ -3039,8 +3039,8 @@
       }
     ],
     "ascended": {
-      "cooldown": 15.0,
-      "description": "blitz behind a target below 55% hp (15m, +25% damage)"
+      "cooldown": 13.0,
+      "description": "blitz behind a target below 60% hp (16m, +30% damage)"
     }
   },
   {
@@ -3079,7 +3079,7 @@
       }
     ],
     "ascended": {
-      "description": "55% of damage taken drains over 4s instead, kills clear it"
+      "description": "60% of damage taken drains over 4s instead, kills clear it"
     }
   },
   {
@@ -3123,7 +3123,7 @@
     ],
     "ascended": {
       "threshold": 0.75,
-      "description": "removes {saturation}1.2 from the victim"
+      "description": "removes {saturation}1.4 from the victim"
     }
   },
   {
@@ -3166,8 +3166,8 @@
       }
     ],
     "ascended": {
-      "cooldown": 5.5,
-      "description": "parry an attack, resetting cooldown and dashing back. (1.15s window, {speed:2} 7s)"
+      "cooldown": 5.0,
+      "description": "parry an attack, resetting cooldown and dashing back. (1.25s window, {speed:2} 8s)"
     }
   },
   {
@@ -3210,8 +3210,8 @@
       }
     ],
     "ascended": {
-      "chance": 0.06,
-      "description": "give 115x more drops"
+      "chance": 0.07,
+      "description": "give 130x more drops"
     }
   },
   {
@@ -3255,8 +3255,8 @@
       }
     ],
     "ascended": {
-      "cooldown": 42.0,
-      "description": "buffs allies within 7.5m for 11s ({speed:1} 17s {regeneration:1} 12s {health_boost:1} 17s {resistance:1} 12s {strength:1} 12s, 3{heart})"
+      "cooldown": 38.0,
+      "description": "buffs allies within 8m for 12.5s ({speed:1} 18s {regeneration:1} 14s {health_boost:2} 15s {resistance:1} 14s {strength:1} 14s, 3.5{heart})"
     }
   },
   {
@@ -3295,7 +3295,7 @@
       }
     ],
     "ascended": {
-      "description": "disables on you last 35% shorter, after 2 the next is blocked"
+      "description": "disables on you last 40% shorter, after 2 the next is blocked"
     }
   },
   {
@@ -3339,8 +3339,8 @@
       }
     ],
     "ascended": {
-      "cooldown": 36.0,
-      "description": "pull in enemies within 15m, apply {elytra_disable} 7s"
+      "cooldown": 32.0,
+      "description": "pull in enemies within 16m, apply {elytra_disable} 8s"
     }
   },
   {
@@ -3379,7 +3379,7 @@
       }
     ],
     "ascended": {
-      "description": "when you die, you haunt your killer for 17s. they glow and take {wither:2}"
+      "description": "when you die, you haunt your killer for 20s. they glow and take {wither:2}"
     }
   },
   {
@@ -3422,8 +3422,8 @@
       }
     ],
     "ascended": {
-      "chance": 0.34,
-      "description": "poison your target, each proc stacks it up to {poison:4} 6s"
+      "chance": 0.38,
+      "description": "poison your target, each proc stacks it up to {poison:4} 6.5s"
     }
   },
   {
@@ -3471,9 +3471,9 @@
       }
     ],
     "ascended": {
-      "cooldown": 9.0,
+      "cooldown": 8.0,
       "threshold": 0.5,
-      "description": "applies {wither:3} 8s and {blindness:1} 4s"
+      "description": "applies {wither:3} 9s and {blindness:1} 4.5s"
     }
   }
 ]

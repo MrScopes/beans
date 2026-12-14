@@ -16,7 +16,7 @@ ultimate armor enchantment:
         lvl. 3: 43%
         lvl. 4: 51%
         lvl. 5: 60%
-        ascended: 66%
+        ascended: 72%
 
     # the longest anything is kept
     > "max duration":
@@ -25,7 +25,7 @@ ultimate armor enchantment:
         lvl. 3: 32 seconds
         lvl. 4: 38 seconds
         lvl. 5: 45 seconds
-        ascended: 50 seconds
+        ascended: 60 seconds
 
 local function getDescription(level: integer) :: string:
     set {_chance} to "steal chance" of "gluttony" at {_level}

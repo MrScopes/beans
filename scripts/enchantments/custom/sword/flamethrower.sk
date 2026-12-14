@@ -16,7 +16,7 @@ sword enchantment:
             lvl. 3: 16 seconds
             lvl. 4: 14 seconds
             lvl. 5: 12 seconds
-            ascended: 11 seconds
+            ascended: 10 seconds
 
         > "angle":
             lvl. 1: 35
@@ -24,7 +24,7 @@ sword enchantment:
             lvl. 3: 45
             lvl. 4: 50
             lvl. 5: 55
-            ascended: 60
+            ascended: 65
 
         > "damage":
             lvl. 1: 0.4
@@ -32,7 +32,7 @@ sword enchantment:
             lvl. 3: 0.5
             lvl. 4: 0.55
             lvl. 5: 0.65
-            ascended: 0.75
+            ascended: 0.8
 
         > "base range":
             lvl. 1: 2
@@ -48,7 +48,7 @@ sword enchantment:
             lvl. 3: 2.35
             lvl. 4: 2.5
             lvl. 5: 2.75
-            ascended: 3
+            ascended: 3.25
 
         > "iterations":
             lvl. 1: 5
@@ -56,7 +56,7 @@ sword enchantment:
             lvl. 3: 5
             lvl. 4: 5
             lvl. 5: 5
-            ascended: 5
+            ascended: 6
 
 local function getDescription(level: integer) :: string:
     set {_damage} to "damage" of "flamethrower" at {_level}

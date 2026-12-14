@@ -14,7 +14,7 @@ pickaxe enchantment:
         lvl. 3: 15%
         lvl. 4: 15%
         lvl. 5: 15%
-        ascended: 16%
+        ascended: 17%
 
     > "width":
         lvl. 1: 4
@@ -22,7 +22,7 @@ pickaxe enchantment:
         lvl. 3: 6
         lvl. 4: 7
         lvl. 5: 8
-        ascended: 9
+        ascended: 10
 
     > "height":
         lvl. 1: 1

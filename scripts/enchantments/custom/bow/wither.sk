@@ -20,7 +20,7 @@ bow enchantment:
         lvl. 3: 10 seconds
         lvl. 4: 10 seconds
         lvl. 5: 10 seconds
-        ascended: 9 seconds
+        ascended: 8 seconds
 
     > "effect":
         lvl. 1: potion effect of wither 1 for 4 seconds
@@ -28,7 +28,7 @@ bow enchantment:
         lvl. 3: potion effect of wither 2 for 6 seconds
         lvl. 4: potion effect of wither 2 for 7 seconds
         lvl. 5: potion effect of wither 3 for 7 seconds
-        ascended: potion effect of wither 3 for 8 seconds
+        ascended: potion effect of wither 3 for 9 seconds
 
 local function getDescription(level: integer) :: string:
     set {_wither} to "effect" of "wither" at {_level}

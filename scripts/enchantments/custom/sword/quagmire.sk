@@ -16,7 +16,7 @@ sword enchantment:
             lvl. 3: 40 seconds
             lvl. 4: 40 seconds
             lvl. 5: 40 seconds
-            ascended: 36 seconds
+            ascended: 32 seconds
 
         > "radius":
             lvl. 1: 4
@@ -24,7 +24,7 @@ sword enchantment:
             lvl. 3: 5
             lvl. 4: 5
             lvl. 5: 6
-            ascended: 6.5
+            ascended: 7
 
         > "duration":
             lvl. 1: 7 seconds
@@ -32,7 +32,7 @@ sword enchantment:
             lvl. 3: 9 seconds
             lvl. 4: 10 seconds
             lvl. 5: 12 seconds
-            ascended: 13 seconds
+            ascended: 15 seconds
 
         > "slowness":
             lvl. 1: potion effect of slowness 4 for 2 ticks

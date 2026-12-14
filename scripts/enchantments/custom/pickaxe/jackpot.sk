@@ -10,25 +10,25 @@ pickaxe enchantment:
         lvl. 1: 0.01%
         lvl. 2: 0.02%
         lvl. 3: 0.04%
-        ascended: 0.05%
+        ascended: 0.06%
 
     > "money":
         lvl. 1: 100_000
         lvl. 2: 300_000
         lvl. 3: 600_000
-        ascended: 750_000
+        ascended: 900_000
 
     > "dust":
         lvl. 1: 250
         lvl. 2: 300
         lvl. 3: 350
-        ascended: 400
+        ascended: 450
 
     > "scale per level":
         lvl. 1: 1%
         lvl. 2: 1.5%
         lvl. 3: 2%
-        ascended: 2.5%
+        ascended: 3%
 
 local function getDescription(level: integer) :: string:
     set {_dust} to "dust" of "jackpot" at {_level}

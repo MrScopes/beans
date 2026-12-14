@@ -13,7 +13,7 @@ ultimate armor enchantment:
         lvl. 3: 20%
         lvl. 4: 25%
         lvl. 5: 30%
-        ascended: 35%
+        ascended: 40%
 
     # disables taken to build up stacks. the one after that is blocked
     > "stacks":

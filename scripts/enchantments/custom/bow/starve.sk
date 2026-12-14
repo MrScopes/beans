@@ -20,7 +20,7 @@ bow enchantment:
         lvl. 3: 0.7
         lvl. 4: 0.8
         lvl. 5: 1
-        ascended: 1.2
+        ascended: 1.4
 
 local function getDescription(level: integer) :: string:
     set {_hunger} to "hunger" of "starve" at {_level}

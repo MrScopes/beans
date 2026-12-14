@@ -12,7 +12,7 @@ pickaxe enchantment:
         lvl. 3: 9%
         lvl. 4: 11%
         lvl. 5: 13%
-        ascended: 15%
+        ascended: 17%
 
     > "radius":
         lvl. 1: 1.25
@@ -20,7 +20,7 @@ pickaxe enchantment:
         lvl. 3: 1.5
         lvl. 4: 1.65
         lvl. 5: 1.75
-        ascended: 1.85
+        ascended: 2
 
     > "distance":
         lvl. 1: 30
@@ -28,7 +28,7 @@ pickaxe enchantment:
         lvl. 3: 40
         lvl. 4: 45
         lvl. 5: 50
-        ascended: 55
+        ascended: 60
 
 local function getDescription(level: integer) :: string:
     set {_radius} to "radius" of "beam" at {_level}

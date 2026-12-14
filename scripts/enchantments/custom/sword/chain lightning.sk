@@ -16,7 +16,7 @@ sword enchantment:
             lvl. 3: 18 seconds
             lvl. 4: 16 seconds
             lvl. 5: 14 seconds
-            ascended: 12 seconds
+            ascended: 11 seconds
 
         > "damage":
             lvl. 1: 2
@@ -24,7 +24,7 @@ sword enchantment:
             lvl. 3: 2.8
             lvl. 4: 3.2
             lvl. 5: 3.5
-            ascended: 4
+            ascended: 4.5
 
         # how many extra targets it jumps to
         > "jumps":
@@ -42,7 +42,7 @@ sword enchantment:
             lvl. 3: 6
             lvl. 4: 6
             lvl. 5: 6
-            ascended: 7
+            ascended: 8
 
         # each jump does this much of the last one
         > "falloff":
@@ -51,7 +51,7 @@ sword enchantment:
             lvl. 3: 80%
             lvl. 4: 80%
             lvl. 5: 80%
-            ascended: 85%
+            ascended: 88%
 
 local function getDescription(level: integer) :: string:
     set {_damage} to "damage" of "chain_lightning" at {_level}

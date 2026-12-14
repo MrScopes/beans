@@ -12,7 +12,7 @@ bow enchantment:
         lvl. 3: 13 seconds
         lvl. 4: 12 seconds
         lvl. 5: 10 seconds
-        ascended: 9 seconds
+        ascended: 8 seconds
 
     > "threshold":
         lvl. 1: 100%
@@ -28,7 +28,7 @@ bow enchantment:
         lvl. 3: 18
         lvl. 4: 20
         lvl. 5: 25
-        ascended: 28
+        ascended: 32
 
     > "damage":
         lvl. 1: 0.35
@@ -36,7 +36,7 @@ bow enchantment:
         lvl. 3: 0.65
         lvl. 4: 0.8
         lvl. 5: 1.0
-        ascended: 1.15
+        ascended: 1.3
 
     > "duration":
         lvl. 1: 3 seconds
@@ -44,7 +44,7 @@ bow enchantment:
         lvl. 3: 5 seconds
         lvl. 4: 6 seconds
         lvl. 5: 7 seconds
-        ascended: 8 seconds
+        ascended: 9 seconds
 
 local function getDescription(level: integer) :: string:
     set {_amount} to "amount" of "arrow_rain" at {_level}

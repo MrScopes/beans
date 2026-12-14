@@ -19,7 +19,7 @@ ultimate sword enchantment:
         lvl. 3: 8.5
         lvl. 4: 8
         lvl. 5: 7
-        ascended: 6.5
+        ascended: 6
 
     # how long each stack lasts if the target never hits back
     > "duration":
@@ -28,7 +28,7 @@ ultimate sword enchantment:
         lvl. 3: 17 seconds
         lvl. 4: 18 seconds
         lvl. 5: 20 seconds
-        ascended: 22 seconds
+        ascended: 25 seconds
 
 local function getDescription(level: integer) :: string:
     set {_fraction} to "fraction" of "dead_end_rainbow" at {_level}

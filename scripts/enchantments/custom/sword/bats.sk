@@ -16,7 +16,7 @@ sword enchantment:
             lvl. 3: 15 seconds
             lvl. 4: 12 seconds
             lvl. 5: 10 seconds
-            ascended: 9 seconds
+            ascended: 8 seconds
 
         > "amount":
             lvl. 1: 8
@@ -24,7 +24,7 @@ sword enchantment:
             lvl. 3: 12
             lvl. 4: 14
             lvl. 5: 18
-            ascended: 20
+            ascended: 22
 
         > "distance":
             lvl. 1: 12
@@ -32,7 +32,7 @@ sword enchantment:
             lvl. 3: 16
             lvl. 4: 18
             lvl. 5: 22
-            ascended: 24
+            ascended: 26
 
         > "damage":
             lvl. 1: 1
@@ -40,7 +40,7 @@ sword enchantment:
             lvl. 3: 2
             lvl. 4: 2.5
             lvl. 5: 3
-            ascended: 3.5
+            ascended: 4
 
         > "healing":
             lvl. 1: 0.5
@@ -48,7 +48,7 @@ sword enchantment:
             lvl. 3: 0.7
             lvl. 4: 0.8
             lvl. 5: 1
-            ascended: 1.2
+            ascended: 1.4
 
         > "poison":
             lvl. 1: potion effect of poison 1 for 3.5 seconds
@@ -56,7 +56,7 @@ sword enchantment:
             lvl. 3: potion effect of  poison 1 for 3.5 seconds
             lvl. 4: potion effect of poison 1 for 3.25 seconds
             lvl. 5: potion effect of poison 1 for 5 seconds
-            ascended: potion effect of poison 1 for 6 seconds
+            ascended: potion effect of poison 1 for 7 seconds
 
         > "aoe":
             lvl. 1: 1

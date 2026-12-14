@@ -12,7 +12,7 @@ pickaxe enchantment:
         lvl. 3: 1.25%
         lvl. 4: 1.35%
         lvl. 5: 1.5%
-        ascended: 1.65%
+        ascended: 1.8%
 
     > "radius":
         lvl. 1: 1.5
@@ -20,7 +20,7 @@ pickaxe enchantment:
         lvl. 3: 1.75
         lvl. 4: 1.85
         lvl. 5: 2.2
-        ascended: 2.4
+        ascended: 2.55
 
 local function getDescription(level: integer) :: string:
     set {_radius} to "radius" of "ice" at {_level}

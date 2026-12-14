@@ -16,7 +16,7 @@ ultimate sword enchantment:
             lvl. 3: 21 seconds
             lvl. 4: 19 seconds
             lvl. 5: 17 seconds
-            ascended: 15 seconds
+            ascended: 13 seconds
 
         # only works on targets at or below this much of their max health
         > "health":
@@ -25,7 +25,7 @@ ultimate sword enchantment:
             lvl. 3: 40%
             lvl. 4: 45%
             lvl. 5: 50%
-            ascended: 55%
+            ascended: 60%
 
         > "range":
             lvl. 1: 10
@@ -33,7 +33,7 @@ ultimate sword enchantment:
             lvl. 3: 12
             lvl. 4: 13
             lvl. 5: 14
-            ascended: 15
+            ascended: 16
 
         # extra damage on the blitz hit
         > "damage boost":
@@ -42,7 +42,7 @@ ultimate sword enchantment:
             lvl. 3: 14%
             lvl. 4: 16%
             lvl. 5: 20%
-            ascended: 25%
+            ascended: 30%
 
 local function getDescription(level: integer) :: string:
     set {_health} to "health" of "speed_blitz" at {_level}

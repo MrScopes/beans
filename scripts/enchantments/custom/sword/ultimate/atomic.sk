@@ -12,7 +12,7 @@ ultimate sword enchantment:
         lvl. 3: 6
         lvl. 4: 6
         lvl. 5: 5
-        ascended: 5
+        ascended: 4
 
     > "hit window":
         lvl. 1: 25 seconds
@@ -28,7 +28,7 @@ ultimate sword enchantment:
         lvl. 3: 50%
         lvl. 4: 55%
         lvl. 5: 60%
-        ascended: 65%
+        ascended: 70%
 
     > "radius":
         lvl. 1: 25
@@ -44,7 +44,7 @@ ultimate sword enchantment:
         lvl. 3: potion effect of poison 1 for 3 seconds
         lvl. 4: potion effect of poison 1 for 3 seconds
         lvl. 5: potion effect of poison 1 for 3 seconds
-        ascended: potion effect of poison 1 for 4 seconds
+        ascended: potion effect of poison 1 for 5 seconds
 
     > "blindness":
         lvl. 1: potion effect of blindness 1 for 3 seconds
@@ -52,7 +52,7 @@ ultimate sword enchantment:
         lvl. 3: potion effect of blindness 1 for 3 seconds
         lvl. 4: potion effect of blindness 1 for 3 seconds
         lvl. 5: potion effect of blindness 1 for 3 seconds
-        ascended: potion effect of blindness 1 for 3 seconds
+        ascended: potion effect of blindness 1 for 4 seconds
 
 local function getDescription(level: integer) :: string:
     set {_required combo} to "required combo" of "atomic" at {_level}

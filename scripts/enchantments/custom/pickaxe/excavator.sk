@@ -12,7 +12,7 @@ pickaxe enchantment:
         lvl. 3: 7%
         lvl. 4: 8%
         lvl. 5: 15%
-        ascended: 17%
+        ascended: 19%
 
 local function getDescription(level: integer) :: string:
     return "make you break a nearby block"

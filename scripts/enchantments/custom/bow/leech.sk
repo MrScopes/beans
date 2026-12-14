@@ -12,7 +12,7 @@ bow enchantment:
         lvl. 3: 7 seconds
         lvl. 4: 6 seconds
         lvl. 5: 5 seconds
-        ascended: 4.5 seconds
+        ascended: 4 seconds
 
     > "heal percentage":
         lvl. 1: 15%
@@ -20,7 +20,7 @@ bow enchantment:
         lvl. 3: 25%
         lvl. 4: 30%
         lvl. 5: 35%
-        ascended: 40%
+        ascended: 45%
 
 local function getDescription(level: integer) :: string:
     set {_heal percentage} to "heal percentage" of "leech" at {_level}
