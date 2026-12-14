@@ -1,0 +1,146 @@
+#
+# /dummy        opens a loadout gui: put in a helmet, sword, bow and/or pickaxe, close it, and a
+#               zombie spawns in front of you wearing/holding copies of them. your items come back.
+#               the last slot toggles whether it fights back (normal zombie ai) or just stands there.
+# /dummy clear  removes every dummy
+#
+# a dummy's enchantments are cached like a player's (cacheMobEnchantments), so every enchant hook
+# treats it like a geared player: armor enchants when you hit it, sword enchants when it hits you,
+# gluttony steals, etc.
+#
+# {-dummy::%entity%} = who spawned it, set while it's a dummy
+# {-dummies::*} = every dummy, for /dummy clear
+# {-dummy gui::%player%} = their open loadout gui
+# {-dummy attacks::%player%} = their toggle, remembered until restart
+#
+
+command /dummy [<text>]:
+    permission: beans.admin
+    trigger:
+        if arg-1 is "clear":
+            set {_count} to size of {-dummies::*}
+            dummyClearAll()
+            send "&7Removed &f%{_count}% &7dummies."
+        else:
+            set {_inv} to chest inventory with 1 row named "&8Dummy loadout &7(helmet, sword, bow, pickaxe)"
+            set slot 8 of {_inv} to dummyToggleItem(player)
+            set {-dummy gui::%player%} to {_inv}
+            open {_inv} to player
+
+function dummyToggleItem(player: player) :: item:
+    if {-dummy attacks::%{_player}%} is true:
+        return lime dye named "&a&lAttacks: ON" with lore "&7It fights back with normal zombie ai.", "&8Click to toggle."
+    return gray dye named "&7&lAttacks: OFF" with lore "&7It stands still and takes hits.", "&8Click to toggle."
+
+on inventory click:
+    event-inventory is {-dummy gui::%player%}
+    index of event-slot is 8
+    cancel event
+    if {-dummy attacks::%player%} is true:
+        set {-dummy attacks::%player%} to false
+    else:
+        set {-dummy attacks::%player%} to true
+    set slot 8 of event-inventory to dummyToggleItem(player)
+    play sound "minecraft:ui.button.click" with volume 0.6 and pitch 1.4 to player
+
+on inventory close:
+    event-inventory is {-dummy gui::%player%}
+    delete {-dummy gui::%player%}
+
+    # everything but the toggle
+    for {_slot} in integers between 0 and 7:
+        set {_item} to slot {_slot} of event-inventory
+        if {_item} isn't air:
+            add {_item} to {_items::*}
+    clear event-inventory
+
+    # sort what was put in, and give everything back
+    for {_item} in {_items::*}:
+        if {_item} is tagged with paper tag "helmets":
+            set {_helmet} to {_item}
+        else if {_item} is tagged with paper tag "swords":
+            set {_sword} to {_item}
+        else if {_item} is tagged with paper tag "bows":
+            set {_bow} to {_item}
+        else if {_item} is tagged with paper tag "pickaxes":
+            set {_pickaxe} to {_item}
+        giveORvaultORdrop(player, {_item})
+
+    if any:
+        {_helmet} is set
+        {_sword} is set
+        {_bow} is set
+        {_pickaxe} is set
+    then:
+        dummySpawn(player, {-dummy attacks::%player%} ? false, {_helmet}, {_sword}, {_bow}, {_pickaxe})
+    else:
+        send "&7Nothing to wear, no dummy spawned."
+
+function dummySpawn(owner: player, attacks: boolean, helmet: item = {_}, sword: item = {_}, bow: item = {_}, pickaxe: item = {_}):
+    # 2 blocks in front, facing you
+    set {_forward} to vector from yaw (yaw of {_owner}) and pitch 0
+    set {_at} to (location of {_owner}) ~ ({_forward} * 2)
+    set yaw of {_at} to (yaw of {_owner}) + 180
+    set pitch of {_at} to 0
+
+    spawn an adult zombie at {_at}:
+        set {_dummy} to entity
+    make {_dummy} not persistent
+    if {_attacks} is true:
+        set display name of {_dummy} to "&cDummy &4⚔"
+    else:
+        set artificial intelligence of {_dummy} to false
+        set display name of {_dummy} to "&cDummy"
+
+    set {-dummy::%{_dummy}%} to {_owner}
+    add {_dummy} to {-dummies::*}
+
+    # in hand: the sword, else the bow, else the pickaxe. a bow next to a sword goes in the offhand
+    if {_helmet} is set:
+        set {_dummy}'s helmet to {_helmet}
+    if {_sword} is set:
+        set {_dummy}'s tool to {_sword}
+        if {_bow} is set:
+            set {_dummy}'s offhand tool to {_bow}
+    else if {_bow} is set:
+        set {_dummy}'s tool to {_bow}
+    else if {_pickaxe} is set:
+        set {_dummy}'s tool to {_pickaxe}
+
+    # helmet, main hand and offhand. a pickaxe that isn't in hand is cached on its own
+    cacheMobEnchantments({_dummy})
+    if {_pickaxe} is set:
+        if {-cached enchantments::%{_dummy}%::pickaxe::*} isn't set:
+            set {-cached enchantments::%{_dummy}%::pickaxe::*} to custom enchantments of {_pickaxe}
+            set {-cached enchantments::%{_dummy}%::pickaxe::vanilla::*} to keyed keyedVanillaEnchantments({_pickaxe})
+
+    playEnchantmentSound("combat", "minecraft:entity.zombie.ambient", 1, 0.8, {_at}, all players)
+    send "&7Spawned a &cdummy&7." to {_owner}
+
+function dummyForget(dummy: entity):
+    delete {-dummy::%{_dummy}%}
+    delete {-cached enchantments::%{_dummy}%::*}
+    remove {_dummy} from {-dummies::*}
+
+function dummyClearAll():
+    for {_dummy} in {-dummies::*}:
+        delete {-dummy::%{_dummy}%}
+        delete {-cached enchantments::%{_dummy}%::*}
+        # removed, not killed: killing would drop its gear
+        if {_dummy} is valid:
+            delete entity within {_dummy}
+    delete {-dummies::*}
+
+# no gear drops, and nothing left behind. forgotten a tick later: the enchant death hooks
+# (onKill, onDeath, gluttony) run after this and still need to see it as a dummy
+on death:
+    {-dummy::%victim%} is set
+    clear drops
+    set {_dummy} to victim
+    wait 1 tick
+    dummyForget({_dummy})
+
+# quitting with the gui open still fires the close event above, so items come back then
+
+on unload:
+    dummyClearAll()
