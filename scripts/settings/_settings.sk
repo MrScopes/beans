@@ -26,6 +26,45 @@ on load:
             set setting maximum to 25
             set setting default to 10
 
+    create setting category named "hud":
+        set category description to "Enchant HUD Settings"
+
+        create toggle setting named "enchant hud":
+            set setting display to "Enchant HUD"
+            set setting description to "show your held item's enchantments and their cooldowns on screen"
+            set setting options to "enabled", "disabled"
+            set setting default to "disabled"
+
+        create toggle setting named "hud active only":
+            set setting display to "Only Show Active Enchants"
+            set setting description to "only show enchantments with an ability or cooldown"
+            set setting options to "enabled", "disabled"
+            set setting default to "disabled"
+
+        create number slider setting named "hud fov":
+            set setting display to "HUD FOV (match your game's FOV)"
+            set setting minimum to 30
+            set setting maximum to 110
+            set setting default to 70
+
+        create number slider setting named "hud x":
+            set setting display to "HUD X (%% from the left)"
+            set setting minimum to 0
+            set setting maximum to 100
+            set setting default to 1
+
+        create number slider setting named "hud y":
+            set setting display to "HUD Y (%% from the bottom)"
+            set setting minimum to 0
+            set setting maximum to 100
+            set setting default to 8
+
+        create number slider setting named "hud size":
+            set setting display to "HUD Size (%%)"
+            set setting minimum to 50
+            set setting maximum to 200
+            set setting default to 100
+
     create setting category named "sounds":
         set category description to "Sound Settings"
 
