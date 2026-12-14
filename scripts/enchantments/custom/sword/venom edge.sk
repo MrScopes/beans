@@ -1,0 +1,60 @@
+sword enchantment:
+    id: "venom_edge"
+    display: "&f<sprite:items:item/spider_eye> &2Venom Edge"
+    max level: 5
+    priority: 0
+    item: spider eye
+    cost: "normal"
+
+    > "chance":
+        lvl. 1: 15%
+        lvl. 2: 18%
+        lvl. 3: 21%
+        lvl. 4: 24%
+        lvl. 5: 30%
+
+    # each proc adds a stack: poison 1, 2, 3...
+    > "max stacks":
+        lvl. 1: 2
+        lvl. 2: 2
+        lvl. 3: 3
+        lvl. 4: 3
+        lvl. 5: 4
+
+    # how long the poison lasts; a new proc refreshes it
+    > "duration":
+        lvl. 1: 3 seconds
+        lvl. 2: 3.5 seconds
+        lvl. 3: 4 seconds
+        lvl. 4: 4.5 seconds
+        lvl. 5: 5 seconds
+
+local function getDescription(level: integer) :: string:
+    set {_max} to "max stacks" of "venom_edge" at {_level}
+    set {_duration} to "duration" of "venom_edge" at {_level}
+    return "poison your target, each proc stacks it up to %effectDisplay(potion effect of poison {_max} for {_duration})%"
+
+local function onAttack(attacker: entity, sword: item, level: integer, victim: entity, damage: number) :: number:
+    if {_victim} is a living entity:
+        set {_duration} to "duration" of "venom_edge" at {_level}
+
+        # stacks run out with the poison
+        set {_stacks} to 0
+        if {-venom::%{_victim}%::until} is set:
+            if {-venom::%{_victim}%::until} is in the future:
+                set {_stacks} to {-venom::%{_victim}%::stacks}
+        set {_stacks} to min({_stacks} + 1, "max stacks" of "venom_edge" at {_level})
+        set {-venom::%{_victim}%::stacks} to {_stacks}
+        set {-venom::%{_victim}%::until} to {_duration} from now
+
+        add potion effect of poison {_stacks} for {_duration} to {_victim}'s potion effects
+        playEnchantmentSound("combat", "minecraft:entity.spider.hurt", 0.6, 1.4 + {_stacks} * 0.1, location of {_victim}, all players)
+        set {_at} to (location of {_victim}) ~ vector(0, 1, 0)
+        set {_spread} to vector(0.3, 0.5, 0.3)
+        set {_green} to rgb(40, 160, 40)
+        set {_size} to 0.8 + ({_stacks} * 0.2)
+        draw (8 {_green} dust particles of size {_size}) with a distribution of {_spread} at {_at}
+    return 0
+
+on death:
+    delete {-venom::%victim%::*}
