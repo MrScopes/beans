@@ -188,8 +188,10 @@ function cacheEnchantments(player: player):
         set {-cached enchantments::%{_player}%::armor::*} to custom enchantments of {_player}'s helmet
         set {-cached enchantments::%{_player}%::armor::vanilla::*} to keyed keyedVanillaEnchantments({_player}'s helmet)
 
-    # the first of each type found is the one that counts
-    for {_item} in items in {_player}'s inventory:
+    # the first of each type found is the one that counts: the held item, then the inventory
+    add {_player}'s tool to {_items::*}
+    add items in {_player}'s inventory to {_items::*}
+    for {_item} in {_items::*}:
         if type of {_item} is diamond sword:
             if {-cached enchantments::%{_player}%::sword::*} isn't set:
                 set {-cached enchantments::%{_player}%::sword::*} to custom enchantments of {_item}
@@ -250,4 +252,15 @@ on respawn:
     cacheEnchantments(player)
 
 on bound exit with id "spawn":
+    cacheEnchantments(player)
+
+# in spawn, swapping items around should show (and count) right away
+on tool change:
+    bound at player contains bound with id "spawn"
+    wait 1 tick
+    cacheEnchantments(player)
+
+on swap hand items:
+    bound at player contains bound with id "spawn"
+    wait 1 tick
     cacheEnchantments(player)
