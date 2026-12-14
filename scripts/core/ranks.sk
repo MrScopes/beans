@@ -1,37 +1,31 @@
 on load:
     set {-vault amount::patron} to 10
-    set {-daily beacons::patron} to 13
-    set {-daily wheel spins::patron} to 6
+    set {-daily wheel spins::patron} to 9
     set {-onetime beacons::patron} to 20
     set {-afk rewards multi::patron} to 2
 
     set {-vault amount::gamer} to 8
-    set {-daily beacons::gamer} to 9
-    set {-daily wheel spins::gamer} to 5
+    set {-daily wheel spins::gamer} to 8
     set {-onetime beacons::gamer} to 10
     set {-afk rewards multi::gamer} to 1.75
 
     set {-vault amount::legend} to 6
-    set {-daily beacons::legend} to 7
-    set {-daily wheel spins::legend} to 4
+    set {-daily wheel spins::legend} to 7
     set {-onetime beacons::legend} to 7
     set {-afk rewards multi::legend} to 1.5
 
     set {-vault amount::premium} to 4
-    set {-daily beacons::premium} to 6
-    set {-daily wheel spins::premium} to 4
+    set {-daily wheel spins::premium} to 6
     set {-onetime beacons::premium} to 5
     set {-afk rewards multi::premium} to 1.25
     
     set {-vault amount::vip} to 2
-    set {-daily beacons::vip} to 5
-    set {-daily wheel spins::vip} to 3
+    set {-daily wheel spins::vip} to 5
     set {-onetime beacons::vip} to 4
     set {-afk rewards multi::vip} to 1.15
 
     set {-vault amount::default} to 1
-    set {-daily beacons::default} to 3
-    set {-daily wheel spins::default} to 2
+    set {-daily wheel spins::default} to 4
 
 command /prefixes:
     trigger:
