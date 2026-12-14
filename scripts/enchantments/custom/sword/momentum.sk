@@ -1,0 +1,64 @@
+sword enchantment:
+    id: "momentum"
+    display: "&f<sprite:items:item/sugar> &bMomentum"
+    max level: 5
+    priority: 10
+    item: sugar
+    cost: "cheap"
+
+    # extra damage per stack
+    > "per stack":
+        lvl. 1: 3%
+        lvl. 2: 4%
+        lvl. 3: 5%
+        lvl. 4: 6%
+        lvl. 5: 8%
+
+    > "max stacks":
+        lvl. 1: 5
+        lvl. 2: 5
+        lvl. 3: 5
+        lvl. 4: 5
+        lvl. 5: 5
+
+    # the next hit has to land within this to keep the stacks
+    > "window":
+        lvl. 1: 2 seconds
+        lvl. 2: 2 seconds
+        lvl. 3: 2 seconds
+        lvl. 4: 2 seconds
+        lvl. 5: 2 seconds
+
+local function getDescription(level: integer) :: string:
+    set {_per} to "per stack" of "momentum" at {_level}
+    set {_max} to "max stacks" of "momentum" at {_level}
+    set {_window} to "window" of "momentum" at {_level}
+    return "each hit within &f%timeFormat({_window})% &7of the last adds &f+%{_per} * 100%%% &7damage &8(&7up to &f%{_max}% &7stacks&8, &7lost when you get hit&8)"
+
+# the bonus uses the stacks built before this hit, then this hit adds one
+local function onAttack(attacker: entity, sword: item, level: integer, victim: entity, damage: number) :: number:
+    set {_window} to "window" of "momentum" at {_level}
+    set {_stacks} to {-momentum::%{_attacker}%::stacks} ? 0
+    if {-momentum::%{_attacker}%::last} is set:
+        if difference between {-momentum::%{_attacker}%::last} and now > {_window}:
+            set {_stacks} to 0
+    else:
+        set {_stacks} to 0
+
+    set {_max} to "max stacks" of "momentum" at {_level}
+    set {_bonus} to {_damage} * {_stacks} * ("per stack" of "momentum" at {_level})
+    set {-momentum::%{_attacker}%::stacks} to min({_stacks} + 1, {_max})
+    set {-momentum::%{_attacker}%::last} to now
+
+    if {_attacker} is a player:
+        send action bar "&bMomentum &f%{-momentum::%{_attacker}%::stacks}%&7/&f%{_max}%" to {_attacker}
+    if {_stacks} > 0:
+        playEnchantmentSound("combat", "minecraft:entity.breeze.wind_burst", 0.3, 0.8 + {_stacks} * 0.15, location of {_attacker}, all players)
+    return {_bonus}
+
+on damage of player:
+    {-momentum::%victim%::stacks} is set
+    delete {-momentum::%victim%::*}
+
+on quit:
+    delete {-momentum::%player%::*}
