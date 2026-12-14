@@ -1,0 +1,40 @@
+sword enchantment:
+    id: "executioner"
+    display: "&f<sprite:items:item/netherite_axe> &4Executioner"
+    max level: 5
+    priority: 10
+    item: netherite axe
+    cost: "cheap"
+
+    # targets at or below this much of their max health take the bonus
+    > "threshold":
+        lvl. 1: 25%
+        lvl. 2: 27.5%
+        lvl. 3: 30%
+        lvl. 4: 32.5%
+        lvl. 5: 35%
+
+    > "bonus":
+        lvl. 1: 10%
+        lvl. 2: 15%
+        lvl. 3: 20%
+        lvl. 4: 25%
+        lvl. 5: 30%
+
+local function getDescription(level: integer) :: string:
+    set {_threshold} to "threshold" of "executioner" at {_level}
+    set {_bonus} to "bonus" of "executioner" at {_level}
+    return "deal &f+%{_bonus} * 100%%% &7damage to targets below &f%{_threshold} * 100%%% &7health"
+
+local function onAttack(attacker: entity, sword: item, level: integer, victim: entity, damage: number) :: number:
+    if all:
+        {_victim} is a living entity
+        (health of {_victim}) / (max health of {_victim}) <= "threshold" of "executioner" at {_level}
+    then:
+        playEnchantmentSound("combat", "minecraft:item.trident.hit", 0.8, 0.6, location of {_victim}, all players)
+        set {_at} to (location of {_victim}) ~ vector(0, 1, 0)
+        set {_spread} to vector(0.3, 0.5, 0.3)
+        set {_red} to rgb(120, 0, 0)
+        draw (6 {_red} dust particles of size 1.2) with a distribution of {_spread} at {_at}
+        return {_damage} * ("bonus" of "executioner" at {_level})
+    return 0
