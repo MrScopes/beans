@@ -9,6 +9,13 @@
 #   jump disable     = jump boost 100+ (quagmire uses jump boost 255), counting down to
 #                      {-jump disable::%entity%::*}: when quagmire's mud goes away
 #   ignite           = burning time
+#   ability disable  = can't use active abilities (bound enchant abilities), until
+#                      {-custom effect::ability disable::%entity%}
+#   passive disable  = passive enchant effects don't run (on hit, on kill, mining, ...),
+#                      until {-custom effect::passive disable::%entity%}
+#   dead end rainbow = lost max health from the dead end rainbow enchant, shows the stack count.
+#                      one {-custom effect::dead end rainbow::%entity%::%stack%} per stack, each
+#                      stack deletes its own and redraws the bar when it runs out
 #
 # nothing polls globally: the bar updates on events, and anything temporary on it (custom effects
 # and potion effects that will run out) keeps a countdown going for that one entity
@@ -56,7 +63,31 @@ function customEffect(entity: entity, effect: text, duration: timespan, add: boo
     else if {_effect} is "ignite":
         # ignite() fires a combust event, which starts the countdown too
         ignite({_entity}, {_duration})
+    else if {_effect} is "ability disable" or "passive disable":
+        set {_until} to {_duration} from now
+        set {_current} to {-custom effect::%{_effect}%::%{_entity}%}
+        if {_current} is set:
+            if {_current} is in the future:
+                if {_add} is true:
+                    set {_until} to {_current} + {_duration}
+                # never shorten one that's already running
+                else if {_current} > {_until}:
+                    set {_until} to {_current}
+        set {-custom effect::%{_effect}%::%{_entity}%} to {_until}
     effectsBarCountdown({_entity})
+
+# how long a timed custom effect (ability disable, passive disable) has left, 0 if none
+function customEffectLeft(entity: entity, effect: text) :: timespan:
+    set {_until} to {-custom effect::%{_effect}%::%{_entity}%}
+    if {_until} is set:
+        if {_until} is in the future:
+            return time remaining until {_until}
+    return 0 seconds
+
+function hasCustomEffect(entity: entity, effect: text) :: boolean:
+    if customEffectLeft({_entity}, {_effect}) > 0 seconds:
+        return true
+    return false
 
 # keeps one entity's bar ticking while it has a timed effect. only one runs per entity.
 # each countdown has its own id, so an old one (from before a death/respawn) stops
@@ -139,6 +170,18 @@ function updateEffectsBar(entity: entity) :: boolean:
             else:
                 delete {-firework disable::%{_entity}%}
 
+    for {_custom} in "ability disable" and "passive disable":
+        set {_left} to customEffectLeft({_entity}, {_custom})
+        if {_left} > 0 seconds:
+            add effectBarEntry({_custom}, effectBarSeconds(ticks of {_left})) to {_entries::*}
+            set {_timed} to true
+        else:
+            delete {-custom effect::%{_custom}%::%{_entity}%}
+
+    set {_rainbow} to size of {-custom effect::dead end rainbow::%{_entity}%::*}
+    if {_rainbow} > 0:
+        add effectBarEntry("dead end rainbow", {_rainbow}) to {_entries::*}
+
     set {_burning} to burning time of {_entity}
     if {_burning} > 0 seconds:
         add effectBarEntry("ignite", effectBarSeconds(ticks of {_burning})) to {_entries::*}
@@ -163,6 +206,12 @@ function updateEffectsBar(entity: entity) :: boolean:
 on combust:
     wait 1 tick
     effectsBarCountdown(entity)
+
+# custom effects end on death
+on death:
+    for {_custom} in "ability disable" and "passive disable":
+        delete {-custom effect::%{_custom}%::%victim%}
+    # dead end rainbow stacks are cleared by the enchant itself, it has to remove the modifiers too
 
 on entity potion effect:
     wait 1 tick

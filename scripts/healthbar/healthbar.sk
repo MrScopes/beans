@@ -88,8 +88,14 @@ function updateHealthbar(entity: entity):
 
     {_maxHealth} > 0
 
-    set {_totalPercentage} to (({_currentHealth} + {_absorption}) / {_maxHealth}) * 100
-    set text of {-health number::%{_entity}%} to "%ceil({_totalPercentage})%"
+    # hearts, one decimal: 8.5/10, absorption tacked on in gold
+    set {_shownHealth} to round({_currentHealth} * 10) / 10
+    set {_shownMax} to round({_maxHealth} * 10) / 10
+    set {_healthText} to "&f%{_shownHealth}%&8/&f%{_shownMax}%"
+    if {_absorption} > 0:
+        set {_shownAbsorption} to round({_absorption} * 10) / 10
+        set {_healthText} to "%{_healthText}% &6+%{_shownAbsorption}%"
+    set text of {-health number::%{_entity}%} to {_healthText}
 
     set {_totalCapacity} to {_maxHealth} + {_absorption}
     set {_lastHealth} to {-lasthealth::%{_entity}%} ? {_currentHealth}
