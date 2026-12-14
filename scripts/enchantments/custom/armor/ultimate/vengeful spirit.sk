@@ -87,6 +87,9 @@ local function vengefulHaunt(killer: entity, victim: entity, level: integer):
             draw 1 {_black} dust particle of size 1.2 at {_at}
 
             if mod({_t}, {@wither-rate}) is 0:
+                # the spirit claims the killer: if the wither finishes them, the dead player gets the kill
+                if {_victim} is a player:
+                    set {-last attacker::%{_killer}%} to {_victim}
                 add ("wither" of "vengeful_spirit" at {_level}) to {_killer}'s potion effects
             if mod({_t}, {@darkness-rate}) is 0:
                 add potion effect of darkness for 2 seconds to {_killer}'s potion effects
