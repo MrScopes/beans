@@ -84,12 +84,32 @@ command /daily:
         if {_dif} < 24 hours:
             send "&7You must wait &b%timeFormat(24 hours - {_dif})% &7for your daily reward&7."        
         else:
+            # streak: claimed again within 48 hours of the last claim (24h cooldown + a day
+            # of grace) keeps it going. each day in a row is +1 wheel spin, up to +3
+            # only a real missed day resets it (no last claim time, e.g. it was cleared, doesn't)
+            if all:
+                {_dif} is set
+                {_dif} >= 48 hours
+            then:
+                set {daily streak::%player%} to 1
+            else:
+                add 1 to {daily streak::%player%}
+            set {_bonus} to min(3, {daily streak::%player%} - 1)
+
             set {_spins} to dailyWheelSpinsPlayer(player)
-            add {_spins} to {wheel spins::%player%}
+            add {_spins} + {_bonus} to {wheel spins::%player%}
             #set {_beacons} to dailyBeaconsPlayer(player) ? 1
            # giveBeacons(player, {_beacons})
             send "&bYou received your daily reward."
             send "&a&l+%{_spins}% WHEEL SPINS!"
+            if {_bonus} > 0:
+                send "&6&lSTREAK BONUS &8» &e&l+%{_bonus}% WHEEL SPIN%"S" if {_bonus} > 1, else ""%! &7(%{daily streak::%player%}% days in a row)"
+            else:
+                send "&7Claim again tomorrow to start a &6daily streak &7for bonus wheel spins!"
+            if {_bonus} >= 3:
+                send "&7You're at the &6max streak bonus&7! Keep claiming daily to keep it."
+            else:
+                send "&7Tomorrow's streak bonus: &e+%{_bonus} + 1% wheel spin%"s" if {_bonus} + 1 > 1, else ""%"
             #send "&b&l+%{_beacons}% BEACONS"
             set {daily::%player%} to now
 
@@ -98,7 +118,13 @@ on join:
     wait 20 seconds
     set {_dif} to difference between {daily::%player%} and now
     if {_dif} isn't less than 24 hours:
-        send "&7Don't forget to claim your daily reward with &b/daily&7!"
+        if all:
+            {_dif} < 48 hours
+            {daily streak::%player%} > 0
+        then:
+            send "&7Don't forget to claim your daily reward with &b/daily&7 to keep your &6%{daily streak::%player%}% day streak&7!"
+        else:
+            send "&7Don't forget to claim your daily reward with &b/daily&7!"
 
 on drop of beacon:
     cancel event
@@ -166,6 +192,7 @@ function reset(player: player):
     set {kills::%{_player}%} to 0
     set {deaths::%{_player}%} to 0
     delete {daily::%{_player}%}
+    delete {daily streak::%{_player}%}
     delete {tutorial::%{_player}%}
     delete {quests::%{_player}%::*}
     delete {beacons::%{_player}%}
