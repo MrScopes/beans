@@ -1,0 +1,101 @@
+ultimate sword enchantment:
+    id: "speed_blitz"
+    display: "&f<sprite:items:item/wind_charge> <rainbow><bold>Speed Blitz"
+    max level: 5
+    priority: 0
+    item: wind charge
+    cost: "normal"
+
+    ability:
+        id: "speed_blitz"
+        bind: "left click"
+
+        > "cooldown":
+            lvl. 1: 25 seconds
+            lvl. 2: 23 seconds
+            lvl. 3: 21 seconds
+            lvl. 4: 19 seconds
+            lvl. 5: 17 seconds
+
+        # only works on targets at or below this much of their max health
+        > "health":
+            lvl. 1: 30%
+            lvl. 2: 35%
+            lvl. 3: 40%
+            lvl. 4: 45%
+            lvl. 5: 50%
+
+        > "range":
+            lvl. 1: 10
+            lvl. 2: 11
+            lvl. 3: 12
+            lvl. 4: 13
+            lvl. 5: 14
+
+        # extra damage on the blitz hit
+        > "damage boost":
+            lvl. 1: 10%
+            lvl. 2: 12%
+            lvl. 3: 14%
+            lvl. 4: 16%
+            lvl. 5: 20%
+
+local function getDescription(level: integer) :: string:
+    set {_health} to "health" of "speed_blitz" at {_level}
+    set {_range} to "range" of "speed_blitz" at {_level}
+    set {_boost} to "damage boost" of "speed_blitz" at {_level}
+    return "&e[<speed_blitz>] &7blitz behind a target below &f%{_health} * 100%%% &7health within &f%{_range}%m &7and hit it for &f+%{_boost} * 100%%% &7damage"
+
+local function speed_blitz(player: player, level: integer):
+    set {_health} to "health" of "speed_blitz" at {_level}
+    set {_range} to "range" of "speed_blitz" at {_level}
+    set {_target} to {_player}'s target entity
+
+    if any:
+        {_target} isn't set
+        enchantEnemy({_player}, {_target}) is false
+    then:
+        resetEnchantCooldown({_player}, "speed_blitz")
+    else if distance between {_player} and {_target} > {_range}:
+        resetEnchantCooldown({_player}, "speed_blitz")
+        send action bar "&cToo far to blitz." to {_player}
+    else if (health of {_target}) / (max health of {_target}) > {_health}:
+        resetEnchantCooldown({_player}, "speed_blitz")
+        send action bar "&cTarget must be below &f%{_health} * 100%%% &chealth." to {_player}
+    else:
+        # behind the target, facing its back
+        set {_facing} to vector from yaw (yaw of {_target}) and pitch 0
+        set {_behind} to (location of {_target}) ~ ({_facing} * -1.3)
+        set yaw of {_behind} to yaw of {_target}
+        set pitch of {_behind} to 10
+        if block at {_behind} is solid:
+            set {_behind} to location of {_target}
+            set yaw of {_behind} to yaw of {_player}
+
+        set {_from} to location of {_player}
+        teleport {_player} to {_behind}
+        speedBlitzTrail({_from}, location of {_player})
+        playEnchantmentSound("combat", "minecraft:entity.breeze.wind_burst", 1, 1.4, {_behind}, all players)
+        playEnchantmentSound("combat", "minecraft:entity.player.attack.sweep", 1, 0.8, {_behind}, all players)
+
+        # a real, fully charged attack: on-hit enchants run like a normal hit
+        restoreAttackCooldown({_player})
+        set {-pre attack cooldown::%{_player}%} to 1
+        # .attack() fires the damage event right away, so the flag only covers this one hit
+        set {-speed blitz::%{_player}%} to {_level}
+        {_player}.attack({_target})
+        delete {-speed blitz::%{_player}%}
+
+local function onAttack(attacker: entity, sword: item, level: integer, victim: entity, damage: number) :: number:
+    set {_blitz} to {-speed blitz::%{_attacker}%}
+    if {_blitz} is set:
+        return {_damage} * ("damage boost" of "speed_blitz" at {_blitz})
+    return 0
+
+local function speedBlitzTrail(from: location, to: location):
+    set {_steps} to ceil((distance between {_from} and {_to}) * 2)
+    if {_steps} > 0:
+        for {_i} in integers between 0 and {_steps}:
+            set {_point} to {_from} ~ ((vector from {_from} to {_to}) * ({_i} / {_steps})) ~ vector(0, 1, 0)
+            draw (2 cloud particles) with a distribution of vector(0.1, 0.3, 0.1) at {_point}
+            draw 1 rgb(200, 240, 255) dust particle of size 1.2 at {_point}
