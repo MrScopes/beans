@@ -30,6 +30,7 @@ on load:
     set {-effect::ability disable::display} to "<sprite:items:item/enchanted_book><sprite:items:item/barrier>"
     set {-effect::passive disable::display} to "<sprite:items:item/book><sprite:items:item/barrier>"
     set {-effect::dead end rainbow::display} to "<sprite:blocks:block/debug>"
+    set {-effect::retribution::display} to "<sprite:gui:icon/ping_5>"
     set {-effect::armor::display} to "<sprite:gui:hud/armor_full>"
 
 function smallNumber(number: number) :: text:
