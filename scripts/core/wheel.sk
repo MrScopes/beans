@@ -397,6 +397,14 @@ function wheelAttach(p: player, n: number):
     set {_kind} to {-wheel d::%{_p}%::kind::%{_n}%}
     set {_x} to {-wheel d::%{_p}%::fx::%{_n}%}
     set {_y} to {-wheel d::%{_p}%::fy::%{_n}%}
+    if {_kind} isn't "hitbox":
+        # snap, don't animate: a leftover interpolation (hover grow, spin glide)
+        # would make the translation slide while the entity also jumps
+        set interpolation duration of {_e} to 0 ticks
+        # always full bright: otherwise the light comes from where the entity is
+        # (the player's head when riding, the spot in the world when not), so the
+        # wheel changed brightness when switching modes or walking into shade
+        set brightness override of {_e} to 15
     if {_kind} is "hitbox":
         wheelPlaceHitbox({_p}, {_e}, {_x}, {_y})
     else if {-wheel d::%{_p}%::follow} is true:
@@ -415,7 +423,9 @@ function wheelAttach(p: player, n: number):
         set display translation of {_e} to vector(0, 0, 0)
         if {_kind} is "text":
             set billboard of {_e} to fixed
-        set teleport duration of {_e} to 3 ticks
+        # snap into place (no glide): gliding from the seat while the translation
+        # is already gone draws the part at the player's face for a few ticks
+        set teleport duration of {_e} to 0 ticks
         teleport {_e} to wheelWorldPos({_p}, {_x}, {_y})
 
 # moves a part (used for the spinning items), gliding over 3 ticks
@@ -428,6 +438,7 @@ function wheelMove(p: player, n: number, x: number, y: number):
         set display translation of {_e} to vector({_x}, {_y} + {-wheel d follow lift} + {-wheel d follow seat}, 0 - {-wheel d follow distance})
         set interpolation delay of {_e} to 0 ticks
     else:
+        set teleport duration of {_e} to 3 ticks
         teleport {_e} to wheelWorldPos({_p}, {_x}, {_y})
 
 # The buttons are further away than a player can reach, so each hitbox sits on
@@ -462,7 +473,7 @@ function wheelHitbox(p: player, fx: number, fy: number, wx: number, wy: number) 
     wheelAdd({_p}, {_e}, "hitbox", {_fx}, {_fy} - 0.03, {_wx}, {_wy} - 0.03)
     return {_e}
 
-# switches the wheel that's showing between fixed and follow
+# switches the wheel that's showing between fixed and follow (parts snap, see wheelAttach)
 function wheelSetMode(p: player):
     if {-wheel d::%{_p}%::origin} is set:
         if wheelFollows({_p}) is true:
@@ -477,8 +488,65 @@ function wheelSetMode(p: player):
             set {-wheel d::%{_p}%::origin} to {_origin}
             set {-wheel d::%{_p}%::right} to {_forward} cross vector(0, 1, 0)
             delete {-wheel d::%{_p}%::follow}
+        # Moving a part between riding and standing in the world makes the client
+        # redraw it badly for a frame. Instead every part gets a fresh copy spawned
+        # straight into the new mode (like when a wheel starts), and the old one is
+        # removed in the same tick.
         for {_n} in integers between 1 and {-wheel d::%{_p}%::count}:
+            set {_kind} to {-wheel d::%{_p}%::kind::%{_n}%}
+            if {_kind} isn't "hitbox":
+                set {_e} to {-wheel d::%{_p}%::part::%{_n}%}
+                set {_copy} to wheelCopyPart({_p}, {_e}, {_kind}, {-wheel d::%{_p}%::fx::%{_n}%}, {-wheel d::%{_p}%::fy::%{_n}%})
+                set {_copies::%uuid of {_e}%} to {_copy}
+                add {_e} to {_old::*}
+                set {-wheel d::%{_p}%::part::%{_n}%} to {_copy}
             wheelAttach({_p}, {_n})
+        # point everything else that remembers a part at its copy
+        for {_which} in "auto" and "follow":
+            set {_e} to {-wheel d::%{_p}%::toggle::%{_which}%}
+            if {_e} is set:
+                set {-wheel d::%{_p}%::toggle::%{_which}%} to {_copies::%uuid of {_e}%}
+        set {_e} to {-wheel d::%{_p}%::hub}
+        if {_e} is set:
+            set {-wheel d::%{_p}%::hub} to {_copies::%uuid of {_e}%}
+        for {_k} in integers between 0 and {-wheel d slots} - 1:
+            set {_e} to {-wheel d::%{_p}%::items::%{_k}%}
+            if {_e} is set:
+                set {-wheel d::%{_p}%::items::%{_k}%} to {_copies::%uuid of {_e}%}
+        for {_l} in integers between 1 and {-wheel d lights}:
+            set {_e} to {-wheel d::%{_p}%::lights::%{_l}%}
+            if {_e} is set:
+                set {-wheel d::%{_p}%::lights::%{_l}%} to {_copies::%uuid of {_e}%}
+        for {_e} in {_old::*}:
+            remove {_e} from {-wheel d::%{_p}%::entities::*}
+            remove {_e} from {-wheel d hidden::*}
+        # same tick: the client gets the copies and the removals together, so
+        # there's never a gap or two wheels on top of each other
+        delete entities within {_old::*}
+
+# spawns a copy of a wheel part (text or item display), registered like the original
+function wheelCopyPart(p: player, e: entity, kind: text, x: number, y: number) :: entity:
+    set {_scale} to display scale of {_e}
+    if {_kind} is "item":
+        set {_item} to item of {_e}
+        spawn item display at wheelWorldPos({_p}, {_x}, {_y}):
+            set {_copy} to display
+            make display not persistent
+            set item of display to {_item}
+            set billboard of display to vertical
+            set display scale of display to {_scale}
+    else:
+        set {_text} to text of {_e}
+        set {_color} to color of {_e}
+        spawn text display at wheelWorldPos({_p}, {_x}, {_y}):
+            set {_copy} to display
+            make display not persistent
+            set billboard of display to fixed
+            set text of display to {_text}
+            set color of display to {_color}
+            set display scale of display to {_scale}
+    wheelDisplayTrack({_p}, {_copy})
+    return {_copy}
 
 # keeps the button hitboxes lined up with their buttons. runs while the wheel is up
 function wheelFollowLoop(p: player):
@@ -487,6 +555,7 @@ function wheelFollowLoop(p: player):
     while {-wheel d::%{_p}%::loop} is {_id}:
         for {_n} in {-wheel d::%{_p}%::hitboxes::*}:
             wheelAttach({_p}, {_n})
+        wheelToggleHover({_p})
         wait 1 tick
 
 # ---------------------------------------------------------------
@@ -518,9 +587,14 @@ function wheelToggleRender(p: player, which: text):
             set color of {_e} to rgb(0, 0, 0, 110)
 
 function wheelToggle(p: player, which: text):
-    # clicks can fire more than once (both hands), so ignore repeats for a moment
-    if {-wheel toggle cooldown::%{_p}%} isn't set:
-        set {-wheel toggle cooldown::%{_p}%} to true
+    # one click can fire twice (both hands), and holding right click repeats every
+    # 4 ticks: only toggle when the last click was a moment ago (every click resets it)
+    set {_last} to {-wheel toggle last::%{_p}%}
+    set {-wheel toggle last::%{_p}%} to now
+    if any:
+        {_last} isn't set
+        difference between {_last} and now >= 7 ticks
+    then:
         if {_which} is "auto":
             if {-wheel auto::%{_p}%} is true:
                 delete {-wheel auto::%{_p}%}
@@ -541,8 +615,6 @@ function wheelToggle(p: player, which: text):
         else:
             play sound "minecraft:block.stone_button.click_off" with volume 0.8 and pitch 1 to {_p}
         wheelToggleRender({_p}, {_which})
-        wait 4 ticks
-        delete {-wheel toggle cooldown::%{_p}%}
 
 # with follow off, auto spin keeps the wheel where it is: the next wheel is
 # built in the same spot instead of wherever the player is looking now
@@ -573,22 +645,49 @@ function wheelAutoNext(p: player):
 # The hitboxes are deep boxes, so aiming at one button can clip the other's box.
 # A click on either one just means "a button was clicked": the button the player
 # is actually looking at (closest to their crosshair) is the one that toggles.
-function wheelToggleClicked(p: player, e: entity):
+#   minimum: how close to the crosshair a button must be (1 = dead center).
+#   -2 accepts anything, used for clicks since a hitbox was already hit
+function wheelToggleAimed(p: player, minimum: number = -2) :: text:
     set {_eye} to location of {_p}'s head
     set {_look} to {_p}.getEyeLocation().getDirection()
-    set {_best score} to -2
+    set {_best score} to {_minimum}
     for {_which} in "auto" and "follow":
         set {_n} to {-wheel d::%{_p}%::toggle part::%{_which}%}
-        set {_x} to {-wheel d::%{_p}%::fx::%{_n}%}
-        set {_y} to {-wheel d::%{_p}%::fy::%{_n}%}
-        # middle of the button (the text sits on top of its position)
-        set {_to} to normalized (vector from {_eye} to wheelWorldPos({_p}, {_x}, {_y} + 0.06))
-        set {_score} to {_look} dot {_to}
-        if {_score} > {_best score}:
-            set {_best score} to {_score}
-            set {_best} to {_which}
+        if {_n} is set:
+            set {_x} to {-wheel d::%{_p}%::fx::%{_n}%}
+            set {_y} to {-wheel d::%{_p}%::fy::%{_n}%}
+            # middle of the button (the text sits on top of its position)
+            set {_to} to normalized (vector from {_eye} to wheelWorldPos({_p}, {_x}, {_y} + 0.06))
+            set {_score} to {_look} dot {_to}
+            if {_score} > {_best score}:
+                set {_best score} to {_score}
+                set {_best} to {_which}
+    return {_best}
+
+function wheelToggleClicked(p: player, e: entity):
+    set {_best} to wheelToggleAimed({_p})
     if {_best} is set:
         wheelToggle({_p}, {_best})
+
+# the button the player is aiming at grows a bit so they know what they'll click
+function wheelToggleHover(p: player):
+    # "none" instead of unset: comparing two unset values counts as different,
+    # which re-sent the grow animation every tick (the button flickered)
+    set {_hover} to (wheelToggleAimed({_p}, 0.988) ? "none")
+    if {_hover} isn't ({-wheel d::%{_p}%::hover} ? "none"):
+        for {_which} in "auto" and "follow":
+            set {_e} to {-wheel d::%{_p}%::toggle::%{_which}%}
+            if {_e} is set:
+                if {_which} is {_hover}:
+                    set {_scale} to 0.44
+                else:
+                    set {_scale} to 0.35
+                set interpolation duration of {_e} to 2 ticks
+                set display scale of {_e} to vector({_scale}, {_scale}, {_scale})
+                set interpolation delay of {_e} to 0 ticks
+        set {-wheel d::%{_p}%::hover} to {_hover}
+        if {_hover} isn't "none":
+            play sound "minecraft:ui.button.click" with volume 0.15 and pitch 2 to {_p}
 
 on right click on entity:
     event-entity is {-wheel d::%player%::toggle hitbox::auto} or {-wheel d::%player%::toggle hitbox::follow}
@@ -718,7 +817,6 @@ function wheelDisplaySpin(p: player):
     set {_slots} to {-wheel d slots}
     set {_count} to {-wheel d lights}
     set {_steps} to {-wheel d::%{_p}%::steps}
-    set {_hub} to {-wheel d::%{_p}%::hub}
 
     # every item gets a 3 tick glide but is moved every tick, so the client is
     # always mid-glide (no stop-start if a tick runs late) and the path follows the circle
@@ -778,6 +876,8 @@ function wheelDisplaySpin(p: player):
             set scale of {_e} to vector(0.2, 0.2, 0.2)
         set interpolation delay of {_e} to 0 ticks
     set {_reward name} to name of {_reward} ? "reward"
+    # read now: switching follow mode swaps the hub for a copy
+    set {_hub} to {-wheel d::%{_p}%::hub}
     set text of {_hub} to " &e&lYOU WON ", " &f%item amount of {_reward}%x %{_reward name}% "
     loop {_count} times:
         set text of {-wheel d::%{_p}%::lights::%loop-number%} to "&a●"
