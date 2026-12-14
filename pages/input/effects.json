@@ -165,6 +165,13 @@
       "gui:mob_effect/resistance"
     ]
   },
+  "retribution": {
+    "type": "effect",
+    "name": "Retribution",
+    "sprites": [
+      "gui:icon/ping_5"
+    ]
+  },
   "saturation": {
     "type": "effect",
     "name": "Saturation",
