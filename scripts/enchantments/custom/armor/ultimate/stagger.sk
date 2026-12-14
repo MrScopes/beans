@@ -1,0 +1,80 @@
+options:
+    # delayed damage drains over this many pulses...
+    pulses: 16
+    # ...this far apart (16 x 5 ticks = 4 seconds)
+    pulse-rate: 5 ticks
+
+ultimate armor enchantment:
+    id: "stagger"
+    display: "&f<sprite:gui:mob_effect/slowness> <rainbow><bold>Stagger"
+    max level: 5
+    priority: 0
+    item: hay block
+    cost: "expensive"
+
+    # how much of each hit is delayed instead of landing at once
+    > "delayed":
+        lvl. 1: 30%
+        lvl. 2: 35%
+        lvl. 3: 40%
+        lvl. 4: 45%
+        lvl. 5: 50%
+
+local function getDescription(level: integer) :: string:
+    set {_delayed} to "delayed" of "stagger" at {_level}
+    return "&f%{_delayed} * 100%%% &7of every hit you take is delayed and drains over &f4s &7instead&8. &7getting a kill clears what's left"
+
+# The delayed part is taken off the hit, then drained straight off health in small pulses:
+# no hurt flash, no knockback, no damage event. Only a pulse that would kill goes through as a
+# death, credited to whoever last hit you.
+#
+# {-stagger::%player%} = token. a kill or death swaps it, and every drain with the old one stops
+
+local function onAttacked(victim: entity, armor: item, level: integer, attacker: entity = {_}, damage: number, damage cause: damage cause) :: number:
+    if all:
+        {_attacker} isn't {_victim}
+        {_damage} > 0
+    then:
+        set {_delayed} to {_damage} * ("delayed" of "stagger" at {_level})
+        if {-stagger::%{_victim}%} isn't set:
+            set {-stagger::%{_victim}%} to "%random uuid%"
+        staggerDrain({_victim}, {_delayed}, {-stagger::%{_victim}%})
+        return 0 - {_delayed}
+    return 0
+
+local function staggerDrain(victim: entity, amount: number, token: text):
+    set {_pulse} to {_amount} / {@pulses}
+    set {_left} to {@pulses}
+    add 1 to {-stagger pending::%{_victim}%}
+    while {_left} > 0:
+        wait {@pulse-rate}
+        remove 1 from {_left}
+        if any:
+            {-stagger::%{_victim}%} isn't {_token}
+            {_victim} isn't alive
+        then:
+            set {_left} to 0
+        else if {_victim}'s health > {_pulse}:
+            set {_victim}'s health to {_victim}'s health - {_pulse}
+            updateHealthbar({_victim})
+        else:
+            # the last drop: dies, credited through {-last attacker} like any other kill
+            set {_victim}'s health to 0
+    if {-stagger::%{_victim}%} is {_token}:
+        remove 1 from {-stagger pending::%{_victim}%}
+
+local function onKill(attacker: entity, armor: item, level: integer, victim: entity):
+    if ({-stagger pending::%{_attacker}%} ? 0) > 0:
+        set {-stagger::%{_attacker}%} to "%random uuid%"
+        delete {-stagger pending::%{_attacker}%}
+        playEnchantmentSound("combat", "minecraft:block.amethyst_block.chime", 1, 0.6, location of {_attacker}, all players)
+        if {_attacker} is a player:
+            send action bar "&e&lSTAGGER CLEARED" to {_attacker}
+
+on death:
+    delete {-stagger::%victim%}
+    delete {-stagger pending::%victim%}
+
+on quit:
+    delete {-stagger::%player%}
+    delete {-stagger pending::%player%}
