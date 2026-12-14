@@ -71,8 +71,6 @@ local function amatarasu(player: player, level: integer):
         set {_damage per tick} to {_dps} / {_per second}
         set {-amatarasu ends::%{_target}%} to 7 seconds from now
 
-        set {_displays::*} to amatarasuDisplays({_target})
-
         loop {_ticks} times:
             if any:
                 {_target} is dead
@@ -82,19 +80,37 @@ local function amatarasu(player: player, level: integer):
 
             damage({_target}, {_player}, {_damage per tick})
 
-            set interpolation duration of {_displays::*} to 2 ticks
-
-            for {_display} in {_displays::*}:
-
-                rotate {_display} around local y-axis by random number between -100 and 100
-                rotate {_display} around local z-axis by random number between -50 and 50
-
-                set {_scale} to random number between 0.35 and 0.85
-                set scale of {_display} to vector({_scale}, {_scale}, {_scale})
+            amatarasuFlames({_target})
 
             wait 1 / {_per second} * 1 second
 
-        delete entities within {_displays::*}
+
+# black flames on the target, made of particles: black dust stays black in any
+# light (even with night vision) and never hides the target. drawn each damage
+# tick: wide and thick at the feet, narrowing toward the head, dark red tips,
+# plus an ink blob and some smoke.
+local function amatarasuFlames(target: entity):
+    set {_width} to {_target}.getWidth()
+    set {_height} to {_target}.getHeight()
+    set {_base} to location of {_target}
+
+    loop 14 times:
+        # most of the flame sits low: t = how far up (0 = feet, 1 = just over the head)
+        set {_t} to (random number between 0 and 1) ^ 1.6
+        set {_angle} to random number between 0 and 360
+        # the flame narrows as it goes up
+        set {_radius} to {_width} * 0.55 * (1 - {_t} * 0.7) * (random number between 0.6 and 1)
+        set {_loc} to {_base} ~ vector({_radius} * cos({_angle}), {_t} * {_height} * 1.05, {_radius} * sin({_angle}))
+        set {_size} to 1.8 - {_t}
+        if {_t} > 0.6:
+            draw 1 black dust particle of size {_size} that transitions to rgb(90, 0, 15) at {_loc}
+        else:
+            draw 1 black dust particle of size {_size} at {_loc}
+
+    set {_center} to {_base} ~ vector(0, {_height} * 0.4, 0)
+    set {_spread} to vector({_width} / 4, {_height} / 4, {_width} / 4)
+    draw 1 squid ink particle with a distribution of {_spread} at {_center}
+    draw 1 large smoke particle with a distribution of {_spread} at {_center}
 
 on heal due to satiated:
     {-amatarasu ends::%player%} is set
