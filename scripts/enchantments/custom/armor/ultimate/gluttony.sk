@@ -1,0 +1,150 @@
+import:
+    org.bukkit.potion.PotionEffect
+
+ultimate armor enchantment:
+    id: "gluttony"
+    display: "&f<sprite:items:item/rotten_flesh> <rainbow><bold>Gluttony"
+    max level: 5
+    priority: 0
+    item: rotten flesh
+    cost: "expensive"
+
+    # chance for each positive effect and each enchantment to be taken
+    > "steal chance":
+        lvl. 1: 25%
+        lvl. 2: 34%
+        lvl. 3: 43%
+        lvl. 4: 51%
+        lvl. 5: 60%
+
+    # the longest anything is kept
+    > "max duration":
+        lvl. 1: 20 seconds
+        lvl. 2: 26 seconds
+        lvl. 3: 32 seconds
+        lvl. 4: 38 seconds
+        lvl. 5: 45 seconds
+
+local function getDescription(level: integer) :: string:
+    set {_chance} to "steal chance" of "gluttony" at {_level}
+    set {_duration} to "max duration" of "gluttony" at {_level}
+    return "on kill&8, &7their effects and passive enchantments have &f%{_chance} * 100%%% &7to be &5stolen&8, &7for &f%timeFormat({_duration})%"
+
+# Stolen enchantments never touch an item. They live in
+#   {-stolen enchantments::%player%::%type%::%enchantment%} = level
+#   {-stolen until::%player%::%type%::%enchantment%} = when it runs out
+# cacheEnchantments() lays them over the player's own (so every hook picks them up), and
+# updateLore() shows them as "- Stolen" on that player's items. Both go away on expiry, death and quit.
+#
+# Only passive enchantments can be taken: nothing with an ability (no binds to deal with) and
+# nothing that changes the item itself when applied (onApply/onUnapply, like armor).
+
+on load:
+    # bukkit keys
+    set {-gluttony positive::*} to "speed", "haste", "strength", "jump_boost", "regeneration", "resistance", "fire_resistance", "water_breathing", "invisibility", "health_boost", "absorption", "saturation", "luck", "slow_falling", "conduit_power", "dolphins_grace" and "hero_of_the_village"
+
+local function onKill(attacker: entity, armor: item, level: integer, victim: entity):
+    if {_attacker} is a player:
+        set {_chance} to "steal chance" of "gluttony" at {_level}
+        set {_max} to "max duration" of "gluttony" at {_level}
+
+        # positive potion effects, for what they had left (up to the max). copied as bukkit
+        # effects so the amplifier carries over exactly. infinite ones (-1) are skipped
+        set {_max ticks} to ticks of {_max}
+        set {_effects::*} to ...{_victim}.getActivePotionEffects()
+        for {_effect} in {_effects::*}:
+            set {_key} to {_effect}.getType().getKey().getKey()
+            if all:
+                {-gluttony positive::*} contains {_key}
+                {_effect}.getDuration() >= 20
+                random number between 0 and 1 < {_chance}
+            then:
+                set {_ticks} to min({_effect}.getDuration(), {_max ticks})
+                {_attacker}.addPotionEffect(new PotionEffect({_effect}.getType(), {_ticks}, {_effect}.getAmplifier()))
+                set {_name} to {_key}
+                replace all "_" with " " in {_name}
+                set {_duration} to {_max} * ({_ticks} / {_max ticks})
+                add effectDisplay({_name}, {_effect}.getAmplifier() + 1, {_duration}) to {_names::*}
+
+        # enchantments, from players (and /dummy mobs, for testing), for the full max duration
+        if any:
+            {_victim} is a player
+            {-dummy::%{_victim}%} is set
+        then:
+            for {_type} in "sword", "armor" and "bow":
+                for {_enchantment}, {_stolen level} in keyed {-cached enchantments::%{_victim}%::%{_type}%::*}:
+                    if all:
+                        gluttonyCanSteal({_enchantment}) is true
+                        ({-cached enchantments::%{_attacker}%::%{_type}%::%{_enchantment}%} ? 0) < {_stolen level}
+                        random number between 0 and 1 < {_chance}
+                    then:
+                        gluttonySteal({_attacker}, {_type}, {_enchantment}, {_stolen level}, {_max})
+                        add enchantmentDisplay({_enchantment}, {_stolen level}) to {_names::*}
+                        set {_any enchantment} to true
+
+        if {_any enchantment} is true:
+            gluttonyRefresh({_attacker})
+
+        if {_names::*} is set:
+            playEnchantmentSound("combat", "minecraft:entity.generic.eat", 1, 0.6, location of {_attacker}, all players)
+            playEnchantmentSound("combat", "minecraft:entity.warden.sniff", 1, 0.8, location of {_attacker}, all players)
+            set {_at} to (location of {_victim}) ~ vector(0, 1, 0)
+            set {_spread} to vector(0.4, 0.6, 0.4)
+            set {_purple} to rgb(110, 30, 140)
+            draw (16 {_purple} dust particles of size 1.4) with a distribution of {_spread} at {_at}
+            set {_list} to join {_names::*} with "&8, "
+            send formatted "&5&lGLUTTONY &8» &7devoured %{_list}%" to {_attacker}
+
+# passive only, and never itself
+function gluttonyCanSteal(enchantment: text) :: boolean:
+    if any:
+        {_enchantment} is "gluttony"
+        {-ce::%{_enchantment}%::display} isn't set
+        {-ce::%{_enchantment}%::disabled} is true
+        {-ce::%{_enchantment}%::abilities::*} is set
+        {-ce::%{_enchantment}%::onApply} is set
+        {-ce::%{_enchantment}%::onUnapply} is set
+    then:
+        return false
+    return true
+
+function gluttonySteal(thief: player, type: text, enchantment: text, level: integer, duration: timespan):
+    set {_until} to now + {_duration}
+    set {-stolen enchantments::%{_thief}%::%{_type}%::%{_enchantment}%} to {_level}
+    set {-stolen until::%{_thief}%::%{_type}%::%{_enchantment}%} to {_until}
+    gluttonyExpire({_thief}, {_type}, {_enchantment}, {_until}, {_duration})
+
+# a newer steal of the same enchantment changes the date, and this one quietly does nothing
+local function gluttonyExpire(thief: player, type: text, enchantment: text, until: date, duration: timespan):
+    wait {_duration}
+    if {-stolen until::%{_thief}%::%{_type}%::%{_enchantment}%} is {_until}:
+        set {_level} to {-stolen enchantments::%{_thief}%::%{_type}%::%{_enchantment}%}
+        delete {-stolen enchantments::%{_thief}%::%{_type}%::%{_enchantment}%}
+        delete {-stolen until::%{_thief}%::%{_type}%::%{_enchantment}%}
+        if {_thief} is online:
+            gluttonyRefresh({_thief})
+            send formatted "&5&lGLUTTONY &8» %enchantmentDisplay({_enchantment}, {_level})% &7wore off" to {_thief}
+
+# recache so the hooks see it, and redraw lore so the player sees it
+function gluttonyRefresh(player: player):
+    cacheEnchantments({_player})
+    updateInventory({_player}'s inventory, {_player})
+
+# true if they're borrowing anything (the list is nested by type, so check each)
+function gluttonyHasStolen(player: player) :: boolean:
+    for {_type} in "sword", "armor" and "bow":
+        if {-stolen enchantments::%{_player}%::%{_type}%::*} is set:
+            return true
+    return false
+
+function gluttonyClear(player: player):
+    delete {-stolen enchantments::%{_player}%::*}
+    delete {-stolen until::%{_player}%::*}
+
+on death of player:
+    if gluttonyHasStolen(victim) is true:
+        gluttonyClear(victim)
+        gluttonyRefresh(victim)
+
+on quit:
+    gluttonyClear(player)
