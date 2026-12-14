@@ -1,0 +1,54 @@
+armor enchantment:
+    id: "second_wind"
+    display: "&f<sprite:gui:mob_effect/regeneration> &aSecond Wind"
+    max level: 3
+    priority: 0
+    item: golden apple
+    cost: "normal"
+
+    # dropping below this many hearts triggers it
+    > "health threshold":
+        lvl. 1: 4
+        lvl. 2: 4
+        lvl. 3: 4
+
+    > "regeneration":
+        lvl. 1: potion effect of regeneration 2 for 5 seconds
+        lvl. 2: potion effect of regeneration 2 for 5.75 seconds
+        lvl. 3: potion effect of regeneration 2 for 6.5 seconds
+
+    # not "cooldown": the framework would restart that on every hit. set by hand when it triggers
+    > "recharge":
+        lvl. 1: 150 seconds
+        lvl. 2: 135 seconds
+        lvl. 3: 120 seconds
+
+local function getDescription(level: integer) :: string:
+    set {_threshold} to "health threshold" of "second_wind" at {_level}
+    set {_regeneration} to "regeneration" of "second_wind" at {_level}
+    set {_recharge} to "recharge" of "second_wind" at {_level}
+    return "when below &f%{_threshold}%<sprite:gui:hud/heart/full>&8, &7gain &f%effectDisplay({_regeneration})% &8(&7%timeFormat({_recharge})% cooldown&8)"
+
+# while it's recharging, enchantCanRun keeps this from running at all
+local function onAttacked(victim: entity, armor: item, level: integer, attacker: entity = {_}, damage: number, damage cause: damage cause) :: number:
+    secondWindCheck({_victim}, {_level})
+    return 0
+
+# a tick later, once the hit has landed (a function that returns a value can't wait)
+local function secondWindCheck(victim: entity, level: integer):
+    wait 1 tick
+    if all:
+        {_victim} is a player
+        {_victim} is alive
+        {_victim}'s health < ("health threshold" of "second_wind" at {_level})
+        getRemainingEnchantCooldown({_victim}, "second_wind") <= 0 seconds
+    then:
+        set {-enchant cooldown::%{_victim}%::second_wind} to now + ("recharge" of "second_wind" at {_level})
+        set {-enchant cooldown::%{_victim}%::second_wind::level} to {_level}
+        add ("regeneration" of "second_wind" at {_level}) to {_victim}'s potion effects
+        playEnchantmentSound("combat", "minecraft:entity.player.breath", 1, 0.8, location of {_victim}, all players)
+        playEnchantmentSound("combat", "minecraft:block.beacon.power_select", 0.6, 1.6, location of {_victim}, all players)
+        set {_at} to (location of {_victim}) ~ vector(0, 1, 0)
+        set {_spread} to vector(0.4, 0.6, 0.4)
+        draw (10 happy villager particles) with a distribution of {_spread} at {_at}
+        send action bar "&a&lSECOND WIND" to {_victim}
