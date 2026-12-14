@@ -1,0 +1,75 @@
+armor enchantment:
+    id: "barrier"
+    display: "&f<sprite:gui:mob_effect/absorption> &eBarrier"
+    max level: 5
+    priority: 0
+    item: shield
+    cost: "normal"
+
+    # absorption hearts it refills to
+    > "absorption":
+        lvl. 1: 1
+        lvl. 2: 1.5
+        lvl. 3: 2
+        lvl. 4: 2.5
+        lvl. 5: 3
+
+    # time without taking damage before it refills
+    > "delay":
+        lvl. 1: 8 seconds
+        lvl. 2: 8 seconds
+        lvl. 3: 8 seconds
+        lvl. 4: 8 seconds
+        lvl. 5: 8 seconds
+
+local function getDescription(level: integer) :: string:
+    set {_absorption} to "absorption" of "barrier" at {_level}
+    set {_delay} to "delay" of "barrier" at {_level}
+    return "after &f%timeFormat({_delay})% &7without taking damage&8, &7refill &e%{_absorption}%&f<sprite:gui:hud/heart/absorbing_full> &7absorption"
+
+# every hit restarts the wait (a new token), the last one standing refills.
+# no polling: something has to hurt you for it to start, and absorption only goes away by getting hurt.
+# {-barrier::%player%} = token of the wait that counts
+
+local function onAttacked(victim: entity, armor: item, level: integer, attacker: entity = {_}, damage: number, damage cause: damage cause) :: number:
+    if {_victim} is a player:
+        barrierWait({_victim}, {_level})
+    return 0
+
+local function barrierWait(player: player, level: integer):
+    set {_token} to "%random uuid%"
+    set {-barrier::%{_player}%} to {_token}
+    wait ("delay" of "barrier" at {_level})
+    if all:
+        {-barrier::%{_player}%} is {_token}
+        {_player} is online
+        {_player} is alive
+        {-cached enchantments::%{_player}%::armor::barrier} is set
+    then:
+        delete {-barrier::%{_player}%}
+        set {_level} to {-cached enchantments::%{_player}%::armor::barrier}
+        # absorption amount is in health points, the value is in hearts
+        set {_amount} to ("absorption" of "barrier" at {_level}) * 2
+        if {_player}'s absorption amount < {_amount}:
+            set {_player}'s absorption amount to {_amount}
+            playEnchantmentSound("combat", "minecraft:item.armor.equip_gold", 1, 1.3, location of {_player}, all players)
+            set {_at} to (location of {_player}) ~ vector(0, 1, 0)
+            set {_spread} to vector(0.4, 0.6, 0.4)
+            draw (8 wax on particles) with a distribution of {_spread} at {_at}
+            updateHealthbar({_player})
+
+# fresh spawns start full
+on respawn:
+    wait 15 ticks
+    set {_level} to {-cached enchantments::%player%::armor::barrier}
+    if {_level} is set:
+        barrierWait(player, {_level})
+
+on join:
+    wait 2 seconds
+    set {_level} to {-cached enchantments::%player%::armor::barrier}
+    if {_level} is set:
+        barrierWait(player, {_level})
+
+on quit:
+    delete {-barrier::%player%}
