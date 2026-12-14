@@ -13,6 +13,7 @@ armor enchantment:
         lvl. 3: 17%
         lvl. 4: 20%
         lvl. 5: 25%
+        ascended: 30%
 
     > "window":
         lvl. 1: 2 seconds
@@ -20,6 +21,7 @@ armor enchantment:
         lvl. 3: 2 seconds
         lvl. 4: 2 seconds
         lvl. 5: 2 seconds
+        ascended: 2.25 seconds
 
 local function getDescription(level: integer) :: string:
     set {_boost} to "damage boost" of "retaliate" at {_level}

@@ -12,6 +12,7 @@ sword enchantment:
         lvl. 3: 21%
         lvl. 4: 24%
         lvl. 5: 30%
+        ascended: 34%
 
     # each proc adds a stack: poison 1, 2, 3...
     > "max stacks":
@@ -20,6 +21,7 @@ sword enchantment:
         lvl. 3: 3
         lvl. 4: 3
         lvl. 5: 4
+        ascended: 4
 
     # how long the poison lasts; a new proc refreshes it
     > "duration":
@@ -28,6 +30,7 @@ sword enchantment:
         lvl. 3: 4 seconds
         lvl. 4: 4.5 seconds
         lvl. 5: 5 seconds
+        ascended: 6 seconds
 
 local function getDescription(level: integer) :: string:
     set {_max} to "max stacks" of "venom_edge" at {_level}

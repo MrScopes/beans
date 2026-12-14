@@ -14,6 +14,7 @@ pickaxe enchantment:
         lvl. 3: 15%
         lvl. 4: 15%
         lvl. 5: 15%
+        ascended: 16%
 
     > "width":
         lvl. 1: 4
@@ -21,6 +22,7 @@ pickaxe enchantment:
         lvl. 3: 6
         lvl. 4: 7
         lvl. 5: 8
+        ascended: 9
 
     > "height":
         lvl. 1: 1
@@ -28,6 +30,7 @@ pickaxe enchantment:
         lvl. 3: 2
         lvl. 4: 2
         lvl. 5: 3
+        ascended: 3
 
 local function getDescription(level: integer) :: string:
     set {_width} to "width" of "jackhammer" at {_level}

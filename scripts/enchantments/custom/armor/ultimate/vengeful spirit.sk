@@ -18,6 +18,7 @@ ultimate armor enchantment:
         lvl. 3: 11 seconds
         lvl. 4: 13 seconds
         lvl. 5: 15 seconds
+        ascended: 17 seconds
 
     > "wither":
         lvl. 1: potion effect of wither 1 for 1.5 seconds
@@ -25,6 +26,7 @@ ultimate armor enchantment:
         lvl. 3: potion effect of wither 1 for 1.5 seconds
         lvl. 4: potion effect of wither 2 for 1.5 seconds
         lvl. 5: potion effect of wither 2 for 1.5 seconds
+        ascended: potion effect of wither 2 for 1.5 seconds
 
 local function getDescription(level: integer) :: string:
     set {_haunt} to "haunt" of "vengeful_spirit" at {_level}

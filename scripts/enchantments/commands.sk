@@ -227,6 +227,7 @@ on load:
     # sprites that show up in descriptions but aren't effects. exported as {heart}, {dust}, ...
     set {-export icon::heart} to "<sprite:gui:hud/heart/full>"
     set {-export icon::dust} to "<sprite:items:item/gunpowder>"
+    set {-export icon::absorption_heart} to "<sprite:gui:hud/heart/absorbing_full>"
 
 function exportId(name: string) :: string:
     replace all " " with "_" in {_name}

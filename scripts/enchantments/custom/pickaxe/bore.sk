@@ -12,6 +12,7 @@ pickaxe enchantment:
         lvl. 3: 10%
         lvl. 4: 13%
         lvl. 5: 15%
+        ascended: 17%
 
     > "blocks":
         lvl. 1: 10
@@ -19,6 +20,7 @@ pickaxe enchantment:
         lvl. 3: 14
         lvl. 4: 16
         lvl. 5: 20
+        ascended: 22
 
 local function getDescription(level: integer) :: string:
     set {_blocks} to "blocks" of "bore" at {_level}

@@ -12,16 +12,19 @@ ultimate pickaxe enchantment:
         lvl. 1: 5%
         lvl. 2: 7.5%
         lvl. 3: 10%
+        ascended: 11.5%
 
     > "enchantments":
         lvl. 1: 1
         lvl. 2: 2
         lvl. 3: 3
+        ascended: 3
 
     > "level boost":
         lvl. 1: 1
         lvl. 2: 2
         lvl. 3: 3
+        ascended: 3
 
 local function getDescription(level: integer) :: string:
     set {_enchantments} to "enchantments" of "overdrive" at {_level}

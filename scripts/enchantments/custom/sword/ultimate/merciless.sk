@@ -25,6 +25,7 @@ ultimate sword enchantment:
         lvl. 3: 17%
         lvl. 4: 20%
         lvl. 5: 25%
+        ascended: 28%
 
 local function getDescription(level: integer) :: string:
     set {_health} to "health" of "merciless" at {_level}

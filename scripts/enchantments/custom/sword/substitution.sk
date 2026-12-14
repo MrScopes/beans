@@ -16,6 +16,7 @@ sword enchantment:
             lvl. 3: 6 seconds
             lvl. 4: 6 seconds
             lvl. 5: 6 seconds
+            ascended: 5.5 seconds
 
         > "window":
             lvl. 1: 0.5 seconds
@@ -23,6 +24,7 @@ sword enchantment:
             lvl. 3: 0.7 seconds
             lvl. 4: 0.8 seconds
             lvl. 5: 1 seconds
+            ascended: 1.15 seconds
 
         > "speed":
             lvl. 1: potion effect of speed 1 for 3 seconds
@@ -30,6 +32,7 @@ sword enchantment:
             lvl. 3: potion effect of speed 1 for 5 seconds
             lvl. 4: potion effect of speed 1 for 6 seconds
             lvl. 5: potion effect of speed 2 for 6 seconds
+            ascended: potion effect of speed 2 for 7 seconds
 
 local function getDescription(level: integer) :: string:
     set {_window} to "window" of "substitution" at {_level}

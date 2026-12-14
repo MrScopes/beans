@@ -13,6 +13,7 @@ ultimate armor enchantment:
         lvl. 3: 40%
         lvl. 4: 45%
         lvl. 5: 50%
+        ascended: 55%
 
     # most it can hold, in hearts (that's also the most the shockwave hits for)
     > "max charge":
@@ -21,6 +22,7 @@ ultimate armor enchantment:
         lvl. 3: 8
         lvl. 4: 9
         lvl. 5: 10
+        ascended: 11
 
     # first hit starts the charge, the shockwave goes off this long after
     > "window":
@@ -29,6 +31,7 @@ ultimate armor enchantment:
         lvl. 3: 5 seconds
         lvl. 4: 5 seconds
         lvl. 5: 5 seconds
+        ascended: 5 seconds
 
     > "radius":
         lvl. 1: 5
@@ -36,6 +39,7 @@ ultimate armor enchantment:
         lvl. 3: 6
         lvl. 4: 6.5
         lvl. 5: 7
+        ascended: 7.5
 
     # not "cooldown": the framework would restart that on every hit. set by hand on release
     > "recharge":
@@ -44,6 +48,7 @@ ultimate armor enchantment:
         lvl. 3: 26 seconds
         lvl. 4: 24 seconds
         lvl. 5: 20 seconds
+        ascended: 18 seconds
 
 local function getDescription(level: integer) :: string:
     set {_stored} to "stored" of "retribution" at {_level}

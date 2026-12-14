@@ -12,6 +12,7 @@ ultimate pickaxe enchantment:
         lvl. 3: 12
         lvl. 4: 14
         lvl. 5: 16
+        ascended: 17
 
     > "radius":
         lvl. 1: 4
@@ -19,6 +20,7 @@ ultimate pickaxe enchantment:
         lvl. 3: 8
         lvl. 4: 10
         lvl. 5: 12
+        ascended: 13
 
     > "cooldown":
         lvl. 1: 3 minutes
@@ -26,6 +28,7 @@ ultimate pickaxe enchantment:
         lvl. 3: 2 minutes and 30 seconds
         lvl. 4: 2 minutes and 15 seconds
         lvl. 5: 2 minutes
+        ascended: 1 minute and 50 seconds
 
 local function getDescription(level: integer) :: string:
     set {_distance} to "distance" of "genesis" at {_level}

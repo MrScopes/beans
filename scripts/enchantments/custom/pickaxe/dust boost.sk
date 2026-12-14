@@ -17,6 +17,7 @@ pickaxe enchantment:
         lvl. 8: 55%
         lvl. 9: 60%
         lvl. 10: 75%
+        ascended: 80%
 
     > "multiplier":
         lvl. 1: 5
@@ -29,6 +30,7 @@ pickaxe enchantment:
         lvl. 8: 8.5
         lvl. 9: 9
         lvl. 10: 10
+        ascended: 11
 
 local function getDescription(level: integer) :: string:
     set {_multiplier} to "multiplier" of "dust_boost" at {_level}

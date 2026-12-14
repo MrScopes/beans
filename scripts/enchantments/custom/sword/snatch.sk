@@ -16,6 +16,7 @@ sword enchantment:
             lvl. 3: 15 seconds
             lvl. 4: 12 seconds
             lvl. 5: 10 seconds
+            ascended: 9 seconds
 
         > "distance":
             lvl. 1: 20
@@ -23,6 +24,7 @@ sword enchantment:
             lvl. 3: 25
             lvl. 4: 27
             lvl. 5: 30
+            ascended: 32
 
         > "disable duration":
             lvl. 1: 2 seconds
@@ -30,6 +32,7 @@ sword enchantment:
             lvl. 3: 4 seconds
             lvl. 4: 5 seconds
             lvl. 5: 6 seconds
+            ascended: 7 seconds
 
 local function getDescription(level: integer) :: string:
     set {_distance} to "distance" of "snatch" at {_level}

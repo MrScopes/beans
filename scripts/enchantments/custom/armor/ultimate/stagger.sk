@@ -19,6 +19,7 @@ ultimate armor enchantment:
         lvl. 3: 40%
         lvl. 4: 45%
         lvl. 5: 50%
+        ascended: 55%
 
 local function getDescription(level: integer) :: string:
     set {_delayed} to "delayed" of "stagger" at {_level}

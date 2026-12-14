@@ -218,7 +218,7 @@ function cacheEnchantments(player: player):
                 set {-cached enchantments::%{_player}%::%{_type}%::%{_enchantment}%} to {_level}
 
 # the same cache for a mob, from what it's wearing and holding (helmet, main hand, offhand).
-# for bosses and /dummy: things that read the cache directly (resolve, barrier, reaper with
+# for bosses and /dummy: things that read the cache directly (unbreakable will, barrier, reaper with
 # merciless, ...) then work on them too. cleared when it dies
 function cacheMobEnchantments(entity: entity):
     delete {-cached enchantments::%{_entity}%::*}

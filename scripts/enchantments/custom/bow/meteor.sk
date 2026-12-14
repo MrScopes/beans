@@ -12,6 +12,7 @@ bow enchantment:
         lvl. 3: true
         lvl. 4: true
         lvl. 5: true
+        ascended: true
 
     > "cooldown":
         lvl. 1: 20 seconds
@@ -19,6 +20,7 @@ bow enchantment:
         lvl. 3: 20 seconds
         lvl. 4: 20 seconds
         lvl. 5: 20 seconds
+        ascended: 18 seconds
 
     > "threshold":
         lvl. 1: 100%
@@ -26,6 +28,7 @@ bow enchantment:
         lvl. 3: 100%
         lvl. 4: 100%
         lvl. 5: 100%
+        ascended: 100%
 
     > "damage per block":
         lvl. 1: 0.2
@@ -33,6 +36,7 @@ bow enchantment:
         lvl. 3: 0.25
         lvl. 4: 0.27
         lvl. 5: 0.3
+        ascended: 0.33
 
     > "aoe per block":
         lvl. 1: 0.1
@@ -40,6 +44,7 @@ bow enchantment:
         lvl. 3: 0.15
         lvl. 4: 0.17
         lvl. 5: 0.2
+        ascended: 0.22
 
     > "max damage":
         lvl. 1: 5
@@ -47,6 +52,7 @@ bow enchantment:
         lvl. 3: 5
         lvl. 4: 5
         lvl. 5: 5
+        ascended: 5.5
 
     > "max aoe":
         lvl. 1: 4
@@ -54,6 +60,7 @@ bow enchantment:
         lvl. 3: 4
         lvl. 4: 4
         lvl. 5: 4
+        ascended: 4.5
 
 local function getDescription(level: integer) :: string:
     set {_damage per block} to "damage per block" of "meteor" at {_level}

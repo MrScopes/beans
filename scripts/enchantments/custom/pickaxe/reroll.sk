@@ -12,6 +12,7 @@ pickaxe enchantment:
         lvl. 3: 9%
         lvl. 4: 12%
         lvl. 5: 18%
+        ascended: 20%
 
 local function getDescription(level: integer) :: string:
     return "retry enchantments"

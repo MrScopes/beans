@@ -13,6 +13,7 @@ sword enchantment:
         lvl. 3: 5%
         lvl. 4: 6%
         lvl. 5: 8%
+        ascended: 9%
 
     > "max stacks":
         lvl. 1: 5
@@ -20,6 +21,7 @@ sword enchantment:
         lvl. 3: 5
         lvl. 4: 5
         lvl. 5: 5
+        ascended: 5
 
     # the next hit has to land within this to keep the stacks
     > "window":
@@ -28,6 +30,7 @@ sword enchantment:
         lvl. 3: 2 seconds
         lvl. 4: 2 seconds
         lvl. 5: 2 seconds
+        ascended: 2.25 seconds
 
 local function getDescription(level: integer) :: string:
     set {_per} to "per stack" of "momentum" at {_level}

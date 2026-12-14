@@ -19,6 +19,7 @@ ultimate sword enchantment:
             lvl. 3: 54 seconds
             lvl. 4: 50 seconds
             lvl. 5: 45 seconds
+            ascended: 42 seconds
 
         > "duration":
             lvl. 1: 6 seconds
@@ -26,6 +27,7 @@ ultimate sword enchantment:
             lvl. 3: 8 seconds
             lvl. 4: 9 seconds
             lvl. 5: 10 seconds
+            ascended: 11 seconds
 
         # healed for this much of the damage you deal
         > "lifesteal":
@@ -34,6 +36,7 @@ ultimate sword enchantment:
             lvl. 3: 21%
             lvl. 4: 25%
             lvl. 5: 30%
+            ascended: 34%
 
         # bled out of the target over 3 seconds, per hit
         > "bleed":
@@ -42,6 +45,7 @@ ultimate sword enchantment:
             lvl. 3: 0.75
             lvl. 4: 0.9
             lvl. 5: 1
+            ascended: 1.2
 
 local function getDescription(level: integer) :: string:
     set {_duration} to "duration" of "blood_moon" at {_level}

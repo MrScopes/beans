@@ -12,6 +12,7 @@ bow enchantment:
         lvl. 3: 20%
         lvl. 4: 25%
         lvl. 5: 30%
+        ascended: 35%
 
     > "max multiplier":
         lvl. 1: 100%
@@ -19,6 +20,7 @@ bow enchantment:
         lvl. 3: 100%
         lvl. 4: 100%
         lvl. 5: 100%
+        ascended: 100%
 
 local function getDescription(level: integer) :: string:
     set {_multiplier} to "multiplier" of "precision" at {_level}

@@ -17,6 +17,7 @@ pickaxe enchantment:
         lvl. 8: 45%
         lvl. 9: 50%
         lvl. 10: 70%
+        ascended: 75%
 
     > "reward":
         lvl. 1: 20
@@ -29,6 +30,7 @@ pickaxe enchantment:
         lvl. 8: 55
         lvl. 9: 60
         lvl. 10: 70
+        ascended: 80
 
 local function getDescription(level: integer) :: string:
     set {_reward} to "reward" of "money_boost" at {_level}

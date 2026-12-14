@@ -14,6 +14,7 @@ ultimate pickaxe enchantment:
         lvl. 3: 2 minutes
         lvl. 4: 1 minute and 30 seconds
         lvl. 5: 1 minute
+        ascended: 50 seconds
 
 local function getDescription(level: integer) :: string:
     return "activate most enchantments&8, &7bypassing chance and cooldown"

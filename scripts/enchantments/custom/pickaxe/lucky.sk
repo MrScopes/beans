@@ -12,6 +12,7 @@ pickaxe enchantment:
         lvl. 3: 1.75%
         lvl. 4: 2%
         lvl. 5: 3%
+        ascended: 3.5%
 
     > "boost":
         lvl. 1: 20%
@@ -19,6 +20,7 @@ pickaxe enchantment:
         lvl. 3: 25%
         lvl. 4: 27%
         lvl. 5: 30%
+        ascended: 33%
 
     > "duration":
         lvl. 1: 5 seconds
@@ -26,6 +28,7 @@ pickaxe enchantment:
         lvl. 3: 6 seconds
         lvl. 4: 6.5 seconds
         lvl. 5: 7 seconds
+        ascended: 7.5 seconds
 
 local function getDescription(level: integer) :: string:
     set {_boost} to "boost" of "lucky" at {_level}

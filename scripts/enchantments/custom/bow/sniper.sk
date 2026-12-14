@@ -12,6 +12,7 @@ bow enchantment:
         lvl. 3: 0.07
         lvl. 4: 0.08
         lvl. 5: 0.1
+        ascended: 0.115
 
 local function getDescription(level: integer) :: string:
     set {_scale} to "scale" of "sniper" at {_level}

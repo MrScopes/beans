@@ -12,6 +12,7 @@ sword enchantment:
         lvl. 3: 14%
         lvl. 4: 16%
         lvl. 5: 20%
+        ascended: 23%
 
     > "multiplier":
         lvl. 1: 10%
@@ -19,6 +20,7 @@ sword enchantment:
         lvl. 3: 14%
         lvl. 4: 16%
         lvl. 5: 20%
+        ascended: 23%
 
 local function getDescription(level: integer) :: string:
     set {_multiplier} to "multiplier" of "crit" at {_level}

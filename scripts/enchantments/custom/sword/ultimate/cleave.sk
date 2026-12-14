@@ -16,6 +16,7 @@ ultimate sword enchantment:
             lvl. 3: 3
             lvl. 4: 2
             lvl. 5: 1
+            ascended: 1
 
         > "damage":
             lvl. 1: 1
@@ -23,6 +24,7 @@ ultimate sword enchantment:
             lvl. 3: 1.35
             lvl. 4: 1.45
             lvl. 5: 1.75
+            ascended: 2
 
         > "bleed":
             lvl. 1: 0.5
@@ -30,6 +32,7 @@ ultimate sword enchantment:
             lvl. 3: 0.7
             lvl. 4: 0.8
             lvl. 5: 1
+            ascended: 1.15
 
         > "bleed duration":
             lvl. 1: 3 seconds
@@ -37,6 +40,7 @@ ultimate sword enchantment:
             lvl. 3: 3 seconds
             lvl. 4: 3 seconds
             lvl. 5: 3 seconds
+            ascended: 3 seconds
 
         > "distance":
             lvl. 1: 5
@@ -44,6 +48,7 @@ ultimate sword enchantment:
             lvl. 3: 7
             lvl. 4: 8
             lvl. 5: 9
+            ascended: 10
 
         > "radius":
             lvl. 1: 2
@@ -51,6 +56,7 @@ ultimate sword enchantment:
             lvl. 3: 3
             lvl. 4: 3.5
             lvl. 5: 4
+            ascended: 4.5
 
 local function getDescription(level: integer) :: string:
     set {_damage} to "damage" of "cleave" at {_level}

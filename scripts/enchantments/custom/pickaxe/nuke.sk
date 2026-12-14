@@ -12,6 +12,7 @@ pickaxe enchantment:
         lvl. 3: 0.1%
         lvl. 4: 0.125%
         lvl. 5: 0.175%
+        ascended: 0.2%
 
     > "radius":
         lvl. 1: 8
@@ -19,6 +20,7 @@ pickaxe enchantment:
         lvl. 3: 10
         lvl. 4: 11
         lvl. 5: 13
+        ascended: 14
 
 local function getDescription(level: integer) :: string:
     set {_radius} to "radius" of "nuke" at {_level}

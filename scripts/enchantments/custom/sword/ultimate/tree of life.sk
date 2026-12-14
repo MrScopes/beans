@@ -16,6 +16,7 @@ ultimate sword enchantment:
             lvl. 3: 6
             lvl. 4: 6.5
             lvl. 5: 7
+            ascended: 7.5
 
         > "duration":
             lvl. 1: 5 seconds
@@ -23,6 +24,7 @@ ultimate sword enchantment:
             lvl. 3: 7 seconds
             lvl. 4: 8 seconds
             lvl. 5: 10 seconds
+            ascended: 11 seconds
 
         > "speed":
             lvl. 1: potion effect of speed 1 for 10 seconds
@@ -30,6 +32,7 @@ ultimate sword enchantment:
             lvl. 3: potion effect of speed 1 for 12 seconds
             lvl. 4: potion effect of speed 1 for 13 seconds
             lvl. 5: potion effect of speed 1 for 15 seconds
+            ascended: potion effect of speed 1 for 17 seconds
 
         > "regeneration":
             lvl. 1: potion effect of regeneration 1 for 10 seconds
@@ -37,6 +40,7 @@ ultimate sword enchantment:
             lvl. 3: potion effect of regeneration 1 for 10 seconds
             lvl. 4: potion effect of regeneration 1 for 10 seconds
             lvl. 5: potion effect of regeneration 1 for 10 seconds
+            ascended: potion effect of regeneration 1 for 12 seconds
 
         > "health boost":
             lvl. 1: potion effect of health boost 1 for 10 seconds
@@ -44,6 +48,7 @@ ultimate sword enchantment:
             lvl. 3: potion effect of health boost 1 for 12 seconds
             lvl. 4: potion effect of health boost 1 for 13 seconds
             lvl. 5: potion effect of health boost 1 for 15 seconds
+            ascended: potion effect of health boost 1 for 17 seconds
 
         > "resistance":
             lvl. 1: potion effect of resistance 1 for 10 seconds
@@ -51,6 +56,7 @@ ultimate sword enchantment:
             lvl. 3: potion effect of resistance 1 for 10 seconds
             lvl. 4: potion effect of resistance 1 for 10 seconds
             lvl. 5: potion effect of resistance 1 for 10 seconds
+            ascended: potion effect of resistance 1 for 12 seconds
 
         > "strength":
             lvl. 1: potion effect of strength 1 for 10 seconds
@@ -58,6 +64,7 @@ ultimate sword enchantment:
             lvl. 3: potion effect of strength 1 for 10 seconds
             lvl. 4: potion effect of strength 1 for 10 seconds
             lvl. 5: potion effect of strength 1 for 10 seconds
+            ascended: potion effect of strength 1 for 12 seconds
 
         > "heal":
             lvl. 1: 0.5
@@ -65,6 +72,7 @@ ultimate sword enchantment:
             lvl. 3: 1.5
             lvl. 4: 2
             lvl. 5: 2.5
+            ascended: 3
 
         > "cooldown":
             lvl. 1: 45 seconds
@@ -72,6 +80,7 @@ ultimate sword enchantment:
             lvl. 3: 45 seconds
             lvl. 4: 45 seconds
             lvl. 5: 45 seconds
+            ascended: 42 seconds
 
 local function getDescription(level: integer) :: string:
     set {_duration} to "duration" of "tree_of_life" at {_level}

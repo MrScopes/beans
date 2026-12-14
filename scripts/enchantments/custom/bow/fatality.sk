@@ -12,6 +12,7 @@ bow enchantment:
         lvl. 3: 30%
         lvl. 4: 40%
         lvl. 5: 50%
+        ascended: 60%
 
     > "health threshold":
         lvl. 1: 33%
@@ -19,6 +20,7 @@ bow enchantment:
         lvl. 3: 33%
         lvl. 4: 33%
         lvl. 5: 33%
+        ascended: 33%
 
 local function getDescription(level: integer) :: string:
     set {_health threshold} to "health threshold" of "fatality" at {_level}
