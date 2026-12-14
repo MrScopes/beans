@@ -41,7 +41,7 @@ sword enchantment:
 local function getDescription(level: integer) :: string:
     set {_radius} to "radius" of "shockwave" at {_level}
     set {_damage} to "damage" of "shockwave" at {_level}
-    return "&e[<shockwave>] &7slam the ground, knocking back everyone within &f%{_radius}%m &8(&c%{_damage}%&f<sprite:gui:hud/heart/full>&8)"
+    return "&e[<shockwave>] &7knock back enemies within &f%{_radius}%m &8(&c%{_damage}%&f<sprite:gui:hud/heart/full>&8)"
 
 local function shockwave(player: player, level: integer):
     set {_radius} to "radius" of "shockwave" at {_level}

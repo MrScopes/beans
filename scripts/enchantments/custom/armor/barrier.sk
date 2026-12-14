@@ -25,7 +25,7 @@ armor enchantment:
 local function getDescription(level: integer) :: string:
     set {_absorption} to "absorption" of "barrier" at {_level}
     set {_delay} to "delay" of "barrier" at {_level}
-    return "after &f%timeFormat({_delay})% &7without taking damage&8, &7refill &e%{_absorption}%&f<sprite:gui:hud/heart/absorbing_full> &7absorption"
+    return "refill &e%{_absorption}%&f<sprite:gui:hud/heart/absorbing_full> &7absorption after &f%timeFormat({_delay})% &7without damage"
 
 # every hit restarts the wait (a new token), the last one standing refills.
 # no polling: something has to hurt you for it to start, and absorption only goes away by getting hurt.

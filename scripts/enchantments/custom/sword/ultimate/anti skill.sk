@@ -34,7 +34,7 @@ ultimate sword enchantment:
 local function getDescription(level: integer) :: string:
     set {_duration} to "duration" of "anti_skill" at {_level}
     set {_range} to "range" of "anti_skill" at {_level}
-    return "&e[<anti_skill>] &7fire a seal up to &f%{_range}%m&8, &7the first enemy it hits gets &f%effectDisplay("ability disable", customDuration: {_duration}, showAmplifier: false)% &8(&7no active abilities&8)"
+    return "&e[<anti_skill>] &7seal the first enemy within &f%{_range}%m&8, &7apply &f%effectDisplay("ability disable", customDuration: {_duration}, showAmplifier: false)%"
 
 # a beam that stops at the first enemy (like snatch)
 local function anti_skill(player: player, level: integer):

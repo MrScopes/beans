@@ -53,7 +53,7 @@ local function getDescription(level: integer) :: string:
     set {_jumps} to "jumps" of "chain_lightning" at {_level}
     set {_range} to "jump range" of "chain_lightning" at {_level}
     set {_falloff} to "falloff" of "chain_lightning" at {_level}
-    return "&e[<chain_lightning>] &7strike your target with lightning that jumps to &f%{_jumps}% &7more enemies within &f%{_range}%m &8(&c%{_damage}%&f<sprite:gui:hud/heart/full>&8, &f-%(1 - {_falloff}) * 100%%% &7per jump&8)"
+    return "&e[<chain_lightning>] &7lightning that jumps to &f%{_jumps}% &7enemies &8(&c%{_damage}%&f<sprite:gui:hud/heart/full>&8, &f%{_range}%m&8, &f-%(1 - {_falloff}) * 100%%% &7per jump&8)"
 
 local function chain_lightning(player: player, level: integer):
     set {_target} to {_player}'s target entity

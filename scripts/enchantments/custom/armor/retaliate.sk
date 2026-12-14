@@ -24,7 +24,7 @@ armor enchantment:
 local function getDescription(level: integer) :: string:
     set {_boost} to "damage boost" of "retaliate" at {_level}
     set {_window} to "window" of "retaliate" at {_level}
-    return "after taking a melee hit&8, &7your next hit within &f%timeFormat({_window})% &7deals &f+%{_boost} * 100%%% &7damage"
+    return "after a melee hit&8, &7your next hit within &f%timeFormat({_window})% &7deals &f+%{_boost} * 100%%%"
 
 # {-retaliate::%player%} = until when the counter hit is ready
 

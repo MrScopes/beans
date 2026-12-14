@@ -44,7 +44,7 @@ local function getDescription(level: integer) :: string:
     set {_health} to "health" of "speed_blitz" at {_level}
     set {_range} to "range" of "speed_blitz" at {_level}
     set {_boost} to "damage boost" of "speed_blitz" at {_level}
-    return "&e[<speed_blitz>] &7blitz behind a target below &f%{_health} * 100%%% &7health within &f%{_range}%m &7and hit it for &f+%{_boost} * 100%%% &7damage"
+    return "&e[<speed_blitz>] &7blitz behind a target below &f%{_health} * 100%%% &7hp &8(&f%{_range}%m&8, &f+%{_boost} * 100%%% &7damage&8)"
 
 local function speed_blitz(player: player, level: integer):
     set {_health} to "health" of "speed_blitz" at {_level}

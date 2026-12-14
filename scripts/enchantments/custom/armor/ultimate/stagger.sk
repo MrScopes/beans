@@ -22,7 +22,7 @@ ultimate armor enchantment:
 
 local function getDescription(level: integer) :: string:
     set {_delayed} to "delayed" of "stagger" at {_level}
-    return "&f%{_delayed} * 100%%% &7of every hit you take is delayed and drains over &f4s &7instead&8. &7getting a kill clears what's left"
+    return "&f%{_delayed} * 100%%% &7of damage taken drains over &f4s &7instead&8, &7kills clear it"
 
 # The delayed part is taken off the hit, then drained straight off health in small pulses:
 # no hurt flash, no knockback, no damage event. Only a pulse that would kill goes through as a

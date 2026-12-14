@@ -33,7 +33,7 @@ local function getDescription(level: integer) :: string:
     set {_per} to "per stack" of "momentum" at {_level}
     set {_max} to "max stacks" of "momentum" at {_level}
     set {_window} to "window" of "momentum" at {_level}
-    return "each hit within &f%timeFormat({_window})% &7of the last adds &f+%{_per} * 100%%% &7damage &8(&7up to &f%{_max}% &7stacks&8, &7lost when you get hit&8)"
+    return "consecutive hits stack &f+%{_per} * 100%%% &7damage &8(&7max &f%{_max}%&8, &f%timeFormat({_window})% &7window&8)"
 
 # the bonus uses the stacks built before this hit, then this hit adds one
 local function onAttack(attacker: entity, sword: item, level: integer, victim: entity, damage: number) :: number:

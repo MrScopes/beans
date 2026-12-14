@@ -40,7 +40,8 @@ local function getDescription(level: integer) :: string:
     set {_heal} to "heal" of "reaper" at {_level}
     set {_empower} to "empower" of "reaper" at {_level}
     set {_duration} to "soul duration" of "reaper" at {_level}
-    return "kills leave a soul for &f%timeFormat({_duration})%&8. &7it heals &a%{_heal}%&f<sprite:gui:hud/heart/full> &7and &f+%{_empower} * 100%%% &7damage on your next hit"
+    set {_speed} to "speed" of "reaper" at {_level}
+    return "kills drop a soul for &f%timeFormat({_duration})% &8(&a+%{_heal}%&f<sprite:gui:hud/heart/full>&8, &f%effectDisplay({_speed})%&8, &f+%{_empower} * 100%%% &7next hit&8)"
 
 local function onKill(attacker: entity, item: item, level: integer, victim: entity):
     # a merciless kill already rips the soul out and flies it into you, and merciless calls

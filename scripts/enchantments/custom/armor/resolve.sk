@@ -16,7 +16,7 @@ armor enchantment:
 
 local function getDescription(level: integer) :: string:
     set {_reduction} to "reduction" of "resolve" at {_level}
-    return "&f%{-effect::elytra disable::display}% %{-effect::firework disable::display}% %{-effect::ability disable::display}% %{-effect::passive disable::display}% &7disables on you last &f%{_reduction} * 100%%% &7shorter"
+    return "disables on you last &f%{_reduction} * 100%%% &7shorter"
 
 # the work is done in customEffect() (healthbar/effects.sk), it reads this enchant's
 # level from the cache as each disable is applied

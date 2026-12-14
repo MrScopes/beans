@@ -47,7 +47,7 @@ local function getDescription(level: integer) :: string:
     set {_duration} to "duration" of "blood_moon" at {_level}
     set {_lifesteal} to "lifesteal" of "blood_moon" at {_level}
     set {_bleed} to "bleed" of "blood_moon" at {_level}
-    return "&e[<blood_moon>] &7for &f%timeFormat({_duration})% &7your hits bleed &8(&c%{_bleed}%&f<sprite:gui:hud/heart/full> &7over &f3s&8) &7and heal you for &f%{_lifesteal} * 100%%% &7of the damage"
+    return "&e[<blood_moon>] &7for &f%timeFormat({_duration})%&8, &7hits bleed and heal you &8(&c%{_bleed}%&f<sprite:gui:hud/heart/full> &7over &f3s&8, &f%{_lifesteal} * 100%%% &7lifesteal&8)"
 
 # while it's up: adventure mode (survival players only), and a personal world
 # border far away with a huge warning distance, which tints the screen red

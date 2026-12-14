@@ -43,7 +43,7 @@ local function getDescription(level: integer) :: string:
     set {_blades} to "blades" of "phantom_blades" at {_level}
     set {_damage} to "damage" of "phantom_blades" at {_level}
     set {_duration} to "duration" of "phantom_blades" at {_level}
-    return "&e[<phantom_blades>] &7summon &f%{_blades}% &7blades that orbit you for &f%timeFormat({_duration})%&8, &7each hit you deal or take fires one &8(&c%{_damage}%&f<sprite:gui:hud/heart/full>&8)"
+    return "&e[<phantom_blades>] &7summon &f%{_blades}% &7orbiting blades for &f%timeFormat({_duration})%&8, &7hits dealt or taken fire one &8(&c%{_damage}%&f<sprite:gui:hud/heart/full>&8)"
 
 # Blades are item displays riding the player (so they move with them for free),
 # placed around them with their translation. Every 2 ticks the ring turns a bit.
