@@ -28,9 +28,9 @@ function runAbilityBind(player: player, bind: string, item: item):
             set {_function} to ability function of {_ability}
             {_function} is set
 
-            enchantCanRun({_player}, {_enchantment}, {_level}) is true
+            enchantCanRun({_player}, {_enchantment}, {_level}, active: true) is true
 
-            startEnchantCooldown({_player}, {_enchantment}, {_level})
+            startEnchantCooldown({_player}, {_enchantment}, {_level}, active: true)
             run {_function} with arguments ({_player}, {_level})
 
 import:

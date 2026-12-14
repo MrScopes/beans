@@ -1,9 +1,20 @@
 using reflection
 
-function enchantCanRun(player: player, enchantment: string, level: integer, luck: number = 0) :: boolean:
+# active = a bound ability (runAbilityBind), blocked by "ability disable".
+# everything else is passive, blocked by "passive disable".
+function enchantCanRun(player: player, enchantment: string, level: integer, luck: number = 0, active: boolean = false) :: boolean:
     if {-ce::%{_enchantment}%::disabled} is true:
         if {_player} isn't op:
             return false
+
+    if {_active} is true:
+        set {_disabled} to customEffectLeft({_player}, "ability disable")
+        if {_disabled} > 0 seconds:
+            send action bar "&cYour abilities are disabled! &7(%timeFormat({_disabled})%)" to {_player}
+            playEnchantmentSound("combat", "minecraft:block.note_block.bass", 0.6, 0.5, location of {_player}, {_player})
+            return false
+    else if hasCustomEffect({_player}, "passive disable") is true:
+        return false
 
     if "manual chance" of {_enchantment} at {_level} isn't set:
         set {_chance} to ("chance" of {_enchantment} at {_level}) * 100
@@ -12,7 +23,16 @@ function enchantCanRun(player: player, enchantment: string, level: integer, luck
         chance of (100 - {_chance})%:
             return false
 
-    if "manual cooldown" of {_enchantment} at {_level} isn't set:
+    # enchants with an ability: the "cooldown" key belongs to the ability, passives ignore it
+    set {_uses cooldown} to true
+    if {_active} isn't true:
+        if {-ce::%{_enchantment}%::abilities::*} is set:
+            set {_uses cooldown} to false
+
+    if all:
+        {_uses cooldown} is true
+        "manual cooldown" of {_enchantment} at {_level} isn't set
+    then:
         set {_expires} to {-enchant cooldown::%{_player}%::%{_enchantment}%}
 
         if {_expires} is set:
@@ -121,6 +141,10 @@ on damage with priority highest:
             startEnchantCooldown(attacker, {_enchantment}, {_level})
             add result of {_onAttack} with arguments (attacker, attacker's tool, {_level}, victim, damage) to damage
 
+    # arguments are one flattened list: with no attacker everything after it would shift left,
+    # so the victim stands in (same as the armor loop below)
+    set {_tool attacker} to attacker ? victim
+
     for {_enchantment}, {_level} in keyed sortedEnchantments(victim's tool, victim):
         set {_onAttacked} to {-ce::%{_enchantment}%::onAttacked}
         {_onAttacked} is set
@@ -128,7 +152,7 @@ on damage with priority highest:
         enchantCanRun(victim, {_enchantment}, {_level}) is true
 
         startEnchantCooldown(victim, {_enchantment}, {_level})
-        add result of {_onAttacked} with arguments (victim, victim's tool, {_level}, attacker, damage, damage cause) to damage
+        add result of {_onAttacked} with arguments (victim, victim's tool, {_level}, {_tool attacker}, damage, damage cause) to damage
 
     if attacker's helmet is a leather helmet:
         for {_enchantment}, {_level} in keyed sortedEnchantments(attacker's helmet, attacker):

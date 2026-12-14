@@ -1,6 +1,14 @@
-function startEnchantCooldown(player: player, enchantment: string, level: integer):
+function startEnchantCooldown(player: player, enchantment: string, level: integer, active: boolean = false):
     set {_cooldown} to "cooldown" of {_enchantment} at {_level}
-    if {_cooldown} is set:
+    set {_uses cooldown} to true
+    if {_active} isn't true:
+        if {-ce::%{_enchantment}%::abilities::*} is set:
+            set {_uses cooldown} to false
+
+    if all:
+        {_uses cooldown} is true
+        {_cooldown} is set
+    then:
         set {-enchant cooldown::%{_player}%::%{_enchantment}%} to now + {_cooldown}
         set {-enchant cooldown::%{_player}%::%{_enchantment}%::level} to {_level}
 
