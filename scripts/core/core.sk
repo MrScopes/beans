@@ -216,7 +216,7 @@ function reset(player: player):
     send "" to {_player}
 
     set {pvp protection::%{_player}%} to 30 minutes from now
-    wait 10 seconds
+    wait 30 seconds
     send "&7You are protected from PVP." to {_player}
     send "&7Disable permanently with /protection." to {_player}
 
