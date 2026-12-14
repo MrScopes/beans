@@ -1,0 +1,189 @@
+options:
+    # after you hit a target, it's watched for this long (every hit refreshes it)
+    window: 10 seconds
+    # how often a watched target is checked
+    check-rate: 4 ticks
+    # how far behind them you have to be: -0.3 is roughly 107 degrees or more off their facing
+    behind: -0.3
+    # how much further away they have to get between checks to count as running
+    running: 0.15
+    # past this they've gotten away
+    max-range: 24
+
+ultimate sword enchantment:
+    id: "merciless"
+    display: "&f<sprite:items:item/echo_shard> <rainbow><bold>Merciless"
+    max level: 5
+    priority: 0
+    item: echo shard
+    cost: "normal"
+
+    # devours targets at or below this much of their max health
+    > "health":
+        lvl. 1: 10%
+        lvl. 2: 13%
+        lvl. 3: 17%
+        lvl. 4: 20%
+        lvl. 5: 25%
+
+local function getDescription(level: integer) :: string:
+    set {_health} to "health" of "merciless" at {_level}
+    return "&7instantly &cdevour &7targets you've hit within &f10s, &7below &f%{_health} * 100%%% &7hp who run away"
+
+# A passive devour: hitting a target puts it under watch for 10 seconds. If, while watched,
+# it's low enough, has its back to you and is getting further away (running), it dies on the
+# spot and its soul is taken. No hit needed for the kill.
+#
+# keyed by uuid so mobs of the same type don't share marks
+# {-merciless::%victim uuid%::%attacker uuid%} = when attacker last hit victim
+# {-merciless::%victim uuid%::%attacker uuid%::level} = attacker's merciless level at that hit
+# {-merciless watch::%victim uuid%::%attacker uuid%} = set while that pair's watch is running
+
+local function onAttack(attacker: entity, sword: item, level: integer, victim: entity, damage: number) :: number:
+    if all:
+        {_victim} is a living entity
+        enchantEnemy({_attacker}, {_victim}) is true
+    then:
+        set {_pair} to "%uuid of {_victim}%::%uuid of {_attacker}%"
+        set {-merciless::%{_pair}%} to now
+        set {-merciless::%{_pair}%::level} to {_level}
+        mercilessWatch({_attacker}, {_victim}, {_pair})
+    return 0
+
+# one watch per attacker and victim, it ends when the mark runs out or either of them is gone
+local function mercilessWatch(attacker: entity, victim: entity, pair: text):
+    if {-merciless watch::%{_pair}%} isn't set:
+        set {-merciless watch::%{_pair}%} to true
+        set {_last} to distance between {_victim} and {_attacker}
+        set {_watching} to true
+        while {_watching} is true:
+            wait {@check-rate}
+            set {_marked} to {-merciless::%{_pair}%}
+            if any:
+                {_marked} isn't set
+                {_victim} isn't alive
+                {_attacker} isn't alive
+                world of {_victim} isn't world of {_attacker}
+            then:
+                set {_watching} to false
+            else if difference between {_marked} and now > {@window}:
+                set {_watching} to false
+            else:
+                set {_distance} to distance between {_victim} and {_attacker}
+                if {_distance} > {@max-range}:
+                    set {_watching} to false
+                else if all:
+                    {_distance} > {_last} + {@running}
+                    mercilessExposed({_attacker}, {_victim}, {-merciless::%{_pair}%::level}) is true
+                then:
+                    set {_watching} to false
+                    mercilessDevour({_attacker}, {_victim})
+                set {_last} to {_distance}
+        delete {-merciless watch::%{_pair}%}
+        delete {-merciless::%{_pair}%::*}
+        delete {-merciless::%{_pair}%}
+
+local function mercilessDevour(attacker: entity, victim: entity):
+    delete {-merciless::%uuid of {_victim}%::*}
+    # sets the reaper hand-off flag before the kill, so reaper's onKill sees it
+    mercilessSoulSteal({_attacker}, {_victim})
+    # straight damage, no reductions: the kill credit stays with the attacker
+    damage({_victim}, {_attacker}, 10000, false)
+
+# low enough, and the attacker is behind them
+local function mercilessExposed(attacker: entity, victim: entity, level: integer) :: boolean:
+    set {_ratio} to (health of {_victim}) / (max health of {_victim})
+    if {_ratio} > ("health" of "merciless" at {_level}):
+        return false
+
+    set {_facing} to vector from yaw (yaw of {_victim}) and pitch 0
+    set {_to} to vector from (location of {_victim}) to (location of {_attacker})
+    set y component of {_to} to 0
+    if vector length of {_to} < 0.01:
+        return false
+    set {_to} to normalized {_to}
+
+    set {_dot} to (x component of {_facing}) * (x component of {_to}) + (z component of {_facing}) * (z component of {_to})
+    if {_dot} <= {@behind}:
+        return true
+    return false
+
+# the soul is pulled out of the body, hangs for a moment, then gets dragged into the attacker
+local function mercilessSoulSteal(attacker: entity, victim: entity):
+    set {_body} to (location of {_victim}) ~ vector(0, 1, 0)
+    # while this soul is in the air, reaper's onKill hands it its level instead of dropping an orb
+    set {-merciless soul::%{_attacker}%} to true
+
+    playEnchantmentSound("combat", "minecraft:entity.warden.sonic_boom", 0.7, 0.6, {_body}, all players)
+    playEnchantmentSound("combat", "minecraft:block.sculk_shrieker.shriek", 0.8, 0.5, {_body}, all players)
+    playEnchantmentSound("combat", "minecraft:entity.wither.death", 0.25, 1.8, {_body}, all players)
+
+    set {_black} to rgb(10, 10, 14)
+    set {_spread} to vector(0.35, 0.6, 0.35)
+    draw (30 {_black} dust particles of size 1.6) with a distribution of {_spread} at {_body}
+    draw (20 sculk soul particles) with a distribution of {_spread} at {_body}
+    draw 1 sonic boom particle at {_body}
+
+    if {_attacker} is a player:
+        send title "" with subtitle "&4&lMERCILESS" to {_attacker} for 1 second
+    if {_victim} is a player:
+        send title "" with subtitle "&8your soul was taken" to {_victim} for 2 seconds
+
+    spawn item display at {_body}:
+        set {_soul} to display
+        make display not persistent
+        set item of display to echo shard
+        set billboard of display to center
+        set display scale of display to vector(0.7, 0.7, 0.7)
+        set brightness override of display to 15
+        set teleport duration of display to 2 ticks
+
+    # rise out of the body, spiralling
+    set {_wisp} to vector(0.08, 0.08, 0.08)
+    for {_i} in integers between 1 and 8:
+        set {_angle} to {_i} * 45
+        set {_at} to {_body} ~ vector(0.35 * cos({_angle}), {_i} * 0.14, 0.35 * sin({_angle}))
+        teleport {_soul} to {_at}
+        draw (3 soul fire flame particles) with a distribution of {_wisp} at {_at}
+        draw 1 {_black} dust particle of size 1.2 at {_at}
+        wait 2 ticks
+
+    playEnchantmentSound("combat", "minecraft:particle.soul_escape", 1.5, 0.6, {_at}, all players)
+
+    # dragged into the attacker
+    set {_from} to {_at}
+    for {_i} in integers between 1 and 6:
+        if {_attacker} is alive:
+            set {_to} to (location of {_attacker}) ~ vector(0, 1.2, 0)
+        else:
+            set {_to} to {_from}
+        set {_at} to {_from} ~ ((vector from {_from} to {_to}) * ({_i} / 6))
+        teleport {_soul} to {_at}
+        draw (2 soul particles) with a distribution of {_wisp} at {_at}
+        wait 1 tick
+
+    delete entity within {_soul}
+    delete {-merciless soul::%{_attacker}%}
+    # the kill comes from damage(), which has no attacker, so reaper's onKill never sees it:
+    # check for reaper here instead
+    set {_reaper} to {-cached enchantments::%{_attacker}%::sword::reaper}
+    if all:
+        {_reaper} is set
+        {_attacker} is a player
+        {_attacker} is alive
+        enchantCanRun({_attacker}, "reaper", {_reaper}) is true
+    then:
+        reaperAbsorb({_attacker}, {_reaper})
+    if {_attacker} is alive:
+        set {_core} to (location of {_attacker}) ~ vector(0, 1, 0)
+        set {_burst} to vector(0.3, 0.5, 0.3)
+        draw (12 soul particles) with a distribution of {_burst} at {_core}
+        playEnchantmentSound("combat", "minecraft:entity.allay.item_taken", 1, 0.5, {_core}, all players)
+        playEnchantmentSound("combat", "minecraft:block.respawn_anchor.deplete", 0.6, 0.7, {_core}, all players)
+
+on death:
+    delete {-merciless::%uuid of victim%::*}
+
+on quit:
+    delete {-merciless::%uuid of player%::*}
+    delete {-merciless soul::%player%}
