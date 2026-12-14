@@ -19,7 +19,10 @@
 #
 # any timed custom effect can swap its icon per entity with {-custom effect icon::%effect%::%entity%}
 #
-# resolve (armor enchant) shortens the disable effects as they're applied
+# unbreakable will (armor ultimate) shortens the disable effects as they're applied
+#
+#   unbreakable will = unbreakable will (armor ultimate) stacks, {-unbreakable will::%entity%}. not timed:
+#                      unbreakable will.sk redraws the bar when they change
 #
 #   dead end rainbow = lost max health from the dead end rainbow enchant, shows the stack count.
 #                      one {-custom effect::dead end rainbow::%entity%::%stack%} per stack, each
@@ -55,14 +58,22 @@ on load:
 # {_add} adds to an elytra cooldown instead of replacing it.
 # {_since} (jump disable only) is when the duration started, if that wasn't now.
 function customEffect(entity: entity, effect: text, duration: timespan, add: boolean = false, since: date = {_}):
+    # unbreakable will (armor ultimate): disables are shorter, and at full stacks one is blocked outright
+    set {_blocked} to false
     if {_entity} is a player:
         if {_effect} is "elytra disable", "firework disable", "ability disable" or "passive disable":
-            set {_resolve} to {-cached enchantments::%{_entity}%::armor::resolve}
-            if {_resolve} is set:
-                if enchantCanRun({_entity}, "resolve", {_resolve}) is true:
-                    set {_duration} to {_duration} * (1 - ("reduction" of "resolve" at {_resolve}))
+            set {_will} to {-cached enchantments::%{_entity}%::armor::unbreakable_will}
+            if {_will} is set:
+                if enchantCanRun({_entity}, "unbreakable_will", {_will}) is true:
+                    if willTakeDisable({_entity}, {_will}) is true:
+                        set {_blocked} to true
+                    else:
+                        set {_duration} to {_duration} * (1 - ("reduction" of "unbreakable_will" at {_will}))
 
-    if {_effect} is "elytra disable":
+    if {_blocked} is true:
+        # nothing applied, just redraw for the reset stacks
+        updateEffectsBar({_entity})
+    else if {_effect} is "elytra disable":
         if {_entity} is a player:
             if {_add} is true:
                 add {_duration} to item cooldown of elytra for {_entity}
@@ -200,6 +211,10 @@ function updateEffectsBar(entity: entity) :: boolean:
         else:
             delete {-custom effect::%{_custom}%::%{_entity}%}
             delete {-custom effect icon::%{_custom}%::%{_entity}%}
+
+    set {_will} to {-unbreakable will::%{_entity}%} ? 0
+    if {_will} > 0:
+        add effectBarEntry("unbreakable will", {_will}) to {_entries::*}
 
     set {_rainbow} to size of {-custom effect::dead end rainbow::%{_entity}%::*}
     if {_rainbow} > 0:
