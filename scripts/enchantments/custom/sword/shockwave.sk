@@ -1,0 +1,74 @@
+sword enchantment:
+    id: "shockwave"
+    display: "&f<sprite:items:item/mace> &6Shockwave"
+    max level: 5
+    priority: 0
+    item: mace
+    cost: "normal"
+
+    ability:
+        id: "shockwave"
+        bind: "sneak right click"
+
+        > "cooldown":
+            lvl. 1: 25 seconds
+            lvl. 2: 23 seconds
+            lvl. 3: 21 seconds
+            lvl. 4: 18 seconds
+            lvl. 5: 15 seconds
+
+        > "radius":
+            lvl. 1: 4
+            lvl. 2: 4.5
+            lvl. 3: 5
+            lvl. 4: 5.5
+            lvl. 5: 6
+
+        > "damage":
+            lvl. 1: 1
+            lvl. 2: 1.25
+            lvl. 3: 1.5
+            lvl. 4: 1.75
+            lvl. 5: 2
+
+        > "knockback":
+            lvl. 1: 1
+            lvl. 2: 1.15
+            lvl. 3: 1.3
+            lvl. 4: 1.45
+            lvl. 5: 1.6
+
+local function getDescription(level: integer) :: string:
+    set {_radius} to "radius" of "shockwave" at {_level}
+    set {_damage} to "damage" of "shockwave" at {_level}
+    return "&e[<shockwave>] &7slam the ground, knocking back everyone within &f%{_radius}%m &8(&c%{_damage}%&f<sprite:gui:hud/heart/full>&8)"
+
+local function shockwave(player: player, level: integer):
+    set {_radius} to "radius" of "shockwave" at {_level}
+    set {_damage} to "damage" of "shockwave" at {_level}
+    set {_knockback} to "knockback" of "shockwave" at {_level}
+    set {_origin} to location of {_player}
+
+    playEnchantmentSound("combat", "minecraft:item.mace.smash_ground_heavy", 1, 0.8, {_origin}, all players)
+    playEnchantmentSound("combat", "minecraft:entity.generic.explode", 0.5, 1.4, {_origin}, all players)
+
+    for {_e} in all living entities in radius {_radius} around {_origin}:
+        if enchantEnemy({_player}, {_e}) is true:
+            damage({_e}, {_player}, {_damage})
+            if distance between {_e} and {_origin} > 0.1:
+                set {_push} to normalized (vector from {_origin} to location of {_e})
+                set y component of {_push} to 0
+                set {_push} to {_push} * {_knockback}
+                set y component of {_push} to 0.45
+                set velocity of {_e} to {_push}
+
+    # a ring that rolls outward
+    set {_r} to 0.8
+    while {_r} <= {_radius}:
+        set {_ring} to a circle with radius {_r}
+        set particle of {_ring} to rgb(150, 110, 60) dust particle of size 1.5
+        set particle density of {_ring} to 1.5
+        draw shape {_ring} at {_origin} ~ vector(0, 0.15, 0)
+        draw (6 cloud particles) with a distribution of vector({_r} / 2, 0.1, {_r} / 2) at {_origin}
+        add 1 to {_r}
+        wait 1 tick
