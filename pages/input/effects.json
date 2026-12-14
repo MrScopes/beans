@@ -1,4 +1,12 @@
 {
+  "ability_disable": {
+    "type": "effect",
+    "name": "Ability disable",
+    "sprites": [
+      "items:item/enchanted_book",
+      "items:item/barrier"
+    ]
+  },
   "absorption": {
     "type": "effect",
     "name": "Absorption",
@@ -18,6 +26,13 @@
     "name": "Blindness",
     "sprites": [
       "gui:mob_effect/blindness"
+    ]
+  },
+  "dead_end_rainbow": {
+    "type": "effect",
+    "name": "Dead end rainbow",
+    "sprites": [
+      "blocks:block/debug"
     ]
   },
   "elytra_disable": {
@@ -119,6 +134,14 @@
     "name": "Night vision",
     "sprites": [
       "gui:mob_effect/night_vision"
+    ]
+  },
+  "passive_disable": {
+    "type": "effect",
+    "name": "Passive disable",
+    "sprites": [
+      "items:item/book",
+      "items:item/barrier"
     ]
   },
   "poison": {

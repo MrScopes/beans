@@ -171,6 +171,51 @@
     }
   },
   {
+    "enchantment": "anti_skill",
+    "type": "sword",
+    "ultimate": true,
+    "max level": 5,
+    "levels": [
+      {
+        "cooldown": 30.0,
+        "description": "fire a seal up to 15m, the first enemy it hits gets {ability_disable} 3s (no active abilities)",
+        "level": 1
+      },
+      {
+        "cooldown": 28.0,
+        "description": "fire a seal up to 15m, the first enemy it hits gets {ability_disable} 3.5s (no active abilities)",
+        "level": 2,
+        "money cost": 500000,
+        "dust cost": 500
+      },
+      {
+        "cooldown": 26.0,
+        "description": "fire a seal up to 15m, the first enemy it hits gets {ability_disable} 4s (no active abilities)",
+        "level": 3,
+        "money cost": 2000000,
+        "dust cost": 2500
+      },
+      {
+        "cooldown": 23.0,
+        "description": "fire a seal up to 15m, the first enemy it hits gets {ability_disable} 5s (no active abilities)",
+        "level": 4,
+        "money cost": 6000000,
+        "dust cost": 12500
+      },
+      {
+        "cooldown": 20.0,
+        "description": "fire a seal up to 15m, the first enemy it hits gets {ability_disable} 6s (no active abilities)",
+        "level": 5,
+        "money cost": 12500000,
+        "dust cost": 40000
+      }
+    ],
+    "ascended": {
+      "cooldown": 13.15,
+      "description": "fire a seal up to 15m, the first enemy it hits gets {ability_disable} 9s (no active abilities)"
+    }
+  },
+  {
     "enchantment": "armor",
     "type": "armor",
     "max level": 5,
@@ -525,6 +570,51 @@
     }
   },
   {
+    "enchantment": "blood_moon",
+    "type": "sword",
+    "ultimate": true,
+    "max level": 5,
+    "levels": [
+      {
+        "cooldown": 60.0,
+        "description": "for 6s your hits bleed (0.5{heart} over 3s) and heal you for 15% of the damage",
+        "level": 1
+      },
+      {
+        "cooldown": 57.0,
+        "description": "for 7s your hits bleed (0.6{heart} over 3s) and heal you for 18% of the damage",
+        "level": 2,
+        "money cost": 500000,
+        "dust cost": 500
+      },
+      {
+        "cooldown": 54.0,
+        "description": "for 8s your hits bleed (0.75{heart} over 3s) and heal you for 21% of the damage",
+        "level": 3,
+        "money cost": 2000000,
+        "dust cost": 2500
+      },
+      {
+        "cooldown": 50.0,
+        "description": "for 9s your hits bleed (0.9{heart} over 3s) and heal you for 25% of the damage",
+        "level": 4,
+        "money cost": 6000000,
+        "dust cost": 12500
+      },
+      {
+        "cooldown": 45.0,
+        "description": "for 10s your hits bleed (1{heart} over 3s) and heal you for 30% of the damage",
+        "level": 5,
+        "money cost": 12500000,
+        "dust cost": 40000
+      }
+    ],
+    "ascended": {
+      "cooldown": 32.8,
+      "description": "for 13s your hits bleed (1.3{heart} over 3s) and heal you for 45% of the damage"
+    }
+  },
+  {
     "enchantment": "bore",
     "type": "pickaxe",
     "max level": 5,
@@ -610,6 +700,50 @@
     "ascended": {
       "threshold": 0.75,
       "description": "deals 3.25{heart} with headshots"
+    }
+  },
+  {
+    "enchantment": "chain_lightning",
+    "type": "sword",
+    "max level": 5,
+    "levels": [
+      {
+        "cooldown": 22.0,
+        "description": "strike your target with lightning that jumps to 2 more enemies within 6m (2{heart}, -20% per jump)",
+        "level": 1
+      },
+      {
+        "cooldown": 20.0,
+        "description": "strike your target with lightning that jumps to 3 more enemies within 6m (2.4{heart}, -20% per jump)",
+        "level": 2,
+        "money cost": 50000,
+        "dust cost": 200
+      },
+      {
+        "cooldown": 18.0,
+        "description": "strike your target with lightning that jumps to 3 more enemies within 6m (2.8{heart}, -20% per jump)",
+        "level": 3,
+        "money cost": 250000,
+        "dust cost": 1000
+      },
+      {
+        "cooldown": 16.0,
+        "description": "strike your target with lightning that jumps to 4 more enemies within 6m (3.2{heart}, -20% per jump)",
+        "level": 4,
+        "money cost": 750000,
+        "dust cost": 3500
+      },
+      {
+        "cooldown": 14.0,
+        "description": "strike your target with lightning that jumps to 5 more enemies within 6m (3.5{heart}, -20% per jump)",
+        "level": 5,
+        "money cost": 2000000,
+        "dust cost": 7500
+      }
+    ],
+    "ascended": {
+      "cooldown": 9.35,
+      "description": "strike your target with lightning that jumps to 8 more enemies within 6m (4.4{heart}, -20% per jump)"
     }
   },
   {
@@ -966,6 +1100,45 @@
     }
   },
   {
+    "enchantment": "dead_end_rainbow",
+    "type": "sword",
+    "ultimate": true,
+    "max level": 5,
+    "levels": [
+      {
+        "description": "take 1/10 max health away for 15s or until hit, stacking down to 1{heart}.",
+        "level": 1
+      },
+      {
+        "description": "take 1/9 max health away for 16s or until hit, stacking down to 1{heart}.",
+        "level": 2,
+        "money cost": 500000,
+        "dust cost": 500
+      },
+      {
+        "description": "take 1/8.5 max health away for 17s or until hit, stacking down to 1{heart}.",
+        "level": 3,
+        "money cost": 2000000,
+        "dust cost": 2500
+      },
+      {
+        "description": "take 1/8 max health away for 18s or until hit, stacking down to 1{heart}.",
+        "level": 4,
+        "money cost": 6000000,
+        "dust cost": 12500
+      },
+      {
+        "description": "take 1/7 max health away for 20s or until hit, stacking down to 1{heart}.",
+        "level": 5,
+        "money cost": 12500000,
+        "dust cost": 40000
+      }
+    ],
+    "ascended": {
+      "description": "take 1/4.69 max health away for 26s or until hit, stacking down to 1{heart}."
+    }
+  },
+  {
     "enchantment": "dodge",
     "type": "armor",
     "max level": 5,
@@ -1175,6 +1348,50 @@
     "ascended": {
       "chance": 0.36,
       "description": "make you break a nearby block"
+    }
+  },
+  {
+    "enchantment": "executioner",
+    "type": "sword",
+    "max level": 5,
+    "levels": [
+      {
+        "threshold": 0.25,
+        "description": "deal +10% damage to targets below 25% health",
+        "level": 1
+      },
+      {
+        "threshold": 0.275,
+        "description": "deal +15% damage to targets below 27.5% health",
+        "level": 2,
+        "money cost": 25000,
+        "dust cost": 100
+      },
+      {
+        "threshold": 0.3,
+        "description": "deal +20% damage to targets below 30% health",
+        "level": 3,
+        "money cost": 100000,
+        "dust cost": 500
+      },
+      {
+        "threshold": 0.325,
+        "description": "deal +25% damage to targets below 32.5% health",
+        "level": 4,
+        "money cost": 250000,
+        "dust cost": 2000
+      },
+      {
+        "threshold": 0.35,
+        "description": "deal +30% damage to targets below 35% health",
+        "level": 5,
+        "money cost": 750000,
+        "dust cost": 5000
+      }
+    ],
+    "ascended": {
+      "threshold": 0.425,
+      "description": "deal +45% damage to targets below 42.5% health"
     }
   },
   {
@@ -1860,6 +2077,45 @@
     }
   },
   {
+    "enchantment": "merciless",
+    "type": "sword",
+    "ultimate": true,
+    "max level": 5,
+    "levels": [
+      {
+        "description": "instantly devour targets you've hit within 10s, below 10% hp who run away",
+        "level": 1
+      },
+      {
+        "description": "instantly devour targets you've hit within 10s, below 13% hp who run away",
+        "level": 2,
+        "money cost": 500000,
+        "dust cost": 500
+      },
+      {
+        "description": "instantly devour targets you've hit within 10s, below 17% hp who run away",
+        "level": 3,
+        "money cost": 2000000,
+        "dust cost": 2500
+      },
+      {
+        "description": "instantly devour targets you've hit within 10s, below 20% hp who run away",
+        "level": 4,
+        "money cost": 6000000,
+        "dust cost": 12500
+      },
+      {
+        "description": "instantly devour targets you've hit within 10s, below 25% hp who run away",
+        "level": 5,
+        "money cost": 12500000,
+        "dust cost": 40000
+      }
+    ],
+    "ascended": {
+      "description": "instantly devour targets you've hit within 10s, below 40% hp who run away"
+    }
+  },
+  {
     "enchantment": "meteor",
     "type": "bow",
     "max level": 5,
@@ -1952,6 +2208,44 @@
     "ascended": {
       "cooldown": 17.75,
       "description": "activate most enchantments, bypassing chance and cooldown"
+    }
+  },
+  {
+    "enchantment": "momentum",
+    "type": "sword",
+    "max level": 5,
+    "levels": [
+      {
+        "description": "each hit within 2s of the last adds +3% damage (up to 5 stacks, lost when you get hit)",
+        "level": 1
+      },
+      {
+        "description": "each hit within 2s of the last adds +4% damage (up to 5 stacks, lost when you get hit)",
+        "level": 2,
+        "money cost": 25000,
+        "dust cost": 100
+      },
+      {
+        "description": "each hit within 2s of the last adds +5% damage (up to 5 stacks, lost when you get hit)",
+        "level": 3,
+        "money cost": 100000,
+        "dust cost": 500
+      },
+      {
+        "description": "each hit within 2s of the last adds +6% damage (up to 5 stacks, lost when you get hit)",
+        "level": 4,
+        "money cost": 250000,
+        "dust cost": 2000
+      },
+      {
+        "description": "each hit within 2s of the last adds +8% damage (up to 5 stacks, lost when you get hit)",
+        "level": 5,
+        "money cost": 750000,
+        "dust cost": 5000
+      }
+    ],
+    "ascended": {
+      "description": "each hit within 2s of the last adds +14% damage (up to 5 stacks, lost when you get hit)"
     }
   },
   {
@@ -2148,6 +2442,51 @@
     }
   },
   {
+    "enchantment": "phantom_blades",
+    "type": "sword",
+    "ultimate": true,
+    "max level": 5,
+    "levels": [
+      {
+        "cooldown": 35.0,
+        "description": "summon 3 blades that orbit you for 12s, each hit you deal or take fires one (1.5{heart})",
+        "level": 1
+      },
+      {
+        "cooldown": 33.0,
+        "description": "summon 3 blades that orbit you for 12s, each hit you deal or take fires one (1.75{heart})",
+        "level": 2,
+        "money cost": 500000,
+        "dust cost": 500
+      },
+      {
+        "cooldown": 31.0,
+        "description": "summon 4 blades that orbit you for 12s, each hit you deal or take fires one (2{heart})",
+        "level": 3,
+        "money cost": 2000000,
+        "dust cost": 2500
+      },
+      {
+        "cooldown": 28.0,
+        "description": "summon 4 blades that orbit you for 12s, each hit you deal or take fires one (2.5{heart})",
+        "level": 4,
+        "money cost": 6000000,
+        "dust cost": 12500
+      },
+      {
+        "cooldown": 25.0,
+        "description": "summon 5 blades that orbit you for 12s, each hit you deal or take fires one (3{heart})",
+        "level": 5,
+        "money cost": 12500000,
+        "dust cost": 40000
+      }
+    ],
+    "ascended": {
+      "cooldown": 17.75,
+      "description": "summon 8 blades that orbit you for 12s, each hit you deal or take fires one (4.5{heart})"
+    }
+  },
+  {
     "enchantment": "precision",
     "type": "bow",
     "max level": 5,
@@ -2230,6 +2569,45 @@
     }
   },
   {
+    "enchantment": "reaper",
+    "type": "sword",
+    "ultimate": true,
+    "max level": 5,
+    "levels": [
+      {
+        "description": "kills leave a soul for 10s. it heals 2{heart} and +15% damage on your next hit",
+        "level": 1
+      },
+      {
+        "description": "kills leave a soul for 10s. it heals 2.5{heart} and +20% damage on your next hit",
+        "level": 2,
+        "money cost": 500000,
+        "dust cost": 500
+      },
+      {
+        "description": "kills leave a soul for 10s. it heals 3{heart} and +25% damage on your next hit",
+        "level": 3,
+        "money cost": 2000000,
+        "dust cost": 2500
+      },
+      {
+        "description": "kills leave a soul for 10s. it heals 3.5{heart} and +30% damage on your next hit",
+        "level": 4,
+        "money cost": 6000000,
+        "dust cost": 12500
+      },
+      {
+        "description": "kills leave a soul for 10s. it heals 4{heart} and +40% damage on your next hit",
+        "level": 5,
+        "money cost": 12500000,
+        "dust cost": 40000
+      }
+    ],
+    "ascended": {
+      "description": "kills leave a soul for 10s. it heals 5.5{heart} and +70% damage on your next hit"
+    }
+  },
+  {
     "enchantment": "reroll",
     "type": "pickaxe",
     "max level": 5,
@@ -2271,6 +2649,50 @@
     "ascended": {
       "chance": 0.36,
       "description": "retry enchantments"
+    }
+  },
+  {
+    "enchantment": "shockwave",
+    "type": "sword",
+    "max level": 5,
+    "levels": [
+      {
+        "cooldown": 25.0,
+        "description": "slam the ground, knocking back everyone within 4m (1{heart})",
+        "level": 1
+      },
+      {
+        "cooldown": 23.0,
+        "description": "slam the ground, knocking back everyone within 4.5m (1.25{heart})",
+        "level": 2,
+        "money cost": 50000,
+        "dust cost": 200
+      },
+      {
+        "cooldown": 21.0,
+        "description": "slam the ground, knocking back everyone within 5m (1.5{heart})",
+        "level": 3,
+        "money cost": 250000,
+        "dust cost": 1000
+      },
+      {
+        "cooldown": 18.0,
+        "description": "slam the ground, knocking back everyone within 5.5m (1.75{heart})",
+        "level": 4,
+        "money cost": 750000,
+        "dust cost": 3500
+      },
+      {
+        "cooldown": 15.0,
+        "description": "slam the ground, knocking back everyone within 6m (2{heart})",
+        "level": 5,
+        "money cost": 2000000,
+        "dust cost": 7500
+      }
+    ],
+    "ascended": {
+      "cooldown": 8.65,
+      "description": "slam the ground, knocking back everyone within 7.5m (2.75{heart})"
     }
   },
   {
@@ -2353,6 +2775,51 @@
     ],
     "ascended": {
       "description": "deals 0.16{heart} per block traveled by the arrow"
+    }
+  },
+  {
+    "enchantment": "speed_blitz",
+    "type": "sword",
+    "ultimate": true,
+    "max level": 5,
+    "levels": [
+      {
+        "cooldown": 25.0,
+        "description": "blitz behind a target below 30% health within 10m and hit it for +10% damage",
+        "level": 1
+      },
+      {
+        "cooldown": 23.0,
+        "description": "blitz behind a target below 35% health within 11m and hit it for +12% damage",
+        "level": 2,
+        "money cost": 500000,
+        "dust cost": 500
+      },
+      {
+        "cooldown": 21.0,
+        "description": "blitz behind a target below 40% health within 12m and hit it for +14% damage",
+        "level": 3,
+        "money cost": 2000000,
+        "dust cost": 2500
+      },
+      {
+        "cooldown": 19.0,
+        "description": "blitz behind a target below 45% health within 13m and hit it for +16% damage",
+        "level": 4,
+        "money cost": 6000000,
+        "dust cost": 12500
+      },
+      {
+        "cooldown": 17.0,
+        "description": "blitz behind a target below 50% health within 14m and hit it for +20% damage",
+        "level": 5,
+        "money cost": 12500000,
+        "dust cost": 40000
+      }
+    ],
+    "ascended": {
+      "cooldown": 12.15,
+      "description": "blitz behind a target below 65% health within 17m and hit it for +32% damage"
     }
   },
   {
@@ -2530,6 +2997,95 @@
     "ascended": {
       "cooldown": 45.0,
       "description": "buffs allies within 8.5m for 16s ({speed:1} 21s {regeneration:1} 10s {health_boost:1} 21s {resistance:1} 10s {strength:1} 10s, 4{heart})"
+    }
+  },
+  {
+    "enchantment": "universal_pull",
+    "type": "sword",
+    "ultimate": true,
+    "max level": 5,
+    "levels": [
+      {
+        "cooldown": 60.0,
+        "description": "violently pull in every enemy within 8m and apply {elytra_disable} 3s",
+        "level": 1
+      },
+      {
+        "cooldown": 55.0,
+        "description": "violently pull in every enemy within 9.5m and apply {elytra_disable} 3.5s",
+        "level": 2,
+        "money cost": 500000,
+        "dust cost": 500
+      },
+      {
+        "cooldown": 50.0,
+        "description": "violently pull in every enemy within 11m and apply {elytra_disable} 4s",
+        "level": 3,
+        "money cost": 2000000,
+        "dust cost": 2500
+      },
+      {
+        "cooldown": 45.0,
+        "description": "violently pull in every enemy within 12.5m and apply {elytra_disable} 5s",
+        "level": 4,
+        "money cost": 6000000,
+        "dust cost": 12500
+      },
+      {
+        "cooldown": 40.0,
+        "description": "violently pull in every enemy within 14m and apply {elytra_disable} 6s",
+        "level": 5,
+        "money cost": 12500000,
+        "dust cost": 40000
+      }
+    ],
+    "ascended": {
+      "cooldown": 28.05,
+      "description": "violently pull in every enemy within 18.5m and apply {elytra_disable} 9s"
+    }
+  },
+  {
+    "enchantment": "venom_edge",
+    "type": "sword",
+    "max level": 5,
+    "levels": [
+      {
+        "chance": 0.15,
+        "description": "poison your target, each proc stacks it up to {poison:2} 3s",
+        "level": 1
+      },
+      {
+        "chance": 0.18,
+        "description": "poison your target, each proc stacks it up to {poison:2} 3.5s",
+        "level": 2,
+        "money cost": 50000,
+        "dust cost": 200
+      },
+      {
+        "chance": 0.21,
+        "description": "poison your target, each proc stacks it up to {poison:3} 4s",
+        "level": 3,
+        "money cost": 250000,
+        "dust cost": 1000
+      },
+      {
+        "chance": 0.24,
+        "description": "poison your target, each proc stacks it up to {poison:3} 4.5s",
+        "level": 4,
+        "money cost": 750000,
+        "dust cost": 3500
+      },
+      {
+        "chance": 0.3,
+        "description": "poison your target, each proc stacks it up to {poison:4} 5s",
+        "level": 5,
+        "money cost": 2000000,
+        "dust cost": 7500
+      }
+    ],
+    "ascended": {
+      "chance": 0.48,
+      "description": "poison your target, each proc stacks it up to {poison:7} 6.5s"
     }
   },
   {
