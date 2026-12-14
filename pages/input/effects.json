@@ -200,6 +200,13 @@
       "gui:mob_effect/strength"
     ]
   },
+  "unbreakable_will": {
+    "type": "effect",
+    "name": "Unbreakable will",
+    "sprites": [
+      "items:item/nether_star"
+    ]
+  },
   "unluck": {
     "type": "effect",
     "name": "Unluck",
@@ -226,6 +233,13 @@
     "name": "Wither",
     "sprites": [
       "gui:mob_effect/wither"
+    ]
+  },
+  "absorption_heart": {
+    "type": "icon",
+    "name": "Absorption_heart",
+    "sprites": [
+      "gui:hud/heart/absorbing_full"
     ]
   },
   "dust": {
