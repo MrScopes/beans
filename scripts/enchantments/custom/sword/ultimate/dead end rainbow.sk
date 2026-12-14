@@ -1,0 +1,110 @@
+import:
+    org.bukkit.attribute.Attribute
+    org.bukkit.attribute.AttributeModifier
+    org.bukkit.attribute.AttributeModifier$Operation
+    org.bukkit.NamespacedKey
+
+ultimate sword enchantment:
+    id: "dead_end_rainbow"
+    display: "&f<sprite:items:item/amethyst_shard> <rainbow><bold>Dead End Rainbow"
+    max level: 5
+    priority: 0
+    item: amethyst shard
+    cost: "normal"
+
+    # each hit takes 1/X of the target's max health away (not their current health)
+    > "fraction":
+        lvl. 1: 10
+        lvl. 2: 9
+        lvl. 3: 8.5
+        lvl. 4: 8
+        lvl. 5: 7
+
+    # how long each stack lasts if the target never hits back
+    > "duration":
+        lvl. 1: 15 seconds
+        lvl. 2: 16 seconds
+        lvl. 3: 17 seconds
+        lvl. 4: 18 seconds
+        lvl. 5: 20 seconds
+
+local function getDescription(level: integer) :: string:
+    set {_fraction} to "fraction" of "dead_end_rainbow" at {_level}
+    set {_duration} to "duration" of "dead_end_rainbow" at {_level}
+    return "take &f1/%{_fraction}% &cmax health &7away for &f%timeFormat({_duration})% &7or until hit&8, &7stacking down to &f1&f<sprite:gui:hud/heart/full>&8."
+
+# Lost max health is a temporary attribute modifier, one per stack. A stack ends when
+# its time is up, or early when the target hits whoever gave it to them.
+# Transient modifiers are never saved, so a crash or restart can't leave anyone with less max health.
+#
+# {-custom effect::dead end rainbow::%victim%::%stack%} = who applied the stack
+# (the effects bar counts these, see healthbar/effects.sk)
+
+local function onAttack(attacker: entity, sword: item, level: integer, victim: entity, damage: number) :: number:
+    if {_victim} is a living entity:
+        set {_attribute} to {_victim}.getAttribute(Attribute.MAX_HEALTH)
+        if {_attribute} is set:
+            set {_max} to {_attribute}.getValue()
+            # never take anyone below 1 heart (2 health points)
+            set {_amount} to min({_max} / ("fraction" of "dead_end_rainbow" at {_level}), {_max} - 2)
+            if {_amount} > 0:
+                set {_stack} to "%random uuid%"
+                {_attribute}.addTransientModifier(new AttributeModifier(deadEndRainbowKey({_stack}), 0 - {_amount}, Operation.ADD_NUMBER))
+                set {-custom effect::dead end rainbow::%{_victim}%::%{_stack}%} to {_attacker}
+                updateEffectsBar({_victim})
+                deadEndRainbowBurst({_victim})
+                playEnchantmentSound("combat", "minecraft:block.amethyst_block.resonate", 1, 1.6, location of {_victim}, all players)
+                deadEndRainbowExpire({_victim}, {_stack}, "duration" of "dead_end_rainbow" at {_level})
+    return 0
+
+local function deadEndRainbowKey(stack: text) :: object:
+    return new NamespacedKey("beans", "dead_end_rainbow_%{_stack}%")
+
+local function deadEndRainbowExpire(victim: entity, stack: text, duration: timespan):
+    wait {_duration}
+    # removing a modifier that's already gone does nothing, so this is safe after a hit or death
+    deadEndRainbowRemove({_victim}, {_stack})
+
+function deadEndRainbowRemove(victim: entity, stack: text):
+    set {_attribute} to {_victim}.getAttribute(Attribute.MAX_HEALTH)
+    if {_attribute} is set:
+        {_attribute}.removeModifier(deadEndRainbowKey({_stack}))
+    delete {-custom effect::dead end rainbow::%{_victim}%::%{_stack}%}
+    if {_victim} is alive:
+        updateHealthbar({_victim})
+        updateEffectsBar({_victim})
+
+# combo breaker: the affected player landing a hit on whoever stacked them breaks one stack.
+# melee needs a (nearly) full charge so spam clicking doesn't clear everything
+on damage:
+    attacker is set
+    victim is set
+    {-custom effect::dead end rainbow::%attacker%::*} is set
+
+    if damage cause is attack:
+        set {_charge} to {-pre attack cooldown::%attacker%} ? 1
+        {_charge} >= 0.9
+
+    for {_stack}, {_owner} in keyed {-custom effect::dead end rainbow::%attacker%::*}:
+        if {_broken} isn't set:
+            if {_owner} is victim:
+                set {_broken} to {_stack}
+
+    if {_broken} is set:
+        deadEndRainbowRemove(attacker, {_broken})
+        playEnchantmentSound("combat", "minecraft:block.amethyst_block.break", 1, 1.4, location of attacker, all players)
+        set {_left} to size of {-custom effect::dead end rainbow::%attacker%::*}
+        if attacker is a player:
+            send action bar "&d&lSTACK BROKEN &8» &f%{_left}% &7left" to attacker
+
+on death:
+    for {_stack} in indices of {-custom effect::dead end rainbow::%victim%::*}:
+        deadEndRainbowRemove(victim, {_stack})
+
+local function deadEndRainbowBurst(victim: entity):
+    set {_colors::*} to rgb(255, 60, 60), rgb(255, 160, 40), rgb(255, 235, 60), rgb(80, 220, 80), rgb(60, 200, 255), rgb(90, 90, 255) and rgb(200, 80, 255)
+    set {_center} to (location of {_victim}) ~ vector(0, 1, 0)
+    for {_i} in integers between 1 and 7:
+        set {_angle} to {_i} * 360 / 7
+        set {_point} to {_center} ~ vector(0.7 * cos({_angle}), 0.25 * sin({_angle} * 2), 0.7 * sin({_angle}))
+        draw 2 {_colors::%{_i}%} dust particles of size 1.2 at {_point}
