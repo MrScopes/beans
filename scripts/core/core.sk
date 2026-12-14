@@ -199,7 +199,6 @@ function reset(player: player):
     delete {wheel spins::%{_player}%}
     delete {vault::%{_player}%::*}
     delete {unlocked vaults::%{_player}%}
-    delete {cached xp::%{_player}%}
     delete {cached playtime::%{_player}%}
     delete {cached kdr::%{_player}%}
     set {_player}'s play time to 0 seconds
