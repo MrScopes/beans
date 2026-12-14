@@ -2,16 +2,20 @@ using reflection
 
 # active = a bound ability (runAbilityBind), blocked by "ability disable".
 # everything else is passive, blocked by "passive disable".
-function enchantCanRun(player: player, enchantment: string, level: integer, luck: number = 0, active: boolean = false) :: boolean:
+# {_player} can be any entity: mobs with enchanted gear (like /dummy) go through here too
+function enchantCanRun(player: entity, enchantment: string, level: integer, luck: number = 0, active: boolean = false) :: boolean:
     if {-ce::%{_enchantment}%::disabled} is true:
-        if {_player} isn't op:
+        if {_player} isn't a player:
+            return false
+        else if {_player} isn't op:
             return false
 
     if {_active} is true:
         set {_disabled} to customEffectLeft({_player}, "ability disable")
         if {_disabled} > 0 seconds:
-            send action bar "&cYour abilities are disabled! &7(%timeFormat({_disabled})%)" to {_player}
-            playEnchantmentSound("combat", "minecraft:block.note_block.bass", 0.6, 0.5, location of {_player}, {_player})
+            if {_player} is a player:
+                send action bar "&cYour abilities are disabled! &7(%timeFormat({_disabled})%)" to {_player}
+                playEnchantmentSound("combat", "minecraft:block.note_block.bass", 0.6, 0.5, location of {_player}, {_player})
             return false
     else if hasCustomEffect({_player}, "passive disable") is true:
         return false
@@ -130,6 +134,9 @@ on damage with priority highest:
             add result of {_onAttack} with arguments (attacker, victim, projectile, {_level}, {-%projectile%::force}, damage) to damage
 
     else if damage cause is attack:
+        # mobs have no attack charge: every hit they land counts as a full one
+        if attacker isn't a player:
+            set {-pre attack cooldown::%attacker%} to 1
         {-pre attack cooldown::%attacker%} is 1
 
         for {_enchantment}, {_level} in keyed sortedEnchantments(attacker's tool, attacker):

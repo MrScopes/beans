@@ -6,7 +6,10 @@ command /update:
     trigger:
         updateInventory(player's inventory)
 
-function updateInventory(inventory: inventory):
+# {_player} is whose lore it is (stolen enchantments, lore length setting). defaults to the holder
+function updateInventory(inventory: inventory, player: player = {_}):
+    if {_player} isn't set:
+        set {_player} to (holder of {_inventory}).getPlayer()
     loop items in {_inventory}:
         if mod(loop-iteration, 10) is 0:
             wait 1 tick
@@ -22,12 +25,16 @@ function updateInventory(inventory: inventory):
         else if {_vanilla enchantment} is set:
             set loop-item to {_amount} of createStoredVanillaBook({_vanilla enchantment}, {_level})
 
-        else:
-            if any:
-                loop-item is tagged with paper tag "swords"
-                loop-item is tagged with paper tag "bows"
-                loop-item is tagged with paper tag "pickaxes"
-                loop-item is tagged with paper tag "helmets"
-            then:
-                set {_player} to (holder of {_inventory}).getPlayer()
-                set loop-item to {_amount} of updateLore(loop-item, true, {_player})
+        # same type check the enchant system uses (minecraft tags for swords/pickaxes)
+        else if enchantmentTypeFromItem(type of loop-item) is set:
+            set loop-item to {_amount} of updateLore(loop-item, true, {_player})
+
+    # "items in" a player's inventory skips the armor slots and the offhand
+    if {_player} is set:
+        if {_inventory} is {_player}'s inventory:
+            set {_helmet} to {_player}'s helmet
+            if enchantmentTypeFromItem(type of {_helmet}) is set:
+                set {_player}'s helmet to updateLore({_helmet}, true, {_player})
+            set {_offhand} to {_player}'s offhand tool
+            if enchantmentTypeFromItem(type of {_offhand}) is set:
+                set {_player}'s offhand tool to (item amount of {_offhand}) of updateLore({_offhand}, true, {_player})

@@ -111,9 +111,18 @@ function fastRadiusClear(player: player, location: location, radius: number):
         add {_total money} to {money::%{_player}%}
         add {_total dust} to {dust::%{_player}%}
         
-function sortedEnchantments(item: item, player: player = {_}) :: objects:
-    if {_player} is set:
-        set {_type} to enchantmentTypeFromItem(type of {_item})
+# {_player} can be any entity. players always use their cache. mobs use theirs if they have
+# one (cacheMobEnchantments, /dummy, bosses), otherwise the item they're holding/wearing
+function sortedEnchantments(item: item, player: entity = {_}) :: objects:
+    set {_type} to enchantmentTypeFromItem(type of {_item})
+    set {_cached} to false
+    if {_player} is a player:
+        set {_cached} to true
+    else if {_type} is set:
+        if {-cached enchantments::%{_player}%::%{_type}%::*} is set:
+            set {_cached} to true
+
+    if {_cached} is true:
         set {_enchantments::*} to keyed {-cached enchantments::%{_player}%::%{_type}%::*}
     else:
         set {_enchantments::*} to custom enchantments of {_item}

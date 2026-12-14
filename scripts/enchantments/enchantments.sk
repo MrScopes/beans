@@ -160,6 +160,13 @@ function updateLore(tool: item, showDescriptions: boolean = true, player: player
         if {_showDescriptions} is true:
             add formatted "%getDescription(loop-index, loop-value, {_player})%§" to {_enchLore::*}
 
+    # borrowed enchantments (gluttony), only shown to the player who has them
+    if {_player} is set:
+        set {_type} to enchantmentTypeFromItem(type of {_tool})
+        if {_type} is set:
+            for {_enchantment}, {_level} in keyed {-stolen enchantments::%{_player}%::%{_type}%::*}:
+                add formatted "%enchantmentDisplay({_enchantment}, {_level})% &8- &5Stolen§" to {_enchLore::*}
+
     add {_enchLore::*} to {_newLore::*}
     add {_cleanOld::*} to {_newLore::*}
 
@@ -178,30 +185,60 @@ function cacheEnchantments(player: player):
     delete {-cached enchantments::%{_player}%::*}
 
     if {_player}'s helmet is a leather helmet:
-        {-cached enchantments::%{_player}%::armor::*} isn't set
         set {-cached enchantments::%{_player}%::armor::*} to custom enchantments of {_player}'s helmet
         set {-cached enchantments::%{_player}%::armor::vanilla::*} to keyed keyedVanillaEnchantments({_player}'s helmet)
 
+    # the first of each type found is the one that counts
     for {_item} in items in {_player}'s inventory:
         if type of {_item} is diamond sword:
-            {-cached enchantments::%{_player}%::sword::*} isn't set
-            set {-cached enchantments::%{_player}%::sword::*} to custom enchantments of {_item}
-            set {-cached enchantments::%{_player}%::sword::vanilla::*} to keyed keyedVanillaEnchantments({_item})
+            if {-cached enchantments::%{_player}%::sword::*} isn't set:
+                set {-cached enchantments::%{_player}%::sword::*} to custom enchantments of {_item}
+                set {-cached enchantments::%{_player}%::sword::vanilla::*} to keyed keyedVanillaEnchantments({_item})
 
         else if type of {_item} is diamond pickaxe:
-            {-cached enchantments::%{_player}%::pickaxe::*} isn't set
-            set {-cached enchantments::%{_player}%::pickaxe::*} to custom enchantments of {_item}
-            set {-cached enchantments::%{_player}%::pickaxe::vanilla::*} to keyed keyedVanillaEnchantments({_item})
+            if {-cached enchantments::%{_player}%::pickaxe::*} isn't set:
+                set {-cached enchantments::%{_player}%::pickaxe::*} to custom enchantments of {_item}
+                set {-cached enchantments::%{_player}%::pickaxe::vanilla::*} to keyed keyedVanillaEnchantments({_item})
 
         else if type of {_item} is leather helmet:
-            {-cached enchantments::%{_player}%::armor::*} isn't set
-            set {-cached enchantments::%{_player}%::armor::*} to custom enchantments of {_item}
-            set {-cached enchantments::%{_player}%::armor::vanilla::*} to keyed keyedVanillaEnchantments({_item})
+            if {-cached enchantments::%{_player}%::armor::*} isn't set:
+                set {-cached enchantments::%{_player}%::armor::*} to custom enchantments of {_item}
+                set {-cached enchantments::%{_player}%::armor::vanilla::*} to keyed keyedVanillaEnchantments({_item})
 
         else if type of {_item} is bow:
-            {-cached enchantments::%{_player}%::bow::*} isn't set
-            set {-cached enchantments::%{_player}%::bow::*} to custom enchantments of {_item}
-            set {-cached enchantments::%{_player}%::bow::vanilla::*} to keyed keyedVanillaEnchantments({_item})
+            if {-cached enchantments::%{_player}%::bow::*} isn't set:
+                set {-cached enchantments::%{_player}%::bow::*} to custom enchantments of {_item}
+                set {-cached enchantments::%{_player}%::bow::vanilla::*} to keyed keyedVanillaEnchantments({_item})
+
+    # borrowed enchantments (gluttony) sit on top of your own while they last.
+    # only ever in this cache and the lore, never on the item itself
+    for {_type} in "sword", "armor" and "bow":
+        for {_enchantment}, {_level} in keyed {-stolen enchantments::%{_player}%::%{_type}%::*}:
+            if ({-cached enchantments::%{_player}%::%{_type}%::%{_enchantment}%} ? 0) < {_level}:
+                set {-cached enchantments::%{_player}%::%{_type}%::%{_enchantment}%} to {_level}
+
+# the same cache for a mob, from what it's wearing and holding (helmet, main hand, offhand).
+# for bosses and /dummy: things that read the cache directly (resolve, barrier, reaper with
+# merciless, ...) then work on them too. cleared when it dies
+function cacheMobEnchantments(entity: entity):
+    delete {-cached enchantments::%{_entity}%::*}
+    set {_helmet} to {_entity}'s helmet
+    if {_helmet} is tagged with paper tag "helmets":
+        set {-cached enchantments::%{_entity}%::armor::*} to custom enchantments of {_helmet}
+        set {-cached enchantments::%{_entity}%::armor::vanilla::*} to keyed keyedVanillaEnchantments({_helmet})
+    for {_item} in {_entity}'s tool and {_entity}'s offhand tool:
+        set {_type} to enchantmentTypeFromItem(type of {_item})
+        if {_type} is set:
+            if {-cached enchantments::%{_entity}%::%{_type}%::*} isn't set:
+                set {-cached enchantments::%{_entity}%::%{_type}%::*} to custom enchantments of {_item}
+                set {-cached enchantments::%{_entity}%::%{_type}%::vanilla::*} to keyed keyedVanillaEnchantments({_item})
+
+# a tick later: onDeath/onKill (and gluttony) read it at monitor priority in the same event
+on death:
+    victim isn't a player
+    set {_victim} to victim
+    wait 1 tick
+    delete {-cached enchantments::%{_victim}%::*}
 
 function keyedVanillaEnchantments(item: item) :: objects:
     for {_enchantment} in enchantments of {_item}:

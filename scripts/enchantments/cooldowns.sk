@@ -1,4 +1,4 @@
-function startEnchantCooldown(player: player, enchantment: string, level: integer, active: boolean = false):
+function startEnchantCooldown(player: entity, enchantment: string, level: integer, active: boolean = false):
     set {_cooldown} to "cooldown" of {_enchantment} at {_level}
     set {_uses cooldown} to true
     if {_active} isn't true:
