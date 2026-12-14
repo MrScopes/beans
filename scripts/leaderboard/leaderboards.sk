@@ -64,8 +64,9 @@ on load:
         set leaderboard display to "&evalue KDR"
         set leaderboard display function to function named "kdrDisplay"
 
-    async:
-        calculateTops()
+    # re-sort and update the holograms (leaderboard/displays.sk)
+    wait 1 tick
+    refreshLeaderboards()
 
 function calculateTops():
     for {_stat} in indexes of {-leaderboard::*}:
@@ -102,6 +103,3 @@ function topEntryDisplay(player: offline player, stat: text) :: text:
     replace all "value" in {_stat display} with "%{_value}%"
 
     return "&b#%{_index}% &f<head:%{_player}%> &7%playerDisplay({_player}, "[level] [prefix][player]")%<reset>&8: &f%{_stat display}%"
-
-async every 5 minutes:
-    calculateTops()

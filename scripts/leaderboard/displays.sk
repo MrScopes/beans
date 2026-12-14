@@ -1,42 +1,72 @@
+# ---------------------------------------------------------------
+# Leaderboard holograms (one text display per leaderboard that has a
+# location). refreshLeaderboards() re-sorts every leaderboard, then makes
+# sure each hologram exists and updates its text, all in that order, so a
+# hologram never reads a list that's still being rebuilt.
+#
+# The holograms aren't persistent, so they're removed when their chunk
+# unloads; they're rebuilt when the chunk loads again.
+# ---------------------------------------------------------------
+
 on load:
+    # leaderboards.sk defines the leaderboards on load; give it a moment
     wait 10 ticks
-    buildLeaderboardDisplays()
+    refreshLeaderboards()
 
-    async:
-        calculateTops()
-        leaderboardText()
+every 5 minutes:
+    refreshLeaderboards()
 
-function buildLeaderboardDisplays():
-    for {_leaderboard type} in indexes of {-leaderboard::*}:
-        {-leaderboard::%{_leaderboard type}%::location} is set
-        if {-leaderboard display::%{_leaderboard type}%} is set:
-            delete entity within {-leaderboard display::%{_leaderboard type}%}
-
-        spawn text display at {-leaderboard::%{_leaderboard type}%::location}:
-            set {-leaderboard display::%{_leaderboard type}%} to display
-            make display not persistent     
+# hologram for {_board}, spawned again if it's missing (e.g. its chunk unloaded)
+function leaderboardHologram(board: text) :: entity:
+    set {_e} to {-leaderboard display::%{_board}%}
+    if {_e} isn't set:
+        set {_missing} to true
+    else if {_e} isn't valid:
+        set {_missing} to true
+    if {_missing} is true:
+        spawn text display at {-leaderboard::%{_board}%::location}:
+            set {_e} to display
+            make display not persistent
             set billboard of display to center
             set color of display to rgb(0, 0, 0, 0)
             apply drop shadow to display
             set line width of display to 1000
             set text alignment of display to left aligned
+        set {-leaderboard display::%{_board}%} to {_e}
+    return {_e}
 
-function leaderboardText():
-    for {_leaderboard} in indexes of {-leaderboard::*}:
-        {-leaderboard display::%{_leaderboard}%} is set
-        set {_variable} to {-leaderboard::%{_leaderboard}%::variable}
-        loop 5 times:
-            set {_player} to offlineplayer({-leaderboard sorted::%{_variable}%::%loop-number%::player}, false)
-            {_player} is set
-            set {_top::%loop-iteration-2%} to topEntryDisplay({_player}, {_leaderboard})
-        
-        set text of {-leaderboard display::%{_leaderboard}%} to formatted "", {-leaderboard::%{_leaderboard}%::title}, "", {_top::*}, ""
+function leaderboardHologramText(board: text):
+    if {-leaderboard::%{_board}%::location} is set:
+        set {_variable} to {-leaderboard::%{_board}%::variable}
+        for {_rank} in integers between 1 and 5:
+            set {_player} to offlineplayer({-leaderboard sorted::%{_variable}%::%{_rank}%::player}, false)
+            if {_player} is set:
+                add topEntryDisplay({_player}, {_board}) to {_top::*}
+        set text of leaderboardHologram({_board}) to formatted "", {-leaderboard::%{_board}%::title}, "", {_top::*}, ""
+
+function refreshLeaderboards():
+    calculateTops()
+    for {_board} in indexes of {-leaderboard::*}:
+        leaderboardHologramText({_board})
+
+# a hologram's chunk loaded again: put it back
+on chunk load:
+    for {_board} in indexes of {-leaderboard::*}:
+        if {-leaderboard::%{_board}%::location} is set:
+            if chunk at {-leaderboard::%{_board}%::location} is event-chunk:
+                add {_board} to {_boards::*}
+    if {_boards::*} is set:
+        wait 1 tick
+        for {_board} in {_boards::*}:
+            leaderboardHologramText({_board})
+
+on unload:
+    for {_board} in indexes of {-leaderboard display::*}:
+        delete entity within {-leaderboard display::%{_board}%}
+    delete {-leaderboard display::*}
 
 local function formatNum(number: number) :: text:
     return formatNumber({_number})
 
 local function formatFloor(number: number) :: text:
     return formatNumber(floor({_number}))
-
-async every 5 minutes:
-    leaderboardText()
