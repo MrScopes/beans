@@ -1,0 +1,77 @@
+# ---------------------------------------------------------------
+# Tags: small icons/labels players can show next to their name.
+#
+#   {-tag::%id%::display}        how the tag looks (minimessage/&codes)
+#   {-tag::%id%::description}    shown when hovering / in /tags
+#   {-tag order::*}              tag ids in the order they're defined
+#   {unlocked tags::%player%::*} tags the player has
+#   {tag::%player%}              the tag they've selected (shown in chat)
+#
+# Give/take tags in code with addTag(player, id) / removeTag(player, id).
+# The selected tag is shown by playerDisplay in core/core.sk.
+# ---------------------------------------------------------------
+
+on load:
+    delete {-tag::*}
+    delete {-tag order::*}
+
+    # special
+    defineTag("contributor", "&f<sprite:items:item/knowledge_book>", "Given to players who have contributed significantly to the beans source code.")
+    defineTag("beta", "&8[&b&lBETA&8]", "Given to beans beta testers.")
+    defineTag("og", "&8[&6&lOG&8]", "Given to players who played in past years of beans.")
+    defineTag("verified", "&8(&a&l<sprite:gui:container/beacon/confirm>&8)", "Given to players who have verified their account with Discord.")
+    defineTag("whitehat", "&f<sprite:blocks:block/debug>", "Given to players who helped find and patch exploits.")
+    defineTag("lucky", "&f<sprite:gui:mob_effect/luck>", "Given to players who got very lucky spinning an enchantment.")
+
+    # cosmetic
+    defineTag("fire", "&f<sprite:blocks:block/fire_1>", "Fire")
+    defineTag("grass", "&f<sprite:blocks:block/seagrass>", "Seagrass")
+    defineTag("bubble", "&f<sprite:gui:hud/air>", "Bubble")
+    defineTag("wet", "&f<sprite:gui:hud/air_bursting>", "Wet")
+    defineTag("heart", "&f<sprite:gui:mob_effect/health_boost>", "Heart")
+    defineTag("music", "&f<sprite:gui:icon/music_notes>", "Music")
+    defineTag("diamond", "&f<sprite:gui:icon/trial_available>", "Diamond")
+
+    # leaderboard tags, given automatically to whoever is #1 (tags/tops.sk)
+    defineTag("miner", "&f<sprite:gui:mob_effect/haste>", "Automatically given to the player who has the most blocks mined.")
+    defineTag("trophies", "&f<sprite:gui:player_list/remove_operator>", "Automatically given to the player who has the most trophies.")
+    defineTag("money", "&f<sprite:gui:mob_effect/hero_of_the_village>", "Automatically given to the player who has the most money.")
+    defineTag("playtime", "&f<sprite:blocks:block/sculk_catalyst_top_bloom>", "Automatically given to the player with the most playtime.")
+    defineTag("bounty", "&f<sprite:particles:raid_omen>", "Automatically given to the player with the highest bounty.")
+
+function defineTag(id: text, display: text, description: text):
+    add {_id} to {-tag order::*}
+    set {-tag::%{_id}%::display} to {_display}
+    set {-tag::%{_id}%::description} to {_description}
+
+function tagExists(id: text) :: boolean:
+    if {-tag::%{_id}%::display} is set:
+        return true
+    return false
+
+function hasTag(player: offline player, id: text) :: boolean:
+    if {unlocked tags::%{_player}%::*} contains {_id}:
+        return true
+    return false
+
+# "<display>" with the description on hover
+function tagHover(id: text) :: text:
+    set {_description} to {-tag::%{_id}%::description}
+    replace all "'" with "\'" in {_description}
+    return "<hover:show_text:'%{_description}%'>%{-tag::%{_id}%::display}%</hover>"
+
+function addTag(player: offline player, tag: text):
+    if hasTag({_player}, {_tag}) is false:
+        add {_tag} to {unlocked tags::%{_player}%::*}
+        send formatted "&7You now have access to the %tagHover({_tag})% &7tag! &8(&f/tags&8)" to {_player}
+
+function removeTag(player: offline player, tag: text):
+    if hasTag({_player}, {_tag}) is true:
+        remove {_tag} from {unlocked tags::%{_player}%::*}
+        if {tag::%{_player}%} is {_tag}:
+            delete {tag::%{_player}%}
+        send formatted "&7You no longer have access to the %tagHover({_tag})% &7tag! &8(&f/tags&8)" to {_player}
+
+# beta: everyone who joins gets the beta tag
+on join:
+    addTag(player, "beta")
