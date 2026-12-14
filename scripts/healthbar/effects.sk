@@ -13,6 +13,14 @@
 #                      {-custom effect::ability disable::%entity%}
 #   passive disable  = passive enchant effects don't run (on hit, on kill, mining, ...),
 #                      until {-custom effect::passive disable::%entity%}
+#   retribution      = charging retribution (armor ultimate), seconds until the shockwave.
+#                      until {-custom effect::retribution::%entity%}, the icon (ping bars for how
+#                      much is charged) is {-custom effect icon::retribution::%entity%}
+#
+# any timed custom effect can swap its icon per entity with {-custom effect icon::%effect%::%entity%}
+#
+# resolve (armor enchant) shortens the disable effects as they're applied
+#
 #   dead end rainbow = lost max health from the dead end rainbow enchant, shows the stack count.
 #                      one {-custom effect::dead end rainbow::%entity%::%stack%} per stack, each
 #                      stack deletes its own and redraws the bar when it runs out
@@ -47,6 +55,13 @@ on load:
 # {_add} adds to an elytra cooldown instead of replacing it.
 # {_since} (jump disable only) is when the duration started, if that wasn't now.
 function customEffect(entity: entity, effect: text, duration: timespan, add: boolean = false, since: date = {_}):
+    if {_entity} is a player:
+        if {_effect} is "elytra disable", "firework disable", "ability disable" or "passive disable":
+            set {_resolve} to {-cached enchantments::%{_entity}%::armor::resolve}
+            if {_resolve} is set:
+                if enchantCanRun({_entity}, "resolve", {_resolve}) is true:
+                    set {_duration} to {_duration} * (1 - ("reduction" of "resolve" at {_resolve}))
+
     if {_effect} is "elytra disable":
         if {_entity} is a player:
             if {_add} is true:
@@ -63,7 +78,7 @@ function customEffect(entity: entity, effect: text, duration: timespan, add: boo
     else if {_effect} is "ignite":
         # ignite() fires a combust event, which starts the countdown too
         ignite({_entity}, {_duration})
-    else if {_effect} is "ability disable" or "passive disable":
+    else if {_effect} is "ability disable", "passive disable" or "retribution":
         set {_until} to {_duration} from now
         set {_current} to {-custom effect::%{_effect}%::%{_entity}%}
         if {_current} is set:
@@ -83,6 +98,12 @@ function customEffectLeft(entity: entity, effect: text) :: timespan:
         if {_until} is in the future:
             return time remaining until {_until}
     return 0 seconds
+
+# ends a timed custom effect early and redraws the bar
+function customEffectClear(entity: entity, effect: text):
+    delete {-custom effect::%{_effect}%::%{_entity}%}
+    delete {-custom effect icon::%{_effect}%::%{_entity}%}
+    updateEffectsBar({_entity})
 
 function hasCustomEffect(entity: entity, effect: text) :: boolean:
     if customEffectLeft({_entity}, {_effect}) > 0 seconds:
@@ -105,8 +126,9 @@ function effectsBarCountdown(entity: entity):
 # ---------- the bar ----------
 
 # one icon, with a small number after it if {_number} is above 0
-function effectBarEntry(effect: text, number: number = 0) :: text:
-    set {_icon} to {-effect::%{_effect}%::display}
+function effectBarEntry(effect: text, number: number = 0, icon: text = {_}) :: text:
+    if {_icon} isn't set:
+        set {_icon} to {-effect::%{_effect}%::display}
     if {_number} > 0:
         return "%{_icon}%%smallNumber({_number})%"
     return {_icon}
@@ -170,13 +192,14 @@ function updateEffectsBar(entity: entity) :: boolean:
             else:
                 delete {-firework disable::%{_entity}%}
 
-    for {_custom} in "ability disable" and "passive disable":
+    for {_custom} in "ability disable", "passive disable" and "retribution":
         set {_left} to customEffectLeft({_entity}, {_custom})
         if {_left} > 0 seconds:
-            add effectBarEntry({_custom}, effectBarSeconds(ticks of {_left})) to {_entries::*}
+            add effectBarEntry({_custom}, effectBarSeconds(ticks of {_left}), {-custom effect icon::%{_custom}%::%{_entity}%}) to {_entries::*}
             set {_timed} to true
         else:
             delete {-custom effect::%{_custom}%::%{_entity}%}
+            delete {-custom effect icon::%{_custom}%::%{_entity}%}
 
     set {_rainbow} to size of {-custom effect::dead end rainbow::%{_entity}%::*}
     if {_rainbow} > 0:
@@ -209,8 +232,9 @@ on combust:
 
 # custom effects end on death
 on death:
-    for {_custom} in "ability disable" and "passive disable":
+    for {_custom} in "ability disable", "passive disable" and "retribution":
         delete {-custom effect::%{_custom}%::%victim%}
+        delete {-custom effect icon::%{_custom}%::%victim%}
     # dead end rainbow stacks are cleared by the enchant itself, it has to remove the modifiers too
 
 on entity potion effect:
