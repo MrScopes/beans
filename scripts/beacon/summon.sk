@@ -1,0 +1,781 @@
+# Beacon summoning display. Floats in front of the player (only they can see it), like the wheel.
+#   menu:    pick a type (random, pickaxe, sword, armor, bow), the odds are on the left,
+#            then Summon 1x or 10x (10x needs 10 beacons)
+#   summon:  the beacon spins up while a ring of particles closes in. halfway through the ring
+#            takes the color of the best book coming, then it bursts and the books fly out
+#   results: the books stay up with their names: summon again or go back
+# Look at something and click (either button). Sneak to close (or skip the animation).
+#
+# Clicks: an invisible interaction box sits on the player's crosshair every tick, so every click
+# lands on it, and whatever they're aiming at (closest to the crosshair) is what gets pressed.
+#
+# {-bsum::%player%::*}:
+#   origin, right, forward   where it is (bsumPos: x right, y up from the origin)
+#   opened at                where they stood (walking away closes it)
+#   state                    "menu", "summon" or "results"
+#   type                     the type picked
+#   token                    the tick loop that counts
+#   anim                     the animation that counts
+#   catcher                  the click box
+#   entities::*              every part (removed on close)
+#   buttons::*               what can be clicked: button::<id>::entity / x / y / scale
+#   pending::*               books not handed out yet (given on close or skip)
+#   hover, last click
+# {-bsum hidden::*} = every part, hidden from players who join
+# {bsum type::%player%} = the type they picked last time
+
+options:
+    # how far away the display goes (closer if there's no room)
+    distance: 4.2
+    # how far in front of the eyes the click box sits
+    catcher: 1.3
+    # how close to the crosshair a part must be to be aimed at (1 = dead center)
+    aim: 0.985
+    # walking this far away closes it
+    leave: 4
+
+on load:
+    set {-bsum types::*} to "random", "pickaxe", "sword", "armor" and "bow"
+
+function bsumTypeItem(type: text) :: item:
+    if {_type} is "pickaxe":
+        return diamond pickaxe
+    else if {_type} is "sword":
+        return diamond sword
+    else if {_type} is "armor":
+        return diamond chestplate
+    else if {_type} is "bow":
+        return bow
+    return enchanted book
+
+function bsumTypeName(type: text) :: text:
+    if {_type} is "pickaxe":
+        return "&6Mining"
+    else if {_type} is "sword":
+        return "&bSword"
+    else if {_type} is "armor":
+        return "&7Armor"
+    else if {_type} is "bow":
+        return "&eBow"
+    return "&5Random"
+
+function bsumPos(p: player, x: number, y: number) :: location:
+    return {-bsum::%{_p}%::origin} ~ ({-bsum::%{_p}%::right} * {_x}) ~ vector(0, {_y}, 0)
+
+# the same spot pulled toward the player. items turn to face them (and the beacon spins), which
+# swings their edges backwards: this keeps them from clipping into the panel when they do
+# Being closer, it would look pushed out from the middle (left ones further left, right ones
+# further right): x and y are pulled in by the same ratio so it lines up with the text from
+# where the player stood (the origin is at their eye height, {_depth} blocks out)
+function bsumFront(p: player, x: number, y: number) :: location:
+    set {_depth} to {-bsum::%{_p}%::depth} ? 3
+    set {_k} to ({_depth} - 0.35) / {_depth}
+    return bsumPos({_p}, {_x} * {_k}, {_y} * {_k}) ~ ({-bsum::%{_p}%::forward} * -0.35)
+
+# ---------------------------------------------------------------
+# parts
+# ---------------------------------------------------------------
+
+function bsumTrack(p: player, e: entity):
+    hide {_e} from all players where [input isn't {_p}]
+    add {_e} to {-bsum hidden::*}
+    add {_e} to {-bsum::%{_p}%::entities::*}
+
+function bsumText(p: player, x: number, y: number, text: text, scale: number, bg: color) :: entity:
+    spawn text display at bsumPos({_p}, {_x}, {_y}):
+        set {_e} to display
+        make display not persistent
+        set billboard of display to fixed
+        set text of display to formatted {_text}
+        set color of display to {_bg}
+        set display scale of display to vector({_scale}, {_scale}, {_scale})
+        set brightness override of display to 15
+        # wide enough that one-line text stays one line
+        set line width of display to 400
+    bsumTrack({_p}, {_e})
+    return {_e}
+
+function bsumItem(p: player, x: number, y: number, item: item, scale: number) :: entity:
+    spawn item display at bsumFront({_p}, {_x}, {_y}):
+        set {_e} to display
+        make display not persistent
+        set item of display to {_item}
+        # a few items (shields, tridents) have a big held-in-hand model that sits off center:
+        # those are drawn like their inventory icon instead. not everything: that mode shows
+        # items mirrored and tilts blocks
+        if type of {_item} is shield or trident:
+            set item display transform of display to gui
+        set billboard of display to vertical
+        set display scale of display to vector({_scale}, {_scale}, {_scale})
+        set brightness override of display to 15
+    bsumTrack({_p}, {_e})
+    return {_e}
+
+# something that can be clicked. aim y is the middle of it (text grows up from its position)
+function bsumButton(p: player, id: text, e: entity, x: number, y: number, scale: number):
+    add {_id} to {-bsum::%{_p}%::buttons::*}
+    set {-bsum::%{_p}%::button::%{_id}%::entity} to {_e}
+    set {-bsum::%{_p}%::button::%{_id}%::x} to {_x}
+    set {-bsum::%{_p}%::button::%{_id}%::y} to {_y}
+    set {-bsum::%{_p}%::button::%{_id}%::scale} to {_scale}
+
+# a solid rectangle: one text display of a single space, stretched. x is its middle, y its bottom.
+# measured in game: a space's background is 0.119 by 0.2385 blocks at scale 1, and its middle
+# sits 0.0121 blocks right of the display (per 1 of x scale), so it's moved back left by that.
+# depth: how far behind the rest it sits (deeper ones are drawn behind)
+function bsumRect(p: player, x: number, y: number, width: number, height: number, color: color, depth: number) :: entity:
+    set {_sx} to {_width} / 0.119
+    set {_sy} to {_height} / 0.2385
+    set {_at} to bsumPos({_p}, {_x} - 0.0121 * {_sx}, {_y}) ~ ({-bsum::%{_p}%::forward} * {_depth})
+    spawn text display at {_at}:
+        set {_e} to display
+        make display not persistent
+        set billboard of display to fixed
+        set text of display to " "
+        set color of display to {_color}
+        set display scale of display to vector({_sx}, {_sy}, 1)
+        set brightness override of display to 15
+    bsumTrack({_p}, {_e})
+    add {_e} to {-bsum::%{_p}%::keep::*}
+    return {_e}
+
+# the backing and its decoration. stays up the whole time (bsumClearParts keeps it)
+function bsumPanel(p: player):
+    set {_aqua} to rgb(70, 190, 255, 255)
+    # glowing border, then the panel on it
+    bsumRect({_p}, 0, -1.6, 6.92, 3.32, {_aqua}, 0.09)
+    bsumRect({_p}, 0, -1.55, 6.8, 3.2, rgb(14, 14, 22, 245), 0.07)
+    # divider under the title
+    bsumRect({_p}, 0, 1.19, 3.6, 0.018, rgb(70, 190, 255, 200), 0.05)
+
+    set {_e} to bsumText({_p}, 2.45, -1.48, " ", 0.4, rgb(0, 0, 0, 0))
+    set {-bsum::%{_p}%::count text} to {_e}
+    add {_e} to {-bsum::%{_p}%::keep::*}
+    bsumRenderCount({_p})
+
+    # beacons on each side of the title, gems in the corners
+    for {_side} in -1 and 1:
+        set {_e} to bsumItem({_p}, 2.1 * {_side}, 1.33, beacon, 0.3)
+        add {_e} to {-bsum::%{_p}%::keep::*}
+        for {_y} in 1.45 and -1.5:
+            set {_e} to bsumText({_p}, 3.22 * {_side}, {_y}, "&b◆", 0.5, rgb(0, 0, 0, 0))
+            add {_e} to {-bsum::%{_p}%::keep::*}
+
+# total beacons (balance + inventory), bottom right. part of the panel, so it's always up
+function bsumRenderCount(p: player):
+    set {_e} to {-bsum::%{_p}%::count text}
+    if {_e} is set:
+        set text of {_e} to formatted "&7Beacons&8: &b&l%formatNumber(bsumHand({_p}))%"
+
+# removes everything but the click box and the panel
+function bsumClearParts(p: player):
+    for {_e} in {-bsum::%{_p}%::entities::*}:
+        if all:
+            {_e} isn't {-bsum::%{_p}%::catcher}
+            {-bsum::%{_p}%::keep::*} doesn't contain {_e}
+        then:
+            add {_e} to {_old::*}
+    for {_e} in {_old::*}:
+        remove {_e} from {-bsum::%{_p}%::entities::*}
+        remove {_e} from {-bsum hidden::*}
+    delete entities within {_old::*}
+    delete {-bsum::%{_p}%::buttons::*}, {-bsum::%{_p}%::button::*}, {-bsum::%{_p}%::hover}
+    delete {-bsum::%{_p}%::type item::*}, {-bsum::%{_p}%::type label::*}, {-bsum::%{_p}%::odds}
+
+# ---------------------------------------------------------------
+# open / close
+# ---------------------------------------------------------------
+
+function bsumOpen(p: player):
+    bsumClose({_p})
+
+    # face the way the player is looking, always upright
+    set {_yaw} to yaw of {_p}
+    set {_forward} to vector from yaw {_yaw} and pitch 0
+    set {_right} to {_forward} cross vector(0, 1, 0)
+
+    # a spot that doesn't clip into blocks (the odds panel sticks out to the left)
+    for {_distance} in {@distance}, 3.6 and 3:
+        if {_origin} isn't set:
+            set {_try} to (location of {_p}'s head) ~ ({_forward} * {_distance})
+            if wheelAreaClear({_try}, {_forward}, {_right}, -3.5, 3.5, -1.7, 1.8, 1 - {_distance}, 0.3) is true:
+                set {_origin} to {_try}
+                set {-bsum::%{_p}%::depth} to {_distance}
+    # no room anywhere: put it up anyway
+    if {_origin} isn't set:
+        set {_origin} to (location of {_p}'s head) ~ ({_forward} * 3)
+        set {-bsum::%{_p}%::depth} to 3
+
+    set yaw of {_origin} to {_yaw} + 180
+    set pitch of {_origin} to 0
+    set {-bsum::%{_p}%::origin} to {_origin}
+    set {-bsum::%{_p}%::right} to {_right}
+    set {-bsum::%{_p}%::forward} to {_forward}
+    set {-bsum::%{_p}%::opened at} to location of {_p}
+    set {-bsum::%{_p}%::type} to {bsum type::%{_p}%} ? "random"
+
+    spawn interaction at location of {_p}'s head:
+        set {_catcher} to entity
+        make entity not persistent
+        set interaction width of entity to 1.2
+        set interaction height of entity to 1.2
+    set {-bsum::%{_p}%::catcher} to {_catcher}
+    bsumTrack({_p}, {_catcher})
+    bsumPanel({_p})
+
+    bsumMenu({_p})
+    play sound "minecraft:block.beacon.activate" with volume 0.8 and pitch 1.4 to {_p}
+    bsumLoop({_p})
+
+# gives anything not handed out yet, then removes it all
+function bsumClose(p: player):
+    for {_book} in {-bsum::%{_p}%::pending::*}:
+        giveORvaultORdrop({_p}, {_book})
+        beaconAnnounce({_p}, {_book})
+    for {_e} in {-bsum::%{_p}%::entities::*}:
+        remove {_e} from {-bsum hidden::*}
+    delete entities within {-bsum::%{_p}%::entities::*}
+    delete {-bsum::%{_p}%::*}
+
+# keeps the click box on the crosshair and the aimed part highlighted. closes when they leave
+function bsumLoop(p: player):
+    set {_token} to "%random uuid%"
+    set {-bsum::%{_p}%::token} to {_token}
+    set {_running} to true
+    while {_running} is true:
+        if any:
+            {_p} isn't online
+            {-bsum::%{_p}%::token} isn't {_token}
+        then:
+            set {_running} to false
+        else if bsumShouldClose({_p}) is true:
+            set {_running} to false
+            bsumClose({_p})
+        else:
+            set {_eye} to location of {_p}'s head
+            set {_look} to {_p}.getEyeLocation().getDirection()
+            teleport {-bsum::%{_p}%::catcher} to {_eye} ~ ({_look} * {@catcher}) ~ vector(0, -0.6, 0)
+            bsumHover({_p})
+            wait 1 tick
+
+function bsumShouldClose(p: player) :: boolean:
+    set {_at} to {-bsum::%{_p}%::opened at}
+    if any:
+        {_p} isn't alive
+        {_at} isn't set
+    then:
+        return true
+    else if world of {_p} isn't world of {_at}:
+        return true
+    else if distance between {_p} and {_at} > {@leave}:
+        return true
+    return false
+
+# ---------------------------------------------------------------
+# menu
+# ---------------------------------------------------------------
+
+# a beacon you summon with (not a stored enchantment book that happens to be a beacon)
+function bsumIsBeacon(item: item) :: boolean:
+    if all:
+        type of {_item} is beacon
+        data tag "stored_level" of {_item} isn't set
+    then:
+        return true
+    return false
+
+# beacons they can summon with: their /beacons balance (deposited or paid) plus any in their inventory
+function bsumHand(p: player) :: number:
+    set {_count} to {beacons::%{_p}%} ? 0
+    for {_item} in items in {_p}'s inventory:
+        if bsumIsBeacon({_item}) is true:
+            add item amount of {_item} to {_count}
+    return {_count}
+
+# takes from the /beacons balance first, then from wherever they are in the inventory
+function bsumTake(p: player, count: integer):
+    set {_left} to {_count}
+    set {_balance} to min({_left}, {beacons::%{_p}%} ? 0)
+    if {_balance} > 0:
+        remove {_balance} from {beacons::%{_p}%}
+        remove {_balance} from {_left}
+    for {_item} in items in {_p}'s inventory:
+        if all:
+            {_left} > 0
+            bsumIsBeacon({_item}) is true
+        then:
+            set {_take} to min({_left}, item amount of {_item})
+            remove {_take} of {_item} from {_p}'s inventory
+            remove {_take} from {_left}
+    bsumResync({_p})
+
+# the take often happens inside a cancelled click (right clicking with a beacon), and the client
+# can keep showing the old stack: send them their real inventory a tick later
+function bsumResync(p: player):
+    wait 1 tick
+    if {_p} is online:
+        {_p}.updateInventory()
+
+function bsumMenu(p: player):
+    bsumClearParts({_p})
+    set {-bsum::%{_p}%::state} to "menu"
+    set {_clear} to rgb(0, 0, 0, 0)
+    bsumRenderCount({_p})
+
+    bsumText({_p}, 0, 1.25, "&b&lBEACON SUMMONING", 0.7, {_clear})
+
+    set {_i} to 0
+    for {_type} in {-bsum types::*}:
+        # the right side of the panel (the odds are on the left), centered on 0.75
+        set {_x} to -0.85 + {_i} * 0.8
+        # items are drawn around their middle: the picked one (0.7) reaches 0.35 down,
+        # so the label sits under that
+        set {_e} to bsumItem({_p}, {_x}, 0.62, bsumTypeItem({_type}), 0.5)
+        set {-bsum::%{_p}%::type item::%{_type}%} to {_e}
+        bsumButton({_p}, "type %{_type}%", {_e}, {_x}, 0.62, 0.5)
+        set {-bsum::%{_p}%::type label::%{_type}%} to bsumText({_p}, {_x}, 0.08, bsumTypeName({_type}), 0.4, {_clear})
+        add 1 to {_i}
+    bsumRenderType({_p})
+
+    set {-bsum::%{_p}%::odds} to bsumText({_p}, -2.3, -1.0, " ", 0.42, rgb(32, 32, 48, 245))
+    bsumRenderOdds({_p})
+
+    bsumSummonButtons({_p}, -0.4, center: 0.75)
+    bsumText({_p}, 0.75, -1.15, "&7Look at something and click &8| &7Sneak to close", 0.32, {_clear})
+
+# Summon 1x / 10x, the "until out" toggle (and Back on the results screen)
+function bsumSummonButtons(p: player, y: number, back: boolean = false, center: number = 0):
+    if {_back} is true:
+        set {_e} to bsumText({_p}, {_center} - 0.6, {_y} - 0.32, " ", 0.4, rgb(0, 0, 0, 150))
+        bsumButton({_p}, "auto", {_e}, {_center} - 0.6, {_y} - 0.27, 0.4)
+        set {_e} to bsumText({_p}, {_center} + 0.6, {_y} - 0.32, " &7Back ", 0.4, rgb(0, 0, 0, 150))
+        bsumButton({_p}, "back", {_e}, {_center} + 0.6, {_y} - 0.27, 0.4)
+    else:
+        set {_e} to bsumText({_p}, {_center}, {_y} - 0.32, " ", 0.4, rgb(0, 0, 0, 150))
+        bsumButton({_p}, "auto", {_e}, {_center}, {_y} - 0.27, 0.4)
+    bsumRenderAuto({_p})
+
+    set {_hand} to bsumHand({_p})
+    set {_e} to bsumText({_p}, {_center} - 0.6, {_y}, " &f&lSUMMON &b&l1x ", 0.5, rgb(20, 70, 100, 190))
+    bsumButton({_p}, "summon 1", {_e}, {_center} - 0.6, {_y} + 0.07, 0.5)
+    if {_hand} >= 10:
+        set {_e} to bsumText({_p}, {_center} + 0.6, {_y}, " &f&lSUMMON &d&l10x ", 0.5, rgb(70, 30, 100, 190))
+    else:
+        set {_e} to bsumText({_p}, {_center} + 0.6, {_y}, " &8SUMMON 10x ", 0.5, rgb(30, 30, 30, 150))
+    bsumButton({_p}, "summon 10", {_e}, {_center} + 0.6, {_y} + 0.07, 0.5)
+
+# {-bsum auto::%player%}: keep summoning until out of beacons (like the wheel's "spin until out")
+function bsumRenderAuto(p: player):
+    set {_e} to {-bsum::%{_p}%::button::auto::entity}
+    if {_e} is set:
+        if {-bsum auto::%{_p}%} is true:
+            set text of {_e} to formatted " &fSummon until out  &8[&a&lON&8] "
+            set color of {_e} to rgb(20, 90, 40, 190)
+        else:
+            set text of {_e} to formatted " &7Summon until out  &8[&7OFF&8] "
+            set color of {_e} to rgb(0, 0, 0, 150)
+
+# the picked type is bigger and its label is marked
+function bsumRenderType(p: player):
+    set {_picked} to {-bsum::%{_p}%::type}
+    for {_type} in {-bsum types::*}:
+        set {_e} to {-bsum::%{_p}%::type item::%{_type}%}
+        set {_label} to {-bsum::%{_p}%::type label::%{_type}%}
+        if {_type} is {_picked}:
+            set {_scale} to 0.7
+            set text of {_label} to formatted "&f» %bsumTypeName({_type})% &f«"
+        else:
+            set {_scale} to 0.5
+            set text of {_label} to formatted bsumTypeName({_type})
+        set {-bsum::%{_p}%::button::type %{_type}%::scale} to {_scale}
+        set interpolation duration of {_e} to 3 ticks
+        set display scale of {_e} to vector({_scale}, {_scale}, {_scale})
+        set interpolation delay of {_e} to 0 ticks
+
+function bsumRenderOdds(p: player):
+    set {_odds} to {-bsum::%{_p}%::odds}
+    if {_odds} is set:
+        set {_type} to {-bsum::%{_p}%::type}
+        set {_kind} to ("random" if {_type} is "random", else "specific")
+        add " " and " %bsumTypeName({_type})% &b&lODDS " and " " to {_lines::*}
+        for {_line} in beaconOddsLines({_kind}):
+            add " %{_line}% " to {_lines::*}
+        add " " to {_lines::*}
+        set text of {_odds} to formatted (join {_lines::*} with nl)
+
+# ---------------------------------------------------------------
+# aiming and clicking
+# ---------------------------------------------------------------
+
+# the button closest to the crosshair, if it's at least {_minimum} close
+function bsumAimed(p: player, minimum: number) :: text:
+    set {_eye} to location of {_p}'s head
+    set {_look} to {_p}.getEyeLocation().getDirection()
+    set {_best score} to {_minimum}
+    for {_id} in {-bsum::%{_p}%::buttons::*}:
+        set {_x} to {-bsum::%{_p}%::button::%{_id}%::x}
+        set {_y} to {-bsum::%{_p}%::button::%{_id}%::y}
+        set {_to} to normalized (vector from {_eye} to bsumPos({_p}, {_x}, {_y}))
+        set {_score} to {_look} dot {_to}
+        if {_score} > {_best score}:
+            set {_best score} to {_score}
+            set {_best} to {_id}
+    return {_best}
+
+# what they're aiming at grows a bit
+function bsumHover(p: player):
+    # "none" instead of unset: comparing unset values never matches (it would flicker)
+    set {_hover} to (bsumAimed({_p}, {@aim}) ? "none")
+    set {_old} to {-bsum::%{_p}%::hover} ? "none"
+    if {_hover} isn't {_old}:
+        for {_id} in {_old} and {_hover}:
+            set {_e} to {-bsum::%{_p}%::button::%{_id}%::entity}
+            if {_e} is set:
+                set {_scale} to {-bsum::%{_p}%::button::%{_id}%::scale}
+                if {_id} is {_hover}:
+                    set {_scale} to {_scale} * 1.2
+                set interpolation duration of {_e} to 2 ticks
+                set display scale of {_e} to vector({_scale}, {_scale}, {_scale})
+                set interpolation delay of {_e} to 0 ticks
+        set {-bsum::%{_p}%::hover} to {_hover}
+        if {_hover} isn't "none":
+            play sound "minecraft:ui.button.click" with volume 0.15 and pitch 2 to {_p}
+
+function bsumClick(p: player):
+    # one click can fire more than once (both hands, the box and the air), and holding
+    # right click repeats every 4 ticks: only a click a moment after the last one counts
+    set {_last} to {-bsum::%{_p}%::last click}
+    set {-bsum::%{_p}%::last click} to now
+    if any:
+        {_last} isn't set
+        difference between {_last} and now >= 6 ticks
+    then:
+        set {_state} to {-bsum::%{_p}%::state}
+        set {_id} to bsumAimed({_p}, 0.97)
+        if all:
+            {_id} is set
+            {_state} isn't "summon"
+        then:
+            if {_id} starts with "type ":
+                set {_type} to subtext of {_id} from characters 6 to length of {_id}
+                if {_type} isn't {-bsum::%{_p}%::type}:
+                    set {-bsum::%{_p}%::type} to {_type}
+                    set {bsum type::%{_p}%} to {_type}
+                    bsumRenderType({_p})
+                    bsumRenderOdds({_p})
+                    play sound "minecraft:block.note_block.hat" with volume 0.8 and pitch 1.4 to {_p}
+            else if {_id} is "summon 1":
+                bsumSummon({_p}, 1)
+            else if {_id} is "summon 10":
+                bsumSummon({_p}, 10)
+            else if {_id} is "auto":
+                if {-bsum auto::%{_p}%} is true:
+                    delete {-bsum auto::%{_p}%}
+                    play sound "minecraft:block.stone_button.click_off" with volume 0.8 and pitch 1 to {_p}
+                else:
+                    set {-bsum auto::%{_p}%} to true
+                    play sound "minecraft:block.stone_button.click_on" with volume 0.8 and pitch 1.3 to {_p}
+                bsumRenderAuto({_p})
+            else if {_id} is "back":
+                bsumMenu({_p})
+                play sound "minecraft:block.note_block.hat" with volume 0.8 and pitch 1 to {_p}
+
+on right click on entity:
+    {-bsum::%player%::catcher} is set
+    event-entity is {-bsum::%player%::catcher}
+    cancel event
+    bsumClick(player)
+
+on damage:
+    attacker is a player
+    {-bsum::%attacker%::catcher} is set
+    victim is {-bsum::%attacker%::catcher}
+    cancel event
+    bsumClick(attacker)
+
+# the box missed (turning fast): the click still counts. right clicks with a beacon go
+# through beacon.sk
+on left click:
+    {-bsum::%player%::origin} is set
+    cancel event
+    bsumClick(player)
+
+on right click:
+    {-bsum::%player%::origin} is set
+    type of player's tool isn't beacon
+    cancel event
+    bsumClick(player)
+
+on sneak toggle:
+    {-bsum::%player%::origin} is set
+    bsumClose(player)
+    play sound "minecraft:block.beacon.deactivate" with volume 0.6 and pitch 1.4 to player
+
+# ---------------------------------------------------------------
+# summoning
+# ---------------------------------------------------------------
+
+function bsumSummon(p: player, count: integer):
+    set {_hand} to bsumHand({_p})
+    if {_hand} < {_count}:
+        if {_hand} is 0:
+            send action bar "&cYou don't have any beacons." to {_p}
+        else:
+            send action bar "&cYou need &f%{_count}% &cbeacons." to {_p}
+        play sound "minecraft:block.note_block.bass" with volume 0.8 and pitch 0.6 to {_p}
+    else:
+        bsumTake({_p}, {_count})
+        bsumRenderCount({_p})
+        set {-bsum::%{_p}%::count} to {_count}
+        set {_type} to {-bsum::%{_p}%::type}
+        set {_best} to 0
+        for {_i} in integers between 1 and {_count}:
+            set {_book} to beaconRoll({_type})
+            set {-bsum::%{_p}%::pending::%{_i}%} to {_book}
+            set {_best} to max({_best}, beaconRarityRank(beaconRarity({_book})))
+
+        bsumClearParts({_p})
+        set {-bsum::%{_p}%::state} to "summon"
+        bsumAnimate({_p}, {_count}, {_best})
+
+# the color the ring turns: how good the best book is
+function bsumRankColor(rank: number, t: number) :: color:
+    if {_rank} >= 4:
+        set {_hue} to mod(floor({_t} / 2), 5)
+        if {_hue} is 0:
+            return rgb(255, 80, 80)
+        else if {_hue} is 1:
+            return rgb(255, 210, 60)
+        else if {_hue} is 2:
+            return rgb(90, 255, 120)
+        else if {_hue} is 3:
+            return rgb(80, 190, 255)
+        return rgb(200, 90, 255)
+    else if {_rank} is 3:
+        return rgb(210, 80, 255)
+    else if {_rank} is 2:
+        return rgb(255, 190, 40)
+    else if {_rank} is 1:
+        return rgb(80, 220, 255)
+    return rgb(235, 235, 235)
+
+function bsumAnimate(p: player, count: integer, rank: number):
+    set {_anim} to "%random uuid%"
+    set {-bsum::%{_p}%::anim} to {_anim}
+    set {_clear} to rgb(0, 0, 0, 0)
+    set {_title} to bsumText({_p}, 0, 1.25, "&b&lSUMMONING...", 0.7, {_clear})
+    set {-bsum::%{_p}%::skip hint} to bsumText({_p}, 0, -1.4, "&7Sneak to skip", 0.32, {_clear})
+
+    # the beacon: fixed billboard so it can spin (its yaw is turned with each teleport)
+    set {_center} to bsumFront({_p}, 0, -0.2)
+    spawn item display at {_center}:
+        set {_beacon} to display
+        make display not persistent
+        set item of display to beacon
+        set billboard of display to fixed
+        set display scale of display to vector(0.6, 0.6, 0.6)
+        set brightness override of display to 15
+        set teleport duration of display to 2 ticks
+    bsumTrack({_p}, {_beacon})
+
+    set {_right} to {-bsum::%{_p}%::right}
+    set {_forward} to {-bsum::%{_p}%::forward}
+    set {_white} to rgb(235, 235, 235)
+    set {_yaw} to 0
+    set {_t} to 0
+    set {_length} to 44
+    while {_t} < {_length}:
+        if {-bsum::%{_p}%::anim} isn't {_anim}:
+            set {_t} to {_length}
+        else:
+            set {_progress} to {_t} / {_length}
+            # rises and spins faster and faster
+            add 8 + 40 * {_progress} to {_yaw}
+            set {_at} to bsumFront({_p}, 0, -0.2 + 0.6 * {_progress})
+            set yaw of {_at} to {_yaw}
+            teleport {_beacon} to {_at}
+
+            # the ring closes in. the first half is white, then it shows the color of the best book
+            if {_progress} < 0.5:
+                set {_color} to {_white}
+            else:
+                set {_color} to bsumRankColor({_rank}, {_t})
+            set {_radius} to 0.2 + 1.3 * (1 - {_progress})
+            set {_mid} to {_at} ~ vector(0, 0.15, 0)
+            for {_k} in integers between 0 and 9:
+                set {_angle} to {_k} * 36 + {_t} * 9
+                set {_point} to {_mid} ~ ({_right} * ({_radius} * cos({_angle}))) ~ ({_forward} * ({_radius} * sin({_angle})))
+                draw 1 {_color} dust particle of size 1 at {_point}
+            draw 1 end rod particle at {_mid}
+
+            if mod({_t}, 4) is 0:
+                play sound "minecraft:block.amethyst_block.chime" with volume 0.8 and pitch (0.5 + 1.4 * {_progress}) to {_p}
+            if {_t} is 22:
+                if {_rank} >= 1:
+                    play sound "minecraft:block.beacon.power_select" with volume 0.8 and pitch (0.8 + 0.2 * {_rank}) to {_p}
+            add 2 to {_t}
+            wait 2 ticks
+
+    if {-bsum::%{_p}%::anim} is {_anim}:
+        bsumBurst({_p}, {_beacon}, {_rank})
+        wait 5 ticks
+    if {-bsum::%{_p}%::anim} is {_anim}:
+        remove {_beacon} from {-bsum::%{_p}%::entities::*}
+        remove {_beacon} from {-bsum hidden::*}
+        delete entity within {_beacon}
+        bsumReveal({_p}, {_count}, {_rank}, {_anim}, {_title})
+
+function bsumBurst(p: player, beacon: entity, rank: number):
+    set interpolation duration of {_beacon} to 4 ticks
+    set display scale of {_beacon} to vector(0, 0, 0)
+    set interpolation delay of {_beacon} to 0 ticks
+
+    set {_at} to (location of {_beacon}) ~ vector(0, 0.15, 0)
+    set {_color} to bsumRankColor({_rank}, 0)
+    set {_spread} to vector(0.5, 0.5, 0.5)
+    draw (40 {_color} dust particles of size 1.4) with a distribution of {_spread} at {_at}
+    draw (20 end rod particles) with a distribution of {_spread} at {_at}
+
+    if {_rank} >= 4:
+        play sound "minecraft:entity.ender_dragon.death" with volume 0.4 and pitch 1.2 to {_p}
+        play sound "minecraft:ui.toast.challenge_complete" with volume 0.8 and pitch 1 to {_p}
+    else if {_rank} is 3:
+        play sound "minecraft:ui.toast.challenge_complete" with volume 0.8 and pitch 1.1 to {_p}
+        play sound "minecraft:entity.ender_dragon.growl" with volume 0.3 and pitch 1.4 to {_p}
+    else if {_rank} is 2:
+        play sound "minecraft:ui.toast.challenge_complete" with volume 0.6 and pitch 1.4 to {_p}
+    else if {_rank} is 1:
+        play sound "minecraft:entity.player.levelup" with volume 0.8 and pitch 1.2 to {_p}
+    else:
+        play sound "minecraft:entity.player.levelup" with volume 0.6 and pitch 1.6 to {_p}
+    play sound "minecraft:entity.firework_rocket.blast" with volume 0.8 and pitch 1 to {_p}
+
+# the books fly out of the middle one at a time. each is handed out as it shows up
+function bsumReveal(p: player, count: integer, rank: number, anim: text, title: entity):
+    set {_clear} to rgb(0, 0, 0, 0)
+    for {_i} in integers between 1 and {_count}:
+        if {-bsum::%{_p}%::anim} is {_anim}:
+            set {_book} to {-bsum::%{_p}%::pending::%{_i}%}
+            # items are drawn around their middle (half their scale up and down), names grow up
+            # from their position: each name sits under its item with room for 2 lines
+            if {_count} is 1:
+                set {_x} to 0
+                set {_y} to 0.5
+                set {_scale} to 0.7
+                set {_label y} to -0.25
+                set {_label scale} to 0.45
+            else:
+                set {_x} to -1.8 + mod({_i} - 1, 5) * 0.9
+                # blocks draw bigger than flat items (about 0.3 up and down at this scale):
+                # the top row stays under the title's divider (1.19)
+                set {_y} to 0.72 - floor(({_i} - 1) / 5) * 1.0
+                set {_scale} to 0.38
+                set {_label y} to {_y} - 0.5
+                set {_label scale} to 0.28
+
+            # out of the middle: tiny there, then glides and grows into place
+            set {_e} to bsumItem({_p}, 0, 0.3, {_book}, 0.05)
+            set teleport duration of {_e} to 6 ticks
+            wait 1 tick
+            teleport {_e} to bsumFront({_p}, {_x}, {_y})
+            set interpolation duration of {_e} to 6 ticks
+            set display scale of {_e} to vector({_scale}, {_scale}, {_scale})
+            set interpolation delay of {_e} to 0 ticks
+
+            set {_enchantment} to data tag "stored_custom_enchantment" of {_book}
+            set {_level} to data tag "stored_level" of {_book}
+            set {_label} to bsumText({_p}, {_x}, {_label y}, enchantmentDisplay({_enchantment}, {_level}), {_label scale}, {_clear})
+            set line width of {_label} to 150
+
+            set {_book rank} to beaconRarityRank(beaconRarity({_book}))
+            play sound "minecraft:block.note_block.pling" with volume 0.8 and pitch (0.8 + 0.1 * {_i}) to {_p}
+            if {_book rank} >= 1:
+                set {_spread} to vector(0.25, 0.25, 0.25)
+                set {_color} to bsumRankColor({_book rank}, {_i})
+                set {_pos} to bsumPos({_p}, {_x}, {_y})
+                draw (15 {_color} dust particles of size 1.2) with a distribution of {_spread} at {_pos}
+                if {_book rank} >= 3:
+                    play sound "minecraft:block.beacon.power_select" with volume 0.7 and pitch 1.6 to {_p}
+
+            # handed out now (closing early can't give it twice)
+            delete {-bsum::%{_p}%::pending::%{_i}%}
+            giveORvaultORdrop({_p}, {_book})
+            beaconAnnounce({_p}, {_book})
+
+            if {_count} > 1:
+                wait 4 ticks
+
+    if {-bsum::%{_p}%::anim} is {_anim}:
+        if {_rank} >= 4:
+            set {_header} to "<rainbow><obf>!!</obf> <bold>ASCENDED!</bold> <obf>!!</obf>"
+        else if {_rank} is 3:
+            set {_header} to "<rainbow><bold>ULTIMATE!"
+        else if {_rank} is 2:
+            set {_header} to "&b&lINSANELY LUCKY!"
+        else if {_rank} is 1:
+            set {_header} to "&b&lLUCKY!"
+        else:
+            set {_header} to "&f&lSUMMONED"
+        set text of {_title} to formatted {_header}
+
+        set {-bsum::%{_p}%::state} to "results"
+        # nothing left to skip, and the toggle goes where it was
+        set {_hint} to {-bsum::%{_p}%::skip hint}
+        if {_hint} is set:
+            remove {_hint} from {-bsum::%{_p}%::entities::*}
+            remove {_hint} from {-bsum hidden::*}
+            delete entity within {_hint}
+            delete {-bsum::%{_p}%::skip hint}
+        if {_count} is 1:
+            bsumSummonButtons({_p}, -0.6, true)
+        else:
+            bsumSummonButtons({_p}, -1.1, true)
+        bsumAutoNext({_p}, {_anim})
+
+# "summon until out": after a moment the next summon starts by itself. 10x drops to 1x when
+# there are fewer than 10 left. Back, turning it off or closing stops it
+function bsumAutoNext(p: player, anim: text):
+    if {-bsum auto::%{_p}%} is true:
+        set {_waited} to 0
+        while {_waited} < 30:
+            if any:
+                {-bsum::%{_p}%::anim} isn't {_anim}
+                {-bsum::%{_p}%::state} isn't "results"
+                {-bsum auto::%{_p}%} isn't true
+            then:
+                set {_waited} to 30
+                set {_stopped} to true
+            else:
+                wait 1 tick
+                add 1 to {_waited}
+
+        if {_stopped} isn't true:
+            set {_hand} to bsumHand({_p})
+            set {_count} to {-bsum::%{_p}%::count} ? 1
+            if {_hand} < {_count}:
+                set {_count} to 1
+            if {_hand} < 1:
+                delete {-bsum auto::%{_p}%}
+                bsumRenderAuto({_p})
+                send action bar "&7You're out of beacons." to {_p}
+                play sound "minecraft:block.note_block.bass" with volume 0.8 and pitch 0.6 to {_p}
+            else:
+                bsumSummon({_p}, {_count})
+
+# ---------------------------------------------------------------
+
+on join:
+    {-bsum hidden::*} is set
+    hide {-bsum hidden::*} from player
+
+on quit:
+    bsumClose(player)
+
+on death of player:
+    bsumClose(victim)
+
+on unload:
+    for {_p} in all players:
+        bsumClose({_p})
+    delete entities within {-bsum hidden::*}
+    delete {-bsum hidden::*}

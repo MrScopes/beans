@@ -1,0 +1,379 @@
+# Beacon summoning: right click a beacon to open the summoning display (summon.sk).
+# A summon rolls common or ultimate first, then a level. Both tables are below, in %.
+#   random   = an enchantment of any type
+#   specific = one type the player picks (pickaxe, sword, armor, bow): worse ultimate odds
+on load:
+    set {-beacon ultimate::random} to 1
+    set {-beacon ultimate::specific} to 0.5
+
+    # the same for common and ultimate. a level the enchantment doesn't have counts as its
+    # max, and ascended only picks enchantments that can ascend (max level above 1)
+    delete {-beacon level::*}
+    set {-beacon level::1} to 83
+    set {-beacon level::2} to 10
+    set {-beacon level::3} to 5
+    set {-beacon level::4} to 0.9
+    set {-beacon level::max} to 1
+    set {-beacon level::ascended} to 0.1
+    set {-beacon tiers::*} to "1", "2", "3", "4", "max" and "ascended"
+
+# % chance of an ultimate. the ultimate event multiplies it (the extra comes out of common)
+function beaconUltimateChance(kind: text) :: number:
+    return min(100, {-beacon ultimate::%{_kind}%} * eventMultiplier("ultimate"))
+
+# % chance of a level tier. the ascended event multiplies ascended (the extra comes out of level 1)
+function beaconTierChance(tier: text) :: number:
+    set {_ascended} to {-beacon level::ascended} * eventMultiplier("ascended")
+    if {_tier} is "ascended":
+        return {_ascended}
+    else if {_tier} is "1":
+        return max(0, {-beacon level::1} - ({_ascended} - {-beacon level::ascended}))
+    return {-beacon level::%{_tier}%}
+
+function beaconTierName(tier: text) :: text:
+    if {_tier} is "ascended":
+        return "<rainbow><obf>!!</obf> <bold>Ascended</bold> <obf>!!</obf></rainbow>"
+    else if {_tier} is "max":
+        return "<gold><bold>Max Level"
+    else if {_tier} is "4":
+        return "<aqua><bold>Level 4"
+    else if {_tier} is "1":
+        return "<gray>Level 1"
+    return "<aqua>Level %{_tier}%"
+
+# the odds as display lines (MiniMessage + & codes, run through formatted). odds boosted by an
+# event get a purple star, and the events are listed at the bottom (short lines: the box is narrow)
+function beaconOddsLines(kind: text) :: texts:
+    set {_ultimate} to beaconUltimateChance({_kind})
+    set {_ult mult} to eventMultiplier("ultimate")
+    set {_asc mult} to eventMultiplier("ascended")
+    set {_ult star} to (" <light_purple>★" if {_ult mult} > 1, else "")
+    set {_asc star} to (" <light_purple>★" if {_asc mult} > 1, else "")
+
+    add "&fCommon Enchantment&8: &f%wheelChanceText(100 - {_ultimate})%" to {_lines::*}
+    add "<rainbow><bold>Ultimate Enchantment</bold></rainbow>&8: &f%wheelChanceText({_ultimate})%%{_ult star}%" to {_lines::*}
+    add " " to {_lines::*}
+    for {_tier} in {-beacon tiers::*}:
+        set {_line} to "%beaconTierName({_tier})%&8: &f%wheelChanceText(beaconTierChance({_tier}))%"
+        if {_tier} is "ascended":
+            set {_line} to "%{_line}%%{_asc star}%"
+        add {_line} to {_lines::*}
+
+    if any:
+        {_ult mult} > 1
+        {_asc mult} > 1
+    then:
+        add " " to {_lines::*}
+        if {_ult mult} > 1:
+            add "<light_purple>★ %{_ult mult}%x Ultimate event!" to {_lines::*}
+        if {_asc mult} > 1:
+            add "<light_purple>★ %{_asc mult}%x Ascended event!" to {_lines::*}
+    return {_lines::*}
+
+# rolls a level tier. ascended can be left out (wheel vouchers)
+function beaconRollTier(allowAscended: boolean = true) :: text:
+    for {_tier} in {-beacon tiers::*}:
+        if any:
+            {_tier} isn't "ascended"
+            {_allowAscended} is true
+        then:
+            add {_tier} to {_tiers::*}
+            set {_chance::%{_tier}%} to beaconTierChance({_tier})
+            add {_chance::%{_tier}%} to {_total}
+
+    set {_roll} to random number between 0 and {_total}
+    for {_tier} in {_tiers::*}:
+        if {_won} isn't set:
+            remove {_chance::%{_tier}%} from {_roll}
+            if {_roll} <= 0:
+                set {_won} to {_tier}
+    return {_won} ? "1"
+
+# the level a tier gives this enchantment
+function beaconTierLevel(enchantment: text, tier: text) :: integer:
+    set {_max} to {-ce::%{_enchantment}%::max level}
+    if {_tier} is "ascended":
+        return ascendedLevel()
+    else if {_tier} is "max":
+        return {_max}
+    return min({_max}, {_tier} parsed as integer)
+
+# true for an enchantment that's fully loaded and can be given out. a file that failed to load
+# (or the wrong one, reloaded with /reloadenchantment) can leave a half-registered entry behind:
+# an id with no book item or display, which would make an empty book
+function beaconCanRoll(enchantment: text) :: boolean:
+    if all:
+        {_enchantment} isn't "armor"
+        {-ce::%{_enchantment}%::max level} is set
+        {-ce::%{_enchantment}%::display} is set
+        {-ce::%{_enchantment}%::item} is set
+        {-ce::%{_enchantment}%::type} is set
+        {-ce::%{_enchantment}%::disabled} isn't true
+    then:
+        return true
+    return false
+
+# enabled enchantments of a type ("random" = any), ultimate or not. ascended: only ones that can ascend
+function beaconPool(type: text, ultimate: boolean, ascended: boolean) :: texts:
+    for {_enchantment} in indexes of {-ce::*}:
+        if beaconCanRoll({_enchantment}) is true:
+            set {_ok} to true
+            if {_type} isn't "random":
+                if {-ce::%{_enchantment}%::type} isn't {_type}:
+                    set {_ok} to false
+            if ({-ce::%{_enchantment}%::ultimate} ? false) isn't {_ultimate}:
+                set {_ok} to false
+            if {_ascended} is true:
+                if {-ce::%{_enchantment}%::max level} <= 1:
+                    set {_ok} to false
+            if {_ok} is true:
+                add {_enchantment} to {_pool::*}
+    return {_pool::*}
+
+# one summon: the book it gives. a roll that can't make a book (no enchantment to pick, or one
+# whose "item:" didn't load) is logged to console and rolled again
+function beaconRoll(type: text) :: item:
+    set {_tries} to 0
+    while {_book} isn't set:
+        add 1 to {_tries}
+        set {_book} to beaconRollOnce({_type})
+        if {_book} isn't set:
+            if {_tries} >= 10:
+                send "[beacons] gave up rolling a %{_type}% book after 10 empty rolls" to console
+                stop loop
+    return {_book}
+
+function beaconRollOnce(type: text) :: item:
+    set {_kind} to ("random" if {_type} is "random", else "specific")
+    set {_ultimate} to false
+    if random number between 0 and 100 < beaconUltimateChance({_kind}):
+        set {_ultimate} to true
+
+    set {_tier} to beaconRollTier()
+    set {_ascended} to false
+    if {_tier} is "ascended":
+        set {_ascended} to true
+    set {_pool::*} to beaconPool({_type}, {_ultimate}, {_ascended})
+    # nothing of this type can ascend: it's a max level instead
+    if {_pool::*} isn't set:
+        set {_tier} to "max"
+        set {_pool::*} to beaconPool({_type}, {_ultimate}, false)
+
+    set {_enchantment} to random element out of {_pool::*}
+    if {_enchantment} isn't set:
+        send "[beacons] nothing to roll: type %{_type}%, ultimate %{_ultimate}%, tier %{_tier}%" to console
+    else if {-ce::%{_enchantment}%::item} isn't set:
+        send "[beacons] %{_enchantment}% has no book item (its ""item:"" line didn't load)" to console
+    else:
+        return createStoredCustomBook({_enchantment}, beaconTierLevel({_enchantment}, {_tier}))
+
+# "Ascended", "Ultimate", "Ultra Rare", "Rare" or "All" (for announcements)
+function beaconRarity(book: item) :: text:
+    set {_enchantment} to data tag "stored_custom_enchantment" of {_book}
+    set {_level} to data tag "stored_level" of {_book}
+    set {_max} to {-ce::%{_enchantment}%::max level}
+    if isAscended({_enchantment}, {_level}) is true:
+        return "Ascended"
+    else if {-ce::%{_enchantment}%::ultimate} is true:
+        return "Ultimate"
+    else if {_level} >= {_max}:
+        if {_level} > 3:
+            return "Ultra Rare"
+        return "Rare"
+    else if {_level} >= 3:
+        return "Rare"
+    return "All"
+
+# higher is rarer: picks the summon's color and sounds
+function beaconRarityRank(rarity: text) :: number:
+    if {_rarity} is "Ascended":
+        return 4
+    else if {_rarity} is "Ultimate":
+        return 3
+    else if {_rarity} is "Ultra Rare":
+        return 2
+    else if {_rarity} is "Rare":
+        return 1
+    return 0
+
+# chat for the summoner (by their setting) and everyone else (by theirs)
+function beaconAnnounce(p: player, book: item):
+    set {_rarity} to beaconRarity({_book})
+    if shouldSeeBeaconAnnouncement({_p}, "beacon announcements", {_rarity}) is true:
+        if {_rarity} is "Ascended":
+            send formatted "<rainbow><obf>!!</obf> <bold>ASCENDED!</bold> <obf>!!</obf>" to {_p}
+        else if {_rarity} is "Ultimate":
+            send formatted "<rainbow><bold>ULTIMATE!" to {_p}
+        else if {_rarity} is "Ultra Rare":
+            send "&b&lULTRA LUCKY!" to {_p}
+        send formatted "You summoned a %name of {_book}% &fenchantment book!" to {_p}
+
+    if {_rarity} is "Ascended":
+        set {_message} to formatted "<rainbow><obf>!!</obf> <bold>ASCENDED!</bold> <obf>!!</obf> &f%{_p}% summoned a %name of {_book}% &fbook!"
+    else if {_rarity} is "Ultimate":
+        set {_message} to formatted "<rainbow><bold>ULTIMATE! &f%{_p}% summoned a %name of {_book}% &fbook!"
+    else if {_rarity} is "Ultra Rare":
+        set {_message} to formatted "<aqua><bold>INSANELY LUCKY! &f%{_p}% summoned a %name of {_book}% &fbook!"
+    else if {_rarity} is "Rare":
+        set {_message} to formatted "%{_p}% summoned a %name of {_book}% &fenchantment book!"
+
+    if {_message} is set:
+        for {_other} in all players:
+            if {_other} isn't {_p}:
+                if shouldSeeBeaconAnnouncement({_other}, "others beacon announcements", {_rarity}) is true:
+                    send {_message} to {_other}
+                    if {_rarity} is "Ultimate":
+                        play sound "entity.ender_dragon.death" at volume 0.2 to {_other}
+                    else if {_rarity} is "Ascended":
+                        play sound "entity.ender_dragon.death" at volume 0.2 to {_other}
+                        play sound "entity.ender_dragon.death" at volume 0.2 and pitch 0.1 to {_other}
+                        play sound "entity.ender_dragon.death" at volume 0.2 and pitch 2 to {_other}
+
+# events call this when a multiplier changes: open summoning displays redraw their odds
+function beaconRenderGui():
+    for {_p} in all players:
+        if {-bsum::%{_p}%::origin} is set:
+            bsumRenderOdds({_p})
+
+function beaconItem() :: item:
+    set {_item} to beacon named "&b&lBEACON" with lore "&7Right click to summon enchantments!"
+    enchant {_item} with unbreaking 10
+    set {_item} to {_item} with all item flags
+    damage {_item} by 0 # for some reason... some beacons have 0 damage? ill just set all of them to it
+    return {_item}
+
+function shouldSeeBeaconAnnouncement(player: player, setting: string, rarity: string) :: boolean:
+    set {_value} to setting {_setting} for {_player}
+
+    if {_value} is "All":
+        return true
+    if {_value} is "None":
+        return false
+
+    if {_rarity} is "Rare":
+        if {_value} is "Rare":
+            return true
+    else if {_rarity} is "Ultra Rare":
+        if {_value} is "Rare" or "Ultra Rare":
+            return true
+    else if {_rarity} is "Ultimate" or "Ascended":
+        if {_value} is "Rare" or "Ultra Rare" or "Ultimate":
+            return true
+
+    return false
+
+on right click with beacon:
+    cancel event
+    data tag "stored_level" of event-item isn't set
+    # with the display open, a click is a click on it (summon.sk)
+    if {-bsum::%player%::origin} is set:
+        bsumClick(player)
+    else:
+        bsumOpen(player)
+
+command /beacons [<text>] [<text>] [<integer>]:
+    trigger:
+        if arg 1 isn't set:
+            if player is op:
+                send "&c/beacons <summon | balance | pay | withdraw | deposit | &4admin&c>"
+            else:
+                send "&c/beacons <summon | balance | pay | withdraw | deposit>"
+        else:
+            if arg 1 is "summon":
+                # for beacons in the balance: the item opens it with a right click
+                bsumOpen(player)
+
+            else if arg 1 is "balance":
+                send "&7You have &b&l%formatNumber({beacons::%player%} ? 0)% BEACONS&7."
+
+            else if arg 1 is "pay":
+                if {level::%player%} < 25:
+                    send "&cYou can't pay beacons until you reach level 25." to player
+                else:
+                    if arg 2 isn't set:
+                        send "&c/beacons pay <player> <amount>"
+                    else:
+                        set {_player} to offlineplayer(arg 2, false)
+                        if {level::%{_player}%} < 25:
+                            send "&cThat player can't receive beacons until they reach level 25." to player
+                        else:
+                            if arg 3 isn't set:
+                                send "&c/beacons pay <player> <amount>"
+                            else:
+                                if {beacons::%player%} >= arg 3:
+                                    remove arg 3 from {beacons::%player%}
+                                    add arg 3 to {beacons::%{_player}%}
+                                    send "&7Paid &b&l%arg 3% BEACONS &7to %{_player}%."
+                                    send "&7Received &b&l%arg 3% BEACONS &7from %player%." to {_player}
+                                else:
+                                    send "&cYou don't have that many beacons."
+
+            else if arg 1 is "withdraw":
+                if arg 2 isn't set:
+                    send "&c/beacons withdraw <amount>"
+                else:
+                    set {_amount} to arg 2 parsed as integer
+                    if {_amount} isn't greater than 0:
+                        send "&c/beacons withdraw <amount>"
+                    else:
+                        if {beacons::%player%} >= {_amount}:
+                            if player has space for {_amount} of beaconItem():
+                                remove {_amount} from {beacons::%player%}
+                                giveORvaultORdrop(player, {_amount} of beaconItem())
+                                send "&7Withdrew &b&l%{_amount}% BEACONS &7for &b%{_amount}% &7items."
+                            else:
+                                send "&cYou don't have enough inventory space."
+                        else:
+                            player command "/beacons"
+
+            else if arg 1 is "deposit":
+                if arg 2 isn't set:
+                    send "&c/beacons deposit <amount>"
+                else:
+                    set {_amount} to arg 2 parsed as integer
+                    if {_amount} isn't greater than 0:
+                        send "&c/beacons deposit <amount>"
+                    else:
+                        if player has {_amount} of beaconItem():
+                            remove {_amount} of beaconItem() from player's inventory
+                            add {_amount} to {beacons::%player%}
+                            send "&7Deposited &b&l%{_amount}% BEACONS &7from your inventory."
+                        else:
+                            send "&cYou don't have that many beacon items."
+
+            else if arg 1 is "admin":
+                player is op
+                set {_target} to offlineplayer(arg 2, false)
+                if arg 3 isn't set:
+                    send "&7%{_target}% has &b&l%formatNumber({beacons::%{_target}%})% BEACONS&7."
+                else:
+                    if arg 3 isn't greater than 0:
+                        send "&c/beacons admin <player> <amount>"
+                    else:
+                        set {beacons::%{_target}%} to arg 3
+                        send "&7%{_target}% now has &b&l%arg 3% BEACONS&7."
+
+            else:
+                player command "/beacons"
+
+on tab complete of "/beacons":
+    if player is op:
+        set tab completions of position 1 to "summon", "balance", "pay", "withdraw", "deposit", "admin"
+    else:
+        set tab completions of position 1 to "summon", "balance", "pay", "withdraw", "deposit"
+
+    if tab arg 1 is "pay":
+        set tab completions of position 2 to all players
+        set tab completions of position 3 to {beacons::%player%} ? 0
+    else if tab arg 1 is "admin":
+        set tab completions of position 2 to all players
+    else if tab arg 1 is "withdraw":
+        set tab completions of position 2 to {beacons::%player%} ? 0
+
+function giveBeacons(player: player, amount: integer):
+    if {_player} has space for {_amount} of beaconItem():
+        give {_amount} of beaconItem() to {_player}
+        send "&7Added &b%{_amount}% beacons &7to your inventory." to {_player}
+    else:
+        add {_amount} to {beacons::%{_player}%}
+        send "&7Your inventory is full. Added &b%{_amount}% beacons &7to your balance (/beacons)." to {_player}
