@@ -43,12 +43,12 @@ function miningBoost(p: player) :: number:
     return eventMultiplier("mining") + personalMiningBoost({_p}) - 1
 
 # the full mining multipliers, everything additive: event + personal boost + clan
-# upgrade. e.g. 2x event, 2x boost, 1.3x clan = 1 + 1 + 1 + 0.3 = 3.3x
+# upgrade + fervor stacks. e.g. 2x event, 2x boost, 1.3x clan = 1 + 1 + 1 + 0.3 = 3.3x
 function miningMoneyMultiplier(p: player) :: number:
-    return miningBoost({_p}) + clanMoneyMultiplier({_p}) - 1
+    return miningBoost({_p}) + clanMoneyMultiplier({_p}) - 1 + ({-fervor bonus::%{_p}%} ? 0)
 
 function miningDustMultiplier(p: player) :: number:
-    return miningBoost({_p}) + clanDustMultiplier({_p}) - 1
+    return miningBoost({_p}) + clanDustMultiplier({_p}) - 1 + ({-fervor bonus::%{_p}%} ? 0)
 
 function miningBoostHideBar(p: player):
     if {-mining boost bar::%{_p}%} is set:

@@ -160,3 +160,17 @@ function enchantEnemy(player: entity, entity: entity) :: boolean:
         if {clan::%{_player}%} is {clan::%{_entity}%}:
             return false
     return true
+
+# the mining action bar: grinder and fervor both stack luck while you mine, so they share
+# one bar instead of overwriting each other's
+function miningActionBar(player: player):
+    set {_grinder} to {-grinder mining luck::%{_player}%} ? 0
+    set {_stacks} to {-fervor::%{_player}%} ? 0
+    if {_grinder} > 0:
+        add "&cGrinder &f+%formatNumber({_grinder} * 100, "#.###")%%% &7luck" to {_parts::*}
+    if {_stacks} > 0:
+        set {_bonus} to formatNumber(({-fervor bonus::%{_player}%} ? 0) * 100, "#.#")
+        set {_luck} to formatNumber(({-fervor luck::%{_player}%} ? 0) * 100, "#.#")
+        add "&6Fervor &f%{_stacks}% &8(&a+%{_bonus}%%% $ ✦&8, &e+%{_luck}%%% &7luck&8)" to {_parts::*}
+    add "&7Proc rate &f%formatNumber(1 + ({-mining luck::%{_player}%} ? 0), "#.###")%x" to {_parts::*}
+    send action bar join {_parts::*} with " &8| " to {_player}

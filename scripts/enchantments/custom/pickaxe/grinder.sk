@@ -38,10 +38,11 @@ local function onBreak(player: player, level: integer, block: block):
 
     if {-grinder blocks::%{_player}%} >= {_requirement}:
         remove {_requirement} from {-grinder blocks::%{_player}%}
-        if {-grinder mining luck::%{_player}%} isn't greater than or equal to 0.5:
+        # grinder and fervor share one luck cap (0.5, see fervor.sk)
+        if (({-grinder mining luck::%{_player}%} ? 0) + ({-fervor luck::%{_player}%} ? 0)) < 0.5:
             add {_boost} to {-grinder mining luck::%{_player}%}
             add {_boost} to {-mining luck::%{_player}%}
-        send action bar "Grinder boost: +%formatNumber({-grinder mining luck::%{_player}%}, "#.#####")%x | Total proc rate: %formatNumber(1 + {-mining luck::%{_player}%}, "#.#####")%x" to {_player}
+        miningActionBar({_player})
 
 local function startGrinderWatcher(player: player):
     {-grinder watcher::%{_player}%} isn't set
