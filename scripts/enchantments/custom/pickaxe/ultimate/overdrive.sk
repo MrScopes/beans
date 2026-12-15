@@ -49,7 +49,7 @@ local function onBreak(player: player, level: integer, block: block):
                 run {-ce::%{_enchantment}%::onBreak} with arguments ({_player}, {_level}, {_block})
 
 local function viableEnchantments(enchantments: strings) :: strings:
-    remove "overdrive", "reroll", "lucky", "jackpot" from {_enchantments::*}
+    remove "overdrive", "reroll", "lucky", "jackpot", "rift", "compound", "echo" from {_enchantments::*}
     for {_enchantment} in {_enchantments::*}:
         {-ce::%{_enchantment}%::onBreak} is set
         {-ce::%{_enchantment}%::max level} > 1
