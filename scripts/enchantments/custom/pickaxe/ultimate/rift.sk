@@ -44,6 +44,15 @@ ultimate pickaxe enchantment:
         lvl. 5: 0.06
         ascended: 0.07
 
+    # it drifts after you for this long after opening, then stays put
+    > "follow":
+        lvl. 1: 4 seconds
+        lvl. 2: 4 seconds
+        lvl. 3: 5 seconds
+        lvl. 4: 5 seconds
+        lvl. 5: 6 seconds
+        ascended: 7 seconds
+
     > "max radius":
         lvl. 1: 9
         lvl. 2: 10
@@ -51,6 +60,10 @@ ultimate pickaxe enchantment:
         lvl. 4: 12
         lvl. 5: 13
         ascended: 15
+
+options:
+    # how far it drifts each 2 ticks while following
+    drift: 0.12
 
 on load:
     # enchants that don't proc when hitting a rift (it can't fight back or die, so anything
@@ -128,6 +141,7 @@ local function riftOpen(player: player, level: integer, at: location):
         set brightness override of display to 15
         set display scale of display to vector(0.8, 0.8, 0.8)
         set line width of display to 300
+        set teleport duration of display to 2 ticks
     set {-rift::%{_player}%::label} to {_label}
 
     playEnchantmentSound("mining", "minecraft:block.end_portal.spawn", 0.5, 1.6, {_at}, all players, {_player})
@@ -143,6 +157,7 @@ local function riftLoop(player: player, token: text):
     set {_label} to {-rift::%{_player}%::label}
     set {_t} to 0
     set {_yaw} to 0
+    set {_follow until} to now + ("follow" of "rift" at {-rift::%{_player}%::level})
     while {-rift::%{_player}%::token} is {_token}:
         set {_radius} to riftRadius({_player})
         if any:
@@ -153,6 +168,17 @@ local function riftLoop(player: player, token: text):
         else if {-rift::%{_player}%::until} <= now:
             riftCollapse({_player}, {_radius})
         else:
+            # drifts after them slowly at first, staying a little away
+            if {_follow until} > now:
+                set {_target} to (location of {_player}) ~ vector(0, 1.2, 0)
+                if world of {_target} is world of {_at}:
+                    set {_distance} to distance between {_at} and {_target}
+                    if {_distance} > 2.5:
+                        set {_step} to min({@drift}, {_distance} - 2.5)
+                        set {_at} to {_at} ~ ((vector from {_at} to {_target}) * ({_step} / {_distance}))
+                        set {-rift::%{_player}%::at} to {_at}
+            teleport {_label} to {_at} ~ vector(0, 1.1, 0)
+
             # back in place if anything moved it, and bigger with more power
             if {_hitbox} is valid:
                 teleport {_hitbox} to {_at} ~ vector(0, -0.5, 0)
@@ -218,7 +244,18 @@ local function riftCollapse(player: player, radius: number):
         draw 1 sonic boom particle at {_at}
         playEnchantmentSound("mining", "minecraft:entity.generic.explode", 0.4, 0.6, {_at}, all players, {_player})
         playEnchantmentSound("mining", "minecraft:entity.enderman.teleport", 1, 0.5, {_at}, all players, {_player})
+
+        # the block they're standing on stays, so they don't fall through without flight
+        for {_down} in 0.1, 1.1 and 2.1:
+            if {_floor} isn't set:
+                set {_below} to block at ((location of {_player}) ~ vector(0, 0 - {_down}, 0))
+                if {_below} isn't air:
+                    set {_floor} to {_below}
+                    set {_floor type} to type of {_below}
         fastRadiusClear({_player}, {_at}, {_radius})
+        if {_floor} is set:
+            if {_floor} is air:
+                set block at {_floor} to {_floor type}
 
 # removes everything. {_collapsed} false = it fizzled out (owner left or died)
 local function riftClose(player: player, collapsed: boolean):
