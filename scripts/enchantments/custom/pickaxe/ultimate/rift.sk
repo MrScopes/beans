@@ -316,9 +316,9 @@ local function riftClose(player: player, collapsed: boolean):
         delete {-no proc::%{_hitbox}%::*}
         if {_hitbox} is valid:
             delete entity within {_hitbox}
-    for {_e} in {-rift::%{_player}%::core} and {-rift::%{_player}%::label}:
-        if {_e} is valid:
-            delete entity within {_e}
+    for {_entity} in {-rift::%{_player}%::core} and {-rift::%{_player}%::label}:
+        if {_entity} is valid:
+            delete entity within {_entity}
     if {_collapsed} is false:
         if {-rift::%{_player}%::at} is set:
             playEnchantmentSound("mining", "minecraft:block.fire.extinguish", 0.6, 0.6, {-rift::%{_player}%::at}, all players, {_player})

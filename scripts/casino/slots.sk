@@ -60,74 +60,74 @@ function slRandomSymbol() :: text:
 function slTimes(pays: number) :: text:
     return "%{_pays} / 5%x"
 
-function slBet(p: player) :: number:
-    if {-sl::%{_p}%::custom bet} is set:
-        return {-sl::%{_p}%::custom bet}
-    set {_i} to {-sl::%{_p}%::bet index} ? {-slots default bet}
+function slBet(player: player) :: number:
+    if {-sl::%{_player}%::custom bet} is set:
+        return {-sl::%{_player}%::custom bet}
+    set {_i} to {-sl::%{_player}%::bet index} ? {-slots default bet}
     return {-slots bets::%{_i}%}
 
-function slBetStep(p: player, direction: number):
-    if {-sl::%{_p}%::spinning} isn't true:
-        set {_i} to {-sl::%{_p}%::bet index} ? {-slots default bet}
+function slBetStep(player: player, direction: number):
+    if {-sl::%{_player}%::spinning} isn't true:
+        set {_i} to {-sl::%{_player}%::bet index} ? {-slots default bet}
         # a custom /slots bet: step from the closest preset below it
-        if {-sl::%{_p}%::custom bet} is set:
+        if {-sl::%{_player}%::custom bet} is set:
             set {_i} to 1
             for {_n} in integers between 1 and size of {-slots bets::*}:
-                if {-slots bets::%{_n}%} <= {-sl::%{_p}%::custom bet}:
+                if {-slots bets::%{_n}%} <= {-sl::%{_player}%::custom bet}:
                     set {_i} to {_n}
-            delete {-sl::%{_p}%::custom bet}
-        set {-sl::%{_p}%::bet index} to clamp({_i} + {_direction}, 1, size of {-slots bets::*})
-        play sound "minecraft:block.note_block.hat" with volume 1 and pitch (0.8 + {-sl::%{_p}%::bet index} * 0.1) to {_p}
-        slRender({_p})
+            delete {-sl::%{_player}%::custom bet}
+        set {-sl::%{_player}%::bet index} to clamp({_i} + {_direction}, 1, size of {-slots bets::*})
+        play sound "minecraft:block.note_block.hat" with volume 1 and pitch (0.8 + {-sl::%{_player}%::bet index} * 0.1) to {_player}
+        slRender({_player})
 
 # ---------------------------------------------------------------
 # spinning (shared by the gui and the machine)
 # ---------------------------------------------------------------
 
-function slSpin(p: player):
-    set {_bet} to slBet({_p})
-    if {-sl::%{_p}%::spinning} is true:
+function slSpin(player: player):
+    set {_bet} to slBet({_player})
+    if {-sl::%{_player}%::spinning} is true:
         # pressing spin during auto spin stops it after this spin
-        if {-sl::%{_p}%::auto} is true:
-            slToggleAuto({_p})
-    else if casinoBalance({_p}) < {_bet}:
-        send action bar "&cYou can't afford a %casinoMoney({_bet})% spin." to {_p}
-        play sound "minecraft:block.note_block.bass" with volume 1 and pitch 0.5 to {_p}
-        delete {-sl::%{_p}%::auto}
-        slRender({_p})
+        if {-sl::%{_player}%::auto} is true:
+            slToggleAuto({_player})
+    else if casinoBalance({_player}) < {_bet}:
+        send action bar "&cYou can't afford a %casinoMoney({_bet})% spin." to {_player}
+        play sound "minecraft:block.note_block.bass" with volume 1 and pitch 0.5 to {_player}
+        delete {-sl::%{_player}%::auto}
+        slRender({_player})
     else if all:
         {-casino max bet} is set
         {_bet} > {-casino max bet}
     then:
-        send action bar "&cThe maximum bet is %casinoMoney({-casino max bet})%." to {_p}
+        send action bar "&cThe maximum bet is %casinoMoney({-casino max bet})%." to {_player}
     else:
-        remove {_bet} from {money::%{_p}%}
+        remove {_bet} from {money::%{_player}%}
 
         # the result is decided now, the animation just shows it
         for {_c} in integers between 1 and 3:
             for {_r} in integers between 1 and 3:
-                set {-sl::%{_p}%::grid::%{_c}%::%{_r}%} to slRandomSymbol()
-        slEvaluate({_p}, {_bet})
+                set {-sl::%{_player}%::grid::%{_c}%::%{_r}%} to slRandomSymbol()
+        slEvaluate({_player}, {_bet})
 
-        add 1 to {-sl round::%{_p}%}
-        set {-sl::%{_p}%::round} to {-sl round::%{_p}%}
-        set {-sl::%{_p}%::spin bet} to {_bet}
-        set {-sl::%{_p}%::paid} to false
-        set {-sl::%{_p}%::spinning} to true
-        play sound "minecraft:block.lever.click" with volume 1 and pitch 0.8 to {_p}
-        slRender({_p})
-        slAnimate({_p})
+        add 1 to {-sl round::%{_player}%}
+        set {-sl::%{_player}%::round} to {-sl round::%{_player}%}
+        set {-sl::%{_player}%::spin bet} to {_bet}
+        set {-sl::%{_player}%::paid} to false
+        set {-sl::%{_player}%::spinning} to true
+        play sound "minecraft:block.lever.click" with volume 1 and pitch 0.8 to {_player}
+        slRender({_player})
+        slAnimate({_player})
 
 # works out every winning line of the current grid
-function slEvaluate(p: player, bet: number):
-    delete {-sl::%{_p}%::wins::*}
-    delete {-sl::%{_p}%::win cells::*}
-    delete {-sl::%{_p}%::jackpot}
+function slEvaluate(player: player, bet: number):
+    delete {-sl::%{_player}%::wins::*}
+    delete {-sl::%{_player}%::win cells::*}
+    delete {-sl::%{_player}%::jackpot}
     set {_payout} to 0
     for {_n} in integers between 1 and 5:
-        set {_a} to {-sl::%{_p}%::grid::1::%{-slots line::%{_n}%::1}%}
-        set {_b} to {-sl::%{_p}%::grid::2::%{-slots line::%{_n}%::2}%}
-        set {_c} to {-sl::%{_p}%::grid::3::%{-slots line::%{_n}%::3}%}
+        set {_a} to {-sl::%{_player}%::grid::1::%{-slots line::%{_n}%::1}%}
+        set {_b} to {-sl::%{_player}%::grid::2::%{-slots line::%{_n}%::2}%}
+        set {_c} to {-sl::%{_player}%::grid::3::%{-slots line::%{_n}%::3}%}
         set {_pays} to 0
         if all:
             {_a} is {_b}
@@ -136,26 +136,26 @@ function slEvaluate(p: player, bet: number):
             set {_pays} to {-slots sym::%{_a}%::three}
             set {_count} to 3
             if {_a} is "star":
-                set {-sl::%{_p}%::jackpot} to true
+                set {-sl::%{_player}%::jackpot} to true
         else if {_a} is {_b}:
             set {_pays} to {-slots sym::%{_a}%::two}
             set {_count} to 2
         if {_pays} > 0:
             set {_won} to floor({_bet} * {_pays} / 5)
             add {_won} to {_payout}
-            set {-sl::%{_p}%::wins::%{_n}%} to {_won}
+            set {-sl::%{_player}%::wins::%{_n}%} to {_won}
             for {_reel} in integers between 1 and {_count}:
-                add "%{_reel}%-%{-slots line::%{_n}%::%{_reel}%}%" to {-sl::%{_p}%::win cells::*}
-    set {-sl::%{_p}%::payout} to {_payout}
+                add "%{_reel}%-%{-slots line::%{_n}%::%{_reel}%}%" to {-sl::%{_player}%::win cells::*}
+    set {-sl::%{_player}%::payout} to {_payout}
 
 # The reels scroll down one symbol every 2 ticks and stop one by one.
 # The result scrolls in over each reel's last 3 steps (bottom row
 # first), so the reel stops exactly on it.
-function slAnimate(p: player):
-    set {_round} to {-sl::%{_p}%::round}
+function slAnimate(player: player):
+    set {_round} to {-sl::%{_player}%::round}
     for {_c} in integers between 1 and 3:
         for {_r} in integers between 1 and 3:
-            set {_show::%{_c}%::%{_r}%} to ({-sl::%{_p}%::shown::%{_c}%::%{_r}%} ? slRandomSymbol())
+            set {_show::%{_c}%::%{_r}%} to ({-sl::%{_player}%::shown::%{_c}%::%{_r}%} ? slRandomSymbol())
     set {_stops::*} to 10, 15, 20
     set {_step} to 0
     while {_step} < 20:
@@ -165,109 +165,109 @@ function slAnimate(p: player):
             if {_step} <= {_stop}:
                 set {_left} to {_stop} - {_step}
                 if {_left} < 3:
-                    set {_new} to {-sl::%{_p}%::grid::%{_c}%::%{_left} + 1%}
+                    set {_new} to {-sl::%{_player}%::grid::%{_c}%::%{_left} + 1%}
                 else:
                     set {_new} to slRandomSymbol()
                 set {_show::%{_c}%::3} to {_show::%{_c}%::2}
                 set {_show::%{_c}%::2} to {_show::%{_c}%::1}
                 set {_show::%{_c}%::1} to {_new}
                 if {_left} is 0:
-                    slShowReel({_p}, {_c}, {_show::%{_c}%::1}, {_show::%{_c}%::2}, {_show::%{_c}%::3}, "stop")
-                    play sound "minecraft:block.wooden_button.click_on" with volume 1 and pitch 0.6 to {_p}
-                    play sound "minecraft:block.note_block.basedrum" with volume 0.8 and pitch 1 to {_p}
+                    slShowReel({_player}, {_c}, {_show::%{_c}%::1}, {_show::%{_c}%::2}, {_show::%{_c}%::3}, "stop")
+                    play sound "minecraft:block.wooden_button.click_on" with volume 1 and pitch 0.6 to {_player}
+                    play sound "minecraft:block.note_block.basedrum" with volume 0.8 and pitch 1 to {_player}
                 else:
-                    slShowReel({_p}, {_c}, {_show::%{_c}%::1}, {_show::%{_c}%::2}, {_show::%{_c}%::3}, "scroll")
-        play sound "minecraft:block.note_block.hat" with volume 0.35 and pitch 1.6 to {_p}
-        if {-sl mode::%{_p}%} is "table":
-            sltMarquee({_p}, {_step})
+                    slShowReel({_player}, {_c}, {_show::%{_c}%::1}, {_show::%{_c}%::2}, {_show::%{_c}%::3}, "scroll")
+        play sound "minecraft:block.note_block.hat" with volume 0.35 and pitch 1.6 to {_player}
+        if {-sl mode::%{_player}%} is "table":
+            sltMarquee({_player}, {_step})
         wait 2 ticks
         if any:
-            {_p} isn't online
-            {-sl::%{_p}%::round} isn't {_round}
-            {-sl::%{_p}%::spinning} isn't true
+            {_player} isn't online
+            {-sl::%{_player}%::round} isn't {_round}
+            {-sl::%{_player}%::spinning} isn't true
         then:
             set {_step} to 99
             set {_stopped} to true
     if {_stopped} isn't true:
-        slSettle({_p})
+        slSettle({_player})
 
-function slShowReel(p: player, c: number, s1: text, s2: text, s3: text, how: text):
-    if {-sl mode::%{_p}%} is "table":
-        sltShowReel({_p}, {_c}, {_s1}, {_s2}, {_s3}, {_how})
-    else if {-sl gui::%{_p}%} is set:
-        set slot (9 + 2 * {_c}) of {-sl gui::%{_p}%} to slSymbolItem({_s1})
-        set slot (18 + 2 * {_c}) of {-sl gui::%{_p}%} to slSymbolItem({_s2})
-        set slot (27 + 2 * {_c}) of {-sl gui::%{_p}%} to slSymbolItem({_s3})
+function slShowReel(player: player, c: number, s1: text, s2: text, s3: text, how: text):
+    if {-sl mode::%{_player}%} is "table":
+        sltShowReel({_player}, {_c}, {_s1}, {_s2}, {_s3}, {_how})
+    else if {-sl gui::%{_player}%} is set:
+        set slot (9 + 2 * {_c}) of {-sl gui::%{_player}%} to slSymbolItem({_s1})
+        set slot (18 + 2 * {_c}) of {-sl gui::%{_player}%} to slSymbolItem({_s2})
+        set slot (27 + 2 * {_c}) of {-sl gui::%{_player}%} to slSymbolItem({_s3})
 
 # pays out the current spin exactly once (also used when closing / leaving mid-spin)
-function slSettle(p: player):
+function slSettle(player: player):
     if all:
-        {-sl::%{_p}%::spinning} is true
-        {-sl::%{_p}%::paid} isn't true
+        {-sl::%{_player}%::spinning} is true
+        {-sl::%{_player}%::paid} isn't true
     then:
-        set {-sl::%{_p}%::paid} to true
-        set {-sl::%{_p}%::spinning} to false
+        set {-sl::%{_player}%::paid} to true
+        set {-sl::%{_player}%::spinning} to false
         for {_c} in integers between 1 and 3:
             for {_r} in integers between 1 and 3:
-                set {-sl::%{_p}%::shown::%{_c}%::%{_r}%} to {-sl::%{_p}%::grid::%{_c}%::%{_r}%}
+                set {-sl::%{_player}%::shown::%{_c}%::%{_r}%} to {-sl::%{_player}%::grid::%{_c}%::%{_r}%}
 
-        set {_bet} to {-sl::%{_p}%::spin bet}
-        set {_payout} to {-sl::%{_p}%::payout}
+        set {_bet} to {-sl::%{_player}%::spin bet}
+        set {_payout} to {-sl::%{_player}%::payout}
         if {_payout} > 0:
-            add {_payout} to {money::%{_p}%}
-        casinoStat({_p}, "slots", {_bet}, {_payout})
-        set {-sl::%{_p}%::last win} to {_payout}
+            add {_payout} to {money::%{_player}%}
+        casinoStat({_player}, "slots", {_bet}, {_payout})
+        set {-sl::%{_player}%::last win} to {_payout}
 
-        if {-sl::%{_p}%::jackpot} is true:
-            broadcast "&6&lJACKPOT! &e%name of {_p}% &7lined up &e&l3 stars &7on the slots for &a+%casinoMoney({_payout})%&7!"
-            send title "" with subtitle "&6&lJACKPOT &8» &a+%casinoMoney({_payout})%" to {_p} for 3 seconds
-            play sound "minecraft:ui.toast.challenge_complete" with volume 1 and pitch 1 to {_p}
-            play sound "minecraft:entity.firework_rocket.twinkle" with volume 1 and pitch 1 to {_p}
+        if {-sl::%{_player}%::jackpot} is true:
+            broadcast "&6&lJACKPOT! &e%name of {_player}% &7lined up &e&l3 stars &7on the slots for &a+%casinoMoney({_payout})%&7!"
+            send title "" with subtitle "&6&lJACKPOT &8» &a+%casinoMoney({_payout})%" to {_player} for 3 seconds
+            play sound "minecraft:ui.toast.challenge_complete" with volume 1 and pitch 1 to {_player}
+            play sound "minecraft:entity.firework_rocket.twinkle" with volume 1 and pitch 1 to {_player}
         else if {_payout} >= {_bet} * 5:
-            send title "" with subtitle "&a&lBIG WIN &8» &a+%casinoMoney({_payout})%" to {_p} for 2 seconds
-            send "&8[&dSlots&8] &a&lBIG WIN &7on a &f%casinoMoney({_bet})% &7spin: &a+%casinoMoney({_payout})%" to {_p}
-            play sound "minecraft:entity.player.levelup" with volume 1 and pitch 1.2 to {_p}
-            play sound "minecraft:entity.firework_rocket.twinkle" with volume 1 and pitch 1 to {_p}
+            send title "" with subtitle "&a&lBIG WIN &8» &a+%casinoMoney({_payout})%" to {_player} for 2 seconds
+            send "&8[&dSlots&8] &a&lBIG WIN &7on a &f%casinoMoney({_bet})% &7spin: &a+%casinoMoney({_payout})%" to {_player}
+            play sound "minecraft:entity.player.levelup" with volume 1 and pitch 1.2 to {_player}
+            play sound "minecraft:entity.firework_rocket.twinkle" with volume 1 and pitch 1 to {_player}
         else if {_payout} > 0:
-            send title "" with subtitle "&a&lWIN &8» &a+%casinoMoney({_payout})%" to {_p} for 1 second
-            play sound "minecraft:entity.experience_orb.pickup" with volume 1 and pitch 1 to {_p}
-        slRender({_p})
+            send title "" with subtitle "&a&lWIN &8» &a+%casinoMoney({_payout})%" to {_player} for 1 second
+            play sound "minecraft:entity.experience_orb.pickup" with volume 1 and pitch 1 to {_player}
+        slRender({_player})
         if {_payout} > 0:
-            if {-sl mode::%{_p}%} isn't "table":
-                slGuiBlink({_p})
-        slAutoNext({_p})
+            if {-sl mode::%{_player}%} isn't "table":
+                slGuiBlink({_player})
+        slAutoNext({_player})
 
 # auto spin: the next spin after a short look at the result
-function slAutoNext(p: player):
-    if {-sl::%{_p}%::auto} is true:
-        set {_round} to {-sl::%{_p}%::round}
-        if {-sl::%{_p}%::payout} > 0:
+function slAutoNext(player: player):
+    if {-sl::%{_player}%::auto} is true:
+        set {_round} to {-sl::%{_player}%::round}
+        if {-sl::%{_player}%::payout} > 0:
             wait 30 ticks
         else:
             wait 15 ticks
         if all:
-            {_p} is online
-            {-sl::%{_p}%::auto} is true
-            {-sl::%{_p}%::round} is {_round}
-            {-sl::%{_p}%::spinning} isn't true
+            {_player} is online
+            {-sl::%{_player}%::auto} is true
+            {-sl::%{_player}%::round} is {_round}
+            {-sl::%{_player}%::spinning} isn't true
         then:
-            if {-sl mode::%{_p}%} is "table":
-                if {-slt::%{_p}%::origin} is set:
-                    slSpin({_p})
-            else if {_p}'s current inventory is {-sl gui::%{_p}%}:
-                slSpin({_p})
+            if {-sl mode::%{_player}%} is "table":
+                if {-slt::%{_player}%::origin} is set:
+                    slSpin({_player})
+            else if {_player}'s current inventory is {-sl gui::%{_player}%}:
+                slSpin({_player})
 
-function slToggleAuto(p: player):
-    if {-sl::%{_p}%::auto} is true:
-        delete {-sl::%{_p}%::auto}
-        play sound "minecraft:block.stone_button.click_off" with volume 0.8 and pitch 1 to {_p}
-        slRender({_p})
+function slToggleAuto(player: player):
+    if {-sl::%{_player}%::auto} is true:
+        delete {-sl::%{_player}%::auto}
+        play sound "minecraft:block.stone_button.click_off" with volume 0.8 and pitch 1 to {_player}
+        slRender({_player})
     else:
-        set {-sl::%{_p}%::auto} to true
-        play sound "minecraft:block.stone_button.click_on" with volume 0.8 and pitch 1.3 to {_p}
-        slRender({_p})
-        if {-sl::%{_p}%::spinning} isn't true:
-            slSpin({_p})
+        set {-sl::%{_player}%::auto} to true
+        play sound "minecraft:block.stone_button.click_on" with volume 0.8 and pitch 1.3 to {_player}
+        slRender({_player})
+        if {-sl::%{_player}%::spinning} isn't true:
+            slSpin({_player})
 
 # ---------------------------------------------------------------
 # gui
@@ -285,41 +285,41 @@ command /slots [<text>]:
         else:
             slOpen(player)
 
-function slOpen(p: player):
-    if {-sl::%{_p}%::spinning} is true:
-        if {-sl mode::%{_p}%} is "gui":
-            open {-sl gui::%{_p}%} to {_p}
+function slOpen(player: player):
+    if {-sl::%{_player}%::spinning} is true:
+        if {-sl mode::%{_player}%} is "gui":
+            open {-sl gui::%{_player}%} to {_player}
         else:
-            send "&cWait for the reels to stop first." to {_p}
+            send "&cWait for the reels to stop first." to {_player}
     else:
         # a fresh machine shows random symbols
-        if {-sl::%{_p}%::shown::1::1} isn't set:
+        if {-sl::%{_player}%::shown::1::1} isn't set:
             for {_c} in integers between 1 and 3:
                 for {_r} in integers between 1 and 3:
-                    set {-sl::%{_p}%::shown::%{_c}%::%{_r}%} to slRandomSymbol()
+                    set {-sl::%{_player}%::shown::%{_c}%::%{_r}%} to slRandomSymbol()
         set {_table} to false
-        if {_p} is within bound with id "spawn":
-            if sltCreate({_p}) is true:
+        if {_player} is within bound with id "spawn":
+            if sltCreate({_player}) is true:
                 set {_table} to true
             else:
-                send "&8[&dSlots&8] &7There's no room for a machine here, opening the menu instead." to {_p}
+                send "&8[&dSlots&8] &7There's no room for a machine here, opening the menu instead." to {_player}
         if {_table} is true:
-            set {-sl mode::%{_p}%} to "table"
-            slRender({_p})
+            set {-sl mode::%{_player}%} to "table"
+            slRender({_player})
         else:
-            if {-sl mode::%{_p}%} is "table":
-                sltRemoveAll({_p})
-            set {-sl mode::%{_p}%} to "gui"
-            if {-sl gui::%{_p}%} isn't set:
-                set {-sl gui::%{_p}%} to chest inventory with 6 rows named "&8Slots"
-            slRender({_p})
-            open {-sl gui::%{_p}%} to {_p}
+            if {-sl mode::%{_player}%} is "table":
+                sltRemoveAll({_player})
+            set {-sl mode::%{_player}%} to "gui"
+            if {-sl gui::%{_player}%} isn't set:
+                set {-sl gui::%{_player}%} to chest inventory with 6 rows named "&8Slots"
+            slRender({_player})
+            open {-sl gui::%{_player}%} to {_player}
 
-function slRender(p: player):
-    if {-sl mode::%{_p}%} is "table":
-        sltRender({_p})
+function slRender(player: player):
+    if {-sl mode::%{_player}%} is "table":
+        sltRender({_player})
     else:
-        slRenderGui({_p})
+        slRenderGui({_player})
 
 function slSymbolItem(id: text) :: item:
     set {_three} to {-slots sym::%{_id}%::three}
@@ -338,17 +338,17 @@ function slPaytable() :: texts:
     return {_lines::*}
 
 # line marker for the gui edges
-function slLineItem(p: player, n: number, arrow: text) :: item:
-    set {_won} to {-sl::%{_p}%::wins::%{_n}%}
+function slLineItem(player: player, n: number, arrow: text) :: item:
+    set {_won} to {-sl::%{_player}%::wins::%{_n}%}
     if all:
         {_won} is set
-        {-sl::%{_p}%::spinning} isn't true
+        {-sl::%{_player}%::spinning} isn't true
     then:
         return casinoItem(lime stained glass pane, "&a&l%{_arrow}% Line %{_n}% &8» &a+%casinoMoney({_won})%", (""))
     return casinoItem(yellow stained glass pane, "&e%{_arrow}% Line %{_n}%", (""))
 
-function slRenderGui(p: player):
-    set {_inv} to {-sl gui::%{_p}%}
+function slRenderGui(player: player):
+    set {_inv} to {-sl gui::%{_player}%}
     if {_inv} is set:
         set slot (integers between 0 and 53) of {_inv} to casinoFiller(black stained glass pane)
         set slot (integers between 10 and 16) of {_inv} to casinoFiller(gray stained glass pane)
@@ -357,17 +357,17 @@ function slRenderGui(p: player):
 
         for {_c} in integers between 1 and 3:
             for {_r} in integers between 1 and 3:
-                set slot (9 * {_r} + 2 * {_c}) of {_inv} to slSymbolItem({-sl::%{_p}%::shown::%{_c}%::%{_r}%})
+                set slot (9 * {_r} + 2 * {_c}) of {_inv} to slSymbolItem({-sl::%{_player}%::shown::%{_c}%::%{_r}%})
 
         # paylines: rows on both edges, diagonals in the corners
-        set slot (9 and 17) of {_inv} to slLineItem({_p}, 2, "→")
-        set slot (18 and 26) of {_inv} to slLineItem({_p}, 1, "→")
-        set slot (27 and 35) of {_inv} to slLineItem({_p}, 3, "→")
-        set slot (0 and 44) of {_inv} to slLineItem({_p}, 4, "↘")
-        set slot (36 and 8) of {_inv} to slLineItem({_p}, 5, "↗")
+        set slot (9 and 17) of {_inv} to slLineItem({_player}, 2, "→")
+        set slot (18 and 26) of {_inv} to slLineItem({_player}, 1, "→")
+        set slot (27 and 35) of {_inv} to slLineItem({_player}, 3, "→")
+        set slot (0 and 44) of {_inv} to slLineItem({_player}, 4, "↘")
+        set slot (36 and 8) of {_inv} to slLineItem({_player}, 5, "↗")
 
-        set {_bet} to slBet({_p})
-        set slot 4 of {_inv} to casinoItem(gold block, "&6&lSLOTS", ("&7Last win: &a%casinoMoney({-sl::%{_p}%::last win} ? 0)%"))
+        set {_bet} to slBet({_player})
+        set slot 4 of {_inv} to casinoItem(gold block, "&6&lSLOTS", ("&7Last win: &a%casinoMoney({-sl::%{_player}%::last win} ? 0)%"))
 
         add "&7Your bet is split over &f5 lines&7:" to {_info::*}
         add "&7the 3 rows and both diagonals." to {_info::*}
@@ -376,34 +376,34 @@ function slRenderGui(p: player):
         add "&7Pays (x your bet):" to {_info::*}
         add slPaytable() to {_info::*}
         set slot 45 of {_inv} to casinoItem(book, "&f&lPaytable", {_info::*})
-        set slot 46 of {_inv} to casinoItem(sunflower, "&6Balance", ("&f%casinoMoney(casinoBalance({_p}))%"))
+        set slot 46 of {_inv} to casinoItem(sunflower, "&6Balance", ("&f%casinoMoney(casinoBalance({_player}))%"))
         set slot 47 of {_inv} to casinoItem(red stained glass pane, "&c&l- &7Lower bet", (""))
         set slot 48 of {_inv} to casinoItem(gold nugget, "&e&lBet: &f%casinoMoney({_bet})%", ("&7per spin, split over 5 lines"))
         set slot 49 of {_inv} to casinoItem(lime stained glass pane, "&a&l+ &7Raise bet", (""))
 
-        if {-sl::%{_p}%::spinning} is true:
+        if {-sl::%{_player}%::spinning} is true:
             set slot 51 of {_inv} to casinoItem(clock, "&7&lSPINNING...", (""))
         else:
             set slot 51 of {_inv} to casinoItem(emerald block, "&a&lSPIN &7(%casinoMoney({_bet})%)", ("&eClick to pull the lever!"))
-        if {-sl::%{_p}%::auto} is true:
+        if {-sl::%{_player}%::auto} is true:
             set slot 52 of {_inv} to casinoItem(lime dye, "&a&lAUTO SPIN: ON", ("&7Keeps spinning until you", "&7turn it off or run out.", "", "&eClick to turn off"))
         else:
             set slot 52 of {_inv} to casinoItem(gray dye, "&7&lAUTO SPIN: OFF", ("&7Keeps spinning until you", "&7turn it off or run out.", "", "&eClick to turn on"))
 
 # winning symbols flash a few times
-function slGuiBlink(p: player):
-    set {_round} to {-sl::%{_p}%::round}
-    set {_inv} to {-sl gui::%{_p}%}
+function slGuiBlink(player: player):
+    set {_round} to {-sl::%{_player}%::round}
+    set {_inv} to {-sl gui::%{_player}%}
     loop 3 times:
-        for {_cell} in {-sl::%{_p}%::win cells::*}:
+        for {_cell} in {-sl::%{_player}%::win cells::*}:
             set {_parts::*} to {_cell} split at "-"
             set slot (9 * ({_parts::2} parsed as integer) + 2 * ({_parts::1} parsed as integer)) of {_inv} to casinoFiller(lime stained glass pane)
         wait 4 ticks
-        if {-sl::%{_p}%::round} isn't {_round}:
+        if {-sl::%{_player}%::round} isn't {_round}:
             stop
-        slRenderGui({_p})
+        slRenderGui({_player})
         wait 4 ticks
-        if {-sl::%{_p}%::round} isn't {_round}:
+        if {-sl::%{_player}%::round} isn't {_round}:
             stop
 
 on inventory click:

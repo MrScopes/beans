@@ -58,21 +58,21 @@ command /blackjack [<text>]:
 # cards
 # ---------------------------------------------------------------
 
-function bjDraw(p: player) :: number:
-    set {_pos} to {-bj shoe pos::%{_p}%}
+function bjDraw(player: player) :: number:
+    set {_pos} to {-bj shoe pos::%{_player}%}
     if any:
         {_pos} isn't set
         {_pos} >= 234
     then:
-        delete {-bj shoe::%{_p}%::*}
+        delete {-bj shoe::%{_player}%::*}
         loop 312 times:
             add mod(loop-number - 1, 52) to {_cards::*}
-        set {-bj shoe::%{_p}%::*} to shuffled {_cards::*}
+        set {-bj shoe::%{_player}%::*} to shuffled {_cards::*}
         set {_pos} to 0
-        send "&8[&6Blackjack&8] &7The dealer shuffles a fresh 6-deck shoe." to {_p}
+        send "&8[&6Blackjack&8] &7The dealer shuffles a fresh 6-deck shoe." to {_player}
     add 1 to {_pos}
-    set {-bj shoe pos::%{_p}%} to {_pos}
-    return {-bj shoe::%{_p}%::%{_pos}%}
+    set {-bj shoe pos::%{_player}%} to {_pos}
+    return {-bj shoe::%{_player}%::%{_pos}%}
 
 function bjRank(card: number) :: number:
     return mod({_card}, 13) + 1
@@ -138,155 +138,155 @@ function bjHiddenCard() :: item:
 # game flow
 # ---------------------------------------------------------------
 
-function bjStart(p: player, bet: number):
-    if casinoBalance({_p}) < {_bet}:
-        send "&cYou don't have enough money for a &f%casinoMoney({_bet})% &cbet." to {_p}
+function bjStart(player: player, bet: number):
+    if casinoBalance({_player}) < {_bet}:
+        send "&cYou don't have enough money for a &f%casinoMoney({_bet})% &cbet." to {_player}
         stop
-    remove {_bet} from {money::%{_p}%}
+    remove {_bet} from {money::%{_player}%}
 
-    delete {-bj::%{_p}%::*}
-    add 1 to {-bj round::%{_p}%}
-    set {_round} to {-bj round::%{_p}%}
-    set {-bj::%{_p}%::round} to {_round}
-    set {-bj::%{_p}%::bet} to {_bet}
-    set {-bj::%{_p}%::staked} to {_bet}
-    set {-bj::%{_p}%::hands} to 1
-    set {-bj::%{_p}%::current} to 1
-    set {-bj::%{_p}%::hand::1::bet} to {_bet}
-    set {-bj::%{_p}%::hand::1::status} to "playing"
-    set {-bj::%{_p}%::phase} to "dealing"
-    set {-bj::%{_p}%::busy} to true
+    delete {-bj::%{_player}%::*}
+    add 1 to {-bj round::%{_player}%}
+    set {_round} to {-bj round::%{_player}%}
+    set {-bj::%{_player}%::round} to {_round}
+    set {-bj::%{_player}%::bet} to {_bet}
+    set {-bj::%{_player}%::staked} to {_bet}
+    set {-bj::%{_player}%::hands} to 1
+    set {-bj::%{_player}%::current} to 1
+    set {-bj::%{_player}%::hand::1::bet} to {_bet}
+    set {-bj::%{_player}%::hand::1::status} to "playing"
+    set {-bj::%{_player}%::phase} to "dealing"
+    set {-bj::%{_player}%::busy} to true
 
     # in spawn you get a table of displays in front of you, anywhere else the gui
-    if {-bj mode::%{_p}%} isn't set:
-        if {_p} is within bound with id "spawn":
-            set {-bj mode::%{_p}%} to "table"
+    if {-bj mode::%{_player}%} isn't set:
+        if {_player} is within bound with id "spawn":
+            set {-bj mode::%{_player}%} to "table"
         else:
-            set {-bj mode::%{_p}%} to "gui"
-    if {-bj mode::%{_p}%} is "table":
-        if {-bjt::%{_p}%::origin} isn't set:
-            if bjtCreate({_p}) is false:
-                send "&8[&6Blackjack&8] &7There's no room for a table here, opening the menu instead." to {_p}
-                set {-bj mode::%{_p}%} to "gui"
-    if {-bj mode::%{_p}%} is "table":
-        bjRender({_p})
+            set {-bj mode::%{_player}%} to "gui"
+    if {-bj mode::%{_player}%} is "table":
+        if {-bjt::%{_player}%::origin} isn't set:
+            if bjtCreate({_player}) is false:
+                send "&8[&6Blackjack&8] &7There's no room for a table here, opening the menu instead." to {_player}
+                set {-bj mode::%{_player}%} to "gui"
+    if {-bj mode::%{_player}%} is "table":
+        bjRender({_player})
     else:
-        if {-bj gui::%{_p}%} isn't set:
-            set {-bj gui::%{_p}%} to chest inventory with 6 rows named "&8Blackjack"
-        bjRender({_p})
-        if {_p}'s current inventory isn't {-bj gui::%{_p}%}:
-            open {-bj gui::%{_p}%} to {_p}
+        if {-bj gui::%{_player}%} isn't set:
+            set {-bj gui::%{_player}%} to chest inventory with 6 rows named "&8Blackjack"
+        bjRender({_player})
+        if {_player}'s current inventory isn't {-bj gui::%{_player}%}:
+            open {-bj gui::%{_player}%} to {_player}
 
     # player, dealer, player, dealer (hole card)
     loop 4 times:
         wait 6 ticks
-        if {-bj::%{_p}%::round} isn't {_round}:
+        if {-bj::%{_player}%::round} isn't {_round}:
             stop
         if mod(loop-number, 2) is 1:
-            add bjDraw({_p}) to {-bj::%{_p}%::hand::1::cards::*}
+            add bjDraw({_player}) to {-bj::%{_player}%::hand::1::cards::*}
         else:
-            add bjDraw({_p}) to {-bj::%{_p}%::dealer::*}
-        bjRender({_p})
-        play sound "minecraft:item.book.page_turn" with volume 1 and pitch 1.2 to {_p}
+            add bjDraw({_player}) to {-bj::%{_player}%::dealer::*}
+        bjRender({_player})
+        play sound "minecraft:item.book.page_turn" with volume 1 and pitch 1.2 to {_player}
 
-    set {-bj::%{_p}%::busy} to false
-    if bjRank({-bj::%{_p}%::dealer::1}) is 1:
-        set {-bj::%{_p}%::phase} to "insurance"
-        bjRender({_p})
-        send "&8[&6Blackjack&8] &eThe dealer is showing an Ace. Insurance?" to {_p}
-        play sound "minecraft:block.note_block.bell" with volume 1 and pitch 1 to {_p}
+    set {-bj::%{_player}%::busy} to false
+    if bjRank({-bj::%{_player}%::dealer::1}) is 1:
+        set {-bj::%{_player}%::phase} to "insurance"
+        bjRender({_player})
+        send "&8[&6Blackjack&8] &eThe dealer is showing an Ace. Insurance?" to {_player}
+        play sound "minecraft:block.note_block.bell" with volume 1 and pitch 1 to {_player}
         stop
-    bjAfterInsurance({_p})
+    bjAfterInsurance({_player})
 
-function bjAfterInsurance(p: player):
-    set {_up} to bjValue({-bj::%{_p}%::dealer::1})
+function bjAfterInsurance(player: player):
+    set {_up} to bjValue({-bj::%{_player}%::dealer::1})
     set {_dealer bj} to false
-    if bjTotal({-bj::%{_p}%::dealer::*}) is 21:
+    if bjTotal({-bj::%{_player}%::dealer::*}) is 21:
         set {_dealer bj} to true
     set {_player bj} to false
-    if bjTotal({-bj::%{_p}%::hand::1::cards::*}) is 21:
+    if bjTotal({-bj::%{_player}%::hand::1::cards::*}) is 21:
         set {_player bj} to true
-        set {-bj::%{_p}%::hand::1::status} to "blackjack"
+        set {-bj::%{_player}%::hand::1::status} to "blackjack"
 
     # dealer peeks with an Ace or 10 showing
     if {_up} is 1 or 10:
         if {_dealer bj} is true:
-            send "&8[&6Blackjack&8] &cThe dealer peeks... &lBLACKJACK!" to {_p}
-            set {-bj::%{_p}%::reveal} to true
-            bjSettle({_p})
+            send "&8[&6Blackjack&8] &cThe dealer peeks... &lBLACKJACK!" to {_player}
+            set {-bj::%{_player}%::reveal} to true
+            bjSettle({_player})
             stop
-        if {-bj::%{_p}%::insurance} is set:
-            send "&8[&6Blackjack&8] &7The dealer doesn't have blackjack. Insurance lost." to {_p}
+        if {-bj::%{_player}%::insurance} is set:
+            send "&8[&6Blackjack&8] &7The dealer doesn't have blackjack. Insurance lost." to {_player}
 
     if {_player bj} is true:
-        play sound "minecraft:entity.player.levelup" with volume 1 and pitch 1.5 to {_p}
-        bjDealerTurn({_p})
+        play sound "minecraft:entity.player.levelup" with volume 1 and pitch 1.5 to {_player}
+        bjDealerTurn({_player})
         stop
 
-    set {-bj::%{_p}%::phase} to "playing"
-    set {-bj::%{_p}%::busy} to false
-    bjRender({_p})
+    set {-bj::%{_player}%::phase} to "playing"
+    set {-bj::%{_player}%::busy} to false
+    bjRender({_player})
 
 # moves on to the next unfinished hand, or the dealer if there are none
-function bjNext(p: player):
-    set {_h} to {-bj::%{_p}%::current} + 1
-    while {_h} <= {-bj::%{_p}%::hands}:
-        if {-bj::%{_p}%::hand::%{_h}%::status} is "playing":
-            if bjTotal({-bj::%{_p}%::hand::%{_h}%::cards::*}) is 21:
-                set {-bj::%{_p}%::hand::%{_h}%::status} to "stood"
+function bjNext(player: player):
+    set {_h} to {-bj::%{_player}%::current} + 1
+    while {_h} <= {-bj::%{_player}%::hands}:
+        if {-bj::%{_player}%::hand::%{_h}%::status} is "playing":
+            if bjTotal({-bj::%{_player}%::hand::%{_h}%::cards::*}) is 21:
+                set {-bj::%{_player}%::hand::%{_h}%::status} to "stood"
             else:
-                set {-bj::%{_p}%::current} to {_h}
-                bjRender({_p})
-                play sound "minecraft:block.note_block.pling" with volume 0.6 and pitch 1.4 to {_p}
+                set {-bj::%{_player}%::current} to {_h}
+                bjRender({_player})
+                play sound "minecraft:block.note_block.pling" with volume 0.6 and pitch 1.4 to {_player}
                 stop
         add 1 to {_h}
-    bjDealerTurn({_p})
+    bjDealerTurn({_player})
 
-function bjDealerTurn(p: player):
-    set {_round} to {-bj::%{_p}%::round}
-    set {-bj::%{_p}%::phase} to "dealer"
-    set {-bj::%{_p}%::busy} to true
-    set {-bj::%{_p}%::reveal} to true
-    bjRender({_p})
-    play sound "minecraft:item.book.page_turn" with volume 1 and pitch 0.9 to {_p}
+function bjDealerTurn(player: player):
+    set {_round} to {-bj::%{_player}%::round}
+    set {-bj::%{_player}%::phase} to "dealer"
+    set {-bj::%{_player}%::busy} to true
+    set {-bj::%{_player}%::reveal} to true
+    bjRender({_player})
+    play sound "minecraft:item.book.page_turn" with volume 1 and pitch 0.9 to {_player}
 
     # the dealer only draws if one of your hands still needs beating
-    loop integers between 1 and {-bj::%{_p}%::hands}:
-        if {-bj::%{_p}%::hand::%loop-value%::status} is "stood" or "doubled":
+    loop integers between 1 and {-bj::%{_player}%::hands}:
+        if {-bj::%{_player}%::hand::%loop-value%::status} is "stood" or "doubled":
             set {_contest} to true
 
     if {_contest} is true:
         wait 12 ticks
-        if {-bj::%{_p}%::round} isn't {_round}:
+        if {-bj::%{_player}%::round} isn't {_round}:
             stop
-        while bjTotal({-bj::%{_p}%::dealer::*}) < 17:
-            add bjDraw({_p}) to {-bj::%{_p}%::dealer::*}
-            bjRender({_p})
-            play sound "minecraft:item.book.page_turn" with volume 1 and pitch 1.2 to {_p}
+        while bjTotal({-bj::%{_player}%::dealer::*}) < 17:
+            add bjDraw({_player}) to {-bj::%{_player}%::dealer::*}
+            bjRender({_player})
+            play sound "minecraft:item.book.page_turn" with volume 1 and pitch 1.2 to {_player}
             wait 12 ticks
-            if {-bj::%{_p}%::round} isn't {_round}:
+            if {-bj::%{_player}%::round} isn't {_round}:
                 stop
     else:
         wait 8 ticks
-        if {-bj::%{_p}%::round} isn't {_round}:
+        if {-bj::%{_player}%::round} isn't {_round}:
             stop
 
-    bjSettle({_p})
+    bjSettle({_player})
 
-function bjSettle(p: player):
-    set {-bj::%{_p}%::reveal} to true
-    set {_dealer} to bjTotal({-bj::%{_p}%::dealer::*})
+function bjSettle(player: player):
+    set {-bj::%{_player}%::reveal} to true
+    set {_dealer} to bjTotal({-bj::%{_player}%::dealer::*})
     set {_dealer bj} to false
-    if size of {-bj::%{_p}%::dealer::*} is 2:
+    if size of {-bj::%{_player}%::dealer::*} is 2:
         if {_dealer} is 21:
             set {_dealer bj} to true
 
     set {_returned} to 0
-    loop integers between 1 and {-bj::%{_p}%::hands}:
+    loop integers between 1 and {-bj::%{_player}%::hands}:
         set {_h} to loop-value
-        set {_bet} to {-bj::%{_p}%::hand::%{_h}%::bet}
-        set {_status} to {-bj::%{_p}%::hand::%{_h}%::status}
-        set {_total} to bjTotal({-bj::%{_p}%::hand::%{_h}%::cards::*})
+        set {_bet} to {-bj::%{_player}%::hand::%{_h}%::bet}
+        set {_status} to {-bj::%{_player}%::hand::%{_h}%::status}
+        set {_total} to bjTotal({-bj::%{_player}%::hand::%{_h}%::cards::*})
         set {_back} to 0
 
         if {_status} is "bust":
@@ -312,282 +312,282 @@ function bjSettle(p: player):
         else:
             set {_result} to "&c&lLOSE"
 
-        set {-bj::%{_p}%::hand::%{_h}%::result} to {_result}
+        set {-bj::%{_player}%::hand::%{_h}%::result} to {_result}
         add {_back} to {_returned}
 
-    if {-bj::%{_p}%::insurance} is set:
+    if {-bj::%{_player}%::insurance} is set:
         if {_dealer bj} is true:
-            add {-bj::%{_p}%::insurance} * 3 to {_returned}
-            set {_insurance text} to "&aInsurance paid &f%casinoMoney({-bj::%{_p}%::insurance} * 2)%&a."
+            add {-bj::%{_player}%::insurance} * 3 to {_returned}
+            set {_insurance text} to "&aInsurance paid &f%casinoMoney({-bj::%{_player}%::insurance} * 2)%&a."
 
     if {_returned} > 0:
-        add {_returned} to {money::%{_p}%}
-    set {_staked} to {-bj::%{_p}%::staked}
+        add {_returned} to {money::%{_player}%}
+    set {_staked} to {-bj::%{_player}%::staked}
     set {_net} to {_returned} - {_staked}
-    set {-bj::%{_p}%::net} to {_net}
-    casinoStat({_p}, "blackjack", {_staked}, {_returned})
+    set {-bj::%{_player}%::net} to {_net}
+    casinoStat({_player}, "blackjack", {_staked}, {_returned})
 
-    set {-bj::%{_p}%::phase} to "done"
-    set {-bj::%{_p}%::busy} to false
-    bjRender({_p})
+    set {-bj::%{_player}%::phase} to "done"
+    set {-bj::%{_player}%::busy} to false
+    bjRender({_player})
 
-    send "&8[&6Blackjack&8] &7Dealer: %bjTotalText({-bj::%{_p}%::dealer::*})%" to {_p}
-    loop integers between 1 and {-bj::%{_p}%::hands}:
+    send "&8[&6Blackjack&8] &7Dealer: %bjTotalText({-bj::%{_player}%::dealer::*})%" to {_player}
+    loop integers between 1 and {-bj::%{_player}%::hands}:
         set {_label} to "Your hand"
-        if {-bj::%{_p}%::hands} > 1:
+        if {-bj::%{_player}%::hands} > 1:
             set {_label} to "Hand %loop-value%"
-        send "&8[&6Blackjack&8] &7%{_label}%: %bjTotalText({-bj::%{_p}%::hand::%loop-value%::cards::*})% &8- %{-bj::%{_p}%::hand::%loop-value%::result}%" to {_p}
+        send "&8[&6Blackjack&8] &7%{_label}%: %bjTotalText({-bj::%{_player}%::hand::%loop-value%::cards::*})% &8- %{-bj::%{_player}%::hand::%loop-value%::result}%" to {_player}
     if {_insurance text} is set:
-        send "&8[&6Blackjack&8] %{_insurance text}%" to {_p}
-    send "&8[&6Blackjack&8] &7Net: %casinoSigned({_net})%" to {_p}
+        send "&8[&6Blackjack&8] %{_insurance text}%" to {_player}
+    send "&8[&6Blackjack&8] &7Net: %casinoSigned({_net})%" to {_player}
 
     if {_net} > 0:
-        send title "" with subtitle "&a&lYOU WIN &8» %casinoSigned({_net})%" to {_p} for 2 seconds
-        play sound "minecraft:entity.player.levelup" with volume 1 and pitch 1.2 to {_p}
+        send title "" with subtitle "&a&lYOU WIN &8» %casinoSigned({_net})%" to {_player} for 2 seconds
+        play sound "minecraft:entity.player.levelup" with volume 1 and pitch 1.2 to {_player}
     else if {_net} = 0:
-        send title "" with subtitle "&e&lPUSH &8» &7Bet returned" to {_p} for 2 seconds
-        play sound "minecraft:block.note_block.bass" with volume 1 and pitch 1 to {_p}
+        send title "" with subtitle "&e&lPUSH &8» &7Bet returned" to {_player} for 2 seconds
+        play sound "minecraft:block.note_block.bass" with volume 1 and pitch 1 to {_player}
     else:
-        send title "" with subtitle "&c&lDEALER WINS &8» %casinoSigned({_net})%" to {_p} for 2 seconds
-        play sound "minecraft:entity.villager.no" with volume 1 and pitch 0.8 to {_p}
+        send title "" with subtitle "&c&lDEALER WINS &8» %casinoSigned({_net})%" to {_player} for 2 seconds
+        play sound "minecraft:entity.villager.no" with volume 1 and pitch 0.8 to {_player}
 
 # finishes a hand instantly with no animations (used when the player leaves)
-function bjForceFinish(p: player):
-    set {-bj::%{_p}%::round} to -1
-    while size of {-bj::%{_p}%::dealer::*} < 2:
-        add bjDraw({_p}) to {-bj::%{_p}%::dealer::*}
-    loop integers between 1 and {-bj::%{_p}%::hands}:
+function bjForceFinish(player: player):
+    set {-bj::%{_player}%::round} to -1
+    while size of {-bj::%{_player}%::dealer::*} < 2:
+        add bjDraw({_player}) to {-bj::%{_player}%::dealer::*}
+    loop integers between 1 and {-bj::%{_player}%::hands}:
         set {_h} to loop-value
-        while size of {-bj::%{_p}%::hand::%{_h}%::cards::*} < 2:
-            add bjDraw({_p}) to {-bj::%{_p}%::hand::%{_h}%::cards::*}
-        if {-bj::%{_p}%::hand::%{_h}%::status} is "playing":
-            set {-bj::%{_p}%::hand::%{_h}%::status} to "stood"
-            if {-bj::%{_p}%::hands} is 1:
-                if bjTotal({-bj::%{_p}%::hand::1::cards::*}) is 21:
-                    set {-bj::%{_p}%::hand::1::status} to "blackjack"
-        if {-bj::%{_p}%::hand::%{_h}%::status} is "stood" or "doubled":
+        while size of {-bj::%{_player}%::hand::%{_h}%::cards::*} < 2:
+            add bjDraw({_player}) to {-bj::%{_player}%::hand::%{_h}%::cards::*}
+        if {-bj::%{_player}%::hand::%{_h}%::status} is "playing":
+            set {-bj::%{_player}%::hand::%{_h}%::status} to "stood"
+            if {-bj::%{_player}%::hands} is 1:
+                if bjTotal({-bj::%{_player}%::hand::1::cards::*}) is 21:
+                    set {-bj::%{_player}%::hand::1::status} to "blackjack"
+        if {-bj::%{_player}%::hand::%{_h}%::status} is "stood" or "doubled":
             set {_contest} to true
 
-    if size of {-bj::%{_p}%::dealer::*} is 2:
-        if bjTotal({-bj::%{_p}%::dealer::*}) is 21:
+    if size of {-bj::%{_player}%::dealer::*} is 2:
+        if bjTotal({-bj::%{_player}%::dealer::*}) is 21:
             delete {_contest}
     if {_contest} is true:
-        while bjTotal({-bj::%{_p}%::dealer::*}) < 17:
-            add bjDraw({_p}) to {-bj::%{_p}%::dealer::*}
-    bjSettle({_p})
+        while bjTotal({-bj::%{_player}%::dealer::*}) < 17:
+            add bjDraw({_player}) to {-bj::%{_player}%::dealer::*}
+    bjSettle({_player})
 
-function bjCleanup(p: player):
-    add 1 to {-bj round::%{_p}%}
-    delete {-bj::%{_p}%::*}
-    delete {-bj gui::%{_p}%}
-    delete {-bj mode::%{_p}%}
-    bjtRemoveAll({_p})
+function bjCleanup(player: player):
+    add 1 to {-bj round::%{_player}%}
+    delete {-bj::%{_player}%::*}
+    delete {-bj gui::%{_player}%}
+    delete {-bj mode::%{_player}%}
+    bjtRemoveAll({_player})
 
 # reopens a hand in progress: the gui, or a fresh table in front of the player
-function bjShow(p: player):
-    if {-bj mode::%{_p}%} is "table":
-        if bjtCreate({_p}) is true:
-            bjRender({_p})
+function bjShow(player: player):
+    if {-bj mode::%{_player}%} is "table":
+        if bjtCreate({_player}) is true:
+            bjRender({_player})
             stop
-        send "&8[&6Blackjack&8] &7There's no room for a table here, opening the menu instead." to {_p}
-        set {-bj mode::%{_p}%} to "gui"
-    if {-bj gui::%{_p}%} isn't set:
-        set {-bj gui::%{_p}%} to chest inventory with 6 rows named "&8Blackjack"
-    bjRender({_p})
-    open {-bj gui::%{_p}%} to {_p}
+        send "&8[&6Blackjack&8] &7There's no room for a table here, opening the menu instead." to {_player}
+        set {-bj mode::%{_player}%} to "gui"
+    if {-bj gui::%{_player}%} isn't set:
+        set {-bj gui::%{_player}%} to chest inventory with 6 rows named "&8Blackjack"
+    bjRender({_player})
+    open {-bj gui::%{_player}%} to {_player}
 
 # every button (gui slot or table interaction) ends up here
-function bjAction(p: player, action: text):
-    if {-bj::%{_p}%::busy} is true:
+function bjAction(player: player, action: text):
+    if {-bj::%{_player}%::busy} is true:
         stop
-    set {_phase} to {-bj::%{_p}%::phase}
+    set {_phase} to {-bj::%{_player}%::phase}
 
     if {_phase} is "playing":
         if {_action} is "hit":
-            bjHit({_p})
+            bjHit({_player})
         else if {_action} is "stand":
-            bjStand({_p})
+            bjStand({_player})
         else if {_action} is "double":
-            if bjCanDouble({_p}) is true:
-                bjDouble({_p})
+            if bjCanDouble({_player}) is true:
+                bjDouble({_player})
         else if {_action} is "split":
-            if bjCanSplit({_p}) is true:
-                bjSplit({_p})
+            if bjCanSplit({_player}) is true:
+                bjSplit({_player})
 
     else if {_phase} is "insurance":
         if {_action} is "insure":
-            bjInsurance({_p}, true)
+            bjInsurance({_player}, true)
         else if {_action} is "no insurance":
-            bjInsurance({_p}, false)
+            bjInsurance({_player}, false)
 
     else if {_phase} is "done":
-        set {_bet} to {-bj::%{_p}%::bet}
+        set {_bet} to {-bj::%{_player}%::bet}
         if {_action} is "half":
             set {_bet} to max(floor({_bet} / 2), {-casino min bet})
         else if {_action} is "double bet":
             set {_bet} to {_bet} * 2
         else if {_action} is "leave":
-            if {-bj mode::%{_p}%} is "gui":
-                close {_p}'s inventory
+            if {-bj mode::%{_player}%} is "gui":
+                close {_player}'s inventory
             else:
-                bjCleanup({_p})
+                bjCleanup({_player})
             stop
         else if {_action} isn't "again":
             stop
 
         if {-casino max bet} is set:
             if {_bet} > {-casino max bet}:
-                send "&cThe maximum bet is &f%casinoMoney({-casino max bet})%&c." to {_p}
+                send "&cThe maximum bet is &f%casinoMoney({-casino max bet})%&c." to {_player}
                 stop
-        bjStart({_p}, {_bet})
+        bjStart({_player}, {_bet})
 
 # ---------------------------------------------------------------
 # actions
 # ---------------------------------------------------------------
 
-function bjCanDouble(p: player) :: boolean:
-    set {_h} to {-bj::%{_p}%::current}
-    if size of {-bj::%{_p}%::hand::%{_h}%::cards::*} isn't 2:
+function bjCanDouble(player: player) :: boolean:
+    set {_h} to {-bj::%{_player}%::current}
+    if size of {-bj::%{_player}%::hand::%{_h}%::cards::*} isn't 2:
         return false
-    if {-bj::%{_p}%::hand::%{_h}%::split aces} is true:
+    if {-bj::%{_player}%::hand::%{_h}%::split aces} is true:
         return false
-    if casinoBalance({_p}) < {-bj::%{_p}%::hand::%{_h}%::bet}:
+    if casinoBalance({_player}) < {-bj::%{_player}%::hand::%{_h}%::bet}:
         return false
     return true
 
-function bjCanSplit(p: player) :: boolean:
-    set {_h} to {-bj::%{_p}%::current}
-    if {-bj::%{_p}%::hands} >= 4:
+function bjCanSplit(player: player) :: boolean:
+    set {_h} to {-bj::%{_player}%::current}
+    if {-bj::%{_player}%::hands} >= 4:
         return false
-    set {_cards::*} to {-bj::%{_p}%::hand::%{_h}%::cards::*}
+    set {_cards::*} to {-bj::%{_player}%::hand::%{_h}%::cards::*}
     if size of {_cards::*} isn't 2:
         return false
     if bjValue({_cards::1}) isn't bjValue({_cards::2}):
         return false
-    if {-bj::%{_p}%::hand::%{_h}%::split aces} is true:
+    if {-bj::%{_player}%::hand::%{_h}%::split aces} is true:
         return false
-    if casinoBalance({_p}) < {-bj::%{_p}%::hand::%{_h}%::bet}:
+    if casinoBalance({_player}) < {-bj::%{_player}%::hand::%{_h}%::bet}:
         return false
     return true
 
-function bjHit(p: player):
-    set {_h} to {-bj::%{_p}%::current}
-    add bjDraw({_p}) to {-bj::%{_p}%::hand::%{_h}%::cards::*}
-    play sound "minecraft:item.book.page_turn" with volume 1 and pitch 1.2 to {_p}
-    set {_total} to bjTotal({-bj::%{_p}%::hand::%{_h}%::cards::*})
+function bjHit(player: player):
+    set {_h} to {-bj::%{_player}%::current}
+    add bjDraw({_player}) to {-bj::%{_player}%::hand::%{_h}%::cards::*}
+    play sound "minecraft:item.book.page_turn" with volume 1 and pitch 1.2 to {_player}
+    set {_total} to bjTotal({-bj::%{_player}%::hand::%{_h}%::cards::*})
     if {_total} > 21:
-        set {-bj::%{_p}%::hand::%{_h}%::status} to "bust"
-        play sound "minecraft:block.note_block.bass" with volume 1 and pitch 0.6 to {_p}
-        bjNext({_p})
+        set {-bj::%{_player}%::hand::%{_h}%::status} to "bust"
+        play sound "minecraft:block.note_block.bass" with volume 1 and pitch 0.6 to {_player}
+        bjNext({_player})
     else if {_total} is 21:
-        set {-bj::%{_p}%::hand::%{_h}%::status} to "stood"
-        bjNext({_p})
+        set {-bj::%{_player}%::hand::%{_h}%::status} to "stood"
+        bjNext({_player})
     else:
-        bjRender({_p})
+        bjRender({_player})
 
-function bjStand(p: player):
-    set {-bj::%{_p}%::hand::%{-bj::%{_p}%::current}%::status} to "stood"
-    play sound "minecraft:block.wooden_button.click_on" with volume 1 and pitch 1 to {_p}
-    bjNext({_p})
+function bjStand(player: player):
+    set {-bj::%{_player}%::hand::%{-bj::%{_player}%::current}%::status} to "stood"
+    play sound "minecraft:block.wooden_button.click_on" with volume 1 and pitch 1 to {_player}
+    bjNext({_player})
 
-function bjDouble(p: player):
-    set {_h} to {-bj::%{_p}%::current}
-    set {_bet} to {-bj::%{_p}%::hand::%{_h}%::bet}
-    remove {_bet} from {money::%{_p}%}
-    add {_bet} to {-bj::%{_p}%::staked}
-    set {-bj::%{_p}%::hand::%{_h}%::bet} to {_bet} * 2
+function bjDouble(player: player):
+    set {_h} to {-bj::%{_player}%::current}
+    set {_bet} to {-bj::%{_player}%::hand::%{_h}%::bet}
+    remove {_bet} from {money::%{_player}%}
+    add {_bet} to {-bj::%{_player}%::staked}
+    set {-bj::%{_player}%::hand::%{_h}%::bet} to {_bet} * 2
 
-    add bjDraw({_p}) to {-bj::%{_p}%::hand::%{_h}%::cards::*}
-    play sound "minecraft:block.note_block.chime" with volume 1 and pitch 1 to {_p}
-    if bjTotal({-bj::%{_p}%::hand::%{_h}%::cards::*}) > 21:
-        set {-bj::%{_p}%::hand::%{_h}%::status} to "bust"
-        play sound "minecraft:block.note_block.bass" with volume 1 and pitch 0.6 to {_p}
+    add bjDraw({_player}) to {-bj::%{_player}%::hand::%{_h}%::cards::*}
+    play sound "minecraft:block.note_block.chime" with volume 1 and pitch 1 to {_player}
+    if bjTotal({-bj::%{_player}%::hand::%{_h}%::cards::*}) > 21:
+        set {-bj::%{_player}%::hand::%{_h}%::status} to "bust"
+        play sound "minecraft:block.note_block.bass" with volume 1 and pitch 0.6 to {_player}
     else:
-        set {-bj::%{_p}%::hand::%{_h}%::status} to "doubled"
-    bjNext({_p})
+        set {-bj::%{_player}%::hand::%{_h}%::status} to "doubled"
+    bjNext({_player})
 
-function bjSplit(p: player):
-    set {_round} to {-bj::%{_p}%::round}
-    set {_h} to {-bj::%{_p}%::current}
-    set {_bet} to {-bj::%{_p}%::hand::%{_h}%::bet}
-    remove {_bet} from {money::%{_p}%}
-    add {_bet} to {-bj::%{_p}%::staked}
-    set {-bj::%{_p}%::busy} to true
+function bjSplit(player: player):
+    set {_round} to {-bj::%{_player}%::round}
+    set {_h} to {-bj::%{_player}%::current}
+    set {_bet} to {-bj::%{_player}%::hand::%{_h}%::bet}
+    remove {_bet} from {money::%{_player}%}
+    add {_bet} to {-bj::%{_player}%::staked}
+    set {-bj::%{_player}%::busy} to true
 
-    set {_n} to {-bj::%{_p}%::hands} + 1
-    set {-bj::%{_p}%::hands} to {_n}
-    set {_cards::*} to {-bj::%{_p}%::hand::%{_h}%::cards::*}
-    delete {-bj::%{_p}%::hand::%{_h}%::cards::*}
-    add {_cards::1} to {-bj::%{_p}%::hand::%{_h}%::cards::*}
-    add {_cards::2} to {-bj::%{_p}%::hand::%{_n}%::cards::*}
-    set {-bj::%{_p}%::hand::%{_n}%::bet} to {_bet}
-    set {-bj::%{_p}%::hand::%{_n}%::status} to "playing"
+    set {_n} to {-bj::%{_player}%::hands} + 1
+    set {-bj::%{_player}%::hands} to {_n}
+    set {_cards::*} to {-bj::%{_player}%::hand::%{_h}%::cards::*}
+    delete {-bj::%{_player}%::hand::%{_h}%::cards::*}
+    add {_cards::1} to {-bj::%{_player}%::hand::%{_h}%::cards::*}
+    add {_cards::2} to {-bj::%{_player}%::hand::%{_n}%::cards::*}
+    set {-bj::%{_player}%::hand::%{_n}%::bet} to {_bet}
+    set {-bj::%{_player}%::hand::%{_n}%::status} to "playing"
 
     set {_aces} to false
     if bjRank({_cards::1}) is 1:
         set {_aces} to true
-        set {-bj::%{_p}%::hand::%{_h}%::split aces} to true
-        set {-bj::%{_p}%::hand::%{_n}%::split aces} to true
+        set {-bj::%{_player}%::hand::%{_h}%::split aces} to true
+        set {-bj::%{_player}%::hand::%{_n}%::split aces} to true
 
-    bjRender({_p})
-    play sound "minecraft:block.note_block.chime" with volume 1 and pitch 1.4 to {_p}
-
-    wait 6 ticks
-    if {-bj::%{_p}%::round} isn't {_round}:
-        stop
-    add bjDraw({_p}) to {-bj::%{_p}%::hand::%{_h}%::cards::*}
-    bjRender({_p})
-    play sound "minecraft:item.book.page_turn" with volume 1 and pitch 1.2 to {_p}
+    bjRender({_player})
+    play sound "minecraft:block.note_block.chime" with volume 1 and pitch 1.4 to {_player}
 
     wait 6 ticks
-    if {-bj::%{_p}%::round} isn't {_round}:
+    if {-bj::%{_player}%::round} isn't {_round}:
         stop
-    add bjDraw({_p}) to {-bj::%{_p}%::hand::%{_n}%::cards::*}
-    play sound "minecraft:item.book.page_turn" with volume 1 and pitch 1.2 to {_p}
-    set {-bj::%{_p}%::busy} to false
+    add bjDraw({_player}) to {-bj::%{_player}%::hand::%{_h}%::cards::*}
+    bjRender({_player})
+    play sound "minecraft:item.book.page_turn" with volume 1 and pitch 1.2 to {_player}
+
+    wait 6 ticks
+    if {-bj::%{_player}%::round} isn't {_round}:
+        stop
+    add bjDraw({_player}) to {-bj::%{_player}%::hand::%{_n}%::cards::*}
+    play sound "minecraft:item.book.page_turn" with volume 1 and pitch 1.2 to {_player}
+    set {-bj::%{_player}%::busy} to false
 
     if {_aces} is true:
-        set {-bj::%{_p}%::hand::%{_h}%::status} to "stood"
-        set {-bj::%{_p}%::hand::%{_n}%::status} to "stood"
-        bjNext({_p})
-    else if bjTotal({-bj::%{_p}%::hand::%{_h}%::cards::*}) is 21:
-        set {-bj::%{_p}%::hand::%{_h}%::status} to "stood"
-        bjNext({_p})
+        set {-bj::%{_player}%::hand::%{_h}%::status} to "stood"
+        set {-bj::%{_player}%::hand::%{_n}%::status} to "stood"
+        bjNext({_player})
+    else if bjTotal({-bj::%{_player}%::hand::%{_h}%::cards::*}) is 21:
+        set {-bj::%{_player}%::hand::%{_h}%::status} to "stood"
+        bjNext({_player})
     else:
-        bjRender({_p})
+        bjRender({_player})
 
-function bjInsurance(p: player, take: boolean):
+function bjInsurance(player: player, take: boolean):
     if {_take} is true:
-        set {_cost} to {-bj::%{_p}%::bet} / 2
-        if casinoBalance({_p}) < {_cost}:
-            send "&cYou can't afford insurance." to {_p}
+        set {_cost} to {-bj::%{_player}%::bet} / 2
+        if casinoBalance({_player}) < {_cost}:
+            send "&cYou can't afford insurance." to {_player}
             stop
-        remove {_cost} from {money::%{_p}%}
-        add {_cost} to {-bj::%{_p}%::staked}
-        set {-bj::%{_p}%::insurance} to {_cost}
-        send "&8[&6Blackjack&8] &7You took insurance for &f%casinoMoney({_cost})%&7." to {_p}
-    bjAfterInsurance({_p})
+        remove {_cost} from {money::%{_player}%}
+        add {_cost} to {-bj::%{_player}%::staked}
+        set {-bj::%{_player}%::insurance} to {_cost}
+        send "&8[&6Blackjack&8] &7You took insurance for &f%casinoMoney({_cost})%&7." to {_player}
+    bjAfterInsurance({_player})
 
 # ---------------------------------------------------------------
 # gui
 # ---------------------------------------------------------------
 
-function bjRender(p: player):
-    if {-bj mode::%{_p}%} is "table":
-        bjRenderTable({_p})
+function bjRender(player: player):
+    if {-bj mode::%{_player}%} is "table":
+        bjRenderTable({_player})
     else:
-        bjRenderGui({_p})
+        bjRenderGui({_player})
 
-function bjRenderGui(p: player):
-    set {_inv} to {-bj gui::%{_p}%}
+function bjRenderGui(player: player):
+    set {_inv} to {-bj gui::%{_player}%}
     if {_inv} isn't set:
         stop
-    set {_phase} to {-bj::%{_p}%::phase}
+    set {_phase} to {-bj::%{_player}%::phase}
     set slot (integers between 0 and 53) of {_inv} to casinoFiller(gray stained glass pane)
 
     # dealer row
-    set {_dealer::*} to {-bj::%{_p}%::dealer::*}
-    if {-bj::%{_p}%::reveal} is true:
+    set {_dealer::*} to {-bj::%{_player}%::dealer::*}
+    if {-bj::%{_player}%::reveal} is true:
         set {_dealer text} to "&7Total: %bjTotalText({_dealer::*})%"
     else if {_dealer::1} is set:
         set {_dealer text} to "&7Showing: &f%bjTotal({_dealer::1})%"
@@ -600,22 +600,22 @@ function bjRenderGui(p: player):
         if {_n} <= 7:
             if all:
                 {_n} is 2
-                {-bj::%{_p}%::reveal} isn't true
+                {-bj::%{_player}%::reveal} isn't true
             then:
                 set slot (1 + {_n}) of {_inv} to bjHiddenCard()
             else:
                 set slot (1 + {_n}) of {_inv} to bjCardItem(loop-value)
 
     # player hands, one per row
-    set {_hands} to {-bj::%{_p}%::hands}
+    set {_hands} to {-bj::%{_player}%::hands}
     loop integers between 1 and {_hands}:
         set {_h} to loop-value
         set {_row} to 9 * {_h}
-        set {_cards::*} to {-bj::%{_p}%::hand::%{_h}%::cards::*}
-        set {_status} to {-bj::%{_p}%::hand::%{_h}%::status}
+        set {_cards::*} to {-bj::%{_player}%::hand::%{_h}%::cards::*}
+        set {_status} to {-bj::%{_player}%::hand::%{_h}%::status}
 
-        if {-bj::%{_p}%::hand::%{_h}%::result} is set:
-            set {_status text} to {-bj::%{_p}%::hand::%{_h}%::result}
+        if {-bj::%{_player}%::hand::%{_h}%::result} is set:
+            set {_status text} to {-bj::%{_player}%::hand::%{_h}%::result}
         else if {_status} is "bust":
             set {_status text} to "&c&lBUST"
         else if {_status} is "blackjack":
@@ -624,7 +624,7 @@ function bjRenderGui(p: player):
             set {_status text} to "&6Doubled"
         else if {_status} is "stood":
             set {_status text} to "&7Standing"
-        else if {_h} is {-bj::%{_p}%::current}:
+        else if {_h} is {-bj::%{_player}%::current}:
             set {_status text} to "&aYour turn"
         else:
             set {_status text} to "&7Waiting"
@@ -632,11 +632,11 @@ function bjRenderGui(p: player):
         set {_name} to "&b&lYour Hand"
         if {_hands} > 1:
             set {_name} to "&b&lHand %{_h}%"
-        set slot {_row} of {_inv} to casinoItem(skull of {_p}, {_name}, ("&7Total: %bjTotalText({_cards::*})%", "&7Bet: &f%casinoMoney({-bj::%{_p}%::hand::%{_h}%::bet})%", "", {_status text}))
+        set slot {_row} of {_inv} to casinoItem(skull of {_player}, {_name}, ("&7Total: %bjTotalText({_cards::*})%", "&7Bet: &f%casinoMoney({-bj::%{_player}%::hand::%{_h}%::bet})%", "", {_status text}))
 
         if all:
             {_phase} is "playing"
-            {_h} is {-bj::%{_p}%::current}
+            {_h} is {-bj::%{_player}%::current}
         then:
             set slot ({_row} + 1) of {_inv} to casinoItem(lime stained glass pane, "&a&l▶ Playing this hand", (""))
 
@@ -647,28 +647,28 @@ function bjRenderGui(p: player):
                 set slot ({_row} + 1 + {_n}) of {_inv} to bjCardItem(loop-value-2)
 
     # bottom row
-    set slot 45 of {_inv} to casinoItem(gold ingot, "&6&lTotal Bet: &f%casinoMoney({-bj::%{_p}%::staked})%", ("&7Balance: &f%casinoMoney(casinoBalance({_p}))%"))
+    set slot 45 of {_inv} to casinoItem(gold ingot, "&6&lTotal Bet: &f%casinoMoney({-bj::%{_player}%::staked})%", ("&7Balance: &f%casinoMoney(casinoBalance({_player}))%"))
     set slot 53 of {_inv} to casinoItem(book, "&f&lRules", ("&7Blackjack pays &f3:2", "&7Dealer stands on &fall 17s", "&7Insurance pays &f2:1", "&7Double down on any two cards", "&7Split pairs up to &f4 &7hands", "&7Split aces get one card each"))
 
     if {_phase} is "playing":
-        set {_bet} to {-bj::%{_p}%::hand::%{-bj::%{_p}%::current}%::bet}
+        set {_bet} to {-bj::%{_player}%::hand::%{-bj::%{_player}%::current}%::bet}
         set slot 47 of {_inv} to casinoItem(lime concrete, "&a&lHIT", ("&7Take another card."))
         set slot 48 of {_inv} to casinoItem(red concrete, "&c&lSTAND", ("&7Keep this hand."))
-        if bjCanDouble({_p}) is true:
+        if bjCanDouble({_player}) is true:
             set slot 49 of {_inv} to casinoItem(gold block, "&6&lDOUBLE DOWN", ("&7Double your bet and take", "&7exactly one more card.", "", "&7Costs &f%casinoMoney({_bet})%"))
-        if bjCanSplit({_p}) is true:
+        if bjCanSplit({_player}) is true:
             set slot 50 of {_inv} to casinoItem(shears, "&d&lSPLIT", ("&7Split your pair into two hands.", "", "&7Costs &f%casinoMoney({_bet})%"))
     else if {_phase} is "insurance":
-        set slot 48 of {_inv} to casinoItem(emerald, "&a&lTAKE INSURANCE", ("&7The dealer is showing an Ace.", "&7Pays &f2:1 &7if they have blackjack.", "", "&7Costs &f%casinoMoney({-bj::%{_p}%::bet} / 2)%"))
+        set slot 48 of {_inv} to casinoItem(emerald, "&a&lTAKE INSURANCE", ("&7The dealer is showing an Ace.", "&7Pays &f2:1 &7if they have blackjack.", "", "&7Costs &f%casinoMoney({-bj::%{_player}%::bet} / 2)%"))
         set slot 50 of {_inv} to casinoItem(barrier, "&c&lNO INSURANCE", ("&7Play on without insurance."))
     else if {_phase} is "done":
-        set {_bet} to {-bj::%{_p}%::bet}
+        set {_bet} to {-bj::%{_player}%::bet}
         set {_half} to max(floor({_bet} / 2), {-casino min bet})
         set slot 47 of {_inv} to casinoItem(lime dye, "&a&lPLAY AGAIN &7(½ bet)", ("&7Bet: &f%casinoMoney({_half})%"))
         set slot 48 of {_inv} to casinoItem(lime concrete, "&a&lPLAY AGAIN", ("&7Bet: &f%casinoMoney({_bet})%"))
         set slot 49 of {_inv} to casinoItem(emerald block, "&a&lPLAY AGAIN &7(2x bet)", ("&7Bet: &f%casinoMoney({_bet} * 2)%"))
         set slot 51 of {_inv} to casinoItem(oak door, "&c&lLEAVE", ("&7Close the table."))
-        set slot 46 of {_inv} to casinoItem(paper, "&f&lResult: %casinoSigned({-bj::%{_p}%::net})%", (""))
+        set slot 46 of {_inv} to casinoItem(paper, "&f&lResult: %casinoSigned({-bj::%{_player}%::net})%", (""))
     else if {_phase} is "dealer":
         set slot 49 of {_inv} to casinoItem(clock, "&7Dealer's turn...", (""))
     else:

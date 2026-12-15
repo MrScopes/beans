@@ -18,22 +18,22 @@ every 5 minutes:
 
 # hologram for {_board}, spawned again if it's missing (e.g. its chunk unloaded)
 function leaderboardHologram(board: text) :: entity:
-    set {_e} to {-leaderboard display::%{_board}%}
-    if {_e} isn't set:
+    set {_entity} to {-leaderboard display::%{_board}%}
+    if {_entity} isn't set:
         set {_missing} to true
-    else if {_e} isn't valid:
+    else if {_entity} isn't valid:
         set {_missing} to true
     if {_missing} is true:
         spawn text display at {-leaderboard::%{_board}%::location}:
-            set {_e} to display
+            set {_entity} to display
             make display not persistent
             set billboard of display to center
             set color of display to rgb(0, 0, 0, 0)
             apply drop shadow to display
             set line width of display to 1000
             set text alignment of display to left aligned
-        set {-leaderboard display::%{_board}%} to {_e}
-    return {_e}
+        set {-leaderboard display::%{_board}%} to {_entity}
+    return {_entity}
 
 function leaderboardHologramText(board: text):
     if {-leaderboard::%{_board}%::location} is set:

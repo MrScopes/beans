@@ -130,9 +130,9 @@ on death of player:
 
 on unload:
     loop all players:
-        set {_p} to loop-player
-        if {-blood moon::%{_p}%::id} is set:
-            if {-blood moon::%{_p}%::gamemode} is set:
-                set {_p}'s gamemode to {-blood moon::%{_p}%::gamemode}
-            {_p}.setWorldBorder(null)
-            delete {-blood moon::%{_p}%::*}
+        set {_player} to loop-player
+        if {-blood moon::%{_player}%::id} is set:
+            if {-blood moon::%{_player}%::gamemode} is set:
+                set {_player}'s gamemode to {-blood moon::%{_player}%::gamemode}
+            {_player}.setWorldBorder(null)
+            delete {-blood moon::%{_player}%::*}

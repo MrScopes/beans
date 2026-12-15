@@ -52,49 +52,49 @@ on load:
 
 # {-bjt::%p%::lift}: split hands are added below the first one, and the whole
 # table moves up to make room (see bjtLift), so a single hand stays compact
-function bjtPos(p: player, x: number, y: number) :: location:
-    return {-bjt::%{_p}%::origin} ~ ({-bjt::%{_p}%::right} * {_x}) ~ vector(0, {_y} + ({-bjt::%{_p}%::lift} ? 0), 0)
+function bjtPos(player: player, x: number, y: number) :: location:
+    return {-bjt::%{_player}%::origin} ~ ({-bjt::%{_player}%::right} * {_x}) ~ vector(0, {_y} + ({-bjt::%{_player}%::lift} ? 0), 0)
 
 # moves everything up/down so {_hands} hands fit under the dealer.
 # text displays have a 5 tick teleport duration, so the table slides
-function bjtLift(p: player, hands: number):
+function bjtLift(player: player, hands: number):
     set {_lift} to (max({_hands}, 1) - 1) * {-bjt hand spacing}
-    set {_old} to {-bjt::%{_p}%::lift} ? 0
+    set {_old} to {-bjt::%{_player}%::lift} ? 0
     if {_lift} isn't {_old}:
-        set {-bjt::%{_p}%::lift} to {_lift}
-        for {_e} in {-bjt::%{_p}%::ent::*}:
-            if {_e} is valid:
-                teleport {_e} to (location of {_e}) ~ vector(0, {_lift} - {_old}, 0)
+        set {-bjt::%{_player}%::lift} to {_lift}
+        for {_entity} in {-bjt::%{_player}%::ent::*}:
+            if {_entity} is valid:
+                teleport {_entity} to (location of {_entity}) ~ vector(0, {_lift} - {_old}, 0)
 
 # creates or updates the text display stored under {_key}.
 # new ones with slide = true fly in from the shoe (top right).
-function bjtText(p: player, key: text, x: number, y: number, lines: texts, scale: number, bg: color, slide: boolean = false):
-    set {_e} to {-bjt::%{_p}%::ent::%{_key}%}
-    if {_e} is set:
-        if {_e} is valid:
-            set text of {_e} to {_lines::*}
-            set color of {_e} to {_bg}
+function bjtText(player: player, key: text, x: number, y: number, lines: texts, scale: number, bg: color, slide: boolean = false):
+    set {_entity} to {-bjt::%{_player}%::ent::%{_key}%}
+    if {_entity} is set:
+        if {_entity} is valid:
+            set text of {_entity} to {_lines::*}
+            set color of {_entity} to {_bg}
             stop
 
-    set {_loc} to bjtPos({_p}, {_x}, {_y})
+    set {_loc} to bjtPos({_player}, {_x}, {_y})
     set {_spawn} to {_loc}
     if {_slide} is true:
-        set {_spawn} to bjtPos({_p}, {-bjt button x}, 1.4)
+        set {_spawn} to bjtPos({_player}, {-bjt button x}, 1.4)
 
     spawn text display at {_spawn}:
-        set {_e} to display
+        set {_entity} to display
         make display not persistent
         set billboard of display to fixed
         set text of display to {_lines::*}
         set color of display to {_bg}
         set scale of display to vector({_scale}, {_scale}, {_scale})
         set teleport duration of display to 5 ticks
-    hide {_e} from all players where [input isn't {_p}]
-    add {_e} to {-bjt hidden::*}
-    set {-bjt::%{_p}%::ent::%{_key}%} to {_e}
+    hide {_entity} from all players where [input isn't {_player}]
+    add {_entity} to {-bjt hidden::*}
+    set {-bjt::%{_player}%::ent::%{_key}%} to {_entity}
 
     if {_slide} is true:
-        bjtSlide({_e}, {_loc})
+        bjtSlide({_entity}, {_loc})
 
 # a blank line above and below, and a space either side of each line
 function bjtPad(lines: texts) :: texts:
@@ -106,82 +106,82 @@ function bjtPad(lines: texts) :: texts:
 
 # a padded panel whose middle sits at height {_mid}
 # (text displays grow upward from their position)
-function bjtPanel(p: player, key: text, x: number, mid: number, lines: texts, scale: number):
+function bjtPanel(player: player, key: text, x: number, mid: number, lines: texts, scale: number):
     set {_padded::*} to bjtPad({_lines::*})
     set {_height} to (size of {_padded::*}) * {-bjt line height} * {_scale}
-    bjtText({_p}, {_key}, {_x}, {_mid} - {_height} / 2, {_padded::*}, {_scale}, {-bjt bg::panel})
+    bjtText({_player}, {_key}, {_x}, {_mid} - {_height} / 2, {_padded::*}, {_scale}, {-bjt bg::panel})
 
-function bjtSlide(e: entity, loc: location):
+function bjtSlide(entity: entity, loc: location):
     # give the client a tick to see the spawn position before moving it
     wait 1 tick
-    if {_e} is valid:
-        teleport {_e} to {_loc}
+    if {_entity} is valid:
+        teleport {_entity} to {_loc}
 
-function bjtRemove(p: player, key: text):
-    set {_e} to {-bjt::%{_p}%::ent::%{_key}%}
-    if {_e} is set:
-        delete {-bjt btn::%uuid of {_e}%::*}
-        remove {_e} from {-bjt hidden::*}
-        delete entity within {_e}
-        delete {-bjt::%{_p}%::ent::%{_key}%}
+function bjtRemove(player: player, key: text):
+    set {_entity} to {-bjt::%{_player}%::ent::%{_key}%}
+    if {_entity} is set:
+        delete {-bjt btn::%uuid of {_entity}%::*}
+        remove {_entity} from {-bjt hidden::*}
+        delete entity within {_entity}
+        delete {-bjt::%{_player}%::ent::%{_key}%}
 
-function bjtRemoveAll(p: player):
-    loop indexes of {-bjt::%{_p}%::ent::*}:
-        bjtRemove({_p}, loop-value)
-    delete {-bjt::%{_p}%::*}
+function bjtRemoveAll(player: player):
+    loop indexes of {-bjt::%{_player}%::ent::*}:
+        bjtRemove({_player}, loop-value)
+    delete {-bjt::%{_player}%::*}
 
 # button slot 1-5 down the right side of the table
-function bjtButton(p: player, slot: number, action: text, label: text, bg: color):
+function bjtButton(player: player, slot: number, action: text, label: text, bg: color):
     set {_y} to {-bjt button top} - ({_slot} - 1) * {-bjt button spacing}
-    bjtText({_p}, "button %{_slot}%", {-bjt button x}, {_y}, (" %{_label}% "), 0.9, {_bg})
-    set {-bjt::%{_p}%::action::%{_slot}%} to {_action}
+    bjtText({_player}, "button %{_slot}%", {-bjt button x}, {_y}, (" %{_label}% "), 0.9, {_bg})
+    set {-bjt::%{_player}%::action::%{_slot}%} to {_action}
 
-    set {_box} to {-bjt::%{_p}%::ent::box %{_slot}%}
+    set {_box} to {-bjt::%{_player}%::ent::box %{_slot}%}
     if {_box} is set:
         if {_box} is valid:
             stop
     # push the box back by half its width so its front face lines up with the button text
-    spawn interaction at bjtPos({_p}, {-bjt button x}, {_y} - 0.02) ~ ({-bjt::%{_p}%::forward} * 0.4)
+    spawn interaction at bjtPos({_player}, {-bjt button x}, {_y} - 0.02) ~ ({-bjt::%{_player}%::forward} * 0.4)
     set {_box} to last spawned entity
     make {_box} not persistent
     set interaction width of {_box} to 0.8
     set interaction height of {_box} to 0.26
     make {_box} responsive
-    hide {_box} from all players where [input isn't {_p}]
+    hide {_box} from all players where [input isn't {_player}]
     add {_box} to {-bjt hidden::*}
-    set {-bjt::%{_p}%::ent::box %{_slot}%} to {_box}
-    set {-bjt btn::%uuid of {_box}%::owner} to "%{_p}%"
+    set {-bjt::%{_player}%::ent::box %{_slot}%} to {_box}
+    set {-bjt btn::%uuid of {_box}%::owner} to "%{_player}%"
     set {-bjt btn::%uuid of {_box}%::slot} to {_slot}
 
-function bjtNoButton(p: player, slot: number):
-    bjtRemove({_p}, "button %{_slot}%")
-    bjtRemove({_p}, "box %{_slot}%")
-    delete {-bjt::%{_p}%::action::%{_slot}%}
+function bjtNoButton(player: player, slot: number):
+    bjtRemove({_player}, "button %{_slot}%")
+    bjtRemove({_player}, "box %{_slot}%")
+    delete {-bjt::%{_player}%::action::%{_slot}%}
 
 # ---------------------------------------------------------------
 # table
 # ---------------------------------------------------------------
 
 # returns false (and builds nothing) if there's no room for the table
-function bjtCreate(p: player) :: boolean:
-    bjtRemoveAll({_p})
-    set {_forward} to vector from yaw (yaw of {_p}) and pitch 0
+function bjtCreate(player: player) :: boolean:
+    bjtRemoveAll({_player})
+    set {_forward} to vector from yaw (yaw of {_player}) and pitch 0
     set {_right} to {_forward} cross vector(0, 1, 0)
     # find somewhere the table doesn't clip into blocks. it only grows upward
     # (split hands lift it), so check from the lowest hand's label up to the
     # title with all 4 hands
     set {_top} to {-bjt title y} + 0.45 + 3 * {-bjt hand spacing}
-    set {_origin} to casinoFindOrigin({_p}, {_forward}, {_right}, ({-bjt distance}, {-bjt distance} - 0.4, {-bjt distance} - 0.8), {-bjt height}, -2.45, 2.85, -0.4, {_top}, 0.85)
+    set {_origin} to casinoFindOrigin({_player}, {_forward}, {_right}, ({-bjt distance}, {-bjt distance} - 0.4, {-bjt distance} - 0.8), {-bjt height}, -2.45, 2.85, -0.4, {_top}, 0.85)
     if {_origin} isn't set:
         return false
     # always upright and facing straight back at the player
-    set yaw of {_origin} to (yaw of {_p}) + 180
+    set yaw of {_origin} to (yaw of {_player}) + 180
     set pitch of {_origin} to 0
-    set {-bjt::%{_p}%::origin} to {_origin}
-    set {-bjt::%{_p}%::right} to {_right}
-    set {-bjt::%{_p}%::forward} to {_forward}
-    play sound "minecraft:block.chain.place" with volume 1 and pitch 0.8 to {_p}
-    casinoHoverLoop({_p}, "bj")
+    set {-bjt::%{_player}%::origin} to {_origin}
+    set {-bjt::%{_player}%::right} to {_right}
+    set {-bjt::%{_player}%::forward} to {_forward}
+    play sound "minecraft:block.chain.place" with volume 1 and pitch 0.8 to {_player}
+    casinoHoverLoop({_player}, "bj")
     return true
 
 function bjtCardLines(card: number) :: texts:
@@ -193,7 +193,7 @@ function bjtCardLines(card: number) :: texts:
     return "%{_color}%&l%{-bj ranks::%{_rank}%}%", "%{_color}%%{-bj suits::%{_suit}%}%"
 
 # keeps one text display per card in a row, adds new ones and removes extras
-function bjtSyncCards(p: player, row: text, cards: numbers, y: number, hide second: boolean):
+function bjtSyncCards(player: player, row: text, cards: numbers, y: number, hide second: boolean):
     set {_n} to 0
     loop {_cards::*}:
         add 1 to {_n}
@@ -202,50 +202,50 @@ function bjtSyncCards(p: player, row: text, cards: numbers, y: number, hide seco
             {_hide second} is true
             {_n} is 2
         then:
-            bjtText({_p}, "card %{_row}% %{_n}%", {_x}, {_y}, ("&f&l?", "&f&l?"), {-bjt card scale}, {-bjt bg::hidden}, true)
+            bjtText({_player}, "card %{_row}% %{_n}%", {_x}, {_y}, ("&f&l?", "&f&l?"), {-bjt card scale}, {-bjt bg::hidden}, true)
         else:
-            bjtText({_p}, "card %{_row}% %{_n}%", {_x}, {_y}, bjtCardLines(loop-value), {-bjt card scale}, {-bjt bg::card}, true)
+            bjtText({_player}, "card %{_row}% %{_n}%", {_x}, {_y}, bjtCardLines(loop-value), {-bjt card scale}, {-bjt bg::card}, true)
     loop 12 times:
-        bjtRemove({_p}, "card %{_row}% %{_n} + loop-number%")
+        bjtRemove({_player}, "card %{_row}% %{_n} + loop-number%")
 
-function bjRenderTable(p: player):
-    if {-bjt::%{_p}%::origin} isn't set:
+function bjRenderTable(player: player):
+    if {-bjt::%{_player}%::origin} isn't set:
         stop
-    set {_phase} to {-bj::%{_p}%::phase}
+    set {_phase} to {-bj::%{_player}%::phase}
 
-    set {_hands} to {-bj::%{_p}%::hands} ? 0
-    bjtLift({_p}, {_hands})
-    bjtPanel({_p}, "title", 0, {-bjt title y}, ("&6&lBLACKJACK", "&7Total bet: &f%casinoMoney({-bj::%{_p}%::staked} ? 0)% &8| &7Balance: &f%casinoMoney(casinoBalance({_p}))%"), 0.8)
+    set {_hands} to {-bj::%{_player}%::hands} ? 0
+    bjtLift({_player}, {_hands})
+    bjtPanel({_player}, "title", 0, {-bjt title y}, ("&6&lBLACKJACK", "&7Total bet: &f%casinoMoney({-bj::%{_player}%::staked} ? 0)% &8| &7Balance: &f%casinoMoney(casinoBalance({_player}))%"), 0.8)
 
     # dealer
-    set {_dealer::*} to {-bj::%{_p}%::dealer::*}
-    if {-bj::%{_p}%::reveal} is true:
+    set {_dealer::*} to {-bj::%{_player}%::dealer::*}
+    if {-bj::%{_player}%::reveal} is true:
         set {_dealer text} to bjTotalText({_dealer::*})
     else if {_dealer::1} is set:
         set {_dealer text} to "&7showing &f%bjTotal({_dealer::1})%"
     else:
         set {_dealer text} to "&7..."
-    bjtPanel({_p}, "label dealer", {-bjt label x}, {-bjt dealer y} + {-bjt card mid}, ("&c&lDEALER", {_dealer text}), 0.6)
+    bjtPanel({_player}, "label dealer", {-bjt label x}, {-bjt dealer y} + {-bjt card mid}, ("&c&lDEALER", {_dealer text}), 0.6)
     set {_hide} to true
-    if {-bj::%{_p}%::reveal} is true:
+    if {-bj::%{_player}%::reveal} is true:
         set {_hide} to false
-    bjtSyncCards({_p}, "dealer", {_dealer::*}, {-bjt dealer y}, {_hide})
+    bjtSyncCards({_player}, "dealer", {_dealer::*}, {-bjt dealer y}, {_hide})
 
     # hands
     loop 4 times:
         set {_h} to loop-number
         set {_y} to {-bjt hand y} - ({_h} - 1) * {-bjt hand spacing}
         if {_h} > {_hands}:
-            bjtRemove({_p}, "label %{_h}%")
+            bjtRemove({_player}, "label %{_h}%")
             set {_c} to 1
             while {_c} <= 12:
-                bjtRemove({_p}, "card %{_h}% %{_c}%")
+                bjtRemove({_player}, "card %{_h}% %{_c}%")
                 add 1 to {_c}
         else:
-            set {_cards::*} to {-bj::%{_p}%::hand::%{_h}%::cards::*}
-            set {_status} to {-bj::%{_p}%::hand::%{_h}%::status}
-            if {-bj::%{_p}%::hand::%{_h}%::result} is set:
-                set {_status text} to {-bj::%{_p}%::hand::%{_h}%::result}
+            set {_cards::*} to {-bj::%{_player}%::hand::%{_h}%::cards::*}
+            set {_status} to {-bj::%{_player}%::hand::%{_h}%::status}
+            if {-bj::%{_player}%::hand::%{_h}%::result} is set:
+                set {_status text} to {-bj::%{_player}%::hand::%{_h}%::result}
                 # the dealer's label already shows bust/blackjack, keep the hand label narrow
                 replace all " &7(dealer bust)" and " &7(dealer blackjack)" with "" in {_status text}
             else if {_status} is "bust":
@@ -256,7 +256,7 @@ function bjRenderTable(p: player):
                 set {_status text} to "&6Doubled"
             else if {_status} is "stood":
                 set {_status text} to "&7Standing"
-            else if {_h} is {-bj::%{_p}%::current}:
+            else if {_h} is {-bj::%{_player}%::current}:
                 set {_status text} to "&aYour turn"
             else:
                 set {_status text} to "&7Waiting"
@@ -266,7 +266,7 @@ function bjRenderTable(p: player):
                 set {_name} to "&b&lHAND %{_h}%"
             if all:
                 {_phase} is "playing"
-                {_h} is {-bj::%{_p}%::current}
+                {_h} is {-bj::%{_player}%::current}
             then:
                 set {_name} to "&a▶ %{_name}%"
 
@@ -277,39 +277,39 @@ function bjRenderTable(p: player):
                 set {_total text} to "&c%bjTotal({_cards::*})%"
             else:
                 set {_total text} to bjTotalText({_cards::*})
-            bjtPanel({_p}, "label %{_h}%", {-bjt label x}, {_y} + {-bjt card mid}, ("%{_name}% &7%casinoMoney({-bj::%{_p}%::hand::%{_h}%::bet})%", {_total text}, {_status text}), 0.55)
-            bjtSyncCards({_p}, "%{_h}%", {_cards::*}, {_y}, false)
+            bjtPanel({_player}, "label %{_h}%", {-bjt label x}, {_y} + {-bjt card mid}, ("%{_name}% &7%casinoMoney({-bj::%{_player}%::hand::%{_h}%::bet})%", {_total text}, {_status text}), 0.55)
+            bjtSyncCards({_player}, "%{_h}%", {_cards::*}, {_y}, false)
             delete {_cards::*}
 
     # buttons
     if {_phase} is "playing":
-        set {_bet} to {-bj::%{_p}%::hand::%{-bj::%{_p}%::current}%::bet}
-        bjtButton({_p}, 1, "hit", "&f&lHIT", {-bjt bg::green})
-        bjtButton({_p}, 2, "stand", "&f&lSTAND", {-bjt bg::red})
-        if bjCanDouble({_p}) is true:
-            bjtButton({_p}, 3, "double", "&f&lDOUBLE &7(%casinoMoney({_bet})%)", {-bjt bg::gold})
+        set {_bet} to {-bj::%{_player}%::hand::%{-bj::%{_player}%::current}%::bet}
+        bjtButton({_player}, 1, "hit", "&f&lHIT", {-bjt bg::green})
+        bjtButton({_player}, 2, "stand", "&f&lSTAND", {-bjt bg::red})
+        if bjCanDouble({_player}) is true:
+            bjtButton({_player}, 3, "double", "&f&lDOUBLE &7(%casinoMoney({_bet})%)", {-bjt bg::gold})
         else:
-            bjtNoButton({_p}, 3)
-        if bjCanSplit({_p}) is true:
-            bjtButton({_p}, 4, "split", "&f&lSPLIT &7(%casinoMoney({_bet})%)", {-bjt bg::purple})
+            bjtNoButton({_player}, 3)
+        if bjCanSplit({_player}) is true:
+            bjtButton({_player}, 4, "split", "&f&lSPLIT &7(%casinoMoney({_bet})%)", {-bjt bg::purple})
         else:
-            bjtNoButton({_p}, 4)
-        bjtNoButton({_p}, 5)
+            bjtNoButton({_player}, 4)
+        bjtNoButton({_player}, 5)
     else if {_phase} is "insurance":
-        bjtButton({_p}, 1, "insure", "&f&lINSURANCE &7(%casinoMoney({-bj::%{_p}%::bet} / 2)%)", {-bjt bg::green})
-        bjtButton({_p}, 2, "no insurance", "&f&lNO INSURANCE", {-bjt bg::red})
+        bjtButton({_player}, 1, "insure", "&f&lINSURANCE &7(%casinoMoney({-bj::%{_player}%::bet} / 2)%)", {-bjt bg::green})
+        bjtButton({_player}, 2, "no insurance", "&f&lNO INSURANCE", {-bjt bg::red})
         loop 3 times:
-            bjtNoButton({_p}, loop-number + 2)
+            bjtNoButton({_player}, loop-number + 2)
     else if {_phase} is "done":
-        set {_bet} to {-bj::%{_p}%::bet}
-        bjtButton({_p}, 1, "again", "&f&lPLAY AGAIN &7(%casinoMoney({_bet})%)", {-bjt bg::green})
-        bjtButton({_p}, 2, "double bet", "&f&l2x BET &7(%casinoMoney({_bet} * 2)%)", {-bjt bg::gold})
-        bjtButton({_p}, 3, "half", "&f&l½ BET &7(%casinoMoney(max(floor({_bet} / 2), {-casino min bet}))%)", {-bjt bg::gray})
-        bjtNoButton({_p}, 4)
-        bjtButton({_p}, 5, "leave", "&f&lLEAVE", {-bjt bg::red})
+        set {_bet} to {-bj::%{_player}%::bet}
+        bjtButton({_player}, 1, "again", "&f&lPLAY AGAIN &7(%casinoMoney({_bet})%)", {-bjt bg::green})
+        bjtButton({_player}, 2, "double bet", "&f&l2x BET &7(%casinoMoney({_bet} * 2)%)", {-bjt bg::gold})
+        bjtButton({_player}, 3, "half", "&f&l½ BET &7(%casinoMoney(max(floor({_bet} / 2), {-casino min bet}))%)", {-bjt bg::gray})
+        bjtNoButton({_player}, 4)
+        bjtButton({_player}, 5, "leave", "&f&lLEAVE", {-bjt bg::red})
     else:
         loop 5 times:
-            bjtNoButton({_p}, loop-number)
+            bjtNoButton({_player}, loop-number)
 
 # ---------------------------------------------------------------
 # events

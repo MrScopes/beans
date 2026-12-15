@@ -179,12 +179,12 @@ function clanUnlockLine(unlocked: boolean, name: text, examples: text) :: text:
 
 # {_input} = text to prefill, {_preview} = sanitized display to preview, {_message} = status line,
 # {_toggle} = "true"/"false" for the shadow toggle ("" = the saved setting), also used for the preview
-function clanDisplayDialog(p: player, input: text = "", preview: text = "", message: text = "", toggle: text = ""):
-    set {_id} to {clan::%{_p}%}
+function clanDisplayDialog(player: player, input: text = "", preview: text = "", message: text = "", toggle: text = ""):
+    set {_id} to {clan::%{_player}%}
     if {_id} isn't set:
-        send "&cYou aren't in a clan." to {_p}
-    else if {clans::%{_id}%::owner} isn't {_p}:
-        send "&cOnly the owner of the clan can change its display." to {_p}
+        send "&cYou aren't in a clan." to {_player}
+    else if {clans::%{_id}%::owner} isn't {_player}:
+        send "&cOnly the owner of the clan can change its display." to {_player}
     else:
         set {_name} to {clans::%{_id}%::name}
         if {_input} is "":
@@ -203,7 +203,7 @@ function clanDisplayDialog(p: player, input: text = "", preview: text = "", mess
         else:
             set {_rendered} to clanRenderDisplay({_preview}, {_shadow on})
 
-        set {_lines::*} to "&fType your clan's display below. It must include", "&fyour clan name (&b%{_name}%&f) and can have at most", "&f{@max-visible} visible characters. Tags don't count.", "", "&7Preview:", "%playerDisplay({_p}, "[level] [prefix][player]")% &8[%{_rendered}%&8]", "", "&fClan Style:"
+        set {_lines::*} to "&fType your clan's display below. It must include", "&fyour clan name (&b%{_name}%&f) and can have at most", "&f{@max-visible} visible characters. Tags don't count.", "", "&7Preview:", "%playerDisplay({_player}, "[level] [prefix][player]")% &8[%{_rendered}%&8]", "", "&fClan Style:"
         add clanUnlockLine({_colors}, "<aqua>1<dark gray>. <white>Colors", "%clanStyleExamples(("<blue>", "<green>", "<gold>", "<red>" and "<light_purple>"))%&8...") to {_lines::*}
         add clanUnlockLine({_advanced}, "<aqua>2<dark gray>. <white>Advanced Styling", "%clanStyleExamples(("<#ff00aa>", "<gradient:red:blue>" and "<rainbow>"))%&8, %clanStyleExamples(("<bold>", "<italic>", "<underlined>" and "<strikethrough>"), "aqua")%&8, {@shadow}&ftext shadow</shadow> <aqua>(\{@shadow})") to {_lines::*}
         add clanUnlockLine({_symbols}, "<aqua>3<dark gray>. <white>Unicode Symbols", "<aqua>★ ✦ ⚔ ❤ ☠ ♛") to {_lines::*}
@@ -213,7 +213,7 @@ function clanDisplayDialog(p: player, input: text = "", preview: text = "", mess
             add "" and {_message} to {_lines::*}
         set {_body} to join {_lines::*} with nl
 
-        open multi action dialog to {_p}:
+        open multi action dialog to {_player}:
             title: "Clan Display"
             columns: 3
             after_action: "none"
@@ -247,9 +247,9 @@ function clanDisplayDialog(p: player, input: text = "", preview: text = "", mess
                             set {_toggled} to false
                         set {_result::*} to clanParseDisplay({_id}, {_typed})
                         if {_result::1} isn't "ok":
-                            clanDisplayDialog({_p}, {_typed}, "", "&c%{_result::2}%", "%{_toggled}%")
+                            clanDisplayDialog({_player}, {_typed}, "", "&c%{_result::2}%", "%{_toggled}%")
                         else:
-                            clanDisplayDialog({_p}, {_typed}, {_result::2}, "&aLooks good! Press Save to apply it.", "%{_toggled}%")
+                            clanDisplayDialog({_player}, {_typed}, {_result::2}, "&aLooks good! Press Save to apply it.", "%{_toggled}%")
                 add callback action button:
                     label: "&aSave"
                     tooltip: "&7Save this as your clan display"
@@ -259,10 +259,10 @@ function clanDisplayDialog(p: player, input: text = "", preview: text = "", mess
                         set {_toggled} to boolean tag "shadow" of event-nbt
                         if {_toggled} isn't true:
                             set {_toggled} to false
-                        if {clan::%{_p}%} isn't {_id}:
-                            send "&cYou aren't in that clan anymore." to {_p}
-                        else if {clans::%{_id}%::owner} isn't {_p}:
-                            send "&cOnly the owner of the clan can change its display." to {_p}
+                        if {clan::%{_player}%} isn't {_id}:
+                            send "&cYou aren't in that clan anymore." to {_player}
+                        else if {clans::%{_id}%::owner} isn't {_player}:
+                            send "&cOnly the owner of the clan can change its display." to {_player}
                         else:
                             set {_result::*} to clanParseDisplay({_id}, {_typed})
                             if {_result::1} is "ok":
@@ -274,22 +274,22 @@ function clanDisplayDialog(p: player, input: text = "", preview: text = "", mess
                                         delete {clans::%{_id}%::shadow enabled}
                                 else:
                                     delete {clans::%{_id}%::shadow enabled}
-                                clanDisplayDialog({_p}, {_typed}, "", "&aSaved!")
+                                clanDisplayDialog({_player}, {_typed}, "", "&aSaved!")
                             else:
-                                clanDisplayDialog({_p}, {_typed}, "", "&c%{_result::2}%", "%{_toggled}%")
+                                clanDisplayDialog({_player}, {_typed}, "", "&c%{_result::2}%", "%{_toggled}%")
                 add callback action button:
                     label: "&cReset"
                     tooltip: "&7Go back to the default display"
                     width: 100
                     trigger:
-                        if {clan::%{_p}%} is {_id}:
-                            if {clans::%{_id}%::owner} is {_p}:
+                        if {clan::%{_player}%} is {_id}:
+                            if {clans::%{_id}%::owner} is {_player}:
                                 clanResetDisplay({_id})
-                                clanDisplayDialog({_p}, "", "", "&aReset to the default display.")
+                                clanDisplayDialog({_player}, "", "", "&aReset to the default display.")
             exit_action:
                 add callback action button:
                     label: "Clan Shop"
                     tooltip: "&7Buy more display styles"
                     width: 150
                     trigger:
-                        clanShop({_p})
+                        clanShop({_player})

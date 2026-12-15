@@ -19,8 +19,8 @@ on load:
         remove all players from viewers of {_bar}
     delete {-mining boost bar::*}
     delete {-mining boost ticker::*}
-    for {_p} in all players:
-        miningBoostTicker({_p})
+    for {_player} in all players:
+        miningBoostTicker({_player})
 
 function miningBoostVoucher(multiplier: number, duration: timespan) :: item:
     set {_seconds} to round(unix timestamp of ({_duration} from now) - unix timestamp of now)
@@ -32,73 +32,73 @@ function miningBoostVoucher(multiplier: number, duration: timespan) :: item:
     return {_item}
 
 # the player's own boost (1 when they don't have one)
-function personalMiningBoost(p: player) :: number:
-    if {mining boost::%{_p}%::end} > unix timestamp of now:
-        return {mining boost::%{_p}%::multiplier}
+function personalMiningBoost(player: player) :: number:
+    if {mining boost::%{_player}%::end} > unix timestamp of now:
+        return {mining boost::%{_player}%::multiplier}
     return 1
 
 # everything that boosts mining money and dust. the server event and personal
 # boost add together: a 2x event + a 2x boost = 3x (1 + 1 extra + 1 extra)
-function miningBoost(p: player) :: number:
-    return eventMultiplier("mining") + personalMiningBoost({_p}) - 1
+function miningBoost(player: player) :: number:
+    return eventMultiplier("mining") + personalMiningBoost({_player}) - 1
 
 # the full mining multipliers, everything additive: event + personal boost + clan
 # upgrade + bonuses. e.g. 2x event, 2x boost, 1.3x clan = 1 + 1 + 1 + 0.3 = 3.3x
-function miningMoneyMultiplier(p: player) :: number:
-    return miningBoost({_p}) + clanMoneyMultiplier({_p}) - 1 + miningBonus({_p})
+function miningMoneyMultiplier(player: player) :: number:
+    return miningBoost({_player}) + clanMoneyMultiplier({_player}) - 1 + miningBonus({_player})
 
-function miningDustMultiplier(p: player) :: number:
-    return miningBoost({_p}) + clanDustMultiplier({_p}) - 1 + miningBonus({_p})
+function miningDustMultiplier(player: player) :: number:
+    return miningBoost({_player}) + clanDustMultiplier({_player}) - 1 + miningBonus({_player})
 
 # extra money and dust from anything else (enchants like fervor). each source sets
 # {-mining bonus::%player%::%source%} (0.1 = +10%) and deletes it when it's done
-function miningBonus(p: player) :: number:
+function miningBonus(player: player) :: number:
     set {_bonus} to 0
-    for {_each} in {-mining bonus::%{_p}%::*}:
+    for {_each} in {-mining bonus::%{_player}%::*}:
         add {_each} to {_bonus}
     return {_bonus}
 
-function miningBoostHideBar(p: player):
-    if {-mining boost bar::%{_p}%} is set:
-        remove all players from viewers of {-mining boost bar::%{_p}%}
-        delete {-mining boost bar::%{_p}%}
+function miningBoostHideBar(player: player):
+    if {-mining boost bar::%{_player}%} is set:
+        remove all players from viewers of {-mining boost bar::%{_player}%}
+        delete {-mining boost bar::%{_player}%}
 
 # updates the bar and ends the boost when time is up. true while it's still running
-function miningBoostUpdate(p: player) :: boolean:
+function miningBoostUpdate(player: player) :: boolean:
     if any:
-        {_p} isn't online
-        {mining boost::%{_p}%::end} isn't set
+        {_player} isn't online
+        {mining boost::%{_player}%::end} isn't set
     then:
-        miningBoostHideBar({_p})
+        miningBoostHideBar({_player})
         return false
 
-    set {_left} to {mining boost::%{_p}%::end} - unix timestamp of now
+    set {_left} to {mining boost::%{_player}%::end} - unix timestamp of now
     if {_left} <= 0:
-        delete {mining boost::%{_p}%::*}
-        miningBoostHideBar({_p})
-        send "&7Your &a&lMining Boost &7has ended." to {_p}
-        play sound "minecraft:block.beacon.deactivate" with volume 0.7 and pitch 1.2 to {_p}
+        delete {mining boost::%{_player}%::*}
+        miningBoostHideBar({_player})
+        send "&7Your &a&lMining Boost &7has ended." to {_player}
+        play sound "minecraft:block.beacon.deactivate" with volume 0.7 and pitch 1.2 to {_player}
         return false
 
-    if {-mining boost bar::%{_p}%} isn't set:
-        set {-mining boost bar::%{_p}%} to a new boss bar
-        set color of {-mining boost bar::%{_p}%} to green
-        add {_p} to viewers of {-mining boost bar::%{_p}%}
-    set {_bar} to {-mining boost bar::%{_p}%}
-    set title of {_bar} to formatted "&a&lYOUR MINING BOOST &f%{mining boost::%{_p}%::multiplier}%x &8| &7Ends in &f%eventTimeLeft({_left})%"
-    set progress of {_bar} to min(1, max(0, {_left} / {mining boost::%{_p}%::length}))
+    if {-mining boost bar::%{_player}%} isn't set:
+        set {-mining boost bar::%{_player}%} to a new boss bar
+        set color of {-mining boost bar::%{_player}%} to green
+        add {_player} to viewers of {-mining boost bar::%{_player}%}
+    set {_bar} to {-mining boost bar::%{_player}%}
+    set title of {_bar} to formatted "&a&lYOUR MINING BOOST &f%{mining boost::%{_player}%::multiplier}%x &8| &7Ends in &f%eventTimeLeft({_left})%"
+    set progress of {_bar} to min(1, max(0, {_left} / {mining boost::%{_player}%::length}))
     return true
 
 # one per player, only while they have a boost
-function miningBoostTicker(p: player):
-    if {-mining boost ticker::%{_p}%} isn't set:
+function miningBoostTicker(player: player):
+    if {-mining boost ticker::%{_player}%} isn't set:
         set {_id} to "%random uuid%"
-        set {-mining boost ticker::%{_p}%} to {_id}
-        while {-mining boost ticker::%{_p}%} is {_id}:
-            if miningBoostUpdate({_p}) is true:
+        set {-mining boost ticker::%{_player}%} to {_id}
+        while {-mining boost ticker::%{_player}%} is {_id}:
+            if miningBoostUpdate({_player}) is true:
                 wait 1 second
             else:
-                delete {-mining boost ticker::%{_p}%}
+                delete {-mining boost ticker::%{_player}%}
 
 on right click:
     set {_mult} to data tag "mining_boost_multiplier" of event-item
@@ -144,15 +144,15 @@ on join:
         miningBoostTicker(player)
 
 # ends a player's mining boost (online or offline). returns false if they didn't have one
-function endMiningBoost(p: offline player) :: boolean:
+function endMiningBoost(player: offline player) :: boolean:
     if all:
-        {mining boost::%{_p}%::end} isn't set
-        {mining boost::%{_p}%::remaining} isn't set
+        {mining boost::%{_player}%::end} isn't set
+        {mining boost::%{_player}%::remaining} isn't set
     then:
         return false
-    delete {mining boost::%{_p}%::*}
+    delete {mining boost::%{_player}%::*}
     for {_online} in all players:
-        if {_online} is {_p}:
+        if {_online} is {_player}:
             miningBoostHideBar({_online})
             send "&7Your &a&lMining Boost &7has ended." to {_online}
     return true

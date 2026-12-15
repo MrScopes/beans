@@ -131,7 +131,7 @@ function eventTicker():
             else:
                 delete {-event ticker}
 
-function eventDialog(p: player, message: text = ""):
+function eventDialog(player: player, message: text = ""):
     add "&fActive events:" to {_lines::*}
     for {_key} in {-event types::*}:
         if eventMultiplier({_key}) > 1:
@@ -143,7 +143,7 @@ function eventDialog(p: player, message: text = ""):
         add "" and {_message} to {_lines::*}
     set {_body} to join {_lines::*} with nl
 
-    open multi action dialog to {_p}:
+    open multi action dialog to {_player}:
         title: "Events"
         columns: 2
         after_action: "none"
@@ -173,19 +173,19 @@ function eventDialog(p: player, message: text = ""):
                 tooltip: "&7Start, change or end events to match the sliders"
                 width: 150
                 trigger:
-                    eventApply({_p}, event-nbt)
+                    eventApply({_player}, event-nbt)
             add callback action button:
                 label: "&cEnd All"
                 tooltip: "&7Stop every active event"
                 width: 150
                 trigger:
-                    if {_p} has permission "{@admin-permission}":
+                    if {_player} has permission "{@admin-permission}":
                         for {_key} in {-event types::*}:
                             eventEnd({_key}, true)
-                        eventDialog({_p}, "&aEnded all events.")
+                        eventDialog({_player}, "&aEnded all events.")
 
-function eventApply(p: player, nbt: nbt compound):
-    if {_p} has permission "{@admin-permission}":
+function eventApply(player: player, nbt: nbt compound):
+    if {_player} has permission "{@admin-permission}":
         for {_key} in {-event types::*}:
             set {_mult} to round((float tag "%{_key}%" of {_nbt}) * 100) / 100
             if {_mult} isn't eventMultiplier({_key}):
@@ -204,18 +204,18 @@ function eventApply(p: player, nbt: nbt compound):
             {_start::*} isn't set
             {_end::*} isn't set
         then:
-            eventDialog({_p}, "&eNothing changed.")
+            eventDialog({_player}, "&eNothing changed.")
         else if all:
             {_start::*} is set
             {_seconds} < 1
         then:
-            eventDialog({_p}, "&cThat isn't a valid duration.")
+            eventDialog({_player}, "&cThat isn't a valid duration.")
         else:
             for {_key} in {_end::*}:
                 eventEnd({_key}, true)
             for {_key} in {_start::*}:
-                eventStart({_key}, {_mults::%{_key}%}, {_seconds}, "%{_p}%")
-            eventDialog({_p}, "&aEvents updated.")
+                eventStart({_key}, {_mults::%{_key}%}, {_seconds}, "%{_player}%")
+            eventDialog({_player}, "&aEvents updated.")
 
 command /event:
     permission: {@admin-permission}

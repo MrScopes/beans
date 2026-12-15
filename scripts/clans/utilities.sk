@@ -61,14 +61,14 @@ function clanUpgradeValue(key: text, level: number) :: text:
 
 # ---------- multipliers (used by mining) ----------
 
-function clanMoneyMultiplier(p: offline player) :: number:
-    set {_id} to {clan::%{_p}%}
+function clanMoneyMultiplier(player: offline player) :: number:
+    set {_id} to {clan::%{_player}%}
     if {_id} is set:
         return 1 + ({clans::%{_id}%::upgrade::money} ? 0) * 0.1
     return 1
 
-function clanDustMultiplier(p: offline player) :: number:
-    set {_id} to {clan::%{_p}%}
+function clanDustMultiplier(player: offline player) :: number:
+    set {_id} to {clan::%{_player}%}
     if {_id} is set:
         return 1 + ({clans::%{_id}%::upgrade::dust} ? 0) * 0.1
     return 1

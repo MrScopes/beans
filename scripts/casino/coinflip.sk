@@ -58,32 +58,32 @@ command /coinflip [<text>]:
 on tab complete of "/coinflip" or "/cf":
     set tab completions for position 1 to "cancel", "help", "1k", "10k", "100k"
 
-function cfCancel(p: player):
-    if {coinflips::%{_p}%::amount} isn't set:
-        send "&cYou don't have an active coinflip." to {_p}
+function cfCancel(player: player):
+    if {coinflips::%{_player}%::amount} isn't set:
+        send "&cYou don't have an active coinflip." to {_player}
         stop
-    set {_amount} to {coinflips::%{_p}%::amount}
-    delete {coinflips::%{_p}%::*}
-    add {_amount} to {money::%{_p}%}
-    send "&8[&eCoinflip&8] &7Your coinflip was cancelled and &f%casinoMoney({_amount})% &7was refunded." to {_p}
+    set {_amount} to {coinflips::%{_player}%::amount}
+    delete {coinflips::%{_player}%::*}
+    add {_amount} to {money::%{_player}%}
+    send "&8[&eCoinflip&8] &7Your coinflip was cancelled and &f%casinoMoney({_amount})% &7was refunded." to {_player}
     cfRefreshAll()
 
 # ---------------------------------------------------------------
 # gui
 # ---------------------------------------------------------------
 
-function cfOpen(p: player):
-    set {-cf gui::%{_p}%} to chest inventory with 6 rows named "&8Coinflips"
-    set {-cf page::%{_p}%} to 1
-    cfFill({_p})
-    open {-cf gui::%{_p}%} to {_p}
+function cfOpen(player: player):
+    set {-cf gui::%{_player}%} to chest inventory with 6 rows named "&8Coinflips"
+    set {-cf page::%{_player}%} to 1
+    cfFill({_player})
+    open {-cf gui::%{_player}%} to {_player}
 
-function cfFill(p: player):
-    set {_inv} to {-cf gui::%{_p}%}
+function cfFill(player: player):
+    set {_inv} to {-cf gui::%{_player}%}
     if {_inv} isn't set:
         stop
 
-    delete {-cf slot::%{_p}%::*}
+    delete {-cf slot::%{_player}%::*}
     set slot (integers between 0 and 44) of {_inv} to air
     set slot (integers between 45 and 53) of {_inv} to casinoFiller(black stained glass pane)
 
@@ -92,8 +92,8 @@ function cfFill(p: player):
 
     # 45 coinflips per page
     set {_max page} to max(ceil(size of {_ids::*} / 45), 1)
-    set {_page} to clamp({-cf page::%{_p}%} ? 1, 1, {_max page})
-    set {-cf page::%{_p}%} to {_page}
+    set {_page} to clamp({-cf page::%{_player}%} ? 1, 1, {_max page})
+    set {-cf page::%{_player}%} to {_page}
     set {_skip} to ({_page} - 1) * 45
 
     set {_slot} to 0
@@ -106,16 +106,16 @@ function cfFill(p: player):
         set {_owner} to {coinflips::%{_id}%::player}
         set {_amount} to {coinflips::%{_id}%::amount}
 
-        if {_id} is "%{_p}%":
+        if {_id} is "%{_player}%":
             set {_click} to "&cClick to cancel your coinflip."
-        else if casinoBalance({_p}) < {_amount}:
+        else if casinoBalance({_player}) < {_amount}:
             set {_click} to "&cYou can't afford this one."
         else:
             set {_click} to "&eClick to flip!"
 
         set {_head} to casinoItem(skull of {_owner}, "&b&l%name of {_owner}%", ("&7Amount: &f%casinoMoney({_amount})%", "&7Pot: &f%casinoMoney({_amount} * 2)%", "", {_click}))
         set slot {_slot} of {_inv} to {_head}
-        set {-cf slot::%{_p}%::%{_slot}%} to {_id}
+        set {-cf slot::%{_player}%::%{_slot}%} to {_id}
         add 1 to {_slot}
 
     if {_page} > 1:
@@ -126,14 +126,14 @@ function cfFill(p: player):
     if {_slot} is 0:
         set slot 22 of {_inv} to casinoItem(gray dye, "&7No coinflips right now", ("&7Start one with &f/cf <amount>&7."))
 
-    set {_played} to {casino stats::coinflip::%{_p}%::played} ? 0
-    set {_wins} to {casino stats::coinflip::%{_p}%::wins} ? 0
-    set {_profit} to {casino stats::coinflip::%{_p}%::profit} ? 0
+    set {_played} to {casino stats::coinflip::%{_player}%::played} ? 0
+    set {_wins} to {casino stats::coinflip::%{_player}%::wins} ? 0
+    set {_profit} to {casino stats::coinflip::%{_player}%::profit} ? 0
     set slot 49 of {_inv} to casinoItem(sunflower, "&e&lCoinflip", ("&7Post a coinflip with &f/cf <amount>&7.", "&7Someone matches it, the coin flips,", "&7and the winner takes the pot.", "", "&7Page &f%{_page}%&7/&f%{_max page}% &8(%size of {_ids::*}% coinflips)", "", "&7Your wins: &a%{_wins}%", "&7Your losses: &c%{_played} - {_wins}%", "&7Profit: %casinoSigned({_profit})%"))
 
-    if {coinflips::%{_p}%::amount} is set:
-        set slot 45 of {_inv} to casinoItem(skull of {_p}, "&eYour coinflip: &f%casinoMoney({coinflips::%{_p}%::amount})%", ("&cClick to cancel."))
-        set {-cf slot::%{_p}%::45} to "%{_p}%"
+    if {coinflips::%{_player}%::amount} is set:
+        set slot 45 of {_inv} to casinoItem(skull of {_player}, "&eYour coinflip: &f%casinoMoney({coinflips::%{_player}%::amount})%", ("&cClick to cancel."))
+        set {-cf slot::%{_player}%::45} to "%{_player}%"
 
 function cfRefreshAll():
     loop all players:
@@ -214,16 +214,16 @@ function cfPayout(id: text):
 
 function cfHeadDisplay(loc: location, viewer: player, head: item, size: number) :: entity:
     spawn item display at {_loc}:
-        set {_e} to display
+        set {_entity} to display
         make display not persistent
         set item of display to {_head}
         set billboard of display to fixed
         set scale of display to vector({_size}, {_size}, {_size})
     if {-coinflip head rotation} isn't 0:
-        rotate {_e} around local y-axis by {-coinflip head rotation}
-    hide {_e} from all players where [input isn't {_viewer}]
-    add {_e} to {-cf displays::*}
-    return {_e}
+        rotate {_entity} around local y-axis by {-coinflip head rotation}
+    hide {_entity} from all players where [input isn't {_viewer}]
+    add {_entity} to {-cf displays::*}
+    return {_entity}
 
 # a blank line above and below, and a space either side of each line
 function cfPad(lines: texts) :: texts:
@@ -235,13 +235,13 @@ function cfPad(lines: texts) :: texts:
 
 function cfTextDisplay(loc: location, viewer: player, lines: texts) :: entity:
     spawn text display at {_loc}:
-        set {_e} to display
+        set {_entity} to display
         make display not persistent
         set billboard of display to fixed
         set text of display to {_lines::*}
-    hide {_e} from all players where [input isn't {_viewer}]
-    add {_e} to {-cf displays::*}
-    return {_e}
+    hide {_entity} from all players where [input isn't {_viewer}]
+    add {_entity} to {-cf displays::*}
+    return {_entity}
 
 # ticks between each quarter turn of the coin - fast, then slowing down
 function cfStepTicks(step: number) :: number:

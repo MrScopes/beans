@@ -154,10 +154,10 @@ function poster(displays: entities, attacker: entity, victim: entity, front: loc
         delete entity within loop-value
     
 
-function spawnBasketballGoalAtPlayer(p: player):
-    set {_loc} to location of {_p}
+function spawnBasketballGoalAtPlayer(player: player):
+    set {_loc} to location of {_player}
 
-    set {_yaw} to yaw of {_p}
+    set {_yaw} to yaw of {_player}
 
     set {_x} to sin({_yaw}) * 5
     set {_z} to cos({_yaw}) * -5

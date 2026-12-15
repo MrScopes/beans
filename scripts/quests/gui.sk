@@ -1,7 +1,7 @@
-function repeatableQuestItem(p: player, n: number) :: item:
+function repeatableQuestItem(player: player, n: number) :: item:
     set {_size} to {-quests::blocks::repeatable::%{_n}%::blocks}
-    set {_done} to {quests::%{_p}%::blocks::repeatable::%{_n}%::completions} ? 0
-    set {_left} to max(0, {_size} * ({_done} + 1) - ({blocks::%{_p}%} ? 0))
+    set {_done} to {quests::%{_player}%::blocks::repeatable::%{_n}%::completions} ? 0
+    set {_left} to max(0, {_size} * ({_done} + 1) - ({blocks::%{_player}%} ? 0))
     set {_item} to yellow stained glass pane named "&e&lRepeatable Quest"
     add "&7Every &f%formatNumber({_size})% &7blocks.", "&7Mine &f%formatNumber({_left})% &7more blocks.", "", "&aReward:" to lore of {_item}
     if {-quests::blocks::repeatable::%{_n}%::reward::dust} is set:

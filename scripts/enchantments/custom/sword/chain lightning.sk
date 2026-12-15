@@ -92,14 +92,14 @@ local function chain_lightning(player: player, level: integer):
             delete {_next}
             if {_hit} <= {_jumps}:
                 set {_best} to {_range} + 1
-                for {_e} in all living entities in radius {_range} around {_to}:
+                for {_entity} in all living entities in radius {_range} around {_to}:
                     if all:
-                        {_struck::*} doesn't contain {_e}
-                        enchantEnemy({_player}, {_e}) is true
-                        distance between {_e} and {_current} < {_best}
+                        {_struck::*} doesn't contain {_entity}
+                        enchantEnemy({_player}, {_entity}) is true
+                        distance between {_entity} and {_current} < {_best}
                     then:
-                        set {_best} to distance between {_e} and {_current}
-                        set {_next} to {_e}
+                        set {_best} to distance between {_entity} and {_current}
+                        set {_next} to {_entity}
             set {_current} to {_next}
             if {_current} is set:
                 wait 3 ticks

@@ -67,14 +67,14 @@ local function ricochetChain(shooter: entity, victim: entity, damage: number, le
         delete {_next}
         if {_hit} < {_bounces}:
             set {_best} to {_range} + 1
-            for {_e} in all living entities in radius {_range} around {_from}:
+            for {_entity} in all living entities in radius {_range} around {_from}:
                 if all:
-                    {_struck::*} doesn't contain {_e}
-                    enchantEnemy({_shooter}, {_e}) is true
-                    distance between {_e} and {_from} < {_best}
+                    {_struck::*} doesn't contain {_entity}
+                    enchantEnemy({_shooter}, {_entity}) is true
+                    distance between {_entity} and {_from} < {_best}
                 then:
-                    set {_best} to distance between {_e} and {_from}
-                    set {_next} to {_e}
+                    set {_best} to distance between {_entity} and {_from}
+                    set {_next} to {_entity}
         set {_current} to {_next}
 
         if {_current} is set:

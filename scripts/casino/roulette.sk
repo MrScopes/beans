@@ -118,20 +118,20 @@ function rlWins(key: text, result: number) :: boolean:
             return true
     return false
 
-function rlTotal(p: player) :: number:
+function rlTotal(player: player) :: number:
     set {_total} to 0
-    loop {-rl::%{_p}%::bets::*}:
+    loop {-rl::%{_player}%::bets::*}:
         add loop-value to {_total}
     return {_total}
 
-function rlLastTotal(p: player) :: number:
+function rlLastTotal(player: player) :: number:
     set {_total} to 0
-    loop {-rl::%{_p}%::last::*}:
+    loop {-rl::%{_player}%::last::*}:
         add loop-value to {_total}
     return {_total}
 
-function rlChip(p: player) :: number:
-    set {_index} to {-rl::%{_p}%::chip} ? {-roulette default chip}
+function rlChip(player: player) :: number:
+    set {_index} to {-rl::%{_player}%::chip} ? {-roulette default chip}
     return {-roulette chips::%{_index}%}
 
 # ---------------------------------------------------------------
@@ -144,35 +144,35 @@ command /roulette:
     trigger:
         rlOpen(player)
 
-function rlOpen(p: player):
-    if {-rl::%{_p}%::spinning} is true:
-        if {-rl mode::%{_p}%} is "gui":
-            open {-rl spin::%{_p}%} to {_p}
+function rlOpen(player: player):
+    if {-rl::%{_player}%::spinning} is true:
+        if {-rl mode::%{_player}%} is "gui":
+            open {-rl spin::%{_player}%} to {_player}
         else:
-            send "&cWait for the ball to land first." to {_p}
+            send "&cWait for the ball to land first." to {_player}
         stop
-    if {-rl::%{_p}%::chip} isn't set:
-        set {-rl::%{_p}%::chip} to {-roulette default chip}
+    if {-rl::%{_player}%::chip} isn't set:
+        set {-rl::%{_player}%::chip} to {-roulette default chip}
 
     # in spawn you get a full roulette table in front of you, anywhere else the gui
-    if {_p} is within bound with id "spawn":
-        if rltCreate({_p}) is true:
-            set {-rl mode::%{_p}%} to "table"
-            rlRender({_p})
+    if {_player} is within bound with id "spawn":
+        if rltCreate({_player}) is true:
+            set {-rl mode::%{_player}%} to "table"
+            rlRender({_player})
             stop
-        send "&8[&cRoulette&8] &7There's no room for a table here, opening the menu instead." to {_p}
-    if {-rl mode::%{_p}%} is "table":
-        rltRemoveAll({_p})
-    set {-rl mode::%{_p}%} to "gui"
-    if {-rl gui::%{_p}%} isn't set:
-        set {-rl gui::%{_p}%} to chest inventory with 6 rows named "&8Roulette"
-    if {-rl::%{_p}%::chip} isn't set:
-        set {-rl::%{_p}%::chip} to {-roulette default chip}
-    rlRender({_p})
-    open {-rl gui::%{_p}%} to {_p}
+        send "&8[&cRoulette&8] &7There's no room for a table here, opening the menu instead." to {_player}
+    if {-rl mode::%{_player}%} is "table":
+        rltRemoveAll({_player})
+    set {-rl mode::%{_player}%} to "gui"
+    if {-rl gui::%{_player}%} isn't set:
+        set {-rl gui::%{_player}%} to chest inventory with 6 rows named "&8Roulette"
+    if {-rl::%{_player}%::chip} isn't set:
+        set {-rl::%{_player}%::chip} to {-roulette default chip}
+    rlRender({_player})
+    open {-rl gui::%{_player}%} to {_player}
 
-function rlSpotItem(p: player, key: text) :: item:
-    set {_bet} to {-rl::%{_p}%::bets::%{_key}%} ? 0
+function rlSpotItem(player: player, key: text) :: item:
+    set {_bet} to {-rl::%{_player}%::bets::%{_key}%} ? 0
     set {_item} to {-roulette spot::%{_key}%::item}
     # spots with chips on them turn into gold
     if {_bet} > 0:
@@ -186,30 +186,30 @@ function rlSpotItem(p: player, key: text) :: item:
         add "&7Your bet: &e%casinoMoney({_bet})%" to {_lore::*}
         add "&7Pays out: &a%casinoMoney({_bet} * {_multiplier})%" to {_lore::*}
         add "" to {_lore::*}
-    add "&eLeft-click &7to add a &f%casinoMoney(rlChip({_p}))% &7chip" to {_lore::*}
+    add "&eLeft-click &7to add a &f%casinoMoney(rlChip({_player}))% &7chip" to {_lore::*}
     add "&eRight-click &7to remove a chip" to {_lore::*}
     add "&eShift-click &7to clear this spot" to {_lore::*}
     return casinoItem({_item}, {-roulette spot::%{_key}%::name}, {_lore::*})
 
-function rlRender(p: player):
-    if {-rl mode::%{_p}%} is "table":
-        rltRender({_p})
+function rlRender(player: player):
+    if {-rl mode::%{_player}%} is "table":
+        rltRender({_player})
     else:
-        rlRenderGui({_p})
+        rlRenderGui({_player})
 
-function rlRenderGui(p: player):
-    set {_inv} to {-rl gui::%{_p}%}
+function rlRenderGui(player: player):
+    set {_inv} to {-rl gui::%{_player}%}
     if {_inv} isn't set:
         stop
 
     loop indexes of {-roulette slots::*}:
-        set slot (loop-value parsed as integer) of {_inv} to rlSpotItem({_p}, {-roulette slots::%loop-value%})
+        set slot (loop-value parsed as integer) of {_inv} to rlSpotItem({_player}, {-roulette slots::%loop-value%})
 
-    set {_total} to rlTotal({_p})
-    set {_balance} to casinoBalance({_p})
+    set {_total} to rlTotal({_player})
+    set {_balance} to casinoBalance({_player})
 
     # chip selector
-    set {_index} to {-rl::%{_p}%::chip}
+    set {_index} to {-rl::%{_player}%::chip}
     loop {-roulette chips::*}:
         if loop-index is "%{_index}%":
             add "&e▶ %casinoMoney(loop-value)%" to {_chips::*}
@@ -218,7 +218,7 @@ function rlRenderGui(p: player):
     add "" to {_chips::*}
     add "&eLeft-click &7for a bigger chip" to {_chips::*}
     add "&eRight-click &7for a smaller chip" to {_chips::*}
-    set slot 49 of {_inv} to casinoItem(sunflower, "&e&lChip: &f%casinoMoney(rlChip({_p}))%", {_chips::*})
+    set slot 49 of {_inv} to casinoItem(sunflower, "&e&lChip: &f%casinoMoney(rlChip({_player}))%", {_chips::*})
 
     # spin
     if {_total} > 0:
@@ -227,7 +227,7 @@ function rlRenderGui(p: player):
         set slot 50 of {_inv} to casinoItem(gray concrete, "&7&lSPIN", ("&7Place some chips first.", "&7Balance: &f%casinoMoney({_balance})%"))
 
     # rebet
-    set {_last} to rlLastTotal({_p})
+    set {_last} to rlLastTotal({_player})
     if {_last} > 0:
         set slot 51 of {_inv} to casinoItem(repeater, "&e&lREBET", ("&7Place your last bets again.", "&7Total: &f%casinoMoney({_last})%"))
     else:
@@ -240,10 +240,10 @@ function rlRenderGui(p: player):
     add "&7Dozens & columns pay &f2:1" to {_info::*}
     add "&7Red/Black, Odd/Even, Low/High pay &f1:1" to {_info::*}
     add "&8Outside bets lose on 0." to {_info::*}
-    if {-rl::%{_p}%::history::*} is set:
+    if {-rl::%{_player}%::history::*} is set:
         add "" to {_info::*}
         add "&7Last results &8(newest first)&7:" to {_info::*}
-        loop {-rl::%{_p}%::history::*}:
+        loop {-rl::%{_player}%::history::*}:
             add rlPocketName(loop-value) to {_history::*}
         add (join {_history::*} with " &8| ") to {_info::*}
     set slot 53 of {_inv} to casinoItem(book, "&f&lRoulette", {_info::*})
@@ -281,65 +281,65 @@ on inventory click:
 # ---------------------------------------------------------------
 
 # how: "add", "remove" or "clear"
-function rlChangeBet(p: player, key: text, how: text):
-    if {-rl::%{_p}%::spinning} is true:
+function rlChangeBet(player: player, key: text, how: text):
+    if {-rl::%{_player}%::spinning} is true:
         stop
-    set {_chip} to rlChip({_p})
-    set {_bet} to {-rl::%{_p}%::bets::%{_key}%} ? 0
+    set {_chip} to rlChip({_player})
+    set {_bet} to {-rl::%{_player}%::bets::%{_key}%} ? 0
     if {_how} is "clear":
-        delete {-rl::%{_p}%::bets::%{_key}%}
-        play sound "minecraft:block.wooden_button.click_off" with volume 1 and pitch 0.8 to {_p}
+        delete {-rl::%{_player}%::bets::%{_key}%}
+        play sound "minecraft:block.wooden_button.click_off" with volume 1 and pitch 0.8 to {_player}
     else if {_how} is "remove":
         if {_bet} <= 0:
             stop
         if {_bet} - {_chip} > 0:
-            set {-rl::%{_p}%::bets::%{_key}%} to {_bet} - {_chip}
+            set {-rl::%{_player}%::bets::%{_key}%} to {_bet} - {_chip}
         else:
-            delete {-rl::%{_p}%::bets::%{_key}%}
-        play sound "minecraft:block.wooden_button.click_off" with volume 1 and pitch 1.2 to {_p}
+            delete {-rl::%{_player}%::bets::%{_key}%}
+        play sound "minecraft:block.wooden_button.click_off" with volume 1 and pitch 1.2 to {_player}
     else:
-        set {_new total} to rlTotal({_p}) + {_chip}
-        if {_new total} > casinoBalance({_p}):
-            send action bar "&cYou can't afford another %casinoMoney({_chip})% chip." to {_p}
-            play sound "minecraft:block.note_block.bass" with volume 1 and pitch 0.5 to {_p}
+        set {_new total} to rlTotal({_player}) + {_chip}
+        if {_new total} > casinoBalance({_player}):
+            send action bar "&cYou can't afford another %casinoMoney({_chip})% chip." to {_player}
+            play sound "minecraft:block.note_block.bass" with volume 1 and pitch 0.5 to {_player}
             stop
         if {-casino max bet} is set:
             if {_new total} > {-casino max bet}:
-                send action bar "&cThe table limit is %casinoMoney({-casino max bet})%." to {_p}
+                send action bar "&cThe table limit is %casinoMoney({-casino max bet})%." to {_player}
                 stop
-        set {-rl::%{_p}%::bets::%{_key}%} to {_bet} + {_chip}
-        play sound "minecraft:block.stone_button.click_on" with volume 1 and pitch 1.5 to {_p}
-        play sound "minecraft:block.chain.hit" with volume 0.6 and pitch 1.6 to {_p}
-    rlRender({_p})
+        set {-rl::%{_player}%::bets::%{_key}%} to {_bet} + {_chip}
+        play sound "minecraft:block.stone_button.click_on" with volume 1 and pitch 1.5 to {_player}
+        play sound "minecraft:block.chain.hit" with volume 0.6 and pitch 1.6 to {_player}
+    rlRender({_player})
 
-function rlChipStep(p: player, direction: number):
-    set {_index} to {-rl::%{_p}%::chip} ? {-roulette default chip}
+function rlChipStep(player: player, direction: number):
+    set {_index} to {-rl::%{_player}%::chip} ? {-roulette default chip}
     set {_index} to clamp({_index} + {_direction}, 1, size of {-roulette chips::*})
-    set {-rl::%{_p}%::chip} to {_index}
-    play sound "minecraft:block.note_block.hat" with volume 1 and pitch (1 + {_index} * 0.1) to {_p}
-    rlRender({_p})
+    set {-rl::%{_player}%::chip} to {_index}
+    play sound "minecraft:block.note_block.hat" with volume 1 and pitch (1 + {_index} * 0.1) to {_player}
+    rlRender({_player})
 
-function rlRebet(p: player):
-    if {-rl::%{_p}%::spinning} is true:
+function rlRebet(player: player):
+    if {-rl::%{_player}%::spinning} is true:
         stop
-    set {_last} to rlLastTotal({_p})
+    set {_last} to rlLastTotal({_player})
     if {_last} <= 0:
         stop
-    if {_last} > casinoBalance({_p}):
-        send "&cYou can't afford your last bets (&f%casinoMoney({_last})%&c)." to {_p}
+    if {_last} > casinoBalance({_player}):
+        send "&cYou can't afford your last bets (&f%casinoMoney({_last})%&c)." to {_player}
         stop
-    delete {-rl::%{_p}%::bets::*}
-    loop indexes of {-rl::%{_p}%::last::*}:
-        set {-rl::%{_p}%::bets::%loop-value%} to {-rl::%{_p}%::last::%loop-value%}
-    play sound "minecraft:block.stone_button.click_on" with volume 1 and pitch 1.5 to {_p}
-    rlRender({_p})
+    delete {-rl::%{_player}%::bets::*}
+    loop indexes of {-rl::%{_player}%::last::*}:
+        set {-rl::%{_player}%::bets::%loop-value%} to {-rl::%{_player}%::last::%loop-value%}
+    play sound "minecraft:block.stone_button.click_on" with volume 1 and pitch 1.5 to {_player}
+    rlRender({_player})
 
-function rlClear(p: player):
-    if {-rl::%{_p}%::spinning} is true:
+function rlClear(player: player):
+    if {-rl::%{_player}%::spinning} is true:
         stop
-    delete {-rl::%{_p}%::bets::*}
-    play sound "minecraft:block.wooden_button.click_off" with volume 1 and pitch 0.8 to {_p}
-    rlRender({_p})
+    delete {-rl::%{_player}%::bets::*}
+    play sound "minecraft:block.wooden_button.click_off" with volume 1 and pitch 0.8 to {_player}
+    rlRender({_player})
 
 on inventory drag:
     player's current inventory is {-rl gui::%player%} or {-rl spin::%player%}
@@ -364,41 +364,41 @@ function rlDelay(remaining: number) :: number:
     return 9
 
 # shows 9 pockets of the wheel, the middle one (slot 13) is wheel position {_pos}
-function rlShowStrip(p: player, pos: number):
-    set {_inv} to {-rl spin::%{_p}%}
+function rlShowStrip(player: player, pos: number):
+    set {_inv} to {-rl spin::%{_player}%}
     loop 9 times:
         set {_index} to mod({_pos} + loop-number - 5, 37) + 1
         set slot (8 + loop-number) of {_inv} to rlPocket({-roulette wheel::%{_index}%})
 
-function rlSpin(p: player):
-    set {_total} to rlTotal({_p})
+function rlSpin(player: player):
+    set {_total} to rlTotal({_player})
     if {_total} <= 0:
-        send "&cPlace some chips on the board first." to {_p}
+        send "&cPlace some chips on the board first." to {_player}
         stop
-    if casinoBalance({_p}) < {_total}:
-        send "&cYou don't have enough money to cover your bets." to {_p}
+    if casinoBalance({_player}) < {_total}:
+        send "&cYou don't have enough money to cover your bets." to {_player}
         stop
 
-    remove {_total} from {money::%{_p}%}
-    delete {-rl::%{_p}%::last::*}
-    loop indexes of {-rl::%{_p}%::bets::*}:
-        set {-rl::%{_p}%::last::%loop-value%} to {-rl::%{_p}%::bets::%loop-value%}
+    remove {_total} from {money::%{_player}%}
+    delete {-rl::%{_player}%::last::*}
+    loop indexes of {-rl::%{_player}%::bets::*}:
+        set {-rl::%{_player}%::last::%loop-value%} to {-rl::%{_player}%::bets::%loop-value%}
 
     set {_result} to random integer between 0 and 36
-    add 1 to {-rl round::%{_p}%}
-    set {_round} to {-rl round::%{_p}%}
-    set {-rl::%{_p}%::round} to {_round}
-    set {-rl::%{_p}%::result} to {_result}
-    set {-rl::%{_p}%::spin total} to {_total}
-    set {-rl::%{_p}%::paid} to false
-    set {-rl::%{_p}%::spinning} to true
+    add 1 to {-rl round::%{_player}%}
+    set {_round} to {-rl round::%{_player}%}
+    set {-rl::%{_player}%::round} to {_round}
+    set {-rl::%{_player}%::result} to {_result}
+    set {-rl::%{_player}%::spin total} to {_total}
+    set {-rl::%{_player}%::paid} to false
+    set {-rl::%{_player}%::spinning} to true
 
-    if {-rl mode::%{_p}%} is "table":
-        rltSpin({_p})
+    if {-rl mode::%{_player}%} is "table":
+        rltSpin({_player})
         stop
 
-    set {-rl spin::%{_p}%} to chest inventory with 3 rows named "&8Roulette - Spinning..."
-    set {_inv} to {-rl spin::%{_p}%}
+    set {-rl spin::%{_player}%} to chest inventory with 3 rows named "&8Roulette - Spinning..."
+    set {_inv} to {-rl spin::%{_player}%}
     set slot (integers between 0 and 26) of {_inv} to casinoFiller(black stained glass pane)
     set slot 4 of {_inv} to casinoItem(yellow stained glass pane, "&e&l▼", (""))
     set slot 22 of {_inv} to casinoItem(yellow stained glass pane, "&e&l▲", (""))
@@ -411,24 +411,24 @@ function rlSpin(p: player):
     set {_start} to random integer between 0 and 36
     set {_steps} to 55 + mod({_target} - 1 - {_start} - 55, 37)
 
-    rlShowStrip({_p}, {_start})
-    open {_inv} to {_p}
-    play sound "minecraft:block.note_block.bell" with volume 1 and pitch 0.8 to {_p}
+    rlShowStrip({_player}, {_start})
+    open {_inv} to {_player}
+    play sound "minecraft:block.note_block.bell" with volume 1 and pitch 0.8 to {_player}
 
     loop {_steps} times:
         set {_ticks} to rlDelay({_steps} - loop-number)
         wait {_ticks} * 1 ticks
-        if {-rl::%{_p}%::round} isn't {_round}:
+        if {-rl::%{_player}%::round} isn't {_round}:
             stop
-        if {-rl::%{_p}%::spinning} isn't true:
+        if {-rl::%{_player}%::spinning} isn't true:
             stop
-        rlShowStrip({_p}, {_start} + loop-number)
-        play sound "minecraft:block.note_block.hat" with volume 0.7 and pitch (0.6 + 1.2 * loop-number / {_steps}) to {_p}
+        rlShowStrip({_player}, {_start} + loop-number)
+        play sound "minecraft:block.note_block.hat" with volume 0.7 and pitch (0.6 + 1.2 * loop-number / {_steps}) to {_player}
 
-    if {-rl::%{_p}%::spinning} isn't true:
+    if {-rl::%{_player}%::spinning} isn't true:
         stop
 
-    rlSettle({_p})
+    rlSettle({_player})
 
     # light up the result
     set {_color} to rlColor({_result})
@@ -444,55 +444,55 @@ function rlSpin(p: player):
     set slot 22 of {_inv} to casinoItem(yellow stained glass pane, "&e&l▲", (""))
 
     wait 50 ticks
-    if {-rl::%{_p}%::round} isn't {_round}:
+    if {-rl::%{_player}%::round} isn't {_round}:
         stop
-    if {_p}'s current inventory is {_inv}:
-        rlOpen({_p})
+    if {_player}'s current inventory is {_inv}:
+        rlOpen({_player})
 
 # pays out the current spin exactly once (also used when closing / leaving mid-spin)
-function rlSettle(p: player):
-    if {-rl::%{_p}%::spinning} isn't true:
+function rlSettle(player: player):
+    if {-rl::%{_player}%::spinning} isn't true:
         stop
-    if {-rl::%{_p}%::paid} is true:
+    if {-rl::%{_player}%::paid} is true:
         stop
-    set {-rl::%{_p}%::paid} to true
-    set {-rl::%{_p}%::spinning} to false
+    set {-rl::%{_player}%::paid} to true
+    set {-rl::%{_player}%::spinning} to false
 
-    set {_result} to {-rl::%{_p}%::result}
-    set {_total} to {-rl::%{_p}%::spin total}
+    set {_result} to {-rl::%{_player}%::result}
+    set {_total} to {-rl::%{_player}%::spin total}
     set {_returned} to 0
-    loop indexes of {-rl::%{_p}%::bets::*}:
+    loop indexes of {-rl::%{_player}%::bets::*}:
         if rlWins(loop-value, {_result}) is true:
-            set {_won} to {-rl::%{_p}%::bets::%loop-value%} * {-roulette spot::%loop-value%::multiplier}
+            set {_won} to {-rl::%{_player}%::bets::%loop-value%} * {-roulette spot::%loop-value%::multiplier}
             add {_won} to {_returned}
             add "%{-roulette spot::%loop-value%::name}% &a+%casinoMoney({_won})%" to {_winners::*}
-    delete {-rl::%{_p}%::bets::*}
+    delete {-rl::%{_player}%::bets::*}
 
     if {_returned} > 0:
-        add {_returned} to {money::%{_p}%}
+        add {_returned} to {money::%{_player}%}
     set {_net} to {_returned} - {_total}
-    casinoStat({_p}, "roulette", {_total}, {_returned})
+    casinoStat({_player}, "roulette", {_total}, {_returned})
 
-    set {_history::*} to {_result} and {-rl::%{_p}%::history::*}
-    set {-rl::%{_p}%::history::*} to first 10 elements out of {_history::*}
+    set {_history::*} to {_result} and {-rl::%{_player}%::history::*}
+    set {-rl::%{_player}%::history::*} to first 10 elements out of {_history::*}
 
     set {_name} to "%rlPocketName({_result})% %capitalizeFirst(rlColor({_result}))%"
-    send "&8[&cRoulette&8] &7The ball landed on %{_name}%&7." to {_p}
+    send "&8[&cRoulette&8] &7The ball landed on %{_name}%&7." to {_player}
     if {_winners::*} is set:
         set {_winning} to join {_winners::*} with "&7, "
-        send "&8[&cRoulette&8] &7Winning bets: %{_winning}%" to {_p}
-    send "&8[&cRoulette&8] &7Bet &f%casinoMoney({_total})%&7, got back &f%casinoMoney({_returned})% &8(%casinoSigned({_net})%&8)" to {_p}
+        send "&8[&cRoulette&8] &7Winning bets: %{_winning}%" to {_player}
+    send "&8[&cRoulette&8] &7Bet &f%casinoMoney({_total})%&7, got back &f%casinoMoney({_returned})% &8(%casinoSigned({_net})%&8)" to {_player}
 
     if {_net} > 0:
-        send title "" with subtitle "%{_name}% &8» %casinoSigned({_net})%" to {_p} for 2 seconds
-        play sound "minecraft:entity.player.levelup" with volume 1 and pitch 1.2 to {_p}
-        play sound "minecraft:entity.firework_rocket.twinkle" with volume 1 and pitch 1 to {_p}
+        send title "" with subtitle "%{_name}% &8» %casinoSigned({_net})%" to {_player} for 2 seconds
+        play sound "minecraft:entity.player.levelup" with volume 1 and pitch 1.2 to {_player}
+        play sound "minecraft:entity.firework_rocket.twinkle" with volume 1 and pitch 1 to {_player}
     else if {_returned} > 0:
-        send title "" with subtitle "%{_name}% &8» %casinoSigned({_net})%" to {_p} for 2 seconds
-        play sound "minecraft:block.note_block.chime" with volume 1 and pitch 1 to {_p}
+        send title "" with subtitle "%{_name}% &8» %casinoSigned({_net})%" to {_player} for 2 seconds
+        play sound "minecraft:block.note_block.chime" with volume 1 and pitch 1 to {_player}
     else:
-        send title "" with subtitle "%{_name}% &8» &cNo winning bets" to {_p} for 2 seconds
-        play sound "minecraft:block.note_block.bass" with volume 1 and pitch 0.6 to {_p}
+        send title "" with subtitle "%{_name}% &8» &cNo winning bets" to {_player} for 2 seconds
+        play sound "minecraft:block.note_block.bass" with volume 1 and pitch 0.6 to {_player}
 
 on inventory click:
     player's current inventory is {-rl spin::%player%}

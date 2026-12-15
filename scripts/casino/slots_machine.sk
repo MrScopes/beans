@@ -33,44 +33,44 @@ on load:
 # ---------------------------------------------------------------
 
 # depth: positive = further from the player
-function sltPos(p: player, x: number, y: number, depth: number = 0) :: location:
-    return {-slt::%{_p}%::origin} ~ ({-slt::%{_p}%::right} * {_x}) ~ vector(0, {_y}, 0) ~ ({-slt::%{_p}%::forward} * {_depth})
+function sltPos(player: player, x: number, y: number, depth: number = 0) :: location:
+    return {-slt::%{_player}%::origin} ~ ({-slt::%{_player}%::right} * {_x}) ~ vector(0, {_y}, 0) ~ ({-slt::%{_player}%::forward} * {_depth})
 
-function sltTrack(p: player, key: text, e: entity):
-    hide {_e} from all players where [input isn't {_p}]
-    add {_e} to {-slt hidden::*}
-    set {-slt::%{_p}%::ent::%{_key}%} to {_e}
+function sltTrack(player: player, key: text, entity: entity):
+    hide {_entity} from all players where [input isn't {_player}]
+    add {_entity} to {-slt hidden::*}
+    set {-slt::%{_player}%::ent::%{_key}%} to {_entity}
 
 # creates or updates the text display stored under {_key}
-function sltText(p: player, key: text, x: number, y: number, lines: texts, scale: number, bg: color, depth: number = 0):
-    set {_e} to {-slt::%{_p}%::ent::%{_key}%}
-    if {_e} is set:
-        if {_e} is valid:
-            set text of {_e} to {_lines::*}
-            set color of {_e} to {_bg}
+function sltText(player: player, key: text, x: number, y: number, lines: texts, scale: number, bg: color, depth: number = 0):
+    set {_entity} to {-slt::%{_player}%::ent::%{_key}%}
+    if {_entity} is set:
+        if {_entity} is valid:
+            set text of {_entity} to {_lines::*}
+            set color of {_entity} to {_bg}
             stop
-    spawn text display at sltPos({_p}, {_x}, {_y}, {_depth}):
-        set {_e} to display
+    spawn text display at sltPos({_player}, {_x}, {_y}, {_depth}):
+        set {_entity} to display
         make display not persistent
         set billboard of display to fixed
         set text of display to {_lines::*}
         set color of display to {_bg}
         set scale of display to vector({_scale}, {_scale}, {_scale})
-    sltTrack({_p}, {_key}, {_e})
+    sltTrack({_player}, {_key}, {_entity})
 
 # a padded panel whose middle sits at height {_mid} (text displays grow upward)
-function sltPanelText(p: player, key: text, x: number, mid: number, lines: texts, scale: number):
+function sltPanelText(player: player, key: text, x: number, mid: number, lines: texts, scale: number):
     add " " to {_padded::*}
     for {_line} in {_lines::*}:
         add " %{_line}% " to {_padded::*}
     add " " to {_padded::*}
     set {_height} to (size of {_padded::*}) * 0.25 * {_scale}
-    sltText({_p}, {_key}, {_x}, {_mid} - {_height} / 2, {_padded::*}, {_scale}, {-slt bg::panel}, -0.02)
+    sltText({_player}, {_key}, {_x}, {_mid} - {_height} / 2, {_padded::*}, {_scale}, {-slt bg::panel}, -0.02)
 
 # a flat block, centered on x, bottom edge at y
-function sltBlock(p: player, key: text, x: number, y: number, depth: number, width: number, height: number, block: text):
-    spawn block display at sltPos({_p}, {_x}, {_y}, {_depth}):
-        set {_e} to display
+function sltBlock(player: player, key: text, x: number, y: number, depth: number, width: number, height: number, block: text):
+    spawn block display at sltPos({_player}, {_x}, {_y}, {_depth}):
+        set {_entity} to display
         make display not persistent
         set transformation scale of display to vector({_width}, {_height}, 0.02)
         set transformation translation of display to vector({_width} / -2, 0, -0.01)
@@ -82,38 +82,38 @@ function sltBlock(p: player, key: text, x: number, y: number, depth: number, wid
             set block data of display to black concrete
         else:
             set block data of display to white concrete
-    sltTrack({_p}, {_key}, {_e})
+    sltTrack({_player}, {_key}, {_entity})
 
 # a button: text display + an invisible click box over it
-function sltButton(p: player, key: text, x: number, y: number, label: text, bg: color, action: text, scale: number = 0.6, width: number = 0.5):
-    sltText({_p}, {_key}, {_x}, {_y}, (" %{_label}% "), {_scale}, {_bg}, -0.03)
-    set {_box} to {-slt::%{_p}%::ent::box %{_key}%}
+function sltButton(player: player, key: text, x: number, y: number, label: text, bg: color, action: text, scale: number = 0.6, width: number = 0.5):
+    sltText({_player}, {_key}, {_x}, {_y}, (" %{_label}% "), {_scale}, {_bg}, -0.03)
+    set {_box} to {-slt::%{_player}%::ent::box %{_key}%}
     if {_box} is set:
         if {_box} is valid:
             set {-slt btn::%uuid of {_box}%::action} to {_action}
             stop
     # interaction boxes are as deep as they are wide: push it back by half so
     # its front face sits on the button
-    spawn interaction at sltPos({_p}, {_x}, {_y} - 0.02, {_width} / 2 - 0.03)
+    spawn interaction at sltPos({_player}, {_x}, {_y} - 0.02, {_width} / 2 - 0.03)
     set {_box} to last spawned entity
     make {_box} not persistent
     set interaction width of {_box} to {_width}
     set interaction height of {_box} to 0.3 * {_scale} / 0.6
     make {_box} responsive
-    sltTrack({_p}, "box %{_key}%", {_box})
-    set {-slt btn::%uuid of {_box}%::owner} to "%{_p}%"
+    sltTrack({_player}, "box %{_key}%", {_box})
+    set {-slt btn::%uuid of {_box}%::owner} to "%{_player}%"
     set {-slt btn::%uuid of {_box}%::action} to {_action}
     # for the hover highlight (casinoHoverUpdate)
     set {-slt btn::%uuid of {_box}%::key} to {_key}
     set {-slt btn::%uuid of {_box}%::scale} to {_scale}
 
-function sltRemoveAll(p: player):
-    for {_key} in indexes of {-slt::%{_p}%::ent::*}:
-        set {_e} to {-slt::%{_p}%::ent::%{_key}%}
-        delete {-slt btn::%uuid of {_e}%::*}
-        remove {_e} from {-slt hidden::*}
-        delete entity within {_e}
-    delete {-slt::%{_p}%::*}
+function sltRemoveAll(player: player):
+    for {_key} in indexes of {-slt::%{_player}%::ent::*}:
+        set {_entity} to {-slt::%{_player}%::ent::%{_key}%}
+        delete {-slt btn::%uuid of {_entity}%::*}
+        remove {_entity} from {-slt hidden::*}
+        delete entity within {_entity}
+    delete {-slt::%{_player}%::*}
 
 function sltCellX(c: number) :: number:
     return ({_c} - 2) * {-slt reel gap}
@@ -126,51 +126,51 @@ function sltCellY(r: number) :: number:
 # ---------------------------------------------------------------
 
 # returns false (and builds nothing) if there's no room for the machine
-function sltCreate(p: player) :: boolean:
-    sltRemoveAll({_p})
+function sltCreate(player: player) :: boolean:
+    sltRemoveAll({_player})
     # snap to the nearest compass direction so the click boxes line up
-    set {_yaw} to round((yaw of {_p}) / 90) * 90
+    set {_yaw} to round((yaw of {_player}) / 90) * 90
     set {_forward} to vector from yaw {_yaw} and pitch 0
     set {_right} to {_forward} cross vector(0, 1, 0)
-    set {_origin} to casinoFindOrigin({_p}, {_forward}, {_right}, ({-slt distance}, {-slt distance} - 0.3), {-slt height}, -2.6, 2.6, -1.8, 1.3, 0.3)
+    set {_origin} to casinoFindOrigin({_player}, {_forward}, {_right}, ({-slt distance}, {-slt distance} - 0.3), {-slt height}, -2.6, 2.6, -1.8, 1.3, 0.3)
     if {_origin} isn't set:
         return false
     set yaw of {_origin} to {_yaw} + 180
     set pitch of {_origin} to 0
-    set {-slt::%{_p}%::origin} to {_origin}
-    set {-slt::%{_p}%::forward} to {_forward}
-    set {-slt::%{_p}%::right} to {_right}
+    set {-slt::%{_player}%::origin} to {_origin}
+    set {-slt::%{_player}%::forward} to {_forward}
+    set {-slt::%{_player}%::right} to {_right}
 
     # cabinet: gold trim behind a red body, a dark window with 3 white reels
-    sltBlock({_p}, "trim", 0, -1.71, 0.16, 2.42, 2.97, "trim")
-    sltBlock({_p}, "body", 0, -1.65, 0.14, 2.3, 2.85, "body")
-    sltBlock({_p}, "window", 0, -0.78, 0.1, 1.86, 1.56, "window")
+    sltBlock({_player}, "trim", 0, -1.71, 0.16, 2.42, 2.97, "trim")
+    sltBlock({_player}, "body", 0, -1.65, 0.14, 2.3, 2.85, "body")
+    sltBlock({_player}, "window", 0, -0.78, 0.1, 1.86, 1.56, "window")
     for {_c} in integers between 1 and 3:
-        sltBlock({_p}, "reel %{_c}%", sltCellX({_c}), -0.72, 0.06, 0.52, 1.44, "reel")
+        sltBlock({_player}, "reel %{_c}%", sltCellX({_c}), -0.72, 0.06, 0.52, 1.44, "reel")
 
     # symbols
     for {_c} in integers between 1 and 3:
         for {_r} in integers between 1 and 3:
-            spawn item display at sltPos({_p}, sltCellX({_c}), sltCellY({_r})):
-                set {_e} to display
+            spawn item display at sltPos({_player}, sltCellX({_c}), sltCellY({_r})):
+                set {_entity} to display
                 make display not persistent
                 set billboard of display to center
-                set item of display to {-slots sym::%{-sl::%{_p}%::shown::%{_c}%::%{_r}%}%::item}
+                set item of display to {-slots sym::%{-sl::%{_player}%::shown::%{_c}%::%{_r}%}%::item}
                 set display scale of display to vector({-slt symbol scale}, {-slt symbol scale}, {-slt symbol scale})
-            sltTrack({_p}, "cell %{_c}% %{_r}%", {_e})
+            sltTrack({_player}, "cell %{_c}% %{_r}%", {_entity})
 
-    sltText({_p}, "marquee", 0, 0.86, ("&6&l★ SLOTS ★"), 0.8, {-slt bg::none}, -0.02)
-    sltPanelText({_p}, "paytable", 1.95, 0, ("&f&lPAYTABLE &7(x bet)", slPaytable(), "&75 lines: rows + diagonals"), 0.4)
+    sltText({_player}, "marquee", 0, 0.86, ("&6&l★ SLOTS ★"), 0.8, {-slt bg::none}, -0.02)
+    sltPanelText({_player}, "paytable", 1.95, 0, ("&f&lPAYTABLE &7(x bet)", slPaytable(), "&75 lines: rows + diagonals"), 0.4)
 
-    play sound "minecraft:block.chain.place" with volume 1 and pitch 0.8 to {_p}
-    casinoHoverLoop({_p}, "sl")
-    sltWatch({_p})
+    play sound "minecraft:block.chain.place" with volume 1 and pitch 0.8 to {_player}
+    casinoHoverLoop({_player}, "sl")
+    sltWatch({_player})
     return true
 
-function sltRender(p: player):
-    if {-slt::%{_p}%::origin} is set:
-        set {_spinning} to {-sl::%{_p}%::spinning} ? false
-        set {_bet} to slBet({_p})
+function sltRender(player: player):
+    if {-slt::%{_player}%::origin} is set:
+        set {_spinning} to {-sl::%{_player}%::spinning} ? false
+        set {_bet} to slBet({_player})
 
         # payline markers on the left: rows 1-3, diagonals in the corners
         set {_markers::1} to "1"
@@ -181,7 +181,7 @@ function sltRender(p: player):
         for {_n} in integers between 1 and 5:
             if all:
                 {_spinning} isn't true
-                {-sl::%{_p}%::wins::%{_n}%} is set
+                {-sl::%{_player}%::wins::%{_n}%} is set
             then:
                 set {_text} to "&a&l%{_n}%"
             else:
@@ -196,113 +196,113 @@ function sltRender(p: player):
                 set {_y} to sltCellY(1) + 0.3
             else:
                 set {_y} to sltCellY(3) - 0.3
-            sltText({_p}, "line %{_n}%", -1.04, {_y} - 0.07, ({_text}), 0.5, {-slt bg::none}, -0.02)
+            sltText({_player}, "line %{_n}%", -1.04, {_y} - 0.07, ({_text}), 0.5, {-slt bg::none}, -0.02)
 
         # winning symbols pop, the rest shrink back
         for {_c} in integers between 1 and 3:
             for {_r} in integers between 1 and 3:
-                set {_e} to {-slt::%{_p}%::ent::cell %{_c}% %{_r}%}
+                set {_entity} to {-slt::%{_player}%::ent::cell %{_c}% %{_r}%}
                 set {_scale} to {-slt symbol scale}
                 if all:
                     {_spinning} isn't true
-                    {-sl::%{_p}%::win cells::*} is set
+                    {-sl::%{_player}%::win cells::*} is set
                 then:
-                    if {-sl::%{_p}%::win cells::*} contains "%{_c}%-%{_r}%":
+                    if {-sl::%{_player}%::win cells::*} contains "%{_c}%-%{_r}%":
                         set {_scale} to {-slt symbol scale} * 1.35
                     else:
                         set {_scale} to {-slt symbol scale} * 0.75
-                casinoScale({_e}, {_scale})
+                casinoScale({_entity}, {_scale})
 
         # result line under the reels
         if {_spinning} is true:
             set {_result} to "&7Good luck!"
-        else if {-sl::%{_p}%::jackpot} is true:
-            set {_result} to "&6&lJACKPOT! &a+%casinoMoney({-sl::%{_p}%::payout})%"
-        else if ({-sl::%{_p}%::payout} ? 0) > 0:
-            set {_result} to "&a&lWIN &a+%casinoMoney({-sl::%{_p}%::payout})%"
-        else if {-sl::%{_p}%::payout} is set:
+        else if {-sl::%{_player}%::jackpot} is true:
+            set {_result} to "&6&lJACKPOT! &a+%casinoMoney({-sl::%{_player}%::payout})%"
+        else if ({-sl::%{_player}%::payout} ? 0) > 0:
+            set {_result} to "&a&lWIN &a+%casinoMoney({-sl::%{_player}%::payout})%"
+        else if {-sl::%{_player}%::payout} is set:
             set {_result} to "&7No win"
         else:
             set {_result} to "&7Pull the lever!"
-        sltText({_p}, "result", 0, -0.98, ({_result}), 0.5, {-slt bg::none}, -0.02)
+        sltText({_player}, "result", 0, -0.98, ({_result}), 0.5, {-slt bg::none}, -0.02)
 
         # bet row
-        sltButton({_p}, "bet down", -0.62, -1.24, "&f&l-", {-slt bg::gray}, "bet-", 0.6, 0.3)
-        sltText({_p}, "bet", 0, -1.24, (" &7Bet &e%casinoMoney({_bet})% "), 0.55, {-slt bg::panel}, -0.03)
-        sltButton({_p}, "bet up", 0.62, -1.24, "&f&l+", {-slt bg::gray}, "bet+", 0.6, 0.3)
+        sltButton({_player}, "bet down", -0.62, -1.24, "&f&l-", {-slt bg::gray}, "bet-", 0.6, 0.3)
+        sltText({_player}, "bet", 0, -1.24, (" &7Bet &e%casinoMoney({_bet})% "), 0.55, {-slt bg::panel}, -0.03)
+        sltButton({_player}, "bet up", 0.62, -1.24, "&f&l+", {-slt bg::gray}, "bet+", 0.6, 0.3)
 
         # auto / spin / leave: short labels so all three fit side by side on the cabinet
-        if {-sl::%{_p}%::auto} is true:
-            sltButton({_p}, "auto", -0.72, -1.54, "&f&lAUTO", {-slt bg::green}, "auto", 0.5, 0.5)
+        if {-sl::%{_player}%::auto} is true:
+            sltButton({_player}, "auto", -0.72, -1.54, "&f&lAUTO", {-slt bg::green}, "auto", 0.5, 0.5)
         else:
-            sltButton({_p}, "auto", -0.72, -1.54, "&7&lAUTO", {-slt bg::gray}, "auto", 0.5, 0.5)
+            sltButton({_player}, "auto", -0.72, -1.54, "&7&lAUTO", {-slt bg::gray}, "auto", 0.5, 0.5)
         if {_spinning} is true:
-            if {-sl::%{_p}%::auto} is true:
-                sltButton({_p}, "spin", 0, -1.54, "&f&lSTOP", {-slt bg::gold}, "spin", 0.6, 0.6)
+            if {-sl::%{_player}%::auto} is true:
+                sltButton({_player}, "spin", 0, -1.54, "&f&lSTOP", {-slt bg::gold}, "spin", 0.6, 0.6)
             else:
-                sltButton({_p}, "spin", 0, -1.54, "&7&l....", {-slt bg::gray}, "spin", 0.6, 0.6)
+                sltButton({_player}, "spin", 0, -1.54, "&7&l....", {-slt bg::gray}, "spin", 0.6, 0.6)
         else:
-            sltButton({_p}, "spin", 0, -1.54, "&f&lSPIN", {-slt bg::green}, "spin", 0.6, 0.6)
-        sltButton({_p}, "leave", 0.72, -1.54, "&f&lLEAVE", {-slt bg::red}, "leave", 0.5, 0.55)
+            sltButton({_player}, "spin", 0, -1.54, "&f&lSPIN", {-slt bg::green}, "spin", 0.6, 0.6)
+        sltButton({_player}, "leave", 0.72, -1.54, "&f&lLEAVE", {-slt bg::red}, "leave", 0.5, 0.55)
 
-        sltPanelText({_p}, "balance", -1.85, 0, ("&7Balance", "&f%casinoMoney(casinoBalance({_p}))%", "&7Last win", "&a%casinoMoney({-sl::%{_p}%::last win} ? 0)%"), 0.45)
+        sltPanelText({_player}, "balance", -1.85, 0, ("&7Balance", "&f%casinoMoney(casinoBalance({_player}))%", "&7Last win", "&a%casinoMoney({-sl::%{_player}%::last win} ? 0)%"), 0.45)
 
 # one reel moved: new symbols, slid down from a bit higher so it looks like it scrolls.
 # when it stops it dips a little and settles
-function sltShowReel(p: player, c: number, s1: text, s2: text, s3: text, how: text):
+function sltShowReel(player: player, c: number, s1: text, s2: text, s3: text, how: text):
     set {_s::1} to {_s1}
     set {_s::2} to {_s2}
     set {_s::3} to {_s3}
     for {_r} in integers between 1 and 3:
-        set {_e} to {-slt::%{_p}%::ent::cell %{_c}% %{_r}%}
-        if {_e} is valid:
-            set item of {_e} to {-slots sym::%{_s::%{_r}%}%::item}
+        set {_entity} to {-slt::%{_player}%::ent::cell %{_c}% %{_r}%}
+        if {_entity} is valid:
+            set item of {_entity} to {-slots sym::%{_s::%{_r}%}%::item}
             if {_how} is "stop":
-                sltNudge({_e}, -0.07, 4)
+                sltNudge({_entity}, -0.07, 4)
             else:
-                sltNudge({_e}, 0.2, 2)
+                sltNudge({_entity}, 0.2, 2)
 
-function sltNudge(e: entity, dy: number, ticks: number):
-    set interpolation duration of {_e} to 0 ticks
-    set display translation of {_e} to vector(0, {_dy}, 0)
+function sltNudge(entity: entity, dy: number, ticks: number):
+    set interpolation duration of {_entity} to 0 ticks
+    set display translation of {_entity} to vector(0, {_dy}, 0)
     wait 1 tick
-    if {_e} is valid:
-        set interpolation duration of {_e} to {_ticks} * 1 ticks
-        set display translation of {_e} to vector(0, 0, 0)
-        set interpolation delay of {_e} to 0 ticks
+    if {_entity} is valid:
+        set interpolation duration of {_entity} to {_ticks} * 1 ticks
+        set display translation of {_entity} to vector(0, 0, 0)
+        set interpolation delay of {_entity} to 0 ticks
 
 # the sign blinks while the reels spin
-function sltMarquee(p: player, step: number):
-    set {_e} to {-slt::%{_p}%::ent::marquee}
-    if {_e} is valid:
+function sltMarquee(player: player, step: number):
+    set {_entity} to {-slt::%{_player}%::ent::marquee}
+    if {_entity} is valid:
         if mod({_step}, 4) < 2:
-            set text of {_e} to "&e&l★ &6&lSLOTS &e&l★"
+            set text of {_entity} to "&e&l★ &6&lSLOTS &e&l★"
         else:
-            set text of {_e} to "&6&l★ &e&lSLOTS &6&l★"
+            set text of {_entity} to "&6&l★ &e&lSLOTS &6&l★"
 
 # puts the machine away if the player walks off (checked every second while it's up)
-function sltWatch(p: player):
+function sltWatch(player: player):
     set {_id} to "%random uuid%"
-    set {-slt watch::%{_p}%} to {_id}
-    while {-slt watch::%{_p}%} is {_id}:
+    set {-slt watch::%{_player}%} to {_id}
+    while {-slt watch::%{_player}%} is {_id}:
         wait 1 second
-        set {_origin} to {-slt::%{_p}%::origin}
+        set {_origin} to {-slt::%{_player}%::origin}
         if any:
-            {_p} isn't online
+            {_player} isn't online
             {_origin} isn't set
         then:
-            delete {-slt watch::%{_p}%}
+            delete {-slt watch::%{_player}%}
         else if any:
-            world of {_p} isn't world of {_origin}
-            distance between {_p} and {_origin} > {-slt max distance}
+            world of {_player} isn't world of {_origin}
+            distance between {_player} and {_origin} > {-slt max distance}
         then:
-            delete {-slt watch::%{_p}%}
-            delete {-sl::%{_p}%::auto}
-            if {-sl::%{_p}%::spinning} is true:
-                slSettle({_p})
-            sltRemoveAll({_p})
-            delete {-sl mode::%{_p}%}
-            send "&8[&dSlots&8] &eYou walked away from the machine. Type &f/slots &eto play again." to {_p}
+            delete {-slt watch::%{_player}%}
+            delete {-sl::%{_player}%::auto}
+            if {-sl::%{_player}%::spinning} is true:
+                slSettle({_player})
+            sltRemoveAll({_player})
+            delete {-sl mode::%{_player}%}
+            send "&8[&dSlots&8] &eYou walked away from the machine. Type &f/slots &eto play again." to {_player}
 
 # ---------------------------------------------------------------
 # events

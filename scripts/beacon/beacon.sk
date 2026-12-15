@@ -197,29 +197,29 @@ function beaconRarityRank(rarity: text) :: number:
     return 0
 
 # chat for the summoner (by their setting) and everyone else (by theirs)
-function beaconAnnounce(p: player, book: item):
+function beaconAnnounce(player: player, book: item):
     set {_rarity} to beaconRarity({_book})
-    if shouldSeeBeaconAnnouncement({_p}, "beacon announcements", {_rarity}) is true:
+    if shouldSeeBeaconAnnouncement({_player}, "beacon announcements", {_rarity}) is true:
         if {_rarity} is "Ascended":
-            send formatted "<rainbow><obf>!!</obf> <bold>ASCENDED!</bold> <obf>!!</obf>" to {_p}
+            send formatted "<rainbow><obf>!!</obf> <bold>ASCENDED!</bold> <obf>!!</obf>" to {_player}
         else if {_rarity} is "Ultimate":
-            send formatted "<rainbow><bold>ULTIMATE!" to {_p}
+            send formatted "<rainbow><bold>ULTIMATE!" to {_player}
         else if {_rarity} is "Ultra Rare":
-            send "&b&lULTRA LUCKY!" to {_p}
-        send formatted "You summoned a %name of {_book}% &fenchantment book!" to {_p}
+            send "&b&lULTRA LUCKY!" to {_player}
+        send formatted "You summoned a %name of {_book}% &fenchantment book!" to {_player}
 
     if {_rarity} is "Ascended":
-        set {_message} to formatted "<rainbow><obf>!!</obf> <bold>ASCENDED!</bold> <obf>!!</obf> &f%{_p}% summoned a %name of {_book}% &fbook!"
+        set {_message} to formatted "<rainbow><obf>!!</obf> <bold>ASCENDED!</bold> <obf>!!</obf> &f%{_player}% summoned a %name of {_book}% &fbook!"
     else if {_rarity} is "Ultimate":
-        set {_message} to formatted "<rainbow><bold>ULTIMATE! &f%{_p}% summoned a %name of {_book}% &fbook!"
+        set {_message} to formatted "<rainbow><bold>ULTIMATE! &f%{_player}% summoned a %name of {_book}% &fbook!"
     else if {_rarity} is "Ultra Rare":
-        set {_message} to formatted "<aqua><bold>INSANELY LUCKY! &f%{_p}% summoned a %name of {_book}% &fbook!"
+        set {_message} to formatted "<aqua><bold>INSANELY LUCKY! &f%{_player}% summoned a %name of {_book}% &fbook!"
     else if {_rarity} is "Rare":
-        set {_message} to formatted "%{_p}% summoned a %name of {_book}% &fenchantment book!"
+        set {_message} to formatted "%{_player}% summoned a %name of {_book}% &fenchantment book!"
 
     if {_message} is set:
         for {_other} in all players:
-            if {_other} isn't {_p}:
+            if {_other} isn't {_player}:
                 if shouldSeeBeaconAnnouncement({_other}, "others beacon announcements", {_rarity}) is true:
                     send {_message} to {_other}
                     if {_rarity} is "Ultimate":
@@ -231,9 +231,9 @@ function beaconAnnounce(p: player, book: item):
 
 # events call this when a multiplier changes: open summoning displays redraw their odds
 function beaconRenderGui():
-    for {_p} in all players:
-        if {-bsum::%{_p}%::origin} is set:
-            bsumRenderOdds({_p})
+    for {_player} in all players:
+        if {-bsum::%{_player}%::origin} is set:
+            bsumRenderOdds({_player})
 
 function beaconItem() :: item:
     set {_item} to beacon named "&b&lBEACON" with lore "&7Right click to summon enchantments!"

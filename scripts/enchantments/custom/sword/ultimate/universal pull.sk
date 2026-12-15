@@ -47,10 +47,10 @@ local function universal_pull(player: player, level: integer):
     set {_radius} to "radius" of "universal_pull" at {_level}
     set {_disable} to "elytra disable" of "universal_pull" at {_level}
 
-    for {_e} in all living entities in radius {_radius} around {_player}:
-        if enchantEnemy({_player}, {_e}) is true:
-            add {_e} to {_pulled::*}
-            customEffect({_e}, "elytra disable", {_disable})
+    for {_entity} in all living entities in radius {_radius} around {_player}:
+        if enchantEnemy({_player}, {_entity}) is true:
+            add {_entity} to {_pulled::*}
+            customEffect({_entity}, "elytra disable", {_disable})
 
     playEnchantmentSound("combat", "minecraft:block.portal.trigger", 0.6, 2, location of {_player}, all players)
     playEnchantmentSound("combat", "minecraft:entity.warden.sonic_charge", 1, 1.6, location of {_player}, all players)
@@ -64,25 +64,25 @@ local function universal_pull(player: player, level: integer):
     # and anyone that gets there is stopped dead and let go
     set {_spread} to vector(0.3, 0.5, 0.3)
     loop 8 times:
-        for {_i}, {_e} in keyed {_pulled::*}:
-            set {_distance} to distance between {_e} and {_player}
-            if {_e} isn't alive:
+        for {_i}, {_entity} in keyed {_pulled::*}:
+            set {_distance} to distance between {_entity} and {_player}
+            if {_entity} isn't alive:
                 delete {_pulled::%{_i}%}
             else if {_distance} <= {@stop-distance}:
-                set velocity of {_e} to vector(0, -0.1, 0)
+                set velocity of {_entity} to vector(0, -0.1, 0)
                 delete {_pulled::%{_i}%}
             else:
                 set {_to} to (location of {_player}) ~ vector(0, 0.5, 0)
                 set {_speed} to min(1.8, (0.45 + ({_distance} * 0.13)), (({_distance} - {@stop-distance}) / 2.5))
-                set {_pull} to normalized (vector from location of {_e} to {_to})
+                set {_pull} to normalized (vector from location of {_entity} to {_to})
                 set {_pull} to {_pull} * {_speed}
                 set y component of {_pull} to (y component of {_pull}) + 0.15
-                set velocity of {_e} to {_pull}
-                set {_at} to location of {_e}
+                set velocity of {_entity} to {_pull}
+                set {_at} to location of {_entity}
                 draw (3 reverse portal particles) with a distribution of {_spread} at {_at}
         wait 2 ticks
 
     # whoever didn't make it all the way still stops where they are
-    for {_e} in {_pulled::*}:
-        if {_e} is alive:
-            set velocity of {_e} to vector(0, -0.1, 0)
+    for {_entity} in {_pulled::*}:
+        if {_entity} is alive:
+            set velocity of {_entity} to vector(0, -0.1, 0)

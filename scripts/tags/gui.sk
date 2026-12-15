@@ -6,25 +6,25 @@
 options:
     admin-permission: beans.admin
 
-function tagsGui(p: player):
-    set {-tag gui::%{_p}%} to chest inventory with 5 rows named "Tags"
+function tagsGui(player: player):
+    set {-tag gui::%{_player}%} to chest inventory with 5 rows named "Tags"
     set {_border} to black stained glass pane named " "
-    set slot (integers between 0 and 8), 9, 17, 18, 26, 27, 35 and (integers between 36 and 44) of {-tag gui::%{_p}%} to {_border}
+    set slot (integers between 0 and 8), 9, 17, 18, 26, 27, 35 and (integers between 36 and 44) of {-tag gui::%{_player}%} to {_border}
 
     # in the order the tags are defined
     for {_tag} in {-tag order::*}:
-        if hasTag({_p}, {_tag}) is true:
+        if hasTag({_player}, {_tag}) is true:
             set {_item} to name tag named formatted "&f%{-tag::%{_tag}%::display}%" with lore "&7%{-tag::%{_tag}%::description}%"
-            if {tag::%{_p}%} is {_tag}:
+            if {tag::%{_player}%} is {_tag}:
                 enchant {_item} with unbreaking 1
                 add "" and "&aSelected! &7Click to remove it." to lore of {_item}
             else:
                 add "" and "&eClick to select." to lore of {_item}
             set {_item} to {_item} with all item flags
             set data tag "tag" of {_item} to {_tag}
-            add {_item} to {-tag gui::%{_p}%}
+            add {_item} to {-tag gui::%{_player}%}
 
-    open {-tag gui::%{_p}%} to {_p}
+    open {-tag gui::%{_player}%} to {_player}
 
 command /tags [<text>] [<text>] [<text>]:
     trigger:

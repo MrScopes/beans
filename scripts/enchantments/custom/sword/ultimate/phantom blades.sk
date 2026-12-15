@@ -59,13 +59,13 @@ local function phantom_blades(player: player, level: integer):
 
     loop ("blades" of "phantom_blades" at {_level}) times:
         spawn item display at location of {_player}'s head:
-            set {_e} to display
+            set {_entity} to display
             make display not persistent
             set item of display to netherite sword
             set billboard of display to center
             set display scale of display to vector(0.6, 0.6, 0.6)
-        make {_e} ride {_player}
-        add {_e} to {-phantom::%{_player}%::blades::*}
+        make {_entity} ride {_player}
+        add {_entity} to {-phantom::%{_player}%::blades::*}
 
     playEnchantmentSound("combat", "minecraft:entity.phantom.flap", 1, 1.4, location of {_player}, all players)
     playEnchantmentSound("combat", "minecraft:item.trident.return", 1, 1.2, location of {_player}, all players)
@@ -83,12 +83,12 @@ local function phantom_blades(player: player, level: integer):
         add 18 to {_angle}
         set {_count} to size of {-phantom::%{_player}%::blades::*}
         set {_i} to 0
-        for {_e} in {-phantom::%{_player}%::blades::*}:
+        for {_entity} in {-phantom::%{_player}%::blades::*}:
             set {_a} to {_angle} + {_i} * 360 / {_count}
-            set interpolation duration of {_e} to 2 ticks
+            set interpolation duration of {_entity} to 2 ticks
             # riders sit on top of the head: down to chest height, then out to the ring
-            set display translation of {_e} to vector(1.1 * cos({_a}), -0.7 + 0.12 * sin({_a} * 2), 1.1 * sin({_a}))
-            set interpolation delay of {_e} to 0 ticks
+            set display translation of {_entity} to vector(1.1 * cos({_a}), -0.7 + 0.12 * sin({_a} * 2), 1.1 * sin({_a}))
+            set interpolation delay of {_entity} to 0 ticks
             add 1 to {_i}
         wait 2 ticks
 

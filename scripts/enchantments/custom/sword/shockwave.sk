@@ -56,15 +56,15 @@ local function shockwave(player: player, level: integer):
     playEnchantmentSound("combat", "minecraft:item.mace.smash_ground_heavy", 1, 0.8, {_origin}, all players)
     playEnchantmentSound("combat", "minecraft:entity.generic.explode", 0.5, 1.4, {_origin}, all players)
 
-    for {_e} in all living entities in radius {_radius} around {_origin}:
-        if enchantEnemy({_player}, {_e}) is true:
-            damage({_e}, {_player}, {_damage})
-            if distance between {_e} and {_origin} > 0.1:
-                set {_push} to normalized (vector from {_origin} to location of {_e})
+    for {_entity} in all living entities in radius {_radius} around {_origin}:
+        if enchantEnemy({_player}, {_entity}) is true:
+            damage({_entity}, {_player}, {_damage})
+            if distance between {_entity} and {_origin} > 0.1:
+                set {_push} to normalized (vector from {_origin} to location of {_entity})
                 set y component of {_push} to 0
                 set {_push} to {_push} * {_knockback}
                 set y component of {_push} to 0.45
-                set velocity of {_e} to {_push}
+                set velocity of {_entity} to {_push}
 
     # a ring that rolls outward
     set {_r} to 0.8

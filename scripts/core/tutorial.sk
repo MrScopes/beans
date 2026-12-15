@@ -10,43 +10,43 @@ options:
     # seconds between steps
     step-delay: 4
 
-function tutorialStep(p: player, step: number, title: text, lines: texts):
-    send "" to {_p}
-    send "&b&lTUTORIAL &8(&f%{_step}%&8/&f{@steps}&8) &8» &f%{_title}%" to {_p}
+function tutorialStep(player: player, step: number, title: text, lines: texts):
+    send "" to {_player}
+    send "&b&lTUTORIAL &8(&f%{_step}%&8/&f{@steps}&8) &8» &f%{_title}%" to {_player}
     for {_line} in {_lines::*}:
-        send " &8• &7%{_line}%" to {_p}
-    play sound "minecraft:block.note_block.pling" with volume 0.6 and pitch 1.4 to {_p}
+        send " &8• &7%{_line}%" to {_player}
+    play sound "minecraft:block.note_block.pling" with volume 0.6 and pitch 1.4 to {_player}
 
-function tutorialFinish(p: player):
-    set {tutorial::%{_p}%} to now
-    teleport {_p} to {spawn}
-    giveBeacons({_p}, 9)
-    giveORvaultORdrop({_p}, createStoredCustomBook("dust_boost", 1))
-    giveORvaultORdrop({_p}, createStoredCustomBook("money_boost", 1))
-    send "" to {_p}
-    send "&a&lYOU'RE ALL SET! &7Here are &b9 beacons &7and your boost books. Good luck!" to {_p}
-    send "" to {_p}
-    play sound "minecraft:ui.toast.challenge_complete" with volume 0.8 and pitch 1 to {_p}
-    make {_p} execute command "/daily"
+function tutorialFinish(player: player):
+    set {tutorial::%{_player}%} to now
+    teleport {_player} to {spawn}
+    giveBeacons({_player}, 9)
+    giveORvaultORdrop({_player}, createStoredCustomBook("dust_boost", 1))
+    giveORvaultORdrop({_player}, createStoredCustomBook("money_boost", 1))
+    send "" to {_player}
+    send "&a&lYOU'RE ALL SET! &7Here are &b9 beacons &7and your boost books. Good luck!" to {_player}
+    send "" to {_player}
+    play sound "minecraft:ui.toast.challenge_complete" with volume 0.8 and pitch 1 to {_player}
+    make {_player} execute command "/daily"
 
-function tutorialRun(p: player):
-    set {-tutorial running::%{_p}%} to true
+function tutorialRun(player: player):
+    set {-tutorial running::%{_player}%} to true
     for {_step} in integers between 1 and {@steps}:
-        if {_p} is online:
+        if {_player} is online:
             if {_step} is 1:
-                tutorialStep({_p}, 1, "Welcome to BEANS!", "Here's a quick tour, it only takes a few seconds.")
+                tutorialStep({_player}, 1, "Welcome to BEANS!", "Here's a quick tour, it only takes a few seconds.")
             else if {_step} is 2:
-                tutorialStep({_p}, 2, "Getting Around", ("Spawn is safe, but &cPvP is on &7outside of it." and "Step on the pressure plate ahead to launch into the world."))
+                tutorialStep({_player}, 2, "Getting Around", ("Spawn is safe, but &cPvP is on &7outside of it." and "Step on the pressure plate ahead to launch into the world."))
             else if {_step} is 3:
-                tutorialStep({_p}, 3, "Beacons & Enchantments", ("Right click a &b&lBEACON &7to spin a custom enchantment." and "Drag the book onto an item, then &fShift + Right Click &7it to upgrade."))
+                tutorialStep({_player}, 3, "Beacons & Enchantments", ("Right click a &b&lBEACON &7to spin a custom enchantment." and "Drag the book onto an item, then &fShift + Right Click &7it to upgrade."))
             else if {_step} is 4:
-                tutorialStep({_p}, 4, "A Head Start", ("You'll get &fDust Boost &7and &fMoney Boost &7books." and "They boost the Dust and Money you earn from mining."))
+                tutorialStep({_player}, 4, "A Head Start", ("You'll get &fDust Boost &7and &fMoney Boost &7books." and "They boost the Dust and Money you earn from mining."))
             else:
-                tutorialStep({_p}, 5, "Keep Progressing", ("Mine to level up, and check &b/quests &7for rewards." and "Claim &b/daily&7, spin the &b/wheel&7, and see &b/help &7for more."))
+                tutorialStep({_player}, 5, "Keep Progressing", ("Mine to level up, and check &b/quests &7for rewards." and "Claim &b/daily&7, spin the &b/wheel&7, and see &b/help &7for more."))
             wait {@step-delay} seconds
-    if {_p} is online:
-        tutorialFinish({_p})
-    delete {-tutorial running::%{_p}%}
+    if {_player} is online:
+        tutorialFinish({_player})
+    delete {-tutorial running::%{_player}%}
 
 command /tutorial:
     trigger:

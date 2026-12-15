@@ -102,50 +102,50 @@ function rltAddSpot(key: text, x: number, y: number, width: number, label: text,
 # ---------------------------------------------------------------
 
 # depth: positive = further from the player
-function rltPos(p: player, x: number, y: number, depth: number = 0) :: location:
-    return {-rlt::%{_p}%::origin} ~ ({-rlt::%{_p}%::right} * {_x}) ~ vector(0, {_y}, 0) ~ ({-rlt::%{_p}%::forward} * {_depth})
+function rltPos(player: player, x: number, y: number, depth: number = 0) :: location:
+    return {-rlt::%{_player}%::origin} ~ ({-rlt::%{_player}%::right} * {_x}) ~ vector(0, {_y}, 0) ~ ({-rlt::%{_player}%::forward} * {_depth})
 
-function rltTrack(p: player, key: text, e: entity):
-    hide {_e} from all players where [input isn't {_p}]
-    add {_e} to {-rlt hidden::*}
-    set {-rlt::%{_p}%::ent::%{_key}%} to {_e}
+function rltTrack(player: player, key: text, entity: entity):
+    hide {_entity} from all players where [input isn't {_player}]
+    add {_entity} to {-rlt hidden::*}
+    set {-rlt::%{_player}%::ent::%{_key}%} to {_entity}
 
 # creates or updates the text display stored under {_key}
-function rltText(p: player, key: text, x: number, y: number, lines: texts, scale: number, bg: color, depth: number = 0):
-    set {_e} to {-rlt::%{_p}%::ent::%{_key}%}
-    if {_e} is set:
-        if {_e} is valid:
-            set text of {_e} to {_lines::*}
-            set color of {_e} to {_bg}
+function rltText(player: player, key: text, x: number, y: number, lines: texts, scale: number, bg: color, depth: number = 0):
+    set {_entity} to {-rlt::%{_player}%::ent::%{_key}%}
+    if {_entity} is set:
+        if {_entity} is valid:
+            set text of {_entity} to {_lines::*}
+            set color of {_entity} to {_bg}
             stop
-    spawn text display at rltPos({_p}, {_x}, {_y}, {_depth}):
-        set {_e} to display
+    spawn text display at rltPos({_player}, {_x}, {_y}, {_depth}):
+        set {_entity} to display
         make display not persistent
         set billboard of display to fixed
         set text of display to {_lines::*}
         set color of display to {_bg}
         set scale of display to vector({_scale}, {_scale}, {_scale})
-    rltTrack({_p}, {_key}, {_e})
+    rltTrack({_player}, {_key}, {_entity})
 
 # invisible click box, right-clicking it runs {_action}
-function rltBox(p: player, key: text, x: number, y: number, width: number, height: number, action: text):
-    set {_e} to {-rlt::%{_p}%::ent::%{_key}%}
-    if {_e} is set:
-        if {_e} is valid:
-            set {-rlt btn::%uuid of {_e}%::action} to {_action}
+function rltBox(player: player, key: text, x: number, y: number, width: number, height: number, action: text):
+    set {_entity} to {-rlt::%{_player}%::ent::%{_key}%}
+    if {_entity} is set:
+        if {_entity} is valid:
+            set {-rlt btn::%uuid of {_entity}%::action} to {_action}
             stop
     # interaction boxes are as deep as they are wide, so push the box back by half
     # its width: its front face then sits exactly on the text you're aiming at
-    spawn interaction at rltPos({_p}, {_x}, {_y}, {_width} / 2)
-    set {_e} to last spawned entity
-    make {_e} not persistent
-    set interaction width of {_e} to {_width}
-    set interaction height of {_e} to {_height}
-    make {_e} responsive
-    rltTrack({_p}, {_key}, {_e})
-    set {-rlt btn::%uuid of {_e}%::owner} to "%{_p}%"
-    set {-rlt btn::%uuid of {_e}%::action} to {_action}
-    set {-rlt btn::%uuid of {_e}%::key} to {_key}
+    spawn interaction at rltPos({_player}, {_x}, {_y}, {_width} / 2)
+    set {_entity} to last spawned entity
+    make {_entity} not persistent
+    set interaction width of {_entity} to {_width}
+    set interaction height of {_entity} to {_height}
+    make {_entity} responsive
+    rltTrack({_player}, {_key}, {_entity})
+    set {-rlt btn::%uuid of {_entity}%::owner} to "%{_player}%"
+    set {-rlt btn::%uuid of {_entity}%::action} to {_action}
+    set {-rlt btn::%uuid of {_entity}%::key} to {_key}
 
 # a blank line above and below, and a space either side of each line
 function rltPad(lines: texts) :: texts:
@@ -157,136 +157,136 @@ function rltPad(lines: texts) :: texts:
 
 # a padded panel whose middle sits at height {_mid}
 # (text displays grow upward from their position)
-function rltPanelText(p: player, key: text, x: number, mid: number, lines: texts, scale: number):
+function rltPanelText(player: player, key: text, x: number, mid: number, lines: texts, scale: number):
     set {_padded::*} to rltPad({_lines::*})
     set {_height} to (size of {_padded::*}) * {-rlt line height} * {_scale}
-    rltText({_p}, {_key}, {_x}, {_mid} - {_height} / 2, {_padded::*}, {_scale}, {-rlt bg::panel})
+    rltText({_player}, {_key}, {_x}, {_mid} - {_height} / 2, {_padded::*}, {_scale}, {-rlt bg::panel})
 
-function rltButton(p: player, key: text, x: number, y: number, label: text, bg: color, action: text):
-    rltText({_p}, {_key}, {_x}, {_y}, (" %{_label}% "), 0.8, {_bg})
-    rltBox({_p}, "box %{_key}%", {_x}, {_y} - 0.02, 0.8, 0.3, {_action})
+function rltButton(player: player, key: text, x: number, y: number, label: text, bg: color, action: text):
+    rltText({_player}, {_key}, {_x}, {_y}, (" %{_label}% "), 0.8, {_bg})
+    rltBox({_player}, "box %{_key}%", {_x}, {_y} - 0.02, 0.8, 0.3, {_action})
 
 # a flat panel made from a block display, centered on x, bottom edge at y
 # (an existing one just gets its block changed, used to light up winning spots)
-function rltPanel(p: player, key: text, x: number, y: number, depth: number, width: number, height: number, kind: text):
-    set {_e} to {-rlt::%{_p}%::ent::%{_key}%}
-    if {_e} is set:
-        if {_e} is valid:
-            rltPanelBlock({_e}, {_kind})
+function rltPanel(player: player, key: text, x: number, y: number, depth: number, width: number, height: number, kind: text):
+    set {_entity} to {-rlt::%{_player}%::ent::%{_key}%}
+    if {_entity} is set:
+        if {_entity} is valid:
+            rltPanelBlock({_entity}, {_kind})
             stop
-    spawn block display at rltPos({_p}, {_x}, {_y}, {_depth}):
-        set {_e} to display
+    spawn block display at rltPos({_player}, {_x}, {_y}, {_depth}):
+        set {_entity} to display
         make display not persistent
         set transformation scale of display to vector({_width}, {_height}, 0.02)
         set transformation translation of display to vector({_width} / -2, 0, -0.01)
-    rltPanelBlock({_e}, {_kind})
-    rltTrack({_p}, {_key}, {_e})
+    rltPanelBlock({_entity}, {_kind})
+    rltTrack({_player}, {_key}, {_entity})
 
-function rltPanelBlock(e: entity, kind: text):
+function rltPanelBlock(entity: entity, kind: text):
     if {_kind} is "wood":
-        set block data of {_e} to dark oak planks
+        set block data of {_entity} to dark oak planks
     else if {_kind} is "felt":
-        set block data of {_e} to green wool
+        set block data of {_entity} to green wool
     else if {_kind} is "red":
-        set block data of {_e} to red concrete
+        set block data of {_entity} to red concrete
     else if {_kind} is "black":
-        set block data of {_e} to black concrete
+        set block data of {_entity} to black concrete
     else if {_kind} is "green":
-        set block data of {_e} to lime concrete
+        set block data of {_entity} to lime concrete
     else if {_kind} is "gold":
-        set block data of {_e} to gold block
+        set block data of {_entity} to gold block
     else if {_kind} is "tile":
-        set block data of {_e} to green concrete
+        set block data of {_entity} to green concrete
     else:
-        set block data of {_e} to green terracotta
+        set block data of {_entity} to green terracotta
 
-function rltRemoveAll(p: player):
-    loop indexes of {-rlt::%{_p}%::ent::*}:
-        set {_e} to {-rlt::%{_p}%::ent::%loop-value%}
-        delete {-rlt btn::%uuid of {_e}%::*}
-        remove {_e} from {-rlt hidden::*}
-        delete entity within {_e}
-    delete {-rlt::%{_p}%::*}
+function rltRemoveAll(player: player):
+    loop indexes of {-rlt::%{_player}%::ent::*}:
+        set {_entity} to {-rlt::%{_player}%::ent::%loop-value%}
+        delete {-rlt btn::%uuid of {_entity}%::*}
+        remove {_entity} from {-rlt hidden::*}
+        delete entity within {_entity}
+    delete {-rlt::%{_player}%::*}
 
 # position on the wheel for pocket {_index} (1-37, wheel order, clockwise from the top)
-function rltWheelPos(p: player, index: number, radius: number, depth: number = 0) :: location:
+function rltWheelPos(player: player, index: number, radius: number, depth: number = 0) :: location:
     set {_angle} to 90 - ({_index} - 1) * 360 / 37
-    return rltPos({_p}, {_radius} * cos({_angle}), {-rlt wheel y} + {_radius} * sin({_angle}), {_depth})
+    return rltPos({_player}, {_radius} * cos({_angle}), {-rlt wheel y} + {_radius} * sin({_angle}), {_depth})
 
 # ---------------------------------------------------------------
 # table
 # ---------------------------------------------------------------
 
 # returns false (and builds nothing) if there's no room for the table
-function rltCreate(p: player) :: boolean:
-    rltRemoveAll({_p})
+function rltCreate(player: player) :: boolean:
+    rltRemoveAll({_player})
 
     # snap to the nearest compass direction so the board (and its click boxes) is square
-    set {_yaw} to round((yaw of {_p}) / 90) * 90
+    set {_yaw} to round((yaw of {_player}) / 90) * 90
     set {_forward} to vector from yaw {_yaw} and pitch 0
     set {_right} to {_forward} cross vector(0, 1, 0)
 
     # find somewhere the table doesn't clip into blocks (bottom of the table sits just above flat ground)
-    set {_origin} to casinoFindOrigin({_p}, {_forward}, {_right}, ({-rlt distance}, {-rlt distance} - 0.5, {-rlt distance} - 1), 0.4, -3.0, 3.0, -2.1, 2.95, 0.7)
+    set {_origin} to casinoFindOrigin({_player}, {_forward}, {_right}, ({-rlt distance}, {-rlt distance} - 0.5, {-rlt distance} - 1), 0.4, -3.0, 3.0, -2.1, 2.95, 0.7)
     if {_origin} isn't set:
         return false
 
     set yaw of {_origin} to {_yaw} + 180
     set pitch of {_origin} to 0
-    set {-rlt::%{_p}%::origin} to {_origin}
-    set {-rlt::%{_p}%::forward} to {_forward}
-    set {-rlt::%{_p}%::right} to {_right}
+    set {-rlt::%{_player}%::origin} to {_origin}
+    set {-rlt::%{_player}%::forward} to {_forward}
+    set {-rlt::%{_player}%::right} to {_right}
 
     # backgrounds
     # spots run from x -2.31 to 2.31 and y -1.33 to 0.24
-    rltPanel({_p}, "board frame", 0, -1.5, 0.14, 4.95, 1.91, "wood")
-    rltPanel({_p}, "board felt", 0, -1.43, 0.1, 4.8, 1.77, "felt")
-    rltPanel({_p}, "wheel frame", 0, {-rlt wheel y} - 1.2, 0.14, 2.4, 2.4, "wood")
-    rltPanel({_p}, "wheel center", 0, {-rlt wheel y} - 0.6, 0.1, 1.2, 1.2, "terracotta")
+    rltPanel({_player}, "board frame", 0, -1.5, 0.14, 4.95, 1.91, "wood")
+    rltPanel({_player}, "board felt", 0, -1.43, 0.1, 4.8, 1.77, "felt")
+    rltPanel({_player}, "wheel frame", 0, {-rlt wheel y} - 1.2, 0.14, 2.4, 2.4, "wood")
+    rltPanel({_player}, "wheel center", 0, {-rlt wheel y} - 0.6, 0.1, 1.2, 1.2, "terracotta")
 
     # wheel pockets
     loop {-roulette wheel::*}:
         set {_n} to loop-value
         set {_index} to loop-index parsed as integer
-        set {_loc} to rltWheelPos({_p}, {_index}, {-rlt wheel radius})
+        set {_loc} to rltWheelPos({_player}, {_index}, {-rlt wheel radius})
         spawn text display at {_loc} ~ vector(0, -0.07, 0):
-            set {_e} to display
+            set {_entity} to display
             make display not persistent
             set billboard of display to fixed
             set text of display to "&f&l%{_n}%"
             set color of display to {-rlt bg::%rlColor({_n})%}
             set scale of display to vector(0.38, 0.38, 0.38)
-        rltTrack({_p}, "pocket %{_index}%", {_e})
+        rltTrack({_player}, "pocket %{_index}%", {_entity})
 
     # hub
-    rltText({_p}, "hub", 0, {-rlt wheel y} - 0.12, ("&6&lROULETTE"), 0.6, {-rlt bg::none}, -0.02)
+    rltText({_player}, "hub", 0, {-rlt wheel y} - 0.12, ("&6&lROULETTE"), 0.6, {-rlt bg::none}, -0.02)
 
     # ball rests in the last result's pocket
-    set {_rest} to {-rlt::%{_p}%::ball index} ? 1
-    spawn item display at rltWheelPos({_p}, {_rest}, {-rlt wheel radius} - 0.18, -0.06):
-        set {_e} to display
+    set {_rest} to {-rlt::%{_player}%::ball index} ? 1
+    spawn item display at rltWheelPos({_player}, {_rest}, {-rlt wheel radius} - 0.18, -0.06):
+        set {_entity} to display
         make display not persistent
         set item of display to snowball
         set billboard of display to center
         set scale of display to vector(0.22, 0.22, 0.22)
-    rltTrack({_p}, "ball", {_e})
-    set {-rlt::%{_p}%::ball index} to {_rest}
+    rltTrack({_player}, "ball", {_entity})
+    set {-rlt::%{_player}%::ball index} to {_rest}
 
-    play sound "minecraft:block.chain.place" with volume 1 and pitch 0.8 to {_p}
-    casinoHoverLoop({_p}, "rl")
+    play sound "minecraft:block.chain.place" with volume 1 and pitch 0.8 to {_player}
+    casinoHoverLoop({_player}, "rl")
     return true
 
-function rltRender(p: player):
-    if {-rlt::%{_p}%::origin} isn't set:
+function rltRender(player: player):
+    if {-rlt::%{_player}%::origin} isn't set:
         stop
-    set {_spinning} to {-rl::%{_p}%::spinning} ? false
+    set {_spinning} to {-rl::%{_player}%::spinning} ? false
 
-    set {_total} to rlTotal({_p})
+    set {_total} to rlTotal({_player})
 
     # board
     loop indexes of {-rlt spot::*}:
         set {_key} to loop-value
-        set {_bet} to {-rl::%{_p}%::bets::%{_key}%} ? 0
+        set {_bet} to {-rl::%{_player}%::bets::%{_key}%} ? 0
         if {_bet} > 0:
             set {_bet line} to "&6● &e%casinoMoney({_bet})%"
         else:
@@ -294,100 +294,100 @@ function rltRender(p: player):
         set {_tile} to {-rlt spot::%{_key}%::tile}
         if {_tile} is "felt":
             set {_tile} to "tile"
-        if {-rlt::%{_p}%::highlight::%{_key}%} is true:
+        if {-rlt::%{_player}%::highlight::%{_key}%} is true:
             set {_tile} to "gold"
         set {_x} to {-rlt spot::%{_key}%::x}
         set {_y} to {-rlt spot::%{_key}%::y}
         set {_h} to {-rlt cell} - 0.03
-        rltPanel({_p}, "tile %{_key}%", {_x}, {_y}, 0.04, {-rlt spot::%{_key}%::width}, {_h}, {_tile})
+        rltPanel({_player}, "tile %{_key}%", {_x}, {_y}, 0.04, {-rlt spot::%{_key}%::width}, {_h}, {_tile})
         # 2 lines of text, centered on the tile
-        rltText({_p}, "spot %{_key}%", {_x}, {_y} + ({_h} - 2 * {-rlt line height} * {-rlt spot scale}) / 2, ({-rlt spot::%{_key}%::label}, {_bet line}), {-rlt spot scale}, {-rlt bg::none})
-        rltBox({_p}, "box spot %{_key}%", {_x}, {_y}, {-rlt spot::%{_key}%::width}, {_h}, "bet:%{_key}%")
+        rltText({_player}, "spot %{_key}%", {_x}, {_y} + ({_h} - 2 * {-rlt line height} * {-rlt spot scale}) / 2, ({-rlt spot::%{_key}%::label}, {_bet line}), {-rlt spot scale}, {-rlt bg::none})
+        rltBox({_player}, "box spot %{_key}%", {_x}, {_y}, {-rlt spot::%{_key}%::width}, {_h}, "bet:%{_key}%")
 
     # the middle of the wheel doubles as a spin button
     if all:
         {_spinning} isn't true
-        {-rlt::%{_p}%::highlight::*} isn't set
+        {-rlt::%{_player}%::highlight::*} isn't set
     then:
         if {_total} > 0:
             set {_hub line} to "&a▶ click to spin"
         else:
             set {_hub line} to "&7place your chips"
-        set text of {-rlt::%{_p}%::ent::hub} to "&6&lROULETTE", {_hub line}
-    rltBox({_p}, "box hub", 0, {-rlt wheel y} - 0.35, 1.0, 0.7, "spin")
+        set text of {-rlt::%{_player}%::ent::hub} to "&6&lROULETTE", {_hub line}
+    rltBox({_player}, "box hub", 0, {-rlt wheel y} - 0.35, 1.0, 0.7, "spin")
 
     # left side: balance + chips
-    rltPanelText({_p}, "balance", -2.2, 2.45, ("&7Balance", "&f%casinoMoney(casinoBalance({_p}))%", "&7On the table: &e%casinoMoney({_total})%"), 0.55)
-    rltPanelText({_p}, "chip", -2.2, 1.7, ("&e&lCHIP", "&f%casinoMoney(rlChip({_p}))%"), 0.7)
-    rltButton({_p}, "chip down", -2.5, 0.95, "&f&l-", {-rlt bg::button gray}, "chip-")
-    rltButton({_p}, "chip up", -1.9, 0.95, "&f&l+", {-rlt bg::button gray}, "chip+")
+    rltPanelText({_player}, "balance", -2.2, 2.45, ("&7Balance", "&f%casinoMoney(casinoBalance({_player}))%", "&7On the table: &e%casinoMoney({_total})%"), 0.55)
+    rltPanelText({_player}, "chip", -2.2, 1.7, ("&e&lCHIP", "&f%casinoMoney(rlChip({_player}))%"), 0.7)
+    rltButton({_player}, "chip down", -2.5, 0.95, "&f&l-", {-rlt bg::button gray}, "chip-")
+    rltButton({_player}, "chip up", -1.9, 0.95, "&f&l+", {-rlt bg::button gray}, "chip+")
 
     # right side: spin / rebet / clear / history
     if {_spinning} is true:
-        rltButton({_p}, "spin", 2.2, 2.3, "&7&lSPINNING...", {-rlt bg::button gray}, "spin")
+        rltButton({_player}, "spin", 2.2, 2.3, "&7&lSPINNING...", {-rlt bg::button gray}, "spin")
     else if {_total} > 0:
-        rltButton({_p}, "spin", 2.2, 2.3, "&f&lSPIN &7(%casinoMoney({_total})%)", {-rlt bg::button green}, "spin")
+        rltButton({_player}, "spin", 2.2, 2.3, "&f&lSPIN &7(%casinoMoney({_total})%)", {-rlt bg::button green}, "spin")
     else:
-        rltButton({_p}, "spin", 2.2, 2.3, "&7&lSPIN", {-rlt bg::button gray}, "spin")
+        rltButton({_player}, "spin", 2.2, 2.3, "&7&lSPIN", {-rlt bg::button gray}, "spin")
 
-    set {_last} to rlLastTotal({_p})
+    set {_last} to rlLastTotal({_player})
     if {_last} > 0:
-        rltButton({_p}, "rebet", 2.2, 1.9, "&f&lREBET &7(%casinoMoney({_last})%)", {-rlt bg::button gold}, "rebet")
+        rltButton({_player}, "rebet", 2.2, 1.9, "&f&lREBET &7(%casinoMoney({_last})%)", {-rlt bg::button gold}, "rebet")
     else:
-        rltButton({_p}, "rebet", 2.2, 1.9, "&7&lREBET", {-rlt bg::button gray}, "rebet")
-    rltButton({_p}, "clear", 2.2, 1.5, "&f&lCLEAR", {-rlt bg::button gray}, "clear")
-    rltButton({_p}, "leave", 2.2, 1.1, "&f&lLEAVE", {-rlt bg::button red}, "leave")
+        rltButton({_player}, "rebet", 2.2, 1.9, "&7&lREBET", {-rlt bg::button gray}, "rebet")
+    rltButton({_player}, "clear", 2.2, 1.5, "&f&lCLEAR", {-rlt bg::button gray}, "clear")
+    rltButton({_player}, "leave", 2.2, 1.1, "&f&lLEAVE", {-rlt bg::button red}, "leave")
 
-    if {-rl::%{_p}%::history::*} is set:
-        loop first 6 elements out of {-rl::%{_p}%::history::*}:
+    if {-rl::%{_player}%::history::*} is set:
+        loop first 6 elements out of {-rl::%{_player}%::history::*}:
             add rlPocketName(loop-value) to {_history::*}
         set {_history} to join {_history::*} with " "
     else:
         set {_history} to "&8-"
-    rltHoverInfo({_p})
-    rltPanelText({_p}, "history", 2.2, 0.75, ("&7Last results", {_history}), 0.5)
+    rltHoverInfo({_player})
+    rltPanelText({_player}, "history", 2.2, 0.75, ("&7Last results", {_history}), 0.5)
 
 # the panel under the board: the payout of the spot the player is aiming at
 # ({-rlt::%p%::hover spot}, set by casinoHoverUpdate), or how to bet
-function rltHoverInfo(p: player):
-    if {-rlt::%{_p}%::origin} is set:
-        set {_key} to {-rlt::%{_p}%::hover spot}
+function rltHoverInfo(player: player):
+    if {-rlt::%{_player}%::origin} is set:
+        set {_key} to {-rlt::%{_player}%::hover spot}
         if {_key} is set:
             set {_pays} to {-roulette spot::%{_key}%::multiplier} - 1
-            set {_bet} to {-rl::%{_p}%::bets::%{_key}%} ? 0
+            set {_bet} to {-rl::%{_player}%::bets::%{_key}%} ? 0
             if {_bet} <= 0:
-                set {_bet} to rlChip({_p})
+                set {_bet} to rlChip({_player})
             add "%{-roulette spot::%{_key}%::name}% &8» &7pays &a%{_pays}%:1" to {_lines::*}
             add "&7Bet &e%casinoMoney({_bet})% &8» &7win &a+%casinoMoney({_bet} * {_pays})%" to {_lines::*}
         else:
             add "&7Right-click a spot to place a chip" to {_lines::*}
             add "&7Sneak + right-click to take one off" to {_lines::*}
-        rltPanelText({_p}, "hint", 0, -1.82, {_lines::*}, 0.5)
+        rltPanelText({_player}, "hint", 0, -1.82, {_lines::*}, 0.5)
 
 # ---------------------------------------------------------------
 # spinning
 # ---------------------------------------------------------------
 
-function rltSpin(p: player):
-    set {_round} to {-rl::%{_p}%::round}
-    set {_result} to {-rl::%{_p}%::result}
+function rltSpin(player: player):
+    set {_round} to {-rl::%{_player}%::round}
+    set {_result} to {-rl::%{_player}%::result}
     loop {-roulette wheel::*}:
         if loop-value = {_result}:
             set {_target} to loop-index parsed as integer
 
-    set {_ball} to {-rlt::%{_p}%::ent::ball}
-    set {_hub} to {-rlt::%{_p}%::ent::hub}
+    set {_ball} to {-rlt::%{_player}%::ent::ball}
+    set {_hub} to {-rlt::%{_player}%::ent::hub}
     set {_radius} to {-rlt wheel radius}
-    set {_start} to {-rlt::%{_p}%::ball index} ? 1
+    set {_start} to {-rlt::%{_player}%::ball index} ? 1
 
     # the ball goes the opposite way to the pocket numbering (counter-clockwise)
     # and does at least 2 laps before landing on the target
     set {_steps} to 74 + mod({_start} - {_target} - 74, 37)
 
-    rltRender({_p})
+    rltRender({_player})
     set text of {_hub} to "&7&lNO MORE BETS"
-    play sound "minecraft:block.note_block.bell" with volume 1 and pitch 0.8 to {_p}
-    play sound "minecraft:entity.experience_orb.pickup" with volume 0.6 and pitch 0.6 to {_p}
+    play sound "minecraft:block.note_block.bell" with volume 1 and pitch 0.8 to {_player}
+    play sound "minecraft:entity.experience_orb.pickup" with volume 0.6 and pitch 0.6 to {_player}
 
     # the ball is moved a little every tick with a 3 tick glide, so the client is always
     # mid-glide (smooth even if a tick runs late) and the ball follows the curve of the wheel
@@ -406,30 +406,30 @@ function rltSpin(p: player):
             set {_r} to {_radius} + 0.2
         else:
             set {_r} to {_radius} - 0.18 + 0.38 * {_remaining} / 12
-        teleport {_ball} to rltWheelPos({_p}, {_start} - {_moved}, {_r}, -0.06)
+        teleport {_ball} to rltWheelPos({_player}, {_start} - {_moved}, {_r}, -0.06)
 
         # click every time it passes a pocket
         if floor({_moved}) > {_passed}:
             set {_passed} to floor({_moved})
             if {_remaining} <= 12:
-                play sound "minecraft:block.bamboo_wood.hit" with volume 0.8 and pitch (1.6 - {_remaining} * 0.05) to {_p}
+                play sound "minecraft:block.bamboo_wood.hit" with volume 0.8 and pitch (1.6 - {_remaining} * 0.05) to {_player}
             else if mod({_passed}, 2) is 0:
-                play sound "minecraft:block.note_block.hat" with volume 0.4 and pitch 1.6 to {_p}
+                play sound "minecraft:block.note_block.hat" with volume 0.4 and pitch 1.6 to {_player}
 
         wait 1 tick
-        if {-rl::%{_p}%::round} isn't {_round}:
+        if {-rl::%{_player}%::round} isn't {_round}:
             stop
-        if {-rl::%{_p}%::spinning} isn't true:
+        if {-rl::%{_player}%::spinning} isn't true:
             stop
 
     # let the last glide finish
     wait 3 ticks
 
-    set {-rlt::%{_p}%::ball index} to {_target}
-    play sound "minecraft:block.stone_button.click_on" with volume 1 and pitch 0.7 to {_p}
+    set {-rlt::%{_player}%::ball index} to {_target}
+    play sound "minecraft:block.stone_button.click_on" with volume 1 and pitch 0.7 to {_player}
 
     # pop the winning pocket and show the result in the middle of the wheel
-    set {_pocket} to {-rlt::%{_p}%::ent::pocket %{_target}%}
+    set {_pocket} to {-rlt::%{_player}%::ent::pocket %{_target}%}
     set interpolation duration of {_pocket} and {_hub} to 6 ticks
     set scale of {_pocket} to vector(0.6, 0.6, 0.6)
     set scale of {_hub} to vector(1.4, 1.4, 1.4)
@@ -439,13 +439,13 @@ function rltSpin(p: player):
     # light up every spot on the board that wins, while the bets are still on it
     loop indexes of {-rlt spot::*}:
         if rlWins(loop-value, {_result}) is true:
-            set {-rlt::%{_p}%::highlight::%loop-value%} to true
-    rltRender({_p})
+            set {-rlt::%{_player}%::highlight::%loop-value%} to true
+    rltRender({_player})
 
-    set {_total} to {-rl::%{_p}%::spin total}
-    set {_before} to casinoBalance({_p})
-    rlSettle({_p})
-    set {_returned} to casinoBalance({_p}) - {_before}
+    set {_total} to {-rl::%{_player}%::spin total}
+    set {_before} to casinoBalance({_player})
+    rlSettle({_player})
+    set {_returned} to casinoBalance({_player}) - {_before}
     set {_net} to {_returned} - {_total}
 
     # big result banner across the board
@@ -460,24 +460,24 @@ function rltSpin(p: player):
     else:
         set {_outcome} to "&c&lNO WIN &7(%casinoSigned({_net})%&7)"
         set {_banner bg} to rgb(110, 25, 25, 230)
-    rltText({_p}, "banner", 0, -0.75, ({_name}, {_outcome}), 1.1, {_banner bg}, -0.2)
+    rltText({_player}, "banner", 0, -0.75, ({_name}, {_outcome}), 1.1, {_banner bg}, -0.2)
 
     wait 60 ticks
-    if {-rl::%{_p}%::round} isn't {_round}:
+    if {-rl::%{_player}%::round} isn't {_round}:
         stop
-    if {-rlt::%{_p}%::origin} isn't set:
+    if {-rlt::%{_player}%::origin} isn't set:
         stop
-    delete {-rlt::%{_p}%::highlight::*}
-    set {_banner} to {-rlt::%{_p}%::ent::banner}
+    delete {-rlt::%{_player}%::highlight::*}
+    set {_banner} to {-rlt::%{_player}%::ent::banner}
     remove {_banner} from {-rlt hidden::*}
     delete entity within {_banner}
-    delete {-rlt::%{_p}%::ent::banner}
+    delete {-rlt::%{_player}%::ent::banner}
     set interpolation duration of {_pocket} and {_hub} to 6 ticks
     set scale of {_pocket} to vector(0.38, 0.38, 0.38)
     set scale of {_hub} to vector(0.6, 0.6, 0.6)
     set interpolation delay of {_pocket} and {_hub} to 0 ticks
     set text of {_hub} to "&6&lROULETTE"
-    rltRender({_p})
+    rltRender({_player})
 
 # ---------------------------------------------------------------
 # events

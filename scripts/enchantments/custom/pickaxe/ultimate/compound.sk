@@ -137,14 +137,14 @@ local function compoundOpen(player: player, level: integer):
 
 local function compoundPart(player: player, at: location, data: blockdata, sx: number, sy: number, sz: number, cx: number, cy: number, cz: number):
     spawn block display at {_at}:
-        set {_e} to display
+        set {_entity} to display
         make display not persistent
         set blockdata of display to {_data}
         set brightness override of display to 15
         set display scale of display to vector({_sx}, {_sy}, {_sz})
         set display translation of display to vector({_cx} - {_sx} / 2, {_cy} - {_sy} / 2, {_cz} - {_sz} / 2)
         set teleport duration of display to 2 ticks
-    add {_e} to {-compound::%{_player}%::parts::*}
+    add {_entity} to {-compound::%{_player}%::parts::*}
 
 local function compoundLoop(player: player, token: text):
     set {_t} to 0
@@ -195,8 +195,8 @@ local function compoundFollow(player: player, t: number):
         remove 1 from {-compound::%{_player}%::shake}
     set {_spot} to {_spot} ~ vector(0, 0.06 * sin({_t} * 9), 0)
 
-    for {_e} in {-compound::%{_player}%::parts::*}:
-        teleport {_e} to {_spot}
+    for {_entity} in {-compound::%{_player}%::parts::*}:
+        teleport {_entity} to {_spot}
     teleport {-compound::%{_player}%::box} to {_at}
     teleport {-compound::%{_player}%::label} to {_spot} ~ vector(0, 0.7, 0)
 
@@ -269,9 +269,9 @@ local function compoundClose(player: player):
     set {_box} to {-compound::%{_player}%::box}
     if {_box} is set:
         delete {-compound owner::%{_box}%}
-    for {_e} in {-compound::%{_player}%::parts::*}, {_box} and {-compound::%{_player}%::label}:
-        if {_e} is valid:
-            delete entity within {_e}
+    for {_entity} in {-compound::%{_player}%::parts::*}, {_box} and {-compound::%{_player}%::label}:
+        if {_entity} is valid:
+            delete entity within {_entity}
     delete {-compound::%{_player}%::*}, {-mining earn hooks::%{_player}%::compound}
 
 on quit:

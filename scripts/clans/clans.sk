@@ -79,14 +79,14 @@ function clanHistory(viewer: player, id: number):
             send "   &7%{_date} formatted as "MMM d, yyyy"% &8- &f%{_name}%" to {_viewer}
     send "" to {_viewer}
 
-function clanAddMember(id: number, p: offline player):
-    add {_p} to {clans::%{_id}%::members::*}
-    set {clan::%{_p}%} to {_id}
-    delete {-clan invites::%{_p}%::%{_id}%}
+function clanAddMember(id: number, player: offline player):
+    add {_player} to {clans::%{_id}%::members::*}
+    set {clan::%{_player}%} to {_id}
+    delete {-clan invites::%{_player}%::%{_id}%}
 
-function clanRemoveMember(id: number, p: offline player):
-    remove {_p} from {clans::%{_id}%::members::*}
-    delete {clan::%{_p}%}
+function clanRemoveMember(id: number, player: offline player):
+    remove {_player} from {clans::%{_id}%::members::*}
+    delete {clan::%{_player}%}
 
 function clanDisband(id: number):
     for {_member} in {clans::%{_id}%::members::*}:
@@ -122,7 +122,7 @@ function clanInfo(viewer: player, id: number):
 
 # asks the player to confirm disbanding a clan. everything is re-checked on confirm,
 # since the clan or its owner could change while the dialog is open.
-function clanDisbandDialog(p: player, id: number, admin: boolean = false):
+function clanDisbandDialog(player: player, id: number, admin: boolean = false):
     set {_name} to {clans::%{_id}%::name}
     set {_members} to size of {clans::%{_id}%::members::*}
     if {_admin} is true:
@@ -130,7 +130,7 @@ function clanDisbandDialog(p: player, id: number, admin: boolean = false):
     else:
         set {_body} to "&cDisband your clan &f%{_name}%&c?%nl%%nl%&7All &f%{_members}% &7members will be removed and every upgrade you bought will be lost.%nl%&cThis can't be undone."
 
-    open multi action dialog to {_p}:
+    open multi action dialog to {_player}:
         title: "Disband Clan"
         columns: 1
         after_action: "close"
@@ -145,16 +145,16 @@ function clanDisbandDialog(p: player, id: number, admin: boolean = false):
                 width: 200
                 trigger:
                     if {clans::%{_id}%::name} isn't {_name}:
-                        send "&cThat clan no longer exists." to {_p}
+                        send "&cThat clan no longer exists." to {_player}
                     else if {_admin} is true:
-                        if {_p} has permission "{@admin-permission}":
+                        if {_player} has permission "{@admin-permission}":
                             clanBroadcast({_id}, "&7Your clan has been disbanded by an admin.")
                             clanDisband({_id})
-                            send "&7Disbanded &f%{_name}%&7." to {_p}
-                    else if {clans::%{_id}%::owner} isn't {_p}:
-                        send "&cOnly the owner of the clan can disband it." to {_p}
+                            send "&7Disbanded &f%{_name}%&7." to {_player}
+                    else if {clans::%{_id}%::owner} isn't {_player}:
+                        send "&cOnly the owner of the clan can disband it." to {_player}
                     else:
-                        clanBroadcast({_id}, "%playerDisplay({_p})% &7has disbanded the clan.")
+                        clanBroadcast({_id}, "%playerDisplay({_player})% &7has disbanded the clan.")
                         clanDisband({_id})
         exit_action:
             add callback action button:
@@ -162,24 +162,24 @@ function clanDisbandDialog(p: player, id: number, admin: boolean = false):
                 tooltip: "&7Keep the clan"
                 width: 200
                 trigger:
-                    send "&7Cancelled." to {_p}
+                    send "&7Cancelled." to {_player}
 
 # returns true if the player repeated the same action within the confirm window
-function clanConfirm(p: player, action: text) :: boolean:
-    if {-clan confirm::%{_p}%::action} is {_action}:
-        if difference between {-clan confirm::%{_p}%::time} and now < {@confirm-time}:
-            delete {-clan confirm::%{_p}%::*}
+function clanConfirm(player: player, action: text) :: boolean:
+    if {-clan confirm::%{_player}%::action} is {_action}:
+        if difference between {-clan confirm::%{_player}%::time} and now < {@confirm-time}:
+            delete {-clan confirm::%{_player}%::*}
             return true
-    set {-clan confirm::%{_p}%::action} to {_action}
-    set {-clan confirm::%{_p}%::time} to now
-    send "&cRun the command again within {@confirm-time} to confirm." to {_p}
+    set {-clan confirm::%{_player}%::action} to {_action}
+    set {-clan confirm::%{_player}%::time} to now
+    send "&cRun the command again within {@confirm-time} to confirm." to {_player}
     return false
 
-function clanUsage(p: player):
-    if {_p} has permission "{@admin-permission}":
-        send "&c/clan <info | history | shop | manage | join | leave | &4admin&c> (...)" to {_p}
+function clanUsage(player: player):
+    if {_player} has permission "{@admin-permission}":
+        send "&c/clan <info | history | shop | manage | join | leave | &4admin&c> (...)" to {_player}
     else:
-        send "&c/clan <info | history | shop | manage | join | leave> (...)" to {_p}
+        send "&c/clan <info | history | shop | manage | join | leave> (...)" to {_player}
 
 # ---------- command ----------
 
@@ -478,9 +478,9 @@ on tab complete of "/clan":
                     add {_member}'s name to {_names::*}
             set tab completions for position 3 to {_names::*}
         else if tab arg 2 is "invite":
-            for {_p} in all players:
-                if {clan::%{_p}%} isn't {_clan}:
-                    add {_p}'s name to {_names::*}
+            for {_player} in all players:
+                if {clan::%{_player}%} isn't {_clan}:
+                    add {_player}'s name to {_names::*}
             set tab completions for position 3 to {_names::*}
 
     else if tab arg 1 is "join":

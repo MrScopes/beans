@@ -54,10 +54,10 @@ on right click:
         if hasCustomEffect(player, "passive disable") is false:
             overdrawCharge(player, {_level})
 
-local function overdrawCharge(p: player, level: integer):
+local function overdrawCharge(player: player, level: integer):
     set {_token} to "%random uuid%"
-    set {-overdraw::%{_p}%} to {_token}
-    delete {-overdraw stage::%{_p}%}
+    set {-overdraw::%{_player}%} to {_token}
+    delete {-overdraw stage::%{_player}%}
     set {_stage ticks} to ticks of ("stage time" of "overdraw" at {_level})
 
     # the draw starts after the click
@@ -65,24 +65,24 @@ local function overdrawCharge(p: player, level: integer):
     set {_running} to true
     while {_running} is true:
         if any:
-            {_p} isn't online
-            {-overdraw::%{_p}%} isn't {_token}
-            type of {_p}'s tool isn't bow
-            {_p}.isHandRaised() is false
+            {_player} isn't online
+            {-overdraw::%{_player}%} isn't {_token}
+            type of {_player}'s tool isn't bow
+            {_player}.isHandRaised() is false
         then:
             set {_running} to false
         else:
-            set {_used} to {_p}.getActiveItemUsedTime()
+            set {_used} to {_player}.getActiveItemUsedTime()
             set {_stage} to floor(({_used} - {@full-draw}) / {_stage ticks})
             set {_stage} to min({@stages}, max(0, {_stage}))
-            if {_stage} > ({-overdraw stage::%{_p}%} ? 0):
-                set {-overdraw stage::%{_p}%} to {_stage}
-                playEnchantmentSound("combat", "minecraft:block.note_block.pling", 0.8, 0.7 + 0.35 * {_stage}, location of {_p}, all players)
-                playEnchantmentSound("combat", "minecraft:item.crossbow.loading_middle", 0.8, 0.6 + 0.2 * {_stage}, location of {_p}, all players)
-                send title "" with subtitle overdrawBar({_stage}) to {_p} for 15 ticks
+            if {_stage} > ({-overdraw stage::%{_player}%} ? 0):
+                set {-overdraw stage::%{_player}%} to {_stage}
+                playEnchantmentSound("combat", "minecraft:block.note_block.pling", 0.8, 0.7 + 0.35 * {_stage}, location of {_player}, all players)
+                playEnchantmentSound("combat", "minecraft:item.crossbow.loading_middle", 0.8, 0.6 + 0.2 * {_stage}, location of {_player}, all players)
+                send title "" with subtitle overdrawBar({_stage}) to {_player} for 15 ticks
 
             if {_stage} > 0:
-                set {_head} to (location of {_p}'s head) ~ vector(0, -0.2, 0)
+                set {_head} to (location of {_player}'s head) ~ vector(0, -0.2, 0)
                 set {_spread} to vector(0.3, 0.2, 0.3)
                 # the count can't be a variable, so one per stage
                 for {_n} in integers between 1 and {_stage}:
@@ -91,8 +91,8 @@ local function overdrawCharge(p: player, level: integer):
 
     # the shot reads the stage in the same tick the bow is let go, after that it's stale
     wait 2 ticks
-    if {-overdraw::%{_p}%} is {_token}:
-        delete {-overdraw::%{_p}%}, {-overdraw stage::%{_p}%}
+    if {-overdraw::%{_player}%} is {_token}:
+        delete {-overdraw::%{_player}%}, {-overdraw stage::%{_player}%}
 
 local function overdrawBar(stage: number) :: text:
     set {_bar} to ""

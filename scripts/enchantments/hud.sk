@@ -26,63 +26,63 @@ options:
     # screen shape the x/y settings assume
     aspect: 16 / 9
 
-function enchantHudStart(p: player):
+function enchantHudStart(player: player):
     set {_token} to "%random uuid%"
-    set {-enchant hud token::%{_p}%} to {_token}
+    set {-enchant hud token::%{_player}%} to {_token}
     set {_running} to true
     while {_running} is true:
         if any:
-            {_p} isn't online
-            {-enchant hud token::%{_p}%} isn't {_token}
+            {_player} isn't online
+            {-enchant hud token::%{_player}%} isn't {_token}
         then:
             set {_running} to false
         else:
-            enchantHudUpdate({_p})
+            enchantHudUpdate({_player})
             wait {@rate} ticks
 
-function enchantHudRemove(p: player):
-    set {_hud} to {-enchant hud::%{_p}%}
+function enchantHudRemove(player: player):
+    set {_hud} to {-enchant hud::%{_player}%}
     if {_hud} is set:
         remove {_hud} from {-enchant huds::*}
         kill {_hud}
-    delete {-enchant hud::%{_p}%}, {-enchant hud text::%{_p}%}, {-enchant hud place::%{_p}%}
+    delete {-enchant hud::%{_player}%}, {-enchant hud text::%{_player}%}, {-enchant hud place::%{_player}%}
 
-function enchantHudUpdate(p: player):
-    set {_lines::*} to enchantHudLines({_p})
+function enchantHudUpdate(player: player):
+    set {_lines::*} to enchantHudLines({_player})
     if any:
-        setting "enchant hud" for {_p} is "disabled"
-        {_p} isn't alive
-        {_p}'s gamemode is spectator
+        setting "enchant hud" for {_player} is "disabled"
+        {_player} isn't alive
+        {_player}'s gamemode is spectator
         {_lines::*} isn't set
     then:
-        enchantHudRemove({_p})
+        enchantHudRemove({_player})
     else:
-        set {_hud} to {-enchant hud::%{_p}%}
+        set {_hud} to {-enchant hud::%{_player}%}
         if any:
             {_hud} isn't set
             {_hud} isn't valid
         then:
-            enchantHudRemove({_p})
-            set {_hud} to enchantHudSpawn({_p})
+            enchantHudRemove({_player})
+            set {_hud} to enchantHudSpawn({_player})
 
         # teleports and deaths knock riders off
         set {_vehicle} to vehicle of {_hud}
         if any:
             {_vehicle} isn't set
-            {_vehicle} isn't {_p}
+            {_vehicle} isn't {_player}
         then:
-            teleport {_hud} to {_p}
-            make {_hud} ride {_p}
+            teleport {_hud} to {_player}
+            make {_hud} ride {_player}
 
-        enchantHudPlace({_p}, {_hud})
+        enchantHudPlace({_player}, {_hud})
 
         set {_text} to join {_lines::*} with nl
-        if {-enchant hud text::%{_p}%} isn't {_text}:
-            set {-enchant hud text::%{_p}%} to {_text}
+        if {-enchant hud text::%{_player}%} isn't {_text}:
+            set {-enchant hud text::%{_player}%} to {_text}
             set text of {_hud} to formatted {_text}
 
-function enchantHudSpawn(p: player) :: entity:
-    spawn text display at {_p}:
+function enchantHudSpawn(player: player) :: entity:
+    spawn text display at {_player}:
         set {_hud} to display
         make display not persistent
         set billboard of display to center
@@ -94,22 +94,22 @@ function enchantHudSpawn(p: player) :: entity:
         set brightness override of display to 15
         set teleport duration of display to 0 ticks
         set interpolation duration of display to 0 ticks
-    hide {_hud} from all players where [input isn't {_p}]
+    hide {_hud} from all players where [input isn't {_player}]
     add {_hud} to {-enchant huds::*}
-    set {-enchant hud::%{_p}%} to {_hud}
-    make {_hud} ride {_p}
+    set {-enchant hud::%{_player}%} to {_hud}
+    make {_hud} ride {_player}
     return {_hud}
 
 # where on screen it goes. text displays grow up from their pivot and are centered on it,
 # so the pivot sits half the panel's width right of the left edge
-function enchantHudPlace(p: player, hud: entity):
-    set {_fov} to setting "hud fov" for {_p}
-    set {_x} to setting "hud x" for {_p}
-    set {_y} to setting "hud y" for {_p}
-    set {_size} to setting "hud size" for {_p}
+function enchantHudPlace(player: player, hud: entity):
+    set {_fov} to setting "hud fov" for {_player}
+    set {_x} to setting "hud x" for {_player}
+    set {_y} to setting "hud y" for {_player}
+    set {_size} to setting "hud size" for {_player}
     set {_place} to "%{_fov}% %{_x}% %{_y}% %{_size}%"
-    if {-enchant hud place::%{_p}%} isn't {_place}:
-        set {-enchant hud place::%{_p}%} to {_place}
+    if {-enchant hud place::%{_player}%} isn't {_place}:
+        set {-enchant hud place::%{_player}%} to {_place}
 
         # half the screen's height and width, in blocks, {@distance} blocks out
         set {_half height} to {@distance} * tan({_fov} / 2)
@@ -125,32 +125,32 @@ function enchantHudPlace(p: player, hud: entity):
         set display scale of {_hud} to vector({_scale}, {_scale}, {_scale})
         set display translation of {_hud} to vector({_left} + {_half panel}, {_bottom} - {@seat}, 0 - {@distance})
 
-function enchantHudLines(p: player) :: texts:
-    set {_tool} to {_p}'s tool
+function enchantHudLines(player: player) :: texts:
+    set {_tool} to {_player}'s tool
     set {_type} to enchantmentTypeFromItem(type of {_tool})
     if {_type} isn't set:
-        set {_tool} to {_p}'s helmet
+        set {_tool} to {_player}'s helmet
         set {_type} to enchantmentTypeFromItem(type of {_tool})
 
     if {_type} is set:
         set {_own::*} to custom enchantments of {_tool}
         set {_active only} to false
-        if setting "hud active only" for {_p} is "enabled":
+        if setting "hud active only" for {_player} is "enabled":
             set {_active only} to true
 
-        for {_enchantment}, {_level} in keyed sortedEnchantments({_tool}, {_p}):
+        for {_enchantment}, {_level} in keyed sortedEnchantments({_tool}, {_player}):
             # passives with no ability or cooldown have nothing to track
             if {_active only} is true:
                 if enchantHudHasCooldown({_enchantment}, {_level}) is false:
                     continue
 
-            set {_line} to "%enchantmentDisplay({_enchantment}, {_level})%%enchantHudStatus({_p}, {_enchantment}, {_level})%"
+            set {_line} to "%enchantmentDisplay({_enchantment}, {_level})%%enchantHudStatus({_player}, {_enchantment}, {_level})%"
 
             # borrowed with gluttony: higher than what the item has on its own
-            set {_stolen} to {-stolen enchantments::%{_p}%::%{_type}%::%{_enchantment}%}
+            set {_stolen} to {-stolen enchantments::%{_player}%::%{_type}%::%{_enchantment}%}
             if {_stolen} is set:
                 if ({_own::%{_enchantment}%} ? 0) < {_stolen}:
-                    set {_until} to {-stolen until::%{_p}%::%{_type}%::%{_enchantment}%}
+                    set {_until} to {-stolen until::%{_player}%::%{_type}%::%{_enchantment}%}
                     if {_until} is set:
                         set {_line} to "%{_line}% &5Stolen &8%enchantHudTime(time remaining until {_until})%"
                     else:
@@ -167,25 +167,25 @@ function enchantHudLines(p: player) :: texts:
     return {_out::*}
 
 # what comes after an enchant's name: its ability bind, then disabled / time left / ready
-function enchantHudStatus(p: player, enchantment: string, level: integer) :: string:
+function enchantHudStatus(player: player, enchantment: string, level: integer) :: string:
     set {_status} to ""
     set {_ability} to first element out of {-ce::%{_enchantment}%::abilities::*}
     if {_ability} is set:
-        set {_status} to " &8[&7%bindText(ability bind of {_ability} for {_p})%&8]"
+        set {_status} to " &8[&7%bindText(ability bind of {_ability} for {_player})%&8]"
 
-    set {_left} to getRemainingEnchantCooldown({_p}, {_enchantment})
+    set {_left} to getRemainingEnchantCooldown({_player}, {_enchantment})
 
     if all:
         {_ability} is set
-        hasCustomEffect({_p}, "ability disable") is true
+        hasCustomEffect({_player}, "ability disable") is true
     then:
-        set {_disabled} to customEffectLeft({_p}, "ability disable")
+        set {_disabled} to customEffectLeft({_player}, "ability disable")
         set {_status} to "%{_status}% &cdisabled &8%enchantHudTime({_disabled})%"
     else if all:
         {_ability} isn't set
-        hasCustomEffect({_p}, "passive disable") is true
+        hasCustomEffect({_player}, "passive disable") is true
     then:
-        set {_disabled} to customEffectLeft({_p}, "passive disable")
+        set {_disabled} to customEffectLeft({_player}, "passive disable")
         set {_status} to "%{_status}% &cdisabled &8%enchantHudTime({_disabled})%"
     else if {_left} > 0 seconds:
         set {_status} to "%{_status}% &c%enchantHudTime({_left})%"
@@ -218,8 +218,8 @@ on load:
     delete {-enchant huds::*}, {-enchant hud::*}, {-enchant hud text::*}, {-enchant hud place::*}
     # the settings register on load too
     wait 1 second
-    for {_p} in all players:
-        enchantHudStart({_p})
+    for {_player} in all players:
+        enchantHudStart({_player})
 
 on join:
     hide {-enchant huds::*} from player

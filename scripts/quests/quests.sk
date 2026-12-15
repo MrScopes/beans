@@ -119,8 +119,8 @@ on load:
 
     # players who already mined past a repeatable quest start counting from
     # where they are now, instead of getting every past completion at once
-    for {_p} in all players:
-        questsInitRepeatables({_p})
+    for {_player} in all players:
+        questsInitRepeatables({_player})
 
     # ---- Level Quests ----
     set {-quests::level::0::reward::dust}    to 0
@@ -321,10 +321,10 @@ on load:
     set {-quests::playtime::21::reward::money}  to 2_000_000
     set {-quests::playtime::21::reward::beacon} to 20
 
-function questsInitRepeatables(p: player):
+function questsInitRepeatables(player: player):
     for {_n} in integers between 1 and 3:
-        if {quests::%{_p}%::blocks::repeatable::%{_n}%::completions} isn't set:
-            set {quests::%{_p}%::blocks::repeatable::%{_n}%::completions} to floor(({blocks::%{_p}%} ? 0) / {-quests::blocks::repeatable::%{_n}%::blocks})
+        if {quests::%{_player}%::blocks::repeatable::%{_n}%::completions} isn't set:
+            set {quests::%{_player}%::blocks::repeatable::%{_n}%::completions} to floor(({blocks::%{_player}%} ? 0) / {-quests::blocks::repeatable::%{_n}%::blocks})
 
 on join:
     questsInitRepeatables(player)
