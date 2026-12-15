@@ -1,0 +1,132 @@
+options:
+    # how hard they're thrown down
+    slam-speed: 2.5
+    # how long they can't open their elytra again after the slam
+    no-glide: 4 seconds
+    # how long after the slam their landing still counts
+    window: 10 seconds
+
+ultimate bow enchantment:
+    id: "skybreaker"
+    display: "&f<sprite:items:item/broken_elytra> <rainbow><bold>Skybreaker"
+    max level: 5
+    priority: 10
+    item: phantom membrane
+    cost: "expensive"
+
+    # time between slams (the bonus damage has none)
+    > "recharge":
+        lvl. 1: 20 seconds
+        lvl. 2: 18 seconds
+        lvl. 3: 16 seconds
+        lvl. 4: 14 seconds
+        lvl. 5: 12 seconds
+        ascended: 9 seconds
+
+    # the recharge is checked by hand (only the slam waits on it), so enchantCanRun skips it
+    > "manual cooldown":
+        lvl. 1: true
+        lvl. 2: true
+        lvl. 3: true
+        lvl. 4: true
+        lvl. 5: true
+        ascended: true
+
+    # extra damage against gliding targets
+    > "bonus":
+        lvl. 1: 20%
+        lvl. 2: 25%
+        lvl. 3: 30%
+        lvl. 4: 35%
+        lvl. 5: 40%
+        ascended: 55%
+
+    # fall damage from the slam is multiplied by this
+    > "gravity":
+        lvl. 1: 120%
+        lvl. 2: 130%
+        lvl. 3: 140%
+        lvl. 4: 150%
+        lvl. 5: 160%
+        ascended: 185%
+
+local function getDescription(level: integer) :: string:
+    set {_bonus} to "bonus" of "skybreaker" at {_level}
+    set {_gravity} to "gravity" of "skybreaker" at {_level}
+    return "deals &f%{_bonus} * 100%%% &7more dmg to gliding targets and slams them down&8. &7their fall dmg is &f%{_gravity} * 100%%%"
+
+# {-skybreaker::%victim%} = who slammed them
+# {-skybreaker gravity::%victim%} = their fall damage multiplier
+# {-skybreaker until::%victim%} = when the slam stops counting
+
+local function onAttack(shooter: entity, victim: entity, projectile: entity, level: integer, force: number, damage: number) :: number:
+    set {_bonus} to 0
+    if gliding of {_victim} is true:
+        set {_bonus} to {_damage} * ("bonus" of "skybreaker" at {_level})
+
+        # the slam has its own recharge, the bonus doesn't
+        set {_ready} to true
+        set {_recharge} to {-enchant cooldown::%{_shooter}%::skybreaker}
+        if {_recharge} is set:
+            if {_recharge} is in the future:
+                set {_ready} to false
+        if {_ready} is true:
+            set {-enchant cooldown::%{_shooter}%::skybreaker} to now + ("recharge" of "skybreaker" at {_level})
+            skybreakerSlam({_shooter}, {_victim}, {_level})
+
+    return {_bonus}
+
+# a tick later, so the hit's own knockback doesn't undo it
+local function skybreakerSlam(shooter: entity, victim: entity, level: integer):
+    set {-skybreaker::%{_victim}%} to {_shooter}
+    set {-skybreaker gravity::%{_victim}%} to "gravity" of "skybreaker" at {_level}
+    set {-skybreaker until::%{_victim}%} to now + {@window}
+
+    wait 1 tick
+    if {_victim} is alive:
+        set gliding of {_victim} to false
+        if {_victim} is a player:
+            customEffect({_victim}, "elytra disable", {@no-glide})
+            send title "" with subtitle "&8you were &fslammed" to {_victim} for 1 second
+        set velocity of {_victim} to vector(0, 0 - {@slam-speed}, 0)
+
+        set {_at} to location of {_victim}
+        set {_spread} to vector(0.3, 0.3, 0.3)
+        draw (20 cloud particles) with a distribution of {_spread} at {_at}
+        playEnchantmentSound("combat", "minecraft:entity.breeze.wind_burst", 1, 0.6, {_at}, all players)
+        playEnchantmentSound("combat", "minecraft:item.mace.smash_air", 1, 0.7, {_at}, all players)
+
+        # a trail on the way down
+        set {_t} to 0
+        while {_t} < 60:
+            if any:
+                {_victim} isn't alive
+                {_victim} is on ground
+                {-skybreaker::%{_victim}%} isn't {_shooter}
+            then:
+                set {_t} to 60
+            else:
+                set {_fall} to location of {_victim}
+                draw (3 cloud particles) with a distribution of {_spread} at {_fall}
+                add 2 to {_t}
+                wait 2 ticks
+
+# low priority: before the enchant hooks (acrobat) at highest, so they reduce the multiplied damage
+on damage with priority low:
+    {-skybreaker::%victim%} is set
+    if {-skybreaker until::%victim%} is in the past:
+        delete {-skybreaker::%victim%}, {-skybreaker gravity::%victim%}, {-skybreaker until::%victim%}
+    else if damage cause is fall:
+        set {_shooter} to {-skybreaker::%victim%}
+        set damage to damage * {-skybreaker gravity::%victim%}
+        delete {-skybreaker::%victim%}, {-skybreaker gravity::%victim%}, {-skybreaker until::%victim%}
+        if {_shooter} is a player:
+            set {-last attacker::%victim%} to {_shooter}
+
+        set {_at} to location of victim
+        set {_spread} to vector(1, 0.1, 1)
+        draw (30 cloud particles) with a distribution of {_spread} at {_at}
+        playEnchantmentSound("combat", "minecraft:item.mace.smash_ground_heavy", 1, 0.8, {_at}, all players)
+
+on death:
+    delete {-skybreaker::%victim%}, {-skybreaker gravity::%victim%}, {-skybreaker until::%victim%}
