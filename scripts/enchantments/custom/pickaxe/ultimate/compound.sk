@@ -1,0 +1,279 @@
+ultimate pickaxe enchantment:
+    id: "compound"
+    display: "&f<sprite:items:item/gold_nugget> <rainbow><bold>Compound"
+    max level: 5
+    priority: 0
+    item: gold nugget
+    cost: "normal"
+
+    > "chance":
+        lvl. 1: 0.05%
+        lvl. 2: 0.06%
+        lvl. 3: 0.08%
+        lvl. 4: 0.1%
+        lvl. 5: 0.12%
+        ascended: 0.15%
+
+    # share of the money and dust you mine that also goes in the bank (you still get yours)
+    > "save":
+        lvl. 1: 10%
+        lvl. 2: 12%
+        lvl. 3: 14%
+        lvl. 4: 17%
+        lvl. 5: 20%
+        ascended: 25%
+
+    # the bank grows by this every second
+    > "interest":
+        lvl. 1: 1%
+        lvl. 2: 1.25%
+        lvl. 3: 1.5%
+        lvl. 4: 1.75%
+        lvl. 5: 2%
+        ascended: 2.5%
+
+    # break it before this runs out or it runs off with everything
+    > "lifetime":
+        lvl. 1: 30 seconds
+        lvl. 2: 32 seconds
+        lvl. 3: 35 seconds
+        lvl. 4: 38 seconds
+        lvl. 5: 40 seconds
+        ascended: 45 seconds
+
+options:
+    # pickaxe hits to break it
+    hits: 3
+    # it floats after you, and catches up when you're further than this
+    leash: 2.2
+
+#
+# A piggy bank floats after you. While it's out, a share of the money and dust you mine also goes
+# in it, and what's in it grows with interest every second. Hit it with your pickaxe to break it
+# open and get it all: breaking it early stops the interest, waiting too long loses it.
+#
+# The pig is a dozen block displays that all sit on the same spot with the same yaw, each moved
+# by its own translation, so they turn as one model. An interaction on that spot takes the hits.
+#
+# {-compound::%player%::*}: token, share, interest, until, money, dust, hits, shake,
+#                           at (where it floats), parts::*, box (the interaction), label
+# {-compound owner::%entity%} = whose piggy bank that interaction is
+#
+
+local function getDescription(level: integer) :: string:
+    set {_save} to "save" of "compound" at {_level}
+    set {_interest} to "interest" of "compound" at {_level}
+    set {_lifetime} to "lifetime" of "compound" at {_level}
+    return "a piggy bank follows you for &f%timeFormat({_lifetime})%&8, &7saving &f%{_save} * 100%%% &7of what you mine at &f+%{_interest} * 100%%%&8/&7s interest&8. &7break it with your pickaxe before it runs off"
+
+local function onBreak(player: player, level: integer, block: block):
+    {-compound::%{_player}%::token} isn't set
+    compoundOpen({_player}, {_level})
+
+# called by blockReward and fastRadiusClear while a piggy bank is out (may run async: data only)
+function compoundDeposit(player: player, money: number, dust: number):
+    set {_share} to {-compound::%{_player}%::share}
+    if {_share} is set:
+        add {_money} * {_share} to {-compound::%{_player}%::money}
+        add {_dust} * {_share} to {-compound::%{_player}%::dust}
+
+local function compoundOpen(player: player, level: integer):
+    set {_token} to "%random uuid%"
+    set {-compound::%{_player}%::token} to {_token}
+    set {-compound::%{_player}%::share} to "save" of "compound" at {_level}
+    set {-compound::%{_player}%::interest} to "interest" of "compound" at {_level}
+    set {-compound::%{_player}%::until} to now + ("lifetime" of "compound" at {_level})
+    set {-compound::%{_player}%::money} to 0
+    set {-compound::%{_player}%::dust} to 0
+    set {-compound::%{_player}%::hits} to 0
+
+    set {_forward} to vector from yaw (yaw of {_player}) and pitch 0
+    set {_at} to (location of {_player}) ~ ({_forward} * 1.5) ~ vector(0, 1.1, 0)
+    set {-compound::%{_player}%::at} to {_at}
+
+    # size, then middle: x across, y up from its feet, z towards its snout
+    compoundPart({_player}, {_at}, pink concrete, 0.44, 0.36, 0.58, 0, 0.28, 0)
+    for {_x} in -0.13 and 0.13:
+        for {_z} in -0.17 and 0.17:
+            compoundPart({_player}, {_at}, pink terracotta, 0.09, 0.1, 0.09, {_x}, 0.05, {_z})
+    compoundPart({_player}, {_at}, pink concrete powder, 0.18, 0.12, 0.05, 0, 0.27, 0.31)
+    for {_x} in -0.12 and 0.12:
+        compoundPart({_player}, {_at}, black concrete, 0.05, 0.06, 0.02, {_x}, 0.37, 0.29)
+    for {_x} in -0.14 and 0.14:
+        compoundPart({_player}, {_at}, pink terracotta, 0.09, 0.09, 0.05, {_x}, 0.49, 0.22)
+    compoundPart({_player}, {_at}, pink terracotta, 0.05, 0.05, 0.07, 0, 0.34, -0.32)
+    # coin slot
+    compoundPart({_player}, {_at}, black concrete, 0.04, 0.012, 0.2, 0, 0.462, 0)
+
+    spawn interaction at {_at}:
+        set {_box} to entity
+        make entity not persistent
+        set interaction width of entity to 0.65
+        set interaction height of entity to 0.6
+    set {-compound owner::%{_box}%} to {_player}
+    set {-compound::%{_player}%::box} to {_box}
+
+    spawn text display at {_at} ~ vector(0, 0.7, 0):
+        set {_label} to display
+        make display not persistent
+        set billboard of display to center
+        set color of display to rgb(0, 0, 0, 0)
+        apply drop shadow to display
+        set brightness override of display to 15
+        set display scale of display to vector(0.55, 0.55, 0.55)
+        set line width of display to 300
+        set teleport duration of display to 2 ticks
+    set {-compound::%{_player}%::label} to {_label}
+
+    playEnchantmentSound("mining", "minecraft:entity.pig.ambient", 1, 1.4, {_at}, all players, {_player})
+    playEnchantmentSound("mining", "minecraft:block.amethyst_block.chime", 1, 1.2, {_at}, all players, {_player})
+    send title "" with subtitle "&da piggy bank showed up&7, it's saving what you mine!" to {_player} for 2 seconds
+
+    compoundLoop({_player}, {_token})
+
+local function compoundPart(player: player, at: location, data: blockdata, sx: number, sy: number, sz: number, cx: number, cy: number, cz: number):
+    spawn block display at {_at}:
+        set {_e} to display
+        make display not persistent
+        set blockdata of display to {_data}
+        set brightness override of display to 15
+        set display scale of display to vector({_sx}, {_sy}, {_sz})
+        set display translation of display to vector({_cx} - {_sx} / 2, {_cy} - {_sy} / 2, {_cz} - {_sz} / 2)
+        set teleport duration of display to 2 ticks
+    add {_e} to {-compound::%{_player}%::parts::*}
+
+local function compoundLoop(player: player, token: text):
+    set {_t} to 0
+    while {-compound::%{_player}%::token} is {_token}:
+        if any:
+            {_player} isn't online
+            {_player} is dead
+        then:
+            compoundClose({_player})
+        else if {-compound::%{_player}%::until} <= now:
+            compoundRunOff({_player})
+        else:
+            compoundFollow({_player}, {_t})
+            if mod({_t}, 20) is 0:
+                if {_t} > 0:
+                    set {_rate} to 1 + {-compound::%{_player}%::interest}
+                    set {-compound::%{_player}%::money} to {-compound::%{_player}%::money} * {_rate}
+                    set {-compound::%{_player}%::dust} to {-compound::%{_player}%::dust} * {_rate}
+            if mod({_t}, 4) is 0:
+                compoundRender({_player})
+            add 2 to {_t}
+            wait 2 ticks
+
+# floats after them like a pet: stays put close by, catches up when they walk off
+local function compoundFollow(player: player, t: number):
+    set {_at} to {-compound::%{_player}%::at}
+    set {_target} to (location of {_player}) ~ vector(0, 1.1, 0)
+    if world of {_at} isn't world of {_target}:
+        set {_at} to {_target}
+    else:
+        set {_distance} to distance between {_at} and {_target}
+        if {_distance} > 12:
+            set {_at} to {_target}
+        else if {_distance} > {@leash}:
+            set {_step} to (vector from {_at} to {_target}) * ((({_distance} - 1.8) * 0.35) / {_distance})
+            set {_at} to {_at} ~ {_step}
+    set {-compound::%{_player}%::at} to {_at}
+
+    # faces them, bobbing, and shakes for a moment when hit
+    set {_spot} to {_at}.clone()
+    set {_look} to vector from {_at} to (location of {_player})
+    if vector length of {_look} > 0.01:
+        {_spot}.setDirection({_look})
+    set pitch of {_spot} to 0
+    set {_shake} to {-compound::%{_player}%::shake} ? 0
+    if {_shake} > 0:
+        set yaw of {_spot} to (yaw of {_spot}) + 14 * (-1) ^ {_shake}
+        remove 1 from {-compound::%{_player}%::shake}
+    set {_spot} to {_spot} ~ vector(0, 0.06 * sin({_t} * 9), 0)
+
+    for {_e} in {-compound::%{_player}%::parts::*}:
+        teleport {_e} to {_spot}
+    teleport {-compound::%{_player}%::box} to {_at}
+    teleport {-compound::%{_player}%::label} to {_spot} ~ vector(0, 0.7, 0)
+
+local function compoundRender(player: player):
+    set {_money} to {-compound::%{_player}%::money}
+    set {_dust} to {-compound::%{_player}%::dust}
+    set {_interest} to formatNumber({-compound::%{_player}%::interest} * 100, "#.##")
+    set {_seconds} to ceil((unix timestamp of {-compound::%{_player}%::until}) - (unix timestamp of now))
+    set {_left} to {@hits} - {-compound::%{_player}%::hits}
+    if {_seconds} <= 5:
+        set {_time} to "&c&l%{_seconds}%s"
+    else:
+        set {_time} to "&f%{_seconds}%s"
+    set {_text::*} to "&d&lPIGGY BANK" and "&a$%kNumber({_money})% &8· %{-dust sprite}%&f%formatNumber({_dust}, "#.###")%" and "&e+%{_interest}%%%&7/s &8· %{_time}%" and "&7hit it with your pickaxe &8(&f%{_left}%&8)"
+    set text of {-compound::%{_player}%::label} to formatted (join {_text::*} with nl)
+
+# the owner breaking it open with a pickaxe. nothing else can hurt it
+on damage:
+    set {_owner} to {-compound owner::%victim%}
+    {_owner} is set
+    cancel event
+    if attacker is {_owner}:
+        if attacker's tool is tagged with paper tag "pickaxes":
+            compoundHit({_owner})
+        else:
+            send action bar "&7Break it with your &fpickaxe&7!" to attacker
+
+local function compoundHit(player: player):
+    add 1 to {-compound::%{_player}%::hits}
+    set {-compound::%{_player}%::shake} to 4
+    set {_at} to {-compound::%{_player}%::at}
+    set {_hits} to {-compound::%{_player}%::hits}
+    if {_hits} >= {@hits}:
+        compoundBreak({_player})
+    else:
+        playEnchantmentSound("mining", "minecraft:block.decorated_pot.hit", 1, 0.9 + 0.15 * {_hits}, {_at}, all players, {_player})
+        playEnchantmentSound("mining", "minecraft:entity.pig.hurt", 0.5, 1.5, {_at}, all players, {_player})
+        set {_spread} to vector(0.2, 0.2, 0.2)
+        draw (6 crit particles) with a distribution of {_spread} at {_at} ~ vector(0, 0.3, 0)
+        compoundRender({_player})
+
+local function compoundBreak(player: player):
+    set {_at} to ({-compound::%{_player}%::at}) ~ vector(0, 0.3, 0)
+    set {_money} to {-compound::%{_player}%::money} ? 0
+    set {_dust} to {-compound::%{_player}%::dust} ? 0
+    compoundClose({_player})
+
+    add {_money} to {money::%{_player}%}
+    add {_dust} to {dust::%{_player}%}
+    send title "" with subtitle formatted "&d&lCRACKED! &a+$%kNumber({_money})% &8· %{-dust sprite}%&f+%formatNumber({_dust}, "#.###")%" to {_player} for 2 seconds
+
+    set {_pink} to rgb(255, 150, 200)
+    set {_spread} to vector(0.35, 0.3, 0.35)
+    draw (30 {_pink} dust particles of size 1.4) with a distribution of {_spread} at {_at}
+    draw (12 happy villager particles) with a distribution of {_spread} at {_at}
+    draw (8 end rod particles) with a distribution of {_spread} at {_at}
+    playEnchantmentSound("mining", "minecraft:block.decorated_pot.shatter", 1, 1, {_at}, all players, {_player})
+    playEnchantmentSound("mining", "minecraft:entity.player.levelup", 0.6, 1.6, {_at}, all players, {_player})
+
+local function compoundRunOff(player: player):
+    set {_at} to {-compound::%{_player}%::at}
+    set {_money} to {-compound::%{_player}%::money} ? 0
+    compoundClose({_player})
+    send title "" with subtitle "&7your piggy bank ran off with &c$%kNumber({_money})%" to {_player} for 2 seconds
+    set {_spread} to vector(0.3, 0.3, 0.3)
+    draw (12 cloud particles) with a distribution of {_spread} at {_at}
+    playEnchantmentSound("mining", "minecraft:entity.pig.death", 1, 1.6, {_at}, all players, {_player})
+
+local function compoundClose(player: player):
+    set {_box} to {-compound::%{_player}%::box}
+    if {_box} is set:
+        delete {-compound owner::%{_box}%}
+    for {_e} in {-compound::%{_player}%::parts::*}, {_box} and {-compound::%{_player}%::label}:
+        if {_e} is valid:
+            delete entity within {_e}
+    delete {-compound::%{_player}%::*}
+
+on quit:
+    compoundClose(player)
+
+on unload:
+    for {_player} in all players:
+        if {-compound::%{_player}%::token} is set:
+            compoundClose({_player})
