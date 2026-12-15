@@ -906,6 +906,51 @@
     }
   },
   {
+    "enchantment": "compound",
+    "type": "pickaxe",
+    "ultimate": true,
+    "max level": 5,
+    "levels": [
+      {
+        "chance": 5.0E-4,
+        "description": "a piggy bank follows you for 30s, saving 10% of what you mine at +1%/s interest. break it with your pickaxe before it runs off",
+        "level": 1
+      },
+      {
+        "chance": 6.0E-4,
+        "description": "a piggy bank follows you for 32s, saving 12% of what you mine at +1.25%/s interest. break it with your pickaxe before it runs off",
+        "level": 2,
+        "money cost": 500000,
+        "dust cost": 500
+      },
+      {
+        "chance": 8.0E-4,
+        "description": "a piggy bank follows you for 35s, saving 14% of what you mine at +1.5%/s interest. break it with your pickaxe before it runs off",
+        "level": 3,
+        "money cost": 2000000,
+        "dust cost": 2500
+      },
+      {
+        "chance": 0.001,
+        "description": "a piggy bank follows you for 38s, saving 17% of what you mine at +1.75%/s interest. break it with your pickaxe before it runs off",
+        "level": 4,
+        "money cost": 6000000,
+        "dust cost": 12500
+      },
+      {
+        "chance": 0.0012,
+        "description": "a piggy bank follows you for 40s, saving 20% of what you mine at +2%/s interest. break it with your pickaxe before it runs off",
+        "level": 5,
+        "money cost": 12500000,
+        "dust cost": 40000
+      }
+    ],
+    "ascended": {
+      "chance": 0.0015,
+      "description": "a piggy bank follows you for 45s, saving 25% of what you mine at +2.5%/s interest. break it with your pickaxe before it runs off"
+    }
+  },
+  {
     "enchantment": "concuss",
     "type": "bow",
     "max level": 5,
@@ -1345,6 +1390,45 @@
     }
   },
   {
+    "enchantment": "echo",
+    "type": "pickaxe",
+    "ultimate": true,
+    "max level": 5,
+    "levels": [
+      {
+        "description": "when an enchant procs, 8% chance it goes off again 5 blocks away in every direction",
+        "level": 1
+      },
+      {
+        "description": "when an enchant procs, 10% chance it goes off again 5 blocks away in every direction",
+        "level": 2,
+        "money cost": 500000,
+        "dust cost": 500
+      },
+      {
+        "description": "when an enchant procs, 12% chance it goes off again 5 blocks away in every direction",
+        "level": 3,
+        "money cost": 2000000,
+        "dust cost": 2500
+      },
+      {
+        "description": "when an enchant procs, 14% chance it goes off again 6 blocks away in every direction",
+        "level": 4,
+        "money cost": 6000000,
+        "dust cost": 12500
+      },
+      {
+        "description": "when an enchant procs, 17% chance it goes off again 6 blocks away in every direction",
+        "level": 5,
+        "money cost": 12500000,
+        "dust cost": 40000
+      }
+    ],
+    "ascended": {
+      "description": "when an enchant procs, 22% chance it goes off again 7 blocks away in every direction"
+    }
+  },
+  {
     "enchantment": "excavator",
     "type": "pickaxe",
     "max level": 5,
@@ -1557,6 +1641,45 @@
     "ascended": {
       "chance": 0.35,
       "description": "feed you by {saturation}7"
+    }
+  },
+  {
+    "enchantment": "fervor",
+    "type": "pickaxe",
+    "ultimate": true,
+    "max level": 5,
+    "levels": [
+      {
+        "description": "every 40 blocks gain a stack (max 10), each gives +2% money and dust and +0.5% luck. stop for 3s and they're gone",
+        "level": 1
+      },
+      {
+        "description": "every 35 blocks gain a stack (max 10), each gives +2.5% money and dust and +0.5% luck. stop for 3s and they're gone",
+        "level": 2,
+        "money cost": 500000,
+        "dust cost": 500
+      },
+      {
+        "description": "every 30 blocks gain a stack (max 12), each gives +2.5% money and dust and +0.6% luck. stop for 3.5s and they're gone",
+        "level": 3,
+        "money cost": 2000000,
+        "dust cost": 2500
+      },
+      {
+        "description": "every 25 blocks gain a stack (max 12), each gives +3% money and dust and +0.7% luck. stop for 3.5s and they're gone",
+        "level": 4,
+        "money cost": 6000000,
+        "dust cost": 12500
+      },
+      {
+        "description": "every 20 blocks gain a stack (max 15), each gives +3% money and dust and +0.8% luck. stop for 4s and they're gone",
+        "level": 5,
+        "money cost": 12500000,
+        "dust cost": 40000
+      }
+    ],
+    "ascended": {
+      "description": "every 15 blocks gain a stack (max 15), each gives +4% money and dust and +1% luck. stop for 5s and they're gone"
     }
   },
   {
@@ -3017,6 +3140,51 @@
     "ascended": {
       "threshold": 0.9,
       "description": "on hit, the arrow bounces to 5 more enemies within 10m, -15% dmg per bounce"
+    }
+  },
+  {
+    "enchantment": "rift",
+    "type": "pickaxe",
+    "ultimate": true,
+    "max level": 5,
+    "levels": [
+      {
+        "chance": 5.0E-4,
+        "description": "open a rift for 10s. hit it with your sword to grow it, then it collapses and mines 3-9m",
+        "level": 1
+      },
+      {
+        "chance": 7.0E-4,
+        "description": "open a rift for 11s. hit it with your sword to grow it, then it collapses and mines 3-10m",
+        "level": 2,
+        "money cost": 500000,
+        "dust cost": 500
+      },
+      {
+        "chance": 9.0E-4,
+        "description": "open a rift for 12s. hit it with your sword to grow it, then it collapses and mines 3.5-11m",
+        "level": 3,
+        "money cost": 2000000,
+        "dust cost": 2500
+      },
+      {
+        "chance": 0.0011,
+        "description": "open a rift for 13s. hit it with your sword to grow it, then it collapses and mines 3.5-12m",
+        "level": 4,
+        "money cost": 6000000,
+        "dust cost": 12500
+      },
+      {
+        "chance": 0.0014,
+        "description": "open a rift for 15s. hit it with your sword to grow it, then it collapses and mines 4-13m",
+        "level": 5,
+        "money cost": 12500000,
+        "dust cost": 40000
+      }
+    ],
+    "ascended": {
+      "chance": 0.0018,
+      "description": "open a rift for 18s. hit it with your sword to grow it, then it collapses and mines 4.5-15m"
     }
   },
   {
