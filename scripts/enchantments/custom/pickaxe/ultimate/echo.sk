@@ -106,7 +106,7 @@ local function echoTrail(from: location, to: location):
     if {_steps} > 0:
         set {_line} to vector from {_from} to {_to}
         for {_i} in integers between 0 and {_steps}:
-            draw 1 electric spark particle at {_from} ~ ({_line} * ({_i} / {_steps}))
+            draw (1 electric spark particle) at ({_from} ~ ({_line} * ({_i} / {_steps})))
     set {_spread} to vector(0.35, 0.35, 0.35)
     draw (8 sculk soul particles) with a distribution of {_spread} at {_to}
 

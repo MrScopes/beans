@@ -45,7 +45,7 @@ local function onBreak(player: player, level: integer, block: block):
         set vector length of {_vector} to loop-value / 4
         set {_bullet} to {_origin} ~ {_vector}
         
-        draw 4 red dust particle at {_bullet}
+        draw (4 red dust particle) at {_bullet}
 
         loop all blocks in radius {_radius} around {_bullet}:
             loop-block isn't air

@@ -111,5 +111,5 @@ local function chainLightningArc(from: location, to: location):
         for {_i} in integers between 0 and {_steps}:
             set {_t} to {_i} / {_steps}
             set {_point} to {_from} ~ ((vector from {_from} to {_to}) * {_t}) ~ vector(random number between -0.15 and 0.15, random number between -0.15 and 0.15, random number between -0.15 and 0.15)
-            draw 1 electric spark particle at {_point}
-            draw 1 rgb(180, 220, 255) dust particle of size 0.8 at {_point}
+            draw (1 electric spark particle) at {_point}
+            draw (1 rgb(180, 220, 255) dust particle of size 0.8) at {_point}

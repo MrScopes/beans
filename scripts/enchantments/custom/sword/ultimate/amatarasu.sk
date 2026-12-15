@@ -104,14 +104,14 @@ local function amatarasuFlames(target: entity):
         set {_loc} to {_base} ~ vector({_radius} * cos({_angle}), {_t} * {_height} * 1.05, {_radius} * sin({_angle}))
         set {_size} to 1.8 - {_t}
         if {_t} > 0.6:
-            draw 1 black dust particle of size {_size} that transitions to rgb(90, 0, 15) at {_loc}
+            draw (1 black dust particle of size {_size} that transitions to rgb(90, 0, 15)) at {_loc}
         else:
-            draw 1 black dust particle of size {_size} at {_loc}
+            draw (1 black dust particle of size {_size}) at {_loc}
 
     set {_center} to {_base} ~ vector(0, {_height} * 0.4, 0)
     set {_spread} to vector({_width} / 4, {_height} / 4, {_width} / 4)
-    draw 1 squid ink particle with a distribution of {_spread} at {_center}
-    draw 1 large smoke particle with a distribution of {_spread} at {_center}
+    draw (1 squid ink particle) with a distribution of {_spread} at {_center}
+    draw (1 large smoke particle) with a distribution of {_spread} at {_center}
 
 on heal due to satiated:
     {-amatarasu ends::%player%} is set

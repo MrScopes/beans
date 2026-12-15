@@ -57,8 +57,8 @@ local function anti_skill(player: player, level: integer):
         if block at {_point} is solid:
             set {_step} to {_range} * 4
         else:
-            draw 1 rgb(230, 230, 230) dust particle of size 1 at {_point}
-            draw 1 rgb(180, 0, 0) dust particle of size 0.6 at {_point}
+            draw (1 rgb(230, 230, 230) dust particle of size 1) at {_point}
+            draw (1 rgb(180, 0, 0) dust particle of size 0.6) at {_point}
             for {_e} in all living entities in radius 1.5 around {_point}:
                 if {_hit} isn't set:
                     if enchantEnemy({_player}, {_e}) is true:
@@ -73,6 +73,6 @@ local function anti_skill(player: player, level: integer):
         set {_ring} to a circle with radius 0.8
         set particle of {_ring} to rgb(230, 230, 230) dust particle of size 1.2
         set particle density of {_ring} to 3
-        draw shape {_ring} at (location of {_hit}) ~ vector(0, 1, 0)
+        draw shape {_ring} at ((location of {_hit}) ~ vector(0, 1, 0))
         if {_hit} is a player:
             send title "" with subtitle "&c&lSEALED &8» &7abilities disabled for &f%timeFormat({_duration})%" to {_hit} for 2 seconds

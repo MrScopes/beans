@@ -123,7 +123,7 @@ local function mercilessSoulSteal(attacker: entity, victim: entity):
     set {_spread} to vector(0.35, 0.6, 0.35)
     draw (30 {_black} dust particles of size 1.6) with a distribution of {_spread} at {_body}
     draw (20 sculk soul particles) with a distribution of {_spread} at {_body}
-    draw 1 sonic boom particle at {_body}
+    draw (1 sonic boom particle) at {_body}
 
     if {_attacker} is a player:
         send title "" with subtitle "&4&lMERCILESS" to {_attacker} for 1 second
@@ -146,7 +146,7 @@ local function mercilessSoulSteal(attacker: entity, victim: entity):
         set {_at} to {_body} ~ vector(0.35 * cos({_angle}), {_i} * 0.14, 0.35 * sin({_angle}))
         teleport {_soul} to {_at}
         draw (3 soul fire flame particles) with a distribution of {_wisp} at {_at}
-        draw 1 {_black} dust particle of size 1.2 at {_at}
+        draw (1 {_black} dust particle of size 1.2) at {_at}
         wait 2 ticks
 
     playEnchantmentSound("combat", "minecraft:particle.soul_escape", 1.5, 0.6, {_at}, all players)

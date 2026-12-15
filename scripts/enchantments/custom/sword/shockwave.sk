@@ -72,7 +72,7 @@ local function shockwave(player: player, level: integer):
         set {_ring} to a circle with radius {_r}
         set particle of {_ring} to rgb(150, 110, 60) dust particle of size 1.5
         set particle density of {_ring} to 1.5
-        draw shape {_ring} at {_origin} ~ vector(0, 0.15, 0)
+        draw shape {_ring} at ({_origin} ~ vector(0, 0.15, 0))
         draw (6 cloud particles) with a distribution of vector({_r} / 2, 0.1, {_r} / 2) at {_origin}
         add 1 to {_r}
         wait 1 tick

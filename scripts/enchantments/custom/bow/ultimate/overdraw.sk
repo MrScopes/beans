@@ -125,9 +125,9 @@ local function overdrawTrail(arrow: entity, stage: number):
         else:
             set {_at} to location of {_arrow}
             for {_n} in integers between 1 and {_stage}:
-                draw 1 crit particle at {_at}
+                draw (1 crit particle) at {_at}
             if {_stage} >= {@stages}:
-                draw 1 end rod particle at {_at}
+                draw (1 end rod particle) at {_at}
             add 1 to {_t}
             wait 1 tick
 

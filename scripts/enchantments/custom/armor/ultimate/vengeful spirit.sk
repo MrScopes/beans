@@ -84,7 +84,7 @@ local function vengefulHaunt(killer: entity, victim: entity, level: integer):
             set {_at} to (location of {_killer}) ~ vector(0.8 * cos({_angle}), 2.1 + 0.15 * sin({_t} * 6), 0.8 * sin({_angle}))
             teleport {_spirit} to {_at}
             draw (2 soul particles) with a distribution of {_wisp} at {_at}
-            draw 1 {_black} dust particle of size 1.2 at {_at}
+            draw (1 {_black} dust particle of size 1.2) at {_at}
 
             if mod({_t}, {@wither-rate}) is 0:
                 # the spirit claims the killer: if the wither finishes them, the dead player gets the kill

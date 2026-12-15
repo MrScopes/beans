@@ -53,10 +53,10 @@ local function onBreak(player: player, level: integer, block: block):
         set {_east} to {_origin} ~ vector({_step}, 0, 0)
         set {_west} to {_origin} ~ vector({_step} * -1, 0, 0)
 
-        draw 20 white flash particle at {_north}
-        draw 20 white flash particle at {_south}
-        draw 20 white flash particle at {_east}
-        draw 20 white flash particle at {_west}
+        draw (20 white flash particle) at {_north}
+        draw (20 white flash particle) at {_south}
+        draw (20 white flash particle) at {_east}
+        draw (20 white flash particle) at {_west}
 
         fastRadiusClear({_player}, {_north}, {_radius})
         fastRadiusClear({_player}, {_south}, {_radius})

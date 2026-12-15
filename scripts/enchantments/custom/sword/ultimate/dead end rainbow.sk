@@ -53,7 +53,10 @@ local function onAttack(attacker: entity, sword: item, level: integer, victim: e
             set {_amount} to min({_max} / ("fraction" of "dead_end_rainbow" at {_level}), {_max} - 2)
             if {_amount} > 0:
                 set {_stack} to "%random uuid%"
-                {_attribute}.addTransientModifier(new AttributeModifier(deadEndRainbowKey({_stack}), 0 - {_amount}, Operation.ADD_NUMBER))
+                set {_key} to deadEndRainbowKey({_stack})
+                set {_change} to 0 - {_amount}
+                set {_modifier} to new AttributeModifier({_key}, {_change}, Operation.ADD_NUMBER)
+                {_attribute}.addTransientModifier({_modifier})
                 set {-rainbow stacks::%{_victim}%::%{_stack}%} to {_attacker}
                 setEffectStacks({_victim}, "dead end rainbow", size of {-rainbow stacks::%{_victim}%::*})
                 deadEndRainbowBurst({_victim})
@@ -110,5 +113,5 @@ local function deadEndRainbowBurst(victim: entity):
     set {_center} to (location of {_victim}) ~ vector(0, 1, 0)
     for {_i} in integers between 1 and 7:
         set {_angle} to {_i} * 360 / 7
-        set {_point} to {_center} ~ vector(0.7 * cos({_angle}), 0.25 * sin({_angle} * 2), 0.7 * sin({_angle}))
-        draw 2 {_colors::%{_i}%} dust particles of size 1.2 at {_point}
+        set {_point} to ({_center} ~ vector((0.7 * cos({_angle})), (0.25 * sin(({_angle} * 2))), (0.7 * sin({_angle}))))
+        draw (2 {_colors::%{_i}%} dust particles of size 1.2) at {_point}

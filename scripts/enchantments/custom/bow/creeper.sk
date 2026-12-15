@@ -81,7 +81,7 @@ local function onShoot(shooter: entity, tool: item, projectile: projectile, leve
     playEnchantmentSound("combat", "entity.creeper.hurt", 1, 1, location of {_shooter}, all players)
     while {_projectile} is alive:
         wait 1 tick
-        draw 5 green dust particle at location of {_projectile}
+        draw (5 green dust particle) at location of {_projectile}
 
 local function onHit(shooter: entity, tool: item, projectile: entity, level: integer, force: number, victim: object):
     if {-%{_projectile}%::spawn creeper} is set:

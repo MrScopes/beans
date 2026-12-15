@@ -211,7 +211,7 @@ local function riftParticles(at: location, radius: number, size: number):
     set {_floor} to {_at} ~ vector(0, -0.45, 0)
     for {_i} in integers between 1 and 24:
         set {_angle} to {_i} * 15
-        draw 1 {_purple} dust particle of size 0.9 at {_floor} ~ vector({_radius} * cos({_angle}), 0, {_radius} * sin({_angle}))
+        draw (1 {_purple} dust particle of size 0.9) at ({_floor} ~ vector(({_radius} * cos({_angle})), 0, ({_radius} * sin({_angle}))))
 
 local function riftCollapse(player: player, radius: number):
     set {_at} to {-rift::%{_player}%::at}
@@ -231,7 +231,7 @@ local function riftCollapse(player: player, radius: number):
         set {_spread} to vector({_radius} / 3, {_radius} / 3, {_radius} / 3)
         draw (40 reverse portal particles) with a distribution of {_spread} at {_at}
         draw (12 end rod particles) with a distribution of {_spread} at {_at}
-        draw 1 sonic boom particle at {_at}
+        draw (1 sonic boom particle) at {_at}
         playEnchantmentSound("mining", "minecraft:entity.generic.explode", 0.4, 0.6, {_at}, all players, {_player})
         playEnchantmentSound("mining", "minecraft:entity.enderman.teleport", 1, 0.5, {_at}, all players, {_player})
 
@@ -352,7 +352,7 @@ on damage with priority monitor:
     set {_at} to location of victim
     playEnchantmentSound("mining", "minecraft:block.amethyst_block.hit", 1, 0.6 + min(1, {-rift::%{_owner}%::power} / 100), {_at}, all players, {_owner})
     set {_spread} to vector(0.3, 0.3, 0.3)
-    draw (6 reverse portal particles) with a distribution of {_spread} at {_at} ~ vector(0, 0.5, 0)
+    draw (6 reverse portal particles) with a distribution of {_spread} at ({_at} ~ vector(0, 0.5, 0))
     set {_hitbox} to victim
     wait 1 tick
     if {_hitbox} is valid:

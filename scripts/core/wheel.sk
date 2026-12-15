@@ -843,7 +843,7 @@ function wheelDisplaySpin(p: player):
         # tick + chasing lights every time an item passes the pointer
         if floor({_moved}) > {_passed}:
             set {_passed} to floor({_moved})
-            play sound "minecraft:block.note_block.pling" with volume 0.8 and pitch (0.7 + 1.1 * {_passed} / {_steps}) to {_p}
+            play sound "minecraft:block.note_block.pling" with volume 0.8 and pitch (0.7 + ((1.1 * {_passed}) / {_steps})) to {_p}
             set {_l} to 1
             while {_l} <= {_count}:
                 if mod({_l} + {_passed}, 2) is 0:

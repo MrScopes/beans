@@ -73,7 +73,7 @@ local function universal_pull(player: player, level: integer):
                 delete {_pulled::%{_i}%}
             else:
                 set {_to} to (location of {_player}) ~ vector(0, 0.5, 0)
-                set {_speed} to min(1.8, 0.45 + {_distance} * 0.13, ({_distance} - {@stop-distance}) / 2.5)
+                set {_speed} to min(1.8, (0.45 + ({_distance} * 0.13)), (({_distance} - {@stop-distance}) / 2.5))
                 set {_pull} to normalized (vector from location of {_e} to {_to})
                 set {_pull} to {_pull} * {_speed}
                 set y component of {_pull} to (y component of {_pull}) + 0.15

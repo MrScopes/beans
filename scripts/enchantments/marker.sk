@@ -29,7 +29,7 @@ command /proj:
             set {_bullet location} to {_origin} ~ {_vector}
             teleport {_marker} to {_bullet location}
 
-            draw 2 blue dust particle at {_bullet location}
+            draw (2 blue dust particle) at {_bullet location}
 
             for {_entity} in all living entities in radius 2 around {_bullet location}:
                 {_entity} is not player or an armor stand

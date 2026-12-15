@@ -605,8 +605,8 @@ function bsumAnimate(p: player, count: integer, rank: number):
             for {_k} in integers between 0 and 9:
                 set {_angle} to {_k} * 36 + {_t} * 9
                 set {_point} to {_mid} ~ ({_right} * ({_radius} * cos({_angle}))) ~ ({_forward} * ({_radius} * sin({_angle})))
-                draw 1 {_color} dust particle of size 1 at {_point}
-            draw 1 end rod particle at {_mid}
+                draw (1 {_color} dust particle of size 1) at {_point}
+            draw (1 end rod particle) at {_mid}
 
             if mod({_t}, 4) is 0:
                 play sound "minecraft:block.amethyst_block.chime" with volume 0.8 and pitch (0.5 + 1.4 * {_progress}) to {_p}

@@ -102,4 +102,4 @@ local function speedBlitzTrail(from: location, to: location):
         for {_i} in integers between 0 and {_steps}:
             set {_point} to {_from} ~ ((vector from {_from} to {_to}) * ({_i} / {_steps})) ~ vector(0, 1, 0)
             draw (2 cloud particles) with a distribution of vector(0.1, 0.3, 0.1) at {_point}
-            draw 1 rgb(200, 240, 255) dust particle of size 1.2 at {_point}
+            draw (1 rgb(200, 240, 255) dust particle of size 1.2) at {_point}

@@ -149,7 +149,7 @@ local function treeTick(origin: location, player: player, session: number, level
             add random number between -3 and 3 to x-coordinate of {_particleLoc}
             add random number between -1 and 3.5 to y-coordinate of {_particleLoc}
             add random number between -3 and 3 to z-coordinate of {_particleLoc}
-            draw 1 happy villager particle at {_particleLoc}
+            draw (1 happy villager particle) at {_particleLoc}
 
         chance of 75%:
             loop 3 times:
@@ -157,7 +157,7 @@ local function treeTick(origin: location, player: player, session: number, level
                 add random number between -3.5 and 3.5 to x-coordinate of {_leafLoc}
                 add random number between 2 and 5 to y-coordinate of {_leafLoc}
                 add random number between -3.5 and 3.5 to z-coordinate of {_leafLoc}
-                draw 1 cherry leaves particle at {_leafLoc}
+                draw (1 cherry leaves particle) at {_leafLoc}
 
         chance of 20%:
             loop 2 times:
@@ -165,7 +165,7 @@ local function treeTick(origin: location, player: player, session: number, level
                 add random number between -2.5 and 2.5 to x-coordinate of {_heartLoc}
                 add random number between -1 and 3 to y-coordinate of {_heartLoc}
                 add random number between -2.5 and 2.5 to z-coordinate of {_heartLoc}
-                draw 1 heart particle at {_heartLoc}
+                draw (1 heart particle) at {_heartLoc}
 
         if mod(loop-iteration, 15) is 0:
             chance of 40%:

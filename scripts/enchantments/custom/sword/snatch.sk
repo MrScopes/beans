@@ -55,7 +55,7 @@ local function snatch(player: player, level: integer):
         set vector length of {_vector} to loop-value / 4
         set {_bullet} to {_origin} ~ {_vector}
 
-        draw 2 blue dust particle at {_bullet}
+        draw (2 blue dust particle) at {_bullet}
         loop all living entities in radius 2 around {_bullet}:
             if loop-entity is not {_player}:
                 customEffect(loop-entity, "elytra disable", 3 seconds)
