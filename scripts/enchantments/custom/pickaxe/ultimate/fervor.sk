@@ -69,12 +69,10 @@ options:
 #
 
 local function getDescription(level: integer) :: string:
-    set {_blocks} to "blocks per stack" of "fervor" at {_level}
-    set {_max} to "max stacks" of "fervor" at {_level}
     set {_money} to "money" of "fervor" at {_level}
     set {_luck} to "luck" of "fervor" at {_level}
-    set {_grace} to "grace" of "fervor" at {_level}
-    return "every &f%{_blocks}% &7blocks gain a stack &8(&fmax %{_max}%&8)&8, &7each gives &f+%{_money} * 100%%% &7money and dust and &f+%{_luck} * 100%%% &7luck&8. &7stop for &f%timeFormat({_grace})% &7and they're gone"
+    set {_max} to "max stacks" of "fervor" at {_level}
+    return "mining stacks &f+%{_money} * 100%%% &7money/dust and &f+%{_luck} * 100%%% &7luck &8(&7max &f%{_max}%&8)&8, &7lost when you stop"
 
 local function onBreak(player: player, level: integer, block: block):
     {_player} is within bound with id "mine flight"

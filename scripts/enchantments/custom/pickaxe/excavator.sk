@@ -15,7 +15,7 @@ pickaxe enchantment:
         ascended: 19%
 
 local function getDescription(level: integer) :: string:
-    return "make you break a nearby block"
+    return "break a nearby block"
 
 local function onBreak(player: player, level: integer, block: block):
     playEnchantmentSound("mining", "minecraft:block.gravel.break", 0.5, 1, location of {_player}, all players, {_player})

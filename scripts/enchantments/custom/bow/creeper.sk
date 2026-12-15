@@ -74,7 +74,7 @@ local function getDescription(level: integer) :: string:
     set {_fuse} to "fuse" of "creeper" at {_level}
     set {_damage} to "damage" of "creeper" at {_level}
     set {_radius} to "radius" of "creeper" at {_level}
-    return "Spawn creeper on arrow. &f%{_fuse} / 20%s &7fuse&8, &7deals &f%{_damage}%<sprite:gui:hud/heart/full>&8, &7within &f%{_radius}%m"
+    return "on hit&8, &7spawn a creeper &8(&f%{_fuse} / 20%s &7fuse&8, &f%{_damage}%<sprite:gui:hud/heart/full>&8, &f%{_radius}%m&8)"
 
 local function onShoot(shooter: entity, tool: item, projectile: projectile, level: integer, force: number):
     set {-%{_projectile}%::spawn creeper} to true

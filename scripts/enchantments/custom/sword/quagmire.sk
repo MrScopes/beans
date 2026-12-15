@@ -47,7 +47,7 @@ local function getDescription(level: number) :: string:
     set {_duration} to "duration" of "quagmire" at {_level}
     set {_slowness} to "slowness" of "quagmire" at {_level}
 
-    return "&e[<quagmire>] &7set disabling mud &8(&f%effectDisplay({_slowness}, showDuration: false)%&8, &f%effectDisplay("jump disable", showAmplifier: false, showDuration: false)%&8) &7within &f%{_radius}%m &7for &f%timeFormat({_duration})%"
+    return "&e[<quagmire>] &7lay mud within &f%{_radius}%m &7for &f%timeFormat({_duration})% &8(&f%effectDisplay({_slowness}, showDuration: false)%&8, &f%effectDisplay("jump disable", showAmplifier: false, showDuration: false)%&8)"
 
 function quagmire(user: entity, level: number):
     set {_radius} to "radius" of "quagmire" at {_level}

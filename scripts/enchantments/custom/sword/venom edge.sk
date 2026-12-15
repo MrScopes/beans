@@ -35,7 +35,7 @@ sword enchantment:
 local function getDescription(level: integer) :: string:
     set {_max} to "max stacks" of "venom_edge" at {_level}
     set {_duration} to "duration" of "venom_edge" at {_level}
-    return "poison your target, each proc stacks it up to %effectDisplay(potion effect of poison {_max} for {_duration})%"
+    return "poison your target&8, &7stacking up to &f%effectDisplay(potion effect of poison {_max} for {_duration})%"
 
 local function onAttack(attacker: entity, sword: item, level: integer, victim: entity, damage: number) :: number:
     if {_victim} is a living entity:

@@ -32,7 +32,7 @@ bow enchantment:
 
 local function getDescription(level: integer) :: string:
     set {_duration} to "duration" of "grounding" at {_level}
-    return "Ground a player&8, &7applying &f%effectDisplay("elytra disable", customDuration: {_duration}, showAmplifier: false)%"
+    return "ground the victim&8, &7applying &f%effectDisplay("elytra disable", customDuration: {_duration}, showAmplifier: false)%"
 
 local function onHit(shooter: entity, tool: item, projectile: entity, level: integer, force: number, victim: object):
     if {_victim} is a player:

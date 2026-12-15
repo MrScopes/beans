@@ -56,7 +56,7 @@ local function getDescription(level: integer) :: string:
     set {_window} to "window" of "retribution" at {_level}
     set {_radius} to "radius" of "retribution" at {_level}
     set {_recharge} to "recharge" of "retribution" at {_level}
-    return "store &f%{_stored} * 100%%% &7of damage taken for &f%timeFormat({_window})%&8, &7then release it as a shockwave &8(&f%{_radius}%m&8, &7max &c%{_max}%&f<sprite:gui:hud/heart/full>&8, &f%timeFormat({_recharge})% &7cooldown&8)"
+    return "store &f%{_stored} * 100%%% &7of damage taken for &f%timeFormat({_window})%&8, &7then blast it out &8(&f%{_radius}%m&8, &7max &c%{_max}%&f<sprite:gui:hud/heart/full>&8, &f%timeFormat({_recharge})% &7cooldown&8)"
 
 # Shown on the effects bar as a timed custom effect: the number is the seconds until the
 # shockwave, the icon is 1 to 5 ping bars for how full the charge is.

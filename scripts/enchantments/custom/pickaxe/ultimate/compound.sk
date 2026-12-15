@@ -64,7 +64,7 @@ local function getDescription(level: integer) :: string:
     set {_save} to "save" of "compound" at {_level}
     set {_interest} to "interest" of "compound" at {_level}
     set {_lifetime} to "lifetime" of "compound" at {_level}
-    return "a piggy bank follows you for &f%timeFormat({_lifetime})%&8, &7saving &f%{_save} * 100%%% &7of what you mine at &f+%{_interest} * 100%%%&8/&7s interest&8. &7break it with your pickaxe before it runs off"
+    return "a piggy bank saves &f%{_save} * 100%%% &7of mining at &f+%{_interest} * 100%%%&8/&7s&8, &7break it within &f%timeFormat({_lifetime})%"
 
 local function onBreak(player: player, level: integer, block: block):
     {-compound::%{_player}%::token} isn't set

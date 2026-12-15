@@ -31,7 +31,7 @@ ultimate armor enchantment:
 local function getDescription(level: integer) :: string:
     set {_haunt} to "haunt" of "vengeful_spirit" at {_level}
     set {_wither} to "wither" of "vengeful_spirit" at {_level}
-    return "when you die&8, &7you haunt your killer for &f%timeFormat({_haunt})%&8. &7they glow &7and take &f%effectDisplay({_wither}, showDuration: false)%"
+    return "on death&8, &7haunt your killer for &f%timeFormat({_haunt})%&8, &7they glow and take &f%effectDisplay({_wither}, showDuration: false)%"
 
 # The spirit is a skull display circling the killer's head, not a mob: nothing can hit it,
 # target it, or give it a healthbar.

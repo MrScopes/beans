@@ -37,7 +37,7 @@ sword enchantment:
 local function getDescription(level: integer) :: string:
     set {_distance} to "distance" of "snatch" at {_level}
     set {_disable duration} to "disable duration" of "snatch" at {_level}
-    return "&e[<snatch>] &7pull in a target within &f%{_distance}%m&8, &7and apply &f%effectDisplay("elytra disable", customDuration: {_disable duration}, showAmplifier: false)%."
+    return "&e[<snatch>] &7pull in a target within &f%{_distance}%m&8, &7applying &f%effectDisplay("elytra disable", customDuration: {_disable duration}, showAmplifier: false)%"
 
 local function snatch(player: player, level: integer):
     set {_origin} to location of {_player}'s head

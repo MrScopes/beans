@@ -41,7 +41,7 @@ ultimate bow enchantment:
 local function getDescription(level: integer) :: string:
     set {_stage time} to "stage time" of "overdraw" at {_level}
     set {_damage} to "damage" of "overdraw" at {_level}
-    return "hold a full draw to charge &f{@stages} &7stages&8, &7one every &f%timeFormat({_stage time})%&8. &7each adds &f%{_damage} * 100%%% &7dmg and knockback&8, &7the last pierces"
+    return "hold a full draw to charge &f{@stages} &7stages &8(&f%timeFormat({_stage time})% &7each&8)&8, &7each &f+%{_damage} * 100%%% &7dmg and knockback&8, &7the last pierces"
 
 # {-overdraw::%player%} = token of the charge loop that counts
 # {-overdraw stage::%player%} = stages charged on the draw they're holding

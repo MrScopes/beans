@@ -29,7 +29,7 @@ ultimate sword enchantment:
 
 local function getDescription(level: integer) :: string:
     set {_health} to "health" of "merciless" at {_level}
-    return "&7instantly &cdevour &7targets you've hit within &f10s, &7below &f%{_health} * 100%%% &7hp who run away"
+    return "&cdevour &7targets you hit who run away below &f%{_health} * 100%%% &7hp &8(&f10s&8)"
 
 # A passive devour: hitting a target puts it under watch for 10 seconds. If, while watched,
 # it's low enough, has its back to you and is getting further away (running), it dies on the

@@ -54,7 +54,7 @@ on load:
 local function getDescription(level: integer) :: string:
     set {_chance} to "echo chance" of "echo" at {_level}
     set {_distance} to "distance" of "echo" at {_level}
-    return "when an enchant procs&8, &f%{_chance} * 100%%% &7chance it goes off again &f%{_distance}% &7blocks away in every direction"
+    return "&f%{_chance} * 100%%% &7chance some enchants repeat &f%{_distance}%m &7away"
 
 local function onBreak(player: player, level: integer, block: block):
     if ({-echo ready::%{_player}%} ? now) <= now:

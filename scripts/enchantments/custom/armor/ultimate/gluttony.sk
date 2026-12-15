@@ -30,7 +30,7 @@ ultimate armor enchantment:
 local function getDescription(level: integer) :: string:
     set {_chance} to "steal chance" of "gluttony" at {_level}
     set {_duration} to "max duration" of "gluttony" at {_level}
-    return "on kill&8, &7their effects and passive enchantments have &f%{_chance} * 100%%% &7to be &5stolen&8, &7for &f%timeFormat({_duration})%"
+    return "on kill&8, &f%{_chance} * 100%%% &7chance to &5steal &7their effects and passives for &f%timeFormat({_duration})%"
 
 # Stolen enchantments never touch an item. They live in
 #   {-stolen enchantments::%player%::%type%::%enchantment%} = level

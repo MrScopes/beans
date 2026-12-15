@@ -57,7 +57,7 @@ local function getDescription(level: integer) :: string:
     set {_hits} to "hits" of "execution_sentence" at {_level}
     set {_window} to "window" of "execution_sentence" at {_level}
     set {_damage} to "damage" of "execution_sentence" at {_level}
-    return "on hit&8, &7sentence the victim&8. &7land &f%{_hits}% &7more within &f%timeFormat({_window})% &7to deal &c%{_damage}%&4<sprite:gui:hud/heart/full> &7true dmg"
+    return "on hit&8, &7land &f%{_hits}% &7more within &f%timeFormat({_window})% &7to deal &c%{_damage}%&4<sprite:gui:hud/heart/full> &7true dmg"
 
 # {-sentence::%shooter%} = token of their sentence that counts (one at a time)
 # {-sentence victim::%shooter%} = who it's on

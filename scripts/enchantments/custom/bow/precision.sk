@@ -24,7 +24,7 @@ bow enchantment:
 
 local function getDescription(level: integer) :: string:
     set {_multiplier} to "multiplier" of "precision" at {_level}
-    return "hitting a shot increases arrow damage by &f%{_multiplier} * 100%%%&8. &7missing a shot resets the multiplier"
+    return "each hit stacks &f+%{_multiplier} * 100%%% &7arrow dmg&8, &7a miss resets it"
 
 local function onAttack(shooter: entity, victim: entity, projectile: entity, level: integer, force: number, damage: number) :: number:
     {_shooter} isn't {_victim}

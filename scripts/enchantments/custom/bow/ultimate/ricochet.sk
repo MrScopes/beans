@@ -44,7 +44,7 @@ local function getDescription(level: integer) :: string:
     set {_bounces} to "bounces" of "ricochet" at {_level}
     set {_falloff} to "falloff" of "ricochet" at {_level}
     set {_range} to "range" of "ricochet" at {_level}
-    return "on hit&8, &7the arrow bounces to &f%{_bounces}% &7more enemies within &f%{_range}%m&8, &f-%(1 - {_falloff}) * 100%%% &7dmg per bounce"
+    return "arrows bounce to &f%{_bounces}% &7more enemies &8(&f%{_range}%m&8, &f-%(1 - {_falloff}) * 100%%% &7dmg each&8)"
 
 local function onAttack(shooter: entity, victim: entity, projectile: entity, level: integer, force: number, damage: number) :: number:
     # once per arrow (piercing arrows hit more than once)

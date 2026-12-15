@@ -65,7 +65,7 @@ bow enchantment:
 local function getDescription(level: integer) :: string:
     set {_damage per block} to "damage per block" of "meteor" at {_level}
     set {_aoe per block} to "aoe per block" of "meteor" at {_level}
-    return "create an explosion when shot from above&8, &f%{_damage per block}%<sprite:gui:hud/heart/full>&8/&7block&8, &7AOE &f%{_aoe per block}%m&8/&7block"
+    return "explode when shot from above &8(&f%{_damage per block}%<sprite:gui:hud/heart/full> &7and &f%{_aoe per block}%m &7AOE per block&8)"
 
 local function onShoot(shooter: entity, tool: item, projectile: entity, level: integer, force: number):
     wait 3 ticks

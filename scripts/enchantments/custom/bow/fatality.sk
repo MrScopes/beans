@@ -25,7 +25,7 @@ bow enchantment:
 local function getDescription(level: integer) :: string:
     set {_health threshold} to "health threshold" of "fatality" at {_level}
     set {_multiplier} to "multiplier" of "fatality" at {_level}
-    return "when the victim is below &f%{_health threshold} * 100%%%<sprite:gui:hud/heart/full>&8, &7increases dmg by &f%{_multiplier} * 100%%%"
+    return "&f+%{_multiplier} * 100%%% &7dmg to targets below &f%{_health threshold} * 100%%%<sprite:gui:hud/heart/full>"
 
 local function onAttack(shooter: entity, victim: entity, projectile: entity, level: integer, force: number, damage: number = {_}) :: number:
     set {_health threshold} to "health threshold" of "fatality" at {_level}

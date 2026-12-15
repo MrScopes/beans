@@ -29,7 +29,7 @@ ultimate pickaxe enchantment:
 local function getDescription(level: integer) :: string:
     set {_enchantments} to "enchantments" of "overdrive" at {_level}
     set {_level boost} to "level boost" of "overdrive" at {_level}
-    return "spin &f%{_enchantments}% &7random enchantments on your tool&8, &7but at &f%{_level boost}% &7levels higher"
+    return "spin &f%{_enchantments}% &7random enchantments at &f+%{_level boost}% &7levels"
 
 local function onBreak(player: player, level: integer, block: block):
     set {_enchantments} to "enchantments" of "overdrive" at {_level}

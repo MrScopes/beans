@@ -33,7 +33,7 @@ ultimate sword enchantment:
 local function getDescription(level: integer) :: string:
     set {_fraction} to "fraction" of "dead_end_rainbow" at {_level}
     set {_duration} to "duration" of "dead_end_rainbow" at {_level}
-    return "take &f1/%{_fraction}% &cmax health &7away for &f%timeFormat({_duration})% &7or until hit&8, &7stacking down to &f1&f<sprite:gui:hud/heart/full>&8."
+    return "take &f1/%{_fraction}% &cmax health &7away for &f%timeFormat({_duration})% &7or until hit&8, &7stacking down to &f1<sprite:gui:hud/heart/full>"
 
 # Lost max health is a temporary attribute modifier, one per stack. A stack ends when
 # its time is up, or early when the target hits whoever gave it to them.

@@ -53,7 +53,7 @@ ultimate bow enchantment:
 local function getDescription(level: integer) :: string:
     set {_bonus} to "bonus" of "skybreaker" at {_level}
     set {_gravity} to "gravity" of "skybreaker" at {_level}
-    return "deals &f%{_bonus} * 100%%% &7more dmg to gliding targets and slams them down&8. &7their fall dmg is &f%{_gravity} * 100%%%"
+    return "&f+%{_bonus} * 100%%% &7dmg to gliders and slams them down &8(&f%{_gravity} * 100%%% &7fall dmg&8)"
 
 # {-skybreaker::%victim%} = who slammed them
 # {-skybreaker gravity::%victim%} = their fall damage multiplier

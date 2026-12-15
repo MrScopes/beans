@@ -95,33 +95,33 @@
     "levels": [
       {
         "cooldown": 30.0,
-        "description": "set black flames to your target for 7s (0.5{heart}/s, disable natural healing, Recoil: 33% for {blindness:1} 3s)",
+        "description": "set black flames on your target for 7s (0.5{heart}/s, no natural healing, Recoil: 33% for {blindness:1} 3s)",
         "level": 1
       },
       {
         "cooldown": 27.0,
-        "description": "set black flames to your target for 7s (0.55{heart}/s, disable natural healing, Recoil: 30% for {blindness:1} 3s)",
+        "description": "set black flames on your target for 7s (0.55{heart}/s, no natural healing, Recoil: 30% for {blindness:1} 3s)",
         "level": 2,
         "money cost": 500000,
         "dust cost": 500
       },
       {
         "cooldown": 24.0,
-        "description": "set black flames to your target for 7s (0.6{heart}/s, disable natural healing, Recoil: 25% for {blindness:1} 3s)",
+        "description": "set black flames on your target for 7s (0.6{heart}/s, no natural healing, Recoil: 25% for {blindness:1} 3s)",
         "level": 3,
         "money cost": 2000000,
         "dust cost": 2500
       },
       {
         "cooldown": 21.0,
-        "description": "set black flames to your target for 7s (0.65{heart}/s, disable natural healing, Recoil: 20% for {blindness:1} 3s)",
+        "description": "set black flames on your target for 7s (0.65{heart}/s, no natural healing, Recoil: 20% for {blindness:1} 3s)",
         "level": 4,
         "money cost": 6000000,
         "dust cost": 12500
       },
       {
         "cooldown": 18.0,
-        "description": "set black flames to your target for 7s (0.7{heart}/s, disable natural healing, Recoil: 10% for {blindness:1} 3s)",
+        "description": "set black flames on your target for 7s (0.7{heart}/s, no natural healing, Recoil: 10% for {blindness:1} 3s)",
         "level": 5,
         "money cost": 12500000,
         "dust cost": 40000
@@ -129,7 +129,7 @@
     ],
     "ascended": {
       "cooldown": 17.0,
-      "description": "set black flames to your target for 7s (0.75{heart}/s, disable natural healing)"
+      "description": "set black flames on your target for 7s (0.75{heart}/s, no natural healing)"
     }
   },
   {
@@ -138,36 +138,36 @@
     "max level": 5,
     "levels": [
       {
-        "description": "when the victim hasn't taken damage within 20s, increase dmg by 10%",
+        "description": "+10% dmg to targets untouched for 20s",
         "level": 1
       },
       {
-        "description": "when the victim hasn't taken damage within 20s, increase dmg by 15%",
+        "description": "+15% dmg to targets untouched for 20s",
         "level": 2,
         "money cost": 50000,
         "dust cost": 200
       },
       {
-        "description": "when the victim hasn't taken damage within 20s, increase dmg by 20%",
+        "description": "+20% dmg to targets untouched for 20s",
         "level": 3,
         "money cost": 250000,
         "dust cost": 1000
       },
       {
-        "description": "when the victim hasn't taken damage within 20s, increase dmg by 25%",
+        "description": "+25% dmg to targets untouched for 20s",
         "level": 4,
         "money cost": 750000,
         "dust cost": 3500
       },
       {
-        "description": "when the victim hasn't taken damage within 20s, increase dmg by 30%",
+        "description": "+30% dmg to targets untouched for 20s",
         "level": 5,
         "money cost": 2000000,
         "dust cost": 7500
       }
     ],
     "ascended": {
-      "description": "when the victim hasn't taken damage within 20s, increase dmg by 42%"
+      "description": "+42% dmg to targets untouched for 20s"
     }
   },
   {
@@ -310,36 +310,36 @@
     "max level": 5,
     "levels": [
       {
-        "description": "after 6 hits within 25s without taking damage, unleash an explosion after 4s. (25m, 40% max hp damage, {poison:1} 3s {blindness:1} 3s)",
+        "description": "6 hits in 25s without being hit, explode after 4s (25m, 40% max hp, {poison:1} 3s, {blindness:1} 3s)",
         "level": 1
       },
       {
-        "description": "after 6 hits within 25s without taking damage, unleash an explosion after 4s. (25m, 45% max hp damage, {poison:1} 3s {blindness:1} 3s)",
+        "description": "6 hits in 25s without being hit, explode after 4s (25m, 45% max hp, {poison:1} 3s, {blindness:1} 3s)",
         "level": 2,
         "money cost": 500000,
         "dust cost": 500
       },
       {
-        "description": "after 6 hits within 25s without taking damage, unleash an explosion after 4s. (25m, 50% max hp damage, {poison:1} 3s {blindness:1} 3s)",
+        "description": "6 hits in 25s without being hit, explode after 4s (25m, 50% max hp, {poison:1} 3s, {blindness:1} 3s)",
         "level": 3,
         "money cost": 2000000,
         "dust cost": 2500
       },
       {
-        "description": "after 6 hits within 25s without taking damage, unleash an explosion after 4s. (25m, 55% max hp damage, {poison:1} 3s {blindness:1} 3s)",
+        "description": "6 hits in 25s without being hit, explode after 4s (25m, 55% max hp, {poison:1} 3s, {blindness:1} 3s)",
         "level": 4,
         "money cost": 6000000,
         "dust cost": 12500
       },
       {
-        "description": "after 5 hits within 25s without taking damage, unleash an explosion after 4s. (25m, 60% max hp damage, {poison:1} 3s {blindness:1} 3s)",
+        "description": "5 hits in 25s without being hit, explode after 4s (25m, 60% max hp, {poison:1} 3s, {blindness:1} 3s)",
         "level": 5,
         "money cost": 12500000,
         "dust cost": 40000
       }
     ],
     "ascended": {
-      "description": "after 4 hits within 25s without taking damage, unleash an explosion after 4s. (25m, 70% max hp damage, {poison:1} 5s {blindness:1} 4s)"
+      "description": "4 hits in 25s without being hit, explode after 4s (25m, 70% max hp, {poison:1} 5s, {blindness:1} 4s)"
     }
   },
   {
@@ -387,33 +387,33 @@
     "levels": [
       {
         "cooldown": 20.0,
-        "description": "summon 8 bats that travel 12m (AOE: 1m, Enemy: 1{heart}, {poison:1} 3.5s, You: +0.5{heart})",
+        "description": "send 8 bats 12m (1m AOE, 1{heart}, {poison:1} 3.5s, +0.5{heart} to you)",
         "level": 1
       },
       {
         "cooldown": 18.0,
-        "description": "summon 10 bats that travel 14m (AOE: 1.2m, Enemy: 1.5{heart}, {poison:1} 3.5s, You: +0.6{heart})",
+        "description": "send 10 bats 14m (1.2m AOE, 1.5{heart}, {poison:1} 3.5s, +0.6{heart} to you)",
         "level": 2,
         "money cost": 50000,
         "dust cost": 200
       },
       {
         "cooldown": 15.0,
-        "description": "summon 12 bats that travel 16m (AOE: 1.4m, Enemy: 2{heart}, {poison:1} 3.5s, You: +0.7{heart})",
+        "description": "send 12 bats 16m (1.4m AOE, 2{heart}, {poison:1} 3.5s, +0.7{heart} to you)",
         "level": 3,
         "money cost": 250000,
         "dust cost": 1000
       },
       {
         "cooldown": 12.0,
-        "description": "summon 14 bats that travel 18m (AOE: 1.6m, Enemy: 2.5{heart}, {poison:1} 3.25s, You: +0.8{heart})",
+        "description": "send 14 bats 18m (1.6m AOE, 2.5{heart}, {poison:1} 3.25s, +0.8{heart} to you)",
         "level": 4,
         "money cost": 750000,
         "dust cost": 3500
       },
       {
         "cooldown": 10.0,
-        "description": "summon 18 bats that travel 22m (AOE: 2m, Enemy: 3{heart}, {poison:1} 5s, You: +1{heart})",
+        "description": "send 18 bats 22m (2m AOE, 3{heart}, {poison:1} 5s, +1{heart} to you)",
         "level": 5,
         "money cost": 2000000,
         "dust cost": 7500
@@ -421,7 +421,7 @@
     ],
     "ascended": {
       "cooldown": 8.0,
-      "description": "summon 22 bats that travel 26m (AOE: 2.5m, Enemy: 4{heart}, {poison:1} 7s, You: +1.4{heart})"
+      "description": "send 22 bats 26m (2.5m AOE, 4{heart}, {poison:1} 7s, +1.4{heart} to you)"
     }
   },
   {
@@ -521,13 +521,13 @@
       {
         "cooldown": 30.0,
         "threshold": 1.0,
-        "description": "on land, pull in entities within 2m for 3s, causing {elytra_disable}",
+        "description": "on land, pull in entities within 2m for 3s ({elytra_disable})",
         "level": 1
       },
       {
         "cooldown": 30.0,
         "threshold": 1.0,
-        "description": "on land, pull in entities within 2.5m for 4s, causing {elytra_disable}",
+        "description": "on land, pull in entities within 2.5m for 4s ({elytra_disable})",
         "level": 2,
         "money cost": 500000,
         "dust cost": 500
@@ -535,7 +535,7 @@
       {
         "cooldown": 30.0,
         "threshold": 1.0,
-        "description": "on land, pull in entities within 3m for 5s, causing {elytra_disable}",
+        "description": "on land, pull in entities within 3m for 5s ({elytra_disable})",
         "level": 3,
         "money cost": 2000000,
         "dust cost": 2500
@@ -543,7 +543,7 @@
       {
         "cooldown": 30.0,
         "threshold": 1.0,
-        "description": "on land, pull in entities within 3.5m for 6s, causing {elytra_disable}",
+        "description": "on land, pull in entities within 3.5m for 6s ({elytra_disable})",
         "level": 4,
         "money cost": 6000000,
         "dust cost": 12500
@@ -551,7 +551,7 @@
       {
         "cooldown": 30.0,
         "threshold": 1.0,
-        "description": "on land, pull in entities within 4m for 7s, causing {elytra_disable}",
+        "description": "on land, pull in entities within 4m for 7s ({elytra_disable})",
         "level": 5,
         "money cost": 12500000,
         "dust cost": 40000
@@ -560,7 +560,7 @@
     "ascended": {
       "cooldown": 25.0,
       "threshold": 1.0,
-      "description": "on land, pull in entities within 4.75m for 9s, causing {elytra_disable}"
+      "description": "on land, pull in entities within 4.75m for 9s ({elytra_disable})"
     }
   },
   {
@@ -747,33 +747,33 @@
     "levels": [
       {
         "cooldown": 22.0,
-        "description": "lightning that jumps to 2 enemies (2{heart}, 6m, -20% per jump)",
+        "description": "lightning jumps to 2 enemies (2{heart}, 6m, -20% each)",
         "level": 1
       },
       {
         "cooldown": 20.0,
-        "description": "lightning that jumps to 3 enemies (2.4{heart}, 6m, -20% per jump)",
+        "description": "lightning jumps to 3 enemies (2.4{heart}, 6m, -20% each)",
         "level": 2,
         "money cost": 50000,
         "dust cost": 200
       },
       {
         "cooldown": 18.0,
-        "description": "lightning that jumps to 3 enemies (2.8{heart}, 6m, -20% per jump)",
+        "description": "lightning jumps to 3 enemies (2.8{heart}, 6m, -20% each)",
         "level": 3,
         "money cost": 250000,
         "dust cost": 1000
       },
       {
         "cooldown": 16.0,
-        "description": "lightning that jumps to 4 enemies (3.2{heart}, 6m, -20% per jump)",
+        "description": "lightning jumps to 4 enemies (3.2{heart}, 6m, -20% each)",
         "level": 4,
         "money cost": 750000,
         "dust cost": 3500
       },
       {
         "cooldown": 14.0,
-        "description": "lightning that jumps to 5 enemies (3.5{heart}, 6m, -20% per jump)",
+        "description": "lightning jumps to 5 enemies (3.5{heart}, 6m, -20% each)",
         "level": 5,
         "money cost": 2000000,
         "dust cost": 7500
@@ -781,7 +781,7 @@
     ],
     "ascended": {
       "cooldown": 11.0,
-      "description": "lightning that jumps to 6 enemies (4.5{heart}, 8m, -12% per jump)"
+      "description": "lightning jumps to 6 enemies (4.5{heart}, 8m, -12% each)"
     }
   },
   {
@@ -873,36 +873,36 @@
     "max level": 5,
     "levels": [
       {
-        "description": "after 5 attacks, will cleave enemies. (1{heart}, 0.5{heart} over 3s, 5m range, 2m radius)",
+        "description": "every 5 attacks, enemies (1{heart}, 0.5{heart} bleed over 3s, 5m range, 2m radius)",
         "level": 1
       },
       {
-        "description": "after 4 attacks, will cleave enemies. (1.15{heart}, 0.6{heart} over 3s, 6m range, 2.5m radius)",
+        "description": "every 4 attacks, enemies (1.15{heart}, 0.6{heart} bleed over 3s, 6m range, 2.5m radius)",
         "level": 2,
         "money cost": 500000,
         "dust cost": 500
       },
       {
-        "description": "after 3 attacks, will cleave enemies. (1.35{heart}, 0.7{heart} over 3s, 7m range, 3m radius)",
+        "description": "every 3 attacks, enemies (1.35{heart}, 0.7{heart} bleed over 3s, 7m range, 3m radius)",
         "level": 3,
         "money cost": 2000000,
         "dust cost": 2500
       },
       {
-        "description": "after 2 attacks, will cleave enemies. (1.45{heart}, 0.8{heart} over 3s, 8m range, 3.5m radius)",
+        "description": "every 2 attacks, enemies (1.45{heart}, 0.8{heart} bleed over 3s, 8m range, 3.5m radius)",
         "level": 4,
         "money cost": 6000000,
         "dust cost": 12500
       },
       {
-        "description": "after 2 attacks, will cleave enemies. (1.75{heart}, 1{heart} over 3s, 9m range, 4m radius)",
+        "description": "every 2 attacks, enemies (1.75{heart}, 1{heart} bleed over 3s, 9m range, 4m radius)",
         "level": 5,
         "money cost": 12500000,
         "dust cost": 40000
       }
     ],
     "ascended": {
-      "description": "after 2 attacks, will cleave enemies. (2.25{heart}, 1.3{heart} over 3.5s, 11m range, 5m radius)"
+      "description": "every 2 attacks, enemies (2.25{heart}, 1.3{heart} bleed over 3.5s, 11m range, 5m radius)"
     }
   },
   {
@@ -913,33 +913,33 @@
     "levels": [
       {
         "chance": 5.0E-4,
-        "description": "a piggy bank follows you for 30s, saving 10% of what you mine at +1%/s interest. break it with your pickaxe before it runs off",
+        "description": "a piggy bank saves 10% of mining at +1%/s, break it within 30s",
         "level": 1
       },
       {
         "chance": 6.0E-4,
-        "description": "a piggy bank follows you for 32s, saving 12% of what you mine at +1.25%/s interest. break it with your pickaxe before it runs off",
+        "description": "a piggy bank saves 12% of mining at +1.25%/s, break it within 32s",
         "level": 2,
         "money cost": 500000,
         "dust cost": 500
       },
       {
         "chance": 8.0E-4,
-        "description": "a piggy bank follows you for 35s, saving 14% of what you mine at +1.5%/s interest. break it with your pickaxe before it runs off",
+        "description": "a piggy bank saves 14% of mining at +1.5%/s, break it within 35s",
         "level": 3,
         "money cost": 2000000,
         "dust cost": 2500
       },
       {
         "chance": 0.001,
-        "description": "a piggy bank follows you for 38s, saving 17% of what you mine at +1.75%/s interest. break it with your pickaxe before it runs off",
+        "description": "a piggy bank saves 17% of mining at +1.75%/s, break it within 38s",
         "level": 4,
         "money cost": 6000000,
         "dust cost": 12500
       },
       {
         "chance": 0.0012,
-        "description": "a piggy bank follows you for 40s, saving 20% of what you mine at +2%/s interest. break it with your pickaxe before it runs off",
+        "description": "a piggy bank saves 20% of mining at +2%/s, break it within 40s",
         "level": 5,
         "money cost": 12500000,
         "dust cost": 40000
@@ -947,7 +947,7 @@
     ],
     "ascended": {
       "chance": 0.0015,
-      "description": "a piggy bank follows you for 45s, saving 25% of what you mine at +2.5%/s interest. break it with your pickaxe before it runs off"
+      "description": "a piggy bank saves 25% of mining at +2.5%/s, break it within 45s"
     }
   },
   {
@@ -1001,33 +1001,33 @@
     "levels": [
       {
         "chance": 0.01,
-        "description": "break blocks within 3m, expanding by 0.5 * 5",
+        "description": "break blocks within 3m, growing +0.5m five times",
         "level": 1
       },
       {
         "chance": 0.02,
-        "description": "break blocks within 3m, expanding by 0.5 * 5",
+        "description": "break blocks within 3m, growing +0.5m five times",
         "level": 2,
         "money cost": 50000,
         "dust cost": 200
       },
       {
         "chance": 0.03,
-        "description": "break blocks within 3m, expanding by 0.5 * 5",
+        "description": "break blocks within 3m, growing +0.5m five times",
         "level": 3,
         "money cost": 250000,
         "dust cost": 1000
       },
       {
         "chance": 0.04,
-        "description": "break blocks within 3m, expanding by 0.5 * 5",
+        "description": "break blocks within 3m, growing +0.5m five times",
         "level": 4,
         "money cost": 750000,
         "dust cost": 3500
       },
       {
         "chance": 0.05,
-        "description": "break blocks within 3m, expanding by 0.75 * 5",
+        "description": "break blocks within 3m, growing +0.75m five times",
         "level": 5,
         "money cost": 2000000,
         "dust cost": 7500
@@ -1035,7 +1035,7 @@
     ],
     "ascended": {
       "chance": 0.07,
-      "description": "break blocks within 3m, expanding by 0.9 * 5"
+      "description": "break blocks within 3m, growing +0.9m five times"
     }
   },
   {
@@ -1047,14 +1047,14 @@
         "cooldown": 18.0,
         "chance": 0.2,
         "threshold": 0.5,
-        "description": "Spawn creeper on arrow. 1s fuse, deals 0.5{heart}, within 2.5m",
+        "description": "on hit, spawn a creeper (1s fuse, 0.5{heart}, 2.5m)",
         "level": 1
       },
       {
         "cooldown": 17.0,
         "chance": 0.25,
         "threshold": 0.4,
-        "description": "Spawn creeper on arrow. 0.85s fuse, deals 0.75{heart}, within 2.75m",
+        "description": "on hit, spawn a creeper (0.85s fuse, 0.75{heart}, 2.75m)",
         "level": 2,
         "money cost": 50000,
         "dust cost": 200
@@ -1063,7 +1063,7 @@
         "cooldown": 16.0,
         "chance": 0.3,
         "threshold": 0.35,
-        "description": "Spawn creeper on arrow. 0.75s fuse, deals 1{heart}, within 3m",
+        "description": "on hit, spawn a creeper (0.75s fuse, 1{heart}, 3m)",
         "level": 3,
         "money cost": 250000,
         "dust cost": 1000
@@ -1072,7 +1072,7 @@
         "cooldown": 15.0,
         "chance": 0.35,
         "threshold": 0.3,
-        "description": "Spawn creeper on arrow. 0.65s fuse, deals 1.25{heart}, within 3.25m",
+        "description": "on hit, spawn a creeper (0.65s fuse, 1.25{heart}, 3.25m)",
         "level": 4,
         "money cost": 750000,
         "dust cost": 3500
@@ -1081,7 +1081,7 @@
         "cooldown": 12.0,
         "chance": 0.5,
         "threshold": 0.2,
-        "description": "Spawn creeper on arrow. 0.5s fuse, deals 1.75{heart}, within 3.75m",
+        "description": "on hit, spawn a creeper (0.5s fuse, 1.75{heart}, 3.75m)",
         "level": 5,
         "money cost": 2000000,
         "dust cost": 7500
@@ -1091,7 +1091,7 @@
       "cooldown": 10.0,
       "chance": 0.6,
       "threshold": 0.12,
-      "description": "Spawn creeper on arrow. 0.4s fuse, deals 2.25{heart}, within 4.25m"
+      "description": "on hit, spawn a creeper (0.4s fuse, 2.25{heart}, 4.25m)"
     }
   },
   {
@@ -1189,36 +1189,36 @@
     "max level": 5,
     "levels": [
       {
-        "description": "take 1/10 max health away for 15s or until hit, stacking down to 1{heart}.",
+        "description": "take 1/10 max health away for 15s or until hit, stacking down to 1{heart}",
         "level": 1
       },
       {
-        "description": "take 1/9 max health away for 16s or until hit, stacking down to 1{heart}.",
+        "description": "take 1/9 max health away for 16s or until hit, stacking down to 1{heart}",
         "level": 2,
         "money cost": 500000,
         "dust cost": 500
       },
       {
-        "description": "take 1/8.5 max health away for 17s or until hit, stacking down to 1{heart}.",
+        "description": "take 1/8.5 max health away for 17s or until hit, stacking down to 1{heart}",
         "level": 3,
         "money cost": 2000000,
         "dust cost": 2500
       },
       {
-        "description": "take 1/8 max health away for 18s or until hit, stacking down to 1{heart}.",
+        "description": "take 1/8 max health away for 18s or until hit, stacking down to 1{heart}",
         "level": 4,
         "money cost": 6000000,
         "dust cost": 12500
       },
       {
-        "description": "take 1/7 max health away for 20s or until hit, stacking down to 1{heart}.",
+        "description": "take 1/7 max health away for 20s or until hit, stacking down to 1{heart}",
         "level": 5,
         "money cost": 12500000,
         "dust cost": 40000
       }
     ],
     "ascended": {
-      "description": "take 1/6 max health away for 25s or until hit, stacking down to 1{heart}."
+      "description": "take 1/6 max health away for 25s or until hit, stacking down to 1{heart}"
     }
   },
   {
@@ -1396,36 +1396,36 @@
     "max level": 5,
     "levels": [
       {
-        "description": "when an enchant procs, 8% chance it goes off again 5 blocks away in every direction",
+        "description": "8% chance some enchants repeat 5m away",
         "level": 1
       },
       {
-        "description": "when an enchant procs, 10% chance it goes off again 5 blocks away in every direction",
+        "description": "10% chance some enchants repeat 5m away",
         "level": 2,
         "money cost": 500000,
         "dust cost": 500
       },
       {
-        "description": "when an enchant procs, 12% chance it goes off again 5 blocks away in every direction",
+        "description": "12% chance some enchants repeat 5m away",
         "level": 3,
         "money cost": 2000000,
         "dust cost": 2500
       },
       {
-        "description": "when an enchant procs, 14% chance it goes off again 6 blocks away in every direction",
+        "description": "14% chance some enchants repeat 6m away",
         "level": 4,
         "money cost": 6000000,
         "dust cost": 12500
       },
       {
-        "description": "when an enchant procs, 17% chance it goes off again 6 blocks away in every direction",
+        "description": "17% chance some enchants repeat 6m away",
         "level": 5,
         "money cost": 12500000,
         "dust cost": 40000
       }
     ],
     "ascended": {
-      "description": "when an enchant procs, 22% chance it goes off again 7 blocks away in every direction"
+      "description": "22% chance some enchants repeat 7m away"
     }
   },
   {
@@ -1435,33 +1435,33 @@
     "levels": [
       {
         "chance": 0.05,
-        "description": "make you break a nearby block",
+        "description": "break a nearby block",
         "level": 1
       },
       {
         "chance": 0.06,
-        "description": "make you break a nearby block",
+        "description": "break a nearby block",
         "level": 2,
         "money cost": 50000,
         "dust cost": 200
       },
       {
         "chance": 0.07,
-        "description": "make you break a nearby block",
+        "description": "break a nearby block",
         "level": 3,
         "money cost": 250000,
         "dust cost": 1000
       },
       {
         "chance": 0.08,
-        "description": "make you break a nearby block",
+        "description": "break a nearby block",
         "level": 4,
         "money cost": 750000,
         "dust cost": 3500
       },
       {
         "chance": 0.15,
-        "description": "make you break a nearby block",
+        "description": "break a nearby block",
         "level": 5,
         "money cost": 2000000,
         "dust cost": 7500
@@ -1469,7 +1469,7 @@
     ],
     "ascended": {
       "chance": 0.19,
-      "description": "make you break a nearby block"
+      "description": "break a nearby block"
     }
   },
   {
@@ -1480,33 +1480,33 @@
     "levels": [
       {
         "threshold": 0.5,
-        "description": "on hit, sentence the victim. land 3 more within 6s to deal 3{heart} true dmg",
+        "description": "on hit, land 3 more within 6s to deal 3{heart} true dmg",
         "level": 1
       },
       {
         "threshold": 0.5,
-        "description": "on hit, sentence the victim. land 3 more within 6.5s to deal 3.5{heart} true dmg",
+        "description": "on hit, land 3 more within 6.5s to deal 3.5{heart} true dmg",
         "level": 2,
         "money cost": 750000,
         "dust cost": 1000
       },
       {
         "threshold": 0.5,
-        "description": "on hit, sentence the victim. land 3 more within 7s to deal 4{heart} true dmg",
+        "description": "on hit, land 3 more within 7s to deal 4{heart} true dmg",
         "level": 3,
         "money cost": 3000000,
         "dust cost": 5000
       },
       {
         "threshold": 0.5,
-        "description": "on hit, sentence the victim. land 2 more within 7.5s to deal 4.5{heart} true dmg",
+        "description": "on hit, land 2 more within 7.5s to deal 4.5{heart} true dmg",
         "level": 4,
         "money cost": 8000000,
         "dust cost": 20000
       },
       {
         "threshold": 0.5,
-        "description": "on hit, sentence the victim. land 2 more within 8s to deal 5{heart} true dmg",
+        "description": "on hit, land 2 more within 8s to deal 5{heart} true dmg",
         "level": 5,
         "money cost": 17500000,
         "dust cost": 60000
@@ -1514,7 +1514,7 @@
     ],
     "ascended": {
       "threshold": 0.5,
-      "description": "on hit, sentence the victim. land 2 more within 10s to deal 6.5{heart} true dmg"
+      "description": "on hit, land 2 more within 10s to deal 6.5{heart} true dmg"
     }
   },
   {
@@ -1567,36 +1567,36 @@
     "max level": 5,
     "levels": [
       {
-        "description": "when the victim is below 33%{heart}, increases dmg by 20%",
+        "description": "+20% dmg to targets below 33%{heart}",
         "level": 1
       },
       {
-        "description": "when the victim is below 33%{heart}, increases dmg by 25%",
+        "description": "+25% dmg to targets below 33%{heart}",
         "level": 2,
         "money cost": 50000,
         "dust cost": 200
       },
       {
-        "description": "when the victim is below 33%{heart}, increases dmg by 30%",
+        "description": "+30% dmg to targets below 33%{heart}",
         "level": 3,
         "money cost": 250000,
         "dust cost": 1000
       },
       {
-        "description": "when the victim is below 33%{heart}, increases dmg by 40%",
+        "description": "+40% dmg to targets below 33%{heart}",
         "level": 4,
         "money cost": 750000,
         "dust cost": 3500
       },
       {
-        "description": "when the victim is below 33%{heart}, increases dmg by 50%",
+        "description": "+50% dmg to targets below 33%{heart}",
         "level": 5,
         "money cost": 2000000,
         "dust cost": 7500
       }
     ],
     "ascended": {
-      "description": "when the victim is below 36%{heart}, increases dmg by 70%"
+      "description": "+70% dmg to targets below 36%{heart}"
     }
   },
   {
@@ -1650,36 +1650,36 @@
     "max level": 5,
     "levels": [
       {
-        "description": "every 40 blocks gain a stack (max 10), each gives +2% money and dust and +0.5% luck. stop for 3s and they're gone",
+        "description": "mining stacks +2% money/dust and +0.5% luck (max 10), lost when you stop",
         "level": 1
       },
       {
-        "description": "every 35 blocks gain a stack (max 10), each gives +2.5% money and dust and +0.5% luck. stop for 3s and they're gone",
+        "description": "mining stacks +2.5% money/dust and +0.5% luck (max 10), lost when you stop",
         "level": 2,
         "money cost": 500000,
         "dust cost": 500
       },
       {
-        "description": "every 30 blocks gain a stack (max 12), each gives +2.5% money and dust and +0.6% luck. stop for 3.5s and they're gone",
+        "description": "mining stacks +2.5% money/dust and +0.6% luck (max 12), lost when you stop",
         "level": 3,
         "money cost": 2000000,
         "dust cost": 2500
       },
       {
-        "description": "every 25 blocks gain a stack (max 12), each gives +3% money and dust and +0.7% luck. stop for 3.5s and they're gone",
+        "description": "mining stacks +3% money/dust and +0.7% luck (max 12), lost when you stop",
         "level": 4,
         "money cost": 6000000,
         "dust cost": 12500
       },
       {
-        "description": "every 20 blocks gain a stack (max 15), each gives +3% money and dust and +0.8% luck. stop for 4s and they're gone",
+        "description": "mining stacks +3% money/dust and +0.8% luck (max 15), lost when you stop",
         "level": 5,
         "money cost": 12500000,
         "dust cost": 40000
       }
     ],
     "ascended": {
-      "description": "every 15 blocks gain a stack (max 15), each gives +4% money and dust and +1% luck. stop for 5s and they're gone"
+      "description": "mining stacks +4% money/dust and +1% luck (max 15), lost when you stop"
     }
   },
   {
@@ -1689,33 +1689,33 @@
     "levels": [
       {
         "cooldown": 20.0,
-        "description": "shoots a cone of fire (35°, 4m) dealing (0.4 - 2{heart}, and {ignite} 2s)",
+        "description": "a 35° cone of fire (4m, 0.4-2{heart}, {ignite} 2s)",
         "level": 1
       },
       {
         "cooldown": 18.0,
-        "description": "shoots a cone of fire (40°, 4.25m) dealing (0.45 - 2.25{heart}, and {ignite} 2s)",
+        "description": "a 40° cone of fire (4.25m, 0.45-2.25{heart}, {ignite} 2s)",
         "level": 2,
         "money cost": 100000,
         "dust cost": 400
       },
       {
         "cooldown": 16.0,
-        "description": "shoots a cone of fire (45°, 4.35m) dealing (0.5 - 2.5{heart}, and {ignite} 2s)",
+        "description": "a 45° cone of fire (4.35m, 0.5-2.5{heart}, {ignite} 2s)",
         "level": 3,
         "money cost": 500000,
         "dust cost": 1500
       },
       {
         "cooldown": 14.0,
-        "description": "shoots a cone of fire (50°, 4.5m) dealing (0.55 - 2.75{heart}, and {ignite} 2s)",
+        "description": "a 50° cone of fire (4.5m, 0.55-2.75{heart}, {ignite} 2s)",
         "level": 4,
         "money cost": 1500000,
         "dust cost": 5000
       },
       {
         "cooldown": 12.0,
-        "description": "shoots a cone of fire (55°, 4.75m) dealing (0.65 - 3.25{heart}, and {ignite} 2s)",
+        "description": "a 55° cone of fire (4.75m, 0.65-3.25{heart}, {ignite} 2s)",
         "level": 5,
         "money cost": 4000000,
         "dust cost": 10000
@@ -1723,7 +1723,7 @@
     ],
     "ascended": {
       "cooldown": 10.0,
-      "description": "shoots a cone of fire (65°, 5.25m) dealing (0.8 - 4.8{heart}, and {ignite} 2s)"
+      "description": "a 65° cone of fire (5.25m, 0.8-4.8{heart}, {ignite} 2s)"
     }
   },
   {
@@ -1795,33 +1795,33 @@
     "levels": [
       {
         "cooldown": 180.0,
-        "description": "in each direction, shoot a beam of light 8m that will break blocks in a 4m radius",
+        "description": "shoot 8m beams of light four ways, breaking 4m around them",
         "level": 1
       },
       {
         "cooldown": 165.0,
-        "description": "in each direction, shoot a beam of light 10m that will break blocks in a 6m radius",
+        "description": "shoot 10m beams of light four ways, breaking 6m around them",
         "level": 2,
         "money cost": 250000,
         "dust cost": 250
       },
       {
         "cooldown": 150.0,
-        "description": "in each direction, shoot a beam of light 12m that will break blocks in a 8m radius",
+        "description": "shoot 12m beams of light four ways, breaking 8m around them",
         "level": 3,
         "money cost": 1000000,
         "dust cost": 1000
       },
       {
         "cooldown": 135.0,
-        "description": "in each direction, shoot a beam of light 14m that will break blocks in a 10m radius",
+        "description": "shoot 14m beams of light four ways, breaking 10m around them",
         "level": 4,
         "money cost": 3000000,
         "dust cost": 5000
       },
       {
         "cooldown": 120.0,
-        "description": "in each direction, shoot a beam of light 16m that will break blocks in a 12m radius",
+        "description": "shoot 16m beams of light four ways, breaking 12m around them",
         "level": 5,
         "money cost": 7500000,
         "dust cost": 20000
@@ -1829,7 +1829,7 @@
     ],
     "ascended": {
       "cooldown": 100.0,
-      "description": "in each direction, shoot a beam of light 18m that will break blocks in a 14m radius"
+      "description": "shoot 18m beams of light four ways, breaking 14m around them"
     }
   },
   {
@@ -1839,36 +1839,36 @@
     "max level": 5,
     "levels": [
       {
-        "description": "on kill, their effects and passive enchantments have 25% to be stolen, for 20s",
+        "description": "on kill, 25% chance to steal their effects and passives for 20s",
         "level": 1
       },
       {
-        "description": "on kill, their effects and passive enchantments have 34% to be stolen, for 26s",
+        "description": "on kill, 34% chance to steal their effects and passives for 26s",
         "level": 2,
         "money cost": 750000,
         "dust cost": 1000
       },
       {
-        "description": "on kill, their effects and passive enchantments have 43% to be stolen, for 32s",
+        "description": "on kill, 43% chance to steal their effects and passives for 32s",
         "level": 3,
         "money cost": 3000000,
         "dust cost": 5000
       },
       {
-        "description": "on kill, their effects and passive enchantments have 51% to be stolen, for 38s",
+        "description": "on kill, 51% chance to steal their effects and passives for 38s",
         "level": 4,
         "money cost": 8000000,
         "dust cost": 20000
       },
       {
-        "description": "on kill, their effects and passive enchantments have 60% to be stolen, for 45s",
+        "description": "on kill, 60% chance to steal their effects and passives for 45s",
         "level": 5,
         "money cost": 17500000,
         "dust cost": 60000
       }
     ],
     "ascended": {
-      "description": "on kill, their effects and passive enchantments have 72% to be stolen, for 1m"
+      "description": "on kill, 72% chance to steal their effects and passives for 1m"
     }
   },
   {
@@ -1917,13 +1917,13 @@
       {
         "chance": 0.3,
         "threshold": 0.5,
-        "description": "Ground a player, applying {elytra_disable} 10s",
+        "description": "ground the victim, applying {elytra_disable} 10s",
         "level": 1
       },
       {
         "chance": 0.4,
         "threshold": 0.5,
-        "description": "Ground a player, applying {elytra_disable} 11s",
+        "description": "ground the victim, applying {elytra_disable} 11s",
         "level": 2,
         "money cost": 50000,
         "dust cost": 200
@@ -1931,7 +1931,7 @@
       {
         "chance": 0.5,
         "threshold": 0.5,
-        "description": "Ground a player, applying {elytra_disable} 12s",
+        "description": "ground the victim, applying {elytra_disable} 12s",
         "level": 3,
         "money cost": 250000,
         "dust cost": 1000
@@ -1939,7 +1939,7 @@
       {
         "chance": 0.6,
         "threshold": 0.5,
-        "description": "Ground a player, applying {elytra_disable} 13s",
+        "description": "ground the victim, applying {elytra_disable} 13s",
         "level": 4,
         "money cost": 750000,
         "dust cost": 3500
@@ -1947,7 +1947,7 @@
       {
         "chance": 0.7,
         "threshold": 0.5,
-        "description": "Ground a player, applying {elytra_disable} 15s",
+        "description": "ground the victim, applying {elytra_disable} 15s",
         "level": 5,
         "money cost": 2000000,
         "dust cost": 7500
@@ -1956,7 +1956,7 @@
     "ascended": {
       "chance": 0.8,
       "threshold": 0.5,
-      "description": "Ground a player, applying {elytra_disable} 18s"
+      "description": "ground the victim, applying {elytra_disable} 18s"
     }
   },
   {
@@ -2004,33 +2004,33 @@
     "levels": [
       {
         "threshold": 0.5,
-        "description": "on hit, their cooldowns are 8% longer per stack (3 max, 8s). yours drop 3%",
+        "description": "on hit, their cooldowns are 8% longer per stack (max 3, 8s), yours drop 3%",
         "level": 1
       },
       {
         "threshold": 0.5,
-        "description": "on hit, their cooldowns are 10% longer per stack (3 max, 9s). yours drop 4%",
+        "description": "on hit, their cooldowns are 10% longer per stack (max 3, 9s), yours drop 4%",
         "level": 2,
         "money cost": 750000,
         "dust cost": 1000
       },
       {
         "threshold": 0.5,
-        "description": "on hit, their cooldowns are 12% longer per stack (4 max, 10s). yours drop 5%",
+        "description": "on hit, their cooldowns are 12% longer per stack (max 4, 10s), yours drop 5%",
         "level": 3,
         "money cost": 3000000,
         "dust cost": 5000
       },
       {
         "threshold": 0.5,
-        "description": "on hit, their cooldowns are 14% longer per stack (4 max, 11s). yours drop 6%",
+        "description": "on hit, their cooldowns are 14% longer per stack (max 4, 11s), yours drop 6%",
         "level": 4,
         "money cost": 8000000,
         "dust cost": 20000
       },
       {
         "threshold": 0.5,
-        "description": "on hit, their cooldowns are 15% longer per stack (5 max, 12s). yours drop 7%",
+        "description": "on hit, their cooldowns are 15% longer per stack (max 5, 12s), yours drop 7%",
         "level": 5,
         "money cost": 17500000,
         "dust cost": 60000
@@ -2038,7 +2038,7 @@
     ],
     "ascended": {
       "threshold": 0.5,
-      "description": "on hit, their cooldowns are 20% longer per stack (5 max, 15s). yours drop 10%"
+      "description": "on hit, their cooldowns are 20% longer per stack (max 5, 15s), yours drop 10%"
     }
   },
   {
@@ -2375,36 +2375,36 @@
     "max level": 5,
     "levels": [
       {
-        "description": "instantly devour targets you've hit within 10s, below 10% hp who run away",
+        "description": "devour targets you hit who run away below 10% hp (10s)",
         "level": 1
       },
       {
-        "description": "instantly devour targets you've hit within 10s, below 13% hp who run away",
+        "description": "devour targets you hit who run away below 13% hp (10s)",
         "level": 2,
         "money cost": 500000,
         "dust cost": 500
       },
       {
-        "description": "instantly devour targets you've hit within 10s, below 17% hp who run away",
+        "description": "devour targets you hit who run away below 17% hp (10s)",
         "level": 3,
         "money cost": 2000000,
         "dust cost": 2500
       },
       {
-        "description": "instantly devour targets you've hit within 10s, below 20% hp who run away",
+        "description": "devour targets you hit who run away below 20% hp (10s)",
         "level": 4,
         "money cost": 6000000,
         "dust cost": 12500
       },
       {
-        "description": "instantly devour targets you've hit within 10s, below 25% hp who run away",
+        "description": "devour targets you hit who run away below 25% hp (10s)",
         "level": 5,
         "money cost": 12500000,
         "dust cost": 40000
       }
     ],
     "ascended": {
-      "description": "instantly devour targets you've hit within 10s, below 32% hp who run away"
+      "description": "devour targets you hit who run away below 32% hp (10s)"
     }
   },
   {
@@ -2415,13 +2415,13 @@
       {
         "cooldown": 20.0,
         "threshold": 1.0,
-        "description": "create an explosion when shot from above, 0.2{heart}/block, AOE 0.1m/block",
+        "description": "explode when shot from above (0.2{heart} and 0.1m AOE per block)",
         "level": 1
       },
       {
         "cooldown": 20.0,
         "threshold": 1.0,
-        "description": "create an explosion when shot from above, 0.22{heart}/block, AOE 0.12m/block",
+        "description": "explode when shot from above (0.22{heart} and 0.12m AOE per block)",
         "level": 2,
         "money cost": 50000,
         "dust cost": 200
@@ -2429,7 +2429,7 @@
       {
         "cooldown": 20.0,
         "threshold": 1.0,
-        "description": "create an explosion when shot from above, 0.25{heart}/block, AOE 0.15m/block",
+        "description": "explode when shot from above (0.25{heart} and 0.15m AOE per block)",
         "level": 3,
         "money cost": 250000,
         "dust cost": 1000
@@ -2437,7 +2437,7 @@
       {
         "cooldown": 20.0,
         "threshold": 1.0,
-        "description": "create an explosion when shot from above, 0.27{heart}/block, AOE 0.17m/block",
+        "description": "explode when shot from above (0.27{heart} and 0.17m AOE per block)",
         "level": 4,
         "money cost": 750000,
         "dust cost": 3500
@@ -2445,7 +2445,7 @@
       {
         "cooldown": 20.0,
         "threshold": 1.0,
-        "description": "create an explosion when shot from above, 0.3{heart}/block, AOE 0.2m/block",
+        "description": "explode when shot from above (0.3{heart} and 0.2m AOE per block)",
         "level": 5,
         "money cost": 2000000,
         "dust cost": 7500
@@ -2454,7 +2454,7 @@
     "ascended": {
       "cooldown": 16.0,
       "threshold": 1.0,
-      "description": "create an explosion when shot from above, 0.36{heart}/block, AOE 0.24m/block"
+      "description": "explode when shot from above (0.36{heart} and 0.24m AOE per block)"
     }
   },
   {
@@ -2508,36 +2508,36 @@
     "max level": 5,
     "levels": [
       {
-        "description": "consecutive hits stack +3% damage (max 5, 2s window)",
+        "description": "consecutive hits stack +3% dmg (max 5, 2s window)",
         "level": 1
       },
       {
-        "description": "consecutive hits stack +4% damage (max 5, 2s window)",
+        "description": "consecutive hits stack +4% dmg (max 5, 2s window)",
         "level": 2,
         "money cost": 25000,
         "dust cost": 100
       },
       {
-        "description": "consecutive hits stack +5% damage (max 5, 2s window)",
+        "description": "consecutive hits stack +5% dmg (max 5, 2s window)",
         "level": 3,
         "money cost": 100000,
         "dust cost": 500
       },
       {
-        "description": "consecutive hits stack +6% damage (max 5, 2s window)",
+        "description": "consecutive hits stack +6% dmg (max 5, 2s window)",
         "level": 4,
         "money cost": 250000,
         "dust cost": 2000
       },
       {
-        "description": "consecutive hits stack +8% damage (max 5, 2s window)",
+        "description": "consecutive hits stack +8% dmg (max 5, 2s window)",
         "level": 5,
         "money cost": 750000,
         "dust cost": 5000
       }
     ],
     "ascended": {
-      "description": "consecutive hits stack +10% damage (max 6, 2.5s window)"
+      "description": "consecutive hits stack +10% dmg (max 6, 2.5s window)"
     }
   },
   {
@@ -2670,36 +2670,36 @@
     "max level": 5,
     "levels": [
       {
-        "description": "hold a full draw to charge 3 stages, one every 1.25s. each adds 12% dmg and knockback, the last pierces",
+        "description": "hold a full draw to charge 3 stages (1.25s each), each +12% dmg and knockback, the last pierces",
         "level": 1
       },
       {
-        "description": "hold a full draw to charge 3 stages, one every 1.15s. each adds 14% dmg and knockback, the last pierces",
+        "description": "hold a full draw to charge 3 stages (1.15s each), each +14% dmg and knockback, the last pierces",
         "level": 2,
         "money cost": 750000,
         "dust cost": 1000
       },
       {
-        "description": "hold a full draw to charge 3 stages, one every 1.05s. each adds 16% dmg and knockback, the last pierces",
+        "description": "hold a full draw to charge 3 stages (1.05s each), each +16% dmg and knockback, the last pierces",
         "level": 3,
         "money cost": 3000000,
         "dust cost": 5000
       },
       {
-        "description": "hold a full draw to charge 3 stages, one every 0.95s. each adds 18% dmg and knockback, the last pierces",
+        "description": "hold a full draw to charge 3 stages (0.95s each), each +18% dmg and knockback, the last pierces",
         "level": 4,
         "money cost": 8000000,
         "dust cost": 20000
       },
       {
-        "description": "hold a full draw to charge 3 stages, one every 0.85s. each adds 20% dmg and knockback, the last pierces",
+        "description": "hold a full draw to charge 3 stages (0.85s each), each +20% dmg and knockback, the last pierces",
         "level": 5,
         "money cost": 17500000,
         "dust cost": 60000
       }
     ],
     "ascended": {
-      "description": "hold a full draw to charge 3 stages, one every 0.7s. each adds 26% dmg and knockback, the last pierces"
+      "description": "hold a full draw to charge 3 stages (0.7s each), each +26% dmg and knockback, the last pierces"
     }
   },
   {
@@ -2710,19 +2710,19 @@
     "levels": [
       {
         "chance": 0.05,
-        "description": "spin 1 random enchantments on your tool, but at 1 levels higher",
+        "description": "spin 1 random enchantments at +1 levels",
         "level": 1
       },
       {
         "chance": 0.075,
-        "description": "spin 2 random enchantments on your tool, but at 2 levels higher",
+        "description": "spin 2 random enchantments at +2 levels",
         "level": 2,
         "money cost": 2000000,
         "dust cost": 1000
       },
       {
         "chance": 0.1,
-        "description": "spin 3 random enchantments on your tool, but at 3 levels higher",
+        "description": "spin 3 random enchantments at +3 levels",
         "level": 3,
         "money cost": 5000000,
         "dust cost": 10000
@@ -2730,7 +2730,7 @@
     ],
     "ascended": {
       "chance": 0.13,
-      "description": "spin 3 random enchantments on your tool, but at 3 levels higher"
+      "description": "spin 3 random enchantments at +3 levels"
     }
   },
   {
@@ -2740,36 +2740,36 @@
     "max level": 5,
     "levels": [
       {
-        "description": "on kill, feed you by {saturation}2, and grant {regeneration:2} 3s, {speed:2} 3s, {health_boost:1} 15s, and {absorption:1} 5s",
+        "description": "on kill, feed {saturation}2 and gain {regeneration:2} 3s, {speed:2} 3s, {health_boost:1} 15s, {absorption:1} 5s",
         "level": 1
       },
       {
-        "description": "on kill, feed you by {saturation}3, and grant {regeneration:2} 4s, {speed:2} 4s, {health_boost:2} 15s, and {absorption:1} 6s",
+        "description": "on kill, feed {saturation}3 and gain {regeneration:2} 4s, {speed:2} 4s, {health_boost:2} 15s, {absorption:1} 6s",
         "level": 2,
         "money cost": 750000,
         "dust cost": 1000
       },
       {
-        "description": "on kill, feed you by {saturation}4, and grant {regeneration:2} 5s, {speed:2} 5s, {health_boost:2} 15s, and {absorption:1} 7s",
+        "description": "on kill, feed {saturation}4 and gain {regeneration:2} 5s, {speed:2} 5s, {health_boost:2} 15s, {absorption:1} 7s",
         "level": 3,
         "money cost": 3000000,
         "dust cost": 5000
       },
       {
-        "description": "on kill, feed you by {saturation}5, and grant {regeneration:2} 6s, {speed:2} 5s, {health_boost:2} 15s, and {absorption:2} 8s",
+        "description": "on kill, feed {saturation}5 and gain {regeneration:2} 6s, {speed:2} 5s, {health_boost:2} 15s, {absorption:2} 8s",
         "level": 4,
         "money cost": 8000000,
         "dust cost": 20000
       },
       {
-        "description": "on kill, feed you by {saturation}10, and grant {regeneration:3} 6s, {speed:3} 6s, {health_boost:3} 15s, and {absorption:2} 10s",
+        "description": "on kill, feed {saturation}10 and gain {regeneration:3} 6s, {speed:3} 6s, {health_boost:3} 15s, {absorption:2} 10s",
         "level": 5,
         "money cost": 17500000,
         "dust cost": 60000
       }
     ],
     "ascended": {
-      "description": "on kill, feed you by {saturation}10, and grant {regeneration:3} 6s, {speed:3} 7s, {health_boost:3} 18s, and {absorption:2} 11s"
+      "description": "on kill, feed {saturation}10 and gain {regeneration:3} 6s, {speed:3} 7s, {health_boost:3} 18s, {absorption:2} 11s"
     }
   },
   {
@@ -2823,36 +2823,36 @@
     "max level": 5,
     "levels": [
       {
-        "description": "hitting a shot increases arrow damage by 10%. missing a shot resets the multiplier",
+        "description": "each hit stacks +10% arrow dmg, a miss resets it",
         "level": 1
       },
       {
-        "description": "hitting a shot increases arrow damage by 15%. missing a shot resets the multiplier",
+        "description": "each hit stacks +15% arrow dmg, a miss resets it",
         "level": 2,
         "money cost": 50000,
         "dust cost": 200
       },
       {
-        "description": "hitting a shot increases arrow damage by 20%. missing a shot resets the multiplier",
+        "description": "each hit stacks +20% arrow dmg, a miss resets it",
         "level": 3,
         "money cost": 250000,
         "dust cost": 1000
       },
       {
-        "description": "hitting a shot increases arrow damage by 25%. missing a shot resets the multiplier",
+        "description": "each hit stacks +25% arrow dmg, a miss resets it",
         "level": 4,
         "money cost": 750000,
         "dust cost": 3500
       },
       {
-        "description": "hitting a shot increases arrow damage by 30%. missing a shot resets the multiplier",
+        "description": "each hit stacks +30% arrow dmg, a miss resets it",
         "level": 5,
         "money cost": 2000000,
         "dust cost": 7500
       }
     ],
     "ascended": {
-      "description": "hitting a shot increases arrow damage by 40%. missing a shot resets the multiplier"
+      "description": "each hit stacks +40% arrow dmg, a miss resets it"
     }
   },
   {
@@ -2862,33 +2862,33 @@
     "levels": [
       {
         "cooldown": 40.0,
-        "description": "set disabling mud ({slowness:4}, {jump_disable}) within 4m for 7s",
+        "description": "lay mud within 4m for 7s ({slowness:4}, {jump_disable})",
         "level": 1
       },
       {
         "cooldown": 40.0,
-        "description": "set disabling mud ({slowness:4}, {jump_disable}) within 4m for 8s",
+        "description": "lay mud within 4m for 8s ({slowness:4}, {jump_disable})",
         "level": 2,
         "money cost": 50000,
         "dust cost": 200
       },
       {
         "cooldown": 40.0,
-        "description": "set disabling mud ({slowness:4}, {jump_disable}) within 5m for 9s",
+        "description": "lay mud within 5m for 9s ({slowness:4}, {jump_disable})",
         "level": 3,
         "money cost": 250000,
         "dust cost": 1000
       },
       {
         "cooldown": 40.0,
-        "description": "set disabling mud ({slowness:5}, {jump_disable}) within 5m for 10s",
+        "description": "lay mud within 5m for 10s ({slowness:5}, {jump_disable})",
         "level": 4,
         "money cost": 750000,
         "dust cost": 3500
       },
       {
         "cooldown": 40.0,
-        "description": "set disabling mud ({slowness:5}, {jump_disable}) within 6m for 12s",
+        "description": "lay mud within 6m for 12s ({slowness:5}, {jump_disable})",
         "level": 5,
         "money cost": 2000000,
         "dust cost": 7500
@@ -2896,7 +2896,7 @@
     ],
     "ascended": {
       "cooldown": 32.0,
-      "description": "set disabling mud ({slowness:5}, {jump_disable}) within 7m for 15s"
+      "description": "lay mud within 7m for 15s ({slowness:5}, {jump_disable})"
     }
   },
   {
@@ -3065,36 +3065,36 @@
     "max level": 5,
     "levels": [
       {
-        "description": "store 30% of damage taken for 5s, then release it as a shockwave (5m, max 6{heart}, 30s cooldown)",
+        "description": "store 30% of damage taken for 5s, then blast it out (5m, max 6{heart}, 30s cooldown)",
         "level": 1
       },
       {
-        "description": "store 35% of damage taken for 5s, then release it as a shockwave (5.5m, max 7{heart}, 28s cooldown)",
+        "description": "store 35% of damage taken for 5s, then blast it out (5.5m, max 7{heart}, 28s cooldown)",
         "level": 2,
         "money cost": 750000,
         "dust cost": 1000
       },
       {
-        "description": "store 40% of damage taken for 5s, then release it as a shockwave (6m, max 8{heart}, 26s cooldown)",
+        "description": "store 40% of damage taken for 5s, then blast it out (6m, max 8{heart}, 26s cooldown)",
         "level": 3,
         "money cost": 3000000,
         "dust cost": 5000
       },
       {
-        "description": "store 45% of damage taken for 5s, then release it as a shockwave (6.5m, max 9{heart}, 24s cooldown)",
+        "description": "store 45% of damage taken for 5s, then blast it out (6.5m, max 9{heart}, 24s cooldown)",
         "level": 4,
         "money cost": 8000000,
         "dust cost": 20000
       },
       {
-        "description": "store 50% of damage taken for 5s, then release it as a shockwave (7m, max 10{heart}, 20s cooldown)",
+        "description": "store 50% of damage taken for 5s, then blast it out (7m, max 10{heart}, 20s cooldown)",
         "level": 5,
         "money cost": 17500000,
         "dust cost": 60000
       }
     ],
     "ascended": {
-      "description": "store 62% of damage taken for 5s, then release it as a shockwave (8m, max 13{heart}, 15s cooldown)"
+      "description": "store 62% of damage taken for 5s, then blast it out (8m, max 13{heart}, 15s cooldown)"
     }
   },
   {
@@ -3105,33 +3105,33 @@
     "levels": [
       {
         "threshold": 0.9,
-        "description": "on hit, the arrow bounces to 2 more enemies within 8m, -45% dmg per bounce",
+        "description": "arrows bounce to 2 more enemies (8m, -45% dmg each)",
         "level": 1
       },
       {
         "threshold": 0.9,
-        "description": "on hit, the arrow bounces to 2 more enemies within 8m, -40% dmg per bounce",
+        "description": "arrows bounce to 2 more enemies (8m, -40% dmg each)",
         "level": 2,
         "money cost": 750000,
         "dust cost": 1000
       },
       {
         "threshold": 0.9,
-        "description": "on hit, the arrow bounces to 3 more enemies within 8m, -35% dmg per bounce",
+        "description": "arrows bounce to 3 more enemies (8m, -35% dmg each)",
         "level": 3,
         "money cost": 3000000,
         "dust cost": 5000
       },
       {
         "threshold": 0.9,
-        "description": "on hit, the arrow bounces to 3 more enemies within 8m, -30% dmg per bounce",
+        "description": "arrows bounce to 3 more enemies (8m, -30% dmg each)",
         "level": 4,
         "money cost": 8000000,
         "dust cost": 20000
       },
       {
         "threshold": 0.9,
-        "description": "on hit, the arrow bounces to 4 more enemies within 8m, -25% dmg per bounce",
+        "description": "arrows bounce to 4 more enemies (8m, -25% dmg each)",
         "level": 5,
         "money cost": 17500000,
         "dust cost": 60000
@@ -3139,7 +3139,7 @@
     ],
     "ascended": {
       "threshold": 0.9,
-      "description": "on hit, the arrow bounces to 5 more enemies within 10m, -15% dmg per bounce"
+      "description": "arrows bounce to 5 more enemies (10m, -15% dmg each)"
     }
   },
   {
@@ -3150,33 +3150,33 @@
     "levels": [
       {
         "chance": 5.0E-4,
-        "description": "open a rift for 10s. hit it with your sword to grow it, then it collapses and mines 3-9m",
+        "description": "open a rift, hit it with your sword to grow it (max 9m)",
         "level": 1
       },
       {
         "chance": 7.0E-4,
-        "description": "open a rift for 11s. hit it with your sword to grow it, then it collapses and mines 3-10m",
+        "description": "open a rift, hit it with your sword to grow it (max 10m)",
         "level": 2,
         "money cost": 500000,
         "dust cost": 500
       },
       {
         "chance": 9.0E-4,
-        "description": "open a rift for 12s. hit it with your sword to grow it, then it collapses and mines 3.5-11m",
+        "description": "open a rift, hit it with your sword to grow it (max 11m)",
         "level": 3,
         "money cost": 2000000,
         "dust cost": 2500
       },
       {
         "chance": 0.0011,
-        "description": "open a rift for 13s. hit it with your sword to grow it, then it collapses and mines 3.5-12m",
+        "description": "open a rift, hit it with your sword to grow it (max 12m)",
         "level": 4,
         "money cost": 6000000,
         "dust cost": 12500
       },
       {
         "chance": 0.0014,
-        "description": "open a rift for 15s. hit it with your sword to grow it, then it collapses and mines 4-13m",
+        "description": "open a rift, hit it with your sword to grow it (max 13m)",
         "level": 5,
         "money cost": 12500000,
         "dust cost": 40000
@@ -3184,7 +3184,7 @@
     ],
     "ascended": {
       "chance": 0.0018,
-      "description": "open a rift for 18s. hit it with your sword to grow it, then it collapses and mines 4.5-15m"
+      "description": "open a rift, hit it with your sword to grow it (max 15m)"
     }
   },
   {
@@ -3264,36 +3264,36 @@
     "max level": 5,
     "levels": [
       {
-        "description": "deals 20% more dmg to gliding targets and slams them down. their fall dmg is 120%",
+        "description": "+20% dmg to gliders and slams them down (120% fall dmg)",
         "level": 1
       },
       {
-        "description": "deals 25% more dmg to gliding targets and slams them down. their fall dmg is 130%",
+        "description": "+25% dmg to gliders and slams them down (130% fall dmg)",
         "level": 2,
         "money cost": 750000,
         "dust cost": 1000
       },
       {
-        "description": "deals 30% more dmg to gliding targets and slams them down. their fall dmg is 140%",
+        "description": "+30% dmg to gliders and slams them down (140% fall dmg)",
         "level": 3,
         "money cost": 3000000,
         "dust cost": 5000
       },
       {
-        "description": "deals 35% more dmg to gliding targets and slams them down. their fall dmg is 150%",
+        "description": "+35% dmg to gliders and slams them down (150% fall dmg)",
         "level": 4,
         "money cost": 8000000,
         "dust cost": 20000
       },
       {
-        "description": "deals 40% more dmg to gliding targets and slams them down. their fall dmg is 160%",
+        "description": "+40% dmg to gliders and slams them down (160% fall dmg)",
         "level": 5,
         "money cost": 17500000,
         "dust cost": 60000
       }
     ],
     "ascended": {
-      "description": "deals 55% more dmg to gliding targets and slams them down. their fall dmg is 185%"
+      "description": "+55% dmg to gliders and slams them down (185% fall dmg)"
     }
   },
   {
@@ -3303,33 +3303,33 @@
     "levels": [
       {
         "cooldown": 20.0,
-        "description": "pull in a target within 20m, and apply {elytra_disable} 2s.",
+        "description": "pull in a target within 20m, applying {elytra_disable} 2s",
         "level": 1
       },
       {
         "cooldown": 18.0,
-        "description": "pull in a target within 22m, and apply {elytra_disable} 3s.",
+        "description": "pull in a target within 22m, applying {elytra_disable} 3s",
         "level": 2,
         "money cost": 50000,
         "dust cost": 200
       },
       {
         "cooldown": 15.0,
-        "description": "pull in a target within 25m, and apply {elytra_disable} 4s.",
+        "description": "pull in a target within 25m, applying {elytra_disable} 4s",
         "level": 3,
         "money cost": 250000,
         "dust cost": 1000
       },
       {
         "cooldown": 12.0,
-        "description": "pull in a target within 27m, and apply {elytra_disable} 5s.",
+        "description": "pull in a target within 27m, applying {elytra_disable} 5s",
         "level": 4,
         "money cost": 750000,
         "dust cost": 3500
       },
       {
         "cooldown": 10.0,
-        "description": "pull in a target within 30m, and apply {elytra_disable} 6s.",
+        "description": "pull in a target within 30m, applying {elytra_disable} 6s",
         "level": 5,
         "money cost": 2000000,
         "dust cost": 7500
@@ -3337,7 +3337,7 @@
     ],
     "ascended": {
       "cooldown": 8.0,
-      "description": "pull in a target within 34m, and apply {elytra_disable} 8s."
+      "description": "pull in a target within 34m, applying {elytra_disable} 8s"
     }
   },
   {
@@ -3513,33 +3513,33 @@
     "levels": [
       {
         "cooldown": 6.0,
-        "description": "parry an attack, resetting cooldown and dashing back. (0.5s window, {speed:1} 3s)",
+        "description": "parry a hit, reset your cooldown and dash back (0.5s window, {speed:1} 3s)",
         "level": 1
       },
       {
         "cooldown": 6.0,
-        "description": "parry an attack, resetting cooldown and dashing back. (0.6s window, {speed:1} 4s)",
+        "description": "parry a hit, reset your cooldown and dash back (0.6s window, {speed:1} 4s)",
         "level": 2,
         "money cost": 50000,
         "dust cost": 200
       },
       {
         "cooldown": 6.0,
-        "description": "parry an attack, resetting cooldown and dashing back. (0.7s window, {speed:1} 5s)",
+        "description": "parry a hit, reset your cooldown and dash back (0.7s window, {speed:1} 5s)",
         "level": 3,
         "money cost": 250000,
         "dust cost": 1000
       },
       {
         "cooldown": 6.0,
-        "description": "parry an attack, resetting cooldown and dashing back. (0.8s window, {speed:1} 6s)",
+        "description": "parry a hit, reset your cooldown and dash back (0.8s window, {speed:1} 6s)",
         "level": 4,
         "money cost": 750000,
         "dust cost": 3500
       },
       {
         "cooldown": 6.0,
-        "description": "parry an attack, resetting cooldown and dashing back. (1s window, {speed:2} 6s)",
+        "description": "parry a hit, reset your cooldown and dash back (1s window, {speed:2} 6s)",
         "level": 5,
         "money cost": 2000000,
         "dust cost": 7500
@@ -3547,7 +3547,7 @@
     ],
     "ascended": {
       "cooldown": 5.0,
-      "description": "parry an attack, resetting cooldown and dashing back. (1.25s window, {speed:2} 8s)"
+      "description": "parry a hit, reset your cooldown and dash back (1.25s window, {speed:2} 8s)"
     }
   },
   {
@@ -3730,36 +3730,36 @@
     "max level": 5,
     "levels": [
       {
-        "description": "when you die, you haunt your killer for 8s. they glow and take {wither:1}",
+        "description": "on death, haunt your killer for 8s, they glow and take {wither:1}",
         "level": 1
       },
       {
-        "description": "when you die, you haunt your killer for 10s. they glow and take {wither:1}",
+        "description": "on death, haunt your killer for 10s, they glow and take {wither:1}",
         "level": 2,
         "money cost": 750000,
         "dust cost": 1000
       },
       {
-        "description": "when you die, you haunt your killer for 11s. they glow and take {wither:1}",
+        "description": "on death, haunt your killer for 11s, they glow and take {wither:1}",
         "level": 3,
         "money cost": 3000000,
         "dust cost": 5000
       },
       {
-        "description": "when you die, you haunt your killer for 13s. they glow and take {wither:2}",
+        "description": "on death, haunt your killer for 13s, they glow and take {wither:2}",
         "level": 4,
         "money cost": 8000000,
         "dust cost": 20000
       },
       {
-        "description": "when you die, you haunt your killer for 15s. they glow and take {wither:2}",
+        "description": "on death, haunt your killer for 15s, they glow and take {wither:2}",
         "level": 5,
         "money cost": 17500000,
         "dust cost": 60000
       }
     ],
     "ascended": {
-      "description": "when you die, you haunt your killer for 20s. they glow and take {wither:2}"
+      "description": "on death, haunt your killer for 20s, they glow and take {wither:2}"
     }
   },
   {
@@ -3769,33 +3769,33 @@
     "levels": [
       {
         "chance": 0.15,
-        "description": "poison your target, each proc stacks it up to {poison:2} 3s",
+        "description": "poison your target, stacking up to {poison:2} 3s",
         "level": 1
       },
       {
         "chance": 0.18,
-        "description": "poison your target, each proc stacks it up to {poison:2} 3.5s",
+        "description": "poison your target, stacking up to {poison:2} 3.5s",
         "level": 2,
         "money cost": 50000,
         "dust cost": 200
       },
       {
         "chance": 0.21,
-        "description": "poison your target, each proc stacks it up to {poison:3} 4s",
+        "description": "poison your target, stacking up to {poison:3} 4s",
         "level": 3,
         "money cost": 250000,
         "dust cost": 1000
       },
       {
         "chance": 0.24,
-        "description": "poison your target, each proc stacks it up to {poison:3} 4.5s",
+        "description": "poison your target, stacking up to {poison:3} 4.5s",
         "level": 4,
         "money cost": 750000,
         "dust cost": 3500
       },
       {
         "chance": 0.3,
-        "description": "poison your target, each proc stacks it up to {poison:4} 5s",
+        "description": "poison your target, stacking up to {poison:4} 5s",
         "level": 5,
         "money cost": 2000000,
         "dust cost": 7500
@@ -3803,7 +3803,7 @@
     ],
     "ascended": {
       "chance": 0.38,
-      "description": "poison your target, each proc stacks it up to {poison:4} 6.5s"
+      "description": "poison your target, stacking up to {poison:4} 6.5s"
     }
   },
   {
