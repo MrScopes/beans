@@ -32,6 +32,7 @@ on load:
     set {-effect::dead end rainbow::display} to "<sprite:blocks:block/debug>"
     set {-effect::retribution::display} to "<sprite:gui:icon/ping_5>"
     set {-effect::unbreakable will::display} to "<sprite:items:item/nether_star>"
+    set {-effect::hex::display} to "<sprite:items:item/fermented_spider_eye>"
     set {-effect::armor::display} to "<sprite:gui:hud/armor_full>"
 
 function smallNumber(number: number) :: text:

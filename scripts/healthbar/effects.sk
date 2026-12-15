@@ -216,6 +216,10 @@ function updateEffectsBar(entity: entity) :: boolean:
     if {_will} > 0:
         add effectBarEntry("unbreakable will", {_will}) to {_entries::*}
 
+    set {_hex} to {-hex::%{_entity}%} ? 0
+    if {_hex} > 0:
+        add effectBarEntry("hex", {_hex}) to {_entries::*}
+
     set {_rainbow} to size of {-custom effect::dead end rainbow::%{_entity}%::*}
     if {_rainbow} > 0:
         add effectBarEntry("dead end rainbow", {_rainbow}) to {_entries::*}

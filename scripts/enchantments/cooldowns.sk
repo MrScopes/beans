@@ -9,6 +9,8 @@ function startEnchantCooldown(player: entity, enchantment: string, level: intege
         {_uses cooldown} is true
         {_cooldown} is set
     then:
+        # hexed: every cooldown that starts is longer
+        set {_cooldown} to {_cooldown} * hexCooldownMultiplier({_player})
         set {-enchant cooldown::%{_player}%::%{_enchantment}%} to now + {_cooldown}
         set {-enchant cooldown::%{_player}%::%{_enchantment}%::level} to {_level}
 
