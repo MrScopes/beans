@@ -109,6 +109,10 @@ on projectile hit with priority highest:
             if {-%projectile%::force} < {_threshold}:
                 continue
 
+        if victim is set:
+            if enchantBlockedOn(victim, {_enchantment}) is true:
+                continue
+
         if enchantCanRun(shooter, {_enchantment}, {_level}) is false:
             continue
 
@@ -135,6 +139,9 @@ on damage with priority highest:
                 if {-%projectile%::force} < {_threshold}:
                     continue
 
+            if enchantBlockedOn(victim, {_enchantment}) is true:
+                continue
+
             if enchantCanRun(attacker, {_enchantment}, {_level}) is false:
                 continue
 
@@ -150,6 +157,7 @@ on damage with priority highest:
         for {_enchantment}, {_level} in keyed sortedEnchantments(attacker's tool, attacker):
             set {_onAttack} to {-ce::%{_enchantment}%::onAttack}
             {_onAttack} is set
+            enchantBlockedOn(victim, {_enchantment}) is false
 
             enchantCanRun(attacker, {_enchantment}, {_level}) is true
 
@@ -177,6 +185,7 @@ on damage with priority highest:
             set {_attacker armor already processed::%{_enchantment}%} to true
             set {_onAttack} to {-ce::%{_enchantment}%::onAttack}
             {_onAttack} is set
+            enchantBlockedOn(victim, {_enchantment}) is false
 
             enchantCanRun(attacker, {_enchantment}, {_level}) is true
 

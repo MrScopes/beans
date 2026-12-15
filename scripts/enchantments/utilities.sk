@@ -176,3 +176,11 @@ function miningActionBar(player: player):
         add "&6Fervor &f%{_stacks}% &8(&a+%{_bonus}%%% $ ✦&8, &e+%{_luck}%%% &7luck&8)" to {_parts::*}
     add "&7Proc rate &f%formatNumber(1 + ({-mining luck::%{_player}%} ? 0), "#.###")%x" to {_parts::*}
     send action bar join {_parts::*} with " &8| " to {_player}
+
+# some targets don't let certain enchants proc on them (a rift shouldn't charge atomic, build
+# momentum, etc.). they set {-no proc::%entity%::%enchantment id%} to true, and delete it when
+# they go away. checked for every hit enchant (onHit, onAttack) where they're the victim
+function enchantBlockedOn(target: entity, enchantment: string) :: boolean:
+    if {-no proc::%{_target}%::%{_enchantment}%} is set:
+        return true
+    return false

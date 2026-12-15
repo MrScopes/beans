@@ -52,6 +52,15 @@ ultimate pickaxe enchantment:
         lvl. 5: 13
         ascended: 15
 
+on load:
+    # enchants that don't proc when hitting a rift (it can't fight back or die, so anything
+    # that builds up from hits would charge for free and carry over to real fights)
+    delete {-rift no proc::*}
+    # combos and hit counters
+    add "atomic", "momentum", "cleave" to {-rift no proc::*}
+    # healing off it
+    add "blood_moon" to {-rift no proc::*}
+
 #
 # A rift opens where you mined. Hit it with your sword and it grows (the damage it takes, after
 # every sword enchant, is its power), then it collapses and mines everything in its radius.
@@ -89,6 +98,8 @@ local function riftOpen(player: player, level: integer, at: location):
         set artificial intelligence of entity to false
         make entity silent
     set {-rift owner::%{_hitbox}%} to {_player}
+    for {_enchantment} in {-rift no proc::*}:
+        set {-no proc::%{_hitbox}%::%{_enchantment}%} to true
     set {-rift::%{_player}%::entity} to {_hitbox}
     {_hitbox}.setSize(2)
     {_hitbox}.setInvisible(true)
@@ -214,6 +225,7 @@ local function riftClose(player: player, collapsed: boolean):
     set {_hitbox} to {-rift::%{_player}%::entity}
     if {_hitbox} is set:
         delete {-rift owner::%{_hitbox}%}
+        delete {-no proc::%{_hitbox}%::*}
         if {_hitbox} is valid:
             delete entity within {_hitbox}
     for {_e} in {-rift::%{_player}%::core} and {-rift::%{_player}%::label}:
