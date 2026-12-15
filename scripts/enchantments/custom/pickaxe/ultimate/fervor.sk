@@ -128,9 +128,16 @@ local function fervorWatch(player: player):
 function fervorReset(player: player):
     set {_had} to {-fervor::%{_player}%} ? 0
     remove ({-fervor luck::%{_player}%} ? 0) from {-mining luck::%{_player}%}
-    delete {-fervor::%{_player}%}, {-fervor blocks::%{_player}%}, {-fervor bonus::%{_player}%}, {-fervor luck::%{_player}%}
-    delete {-mining bonus::%{_player}%::fervor}, {-mining bar::%{_player}%::fervor}
-    delete {-fervor last::%{_player}%}, {-fervor grace::%{_player}%}, {-fervor block::%{_player}%}, {-fervor watch::%{_player}%}
+    delete {-fervor::%{_player}%}
+    delete {-fervor blocks::%{_player}%}
+    delete {-fervor bonus::%{_player}%}
+    delete {-fervor luck::%{_player}%}
+    delete {-mining bonus::%{_player}%::fervor}
+    delete {-mining bar::%{_player}%::fervor}
+    delete {-fervor last::%{_player}%}
+    delete {-fervor grace::%{_player}%}
+    delete {-fervor block::%{_player}%}
+    delete {-fervor watch::%{_player}%}
     if all:
         {_had} > 0
         {_player} is online

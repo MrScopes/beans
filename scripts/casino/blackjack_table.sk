@@ -171,7 +171,7 @@ function bjtCreate(player: player) :: boolean:
     # (split hands lift it), so check from the lowest hand's label up to the
     # title with all 4 hands
     set {_top} to {-bjt title y} + 0.45 + 3 * {-bjt hand spacing}
-    set {_origin} to casinoFindOrigin({_player}, {_forward}, {_right}, ({-bjt distance}, {-bjt distance} - 0.4, {-bjt distance} - 0.8), {-bjt height}, -2.45, 2.85, -0.4, {_top}, 0.85)
+    set {_origin} to casinoFindOrigin({_player}, {_forward}, {_right}, ({-bjt distance}, ({-bjt distance} - 0.4), ({-bjt distance} - 0.8)), {-bjt height}, (-2.45), 2.85, (-0.4), {_top}, 0.85)
     if {_origin} isn't set:
         return false
     # always upright and facing straight back at the player

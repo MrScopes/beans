@@ -227,7 +227,7 @@ function rltCreate(player: player) :: boolean:
     set {_right} to {_forward} cross vector(0, 1, 0)
 
     # find somewhere the table doesn't clip into blocks (bottom of the table sits just above flat ground)
-    set {_origin} to casinoFindOrigin({_player}, {_forward}, {_right}, ({-rlt distance}, {-rlt distance} - 0.5, {-rlt distance} - 1), 0.4, -3.0, 3.0, -2.1, 2.95, 0.7)
+    set {_origin} to casinoFindOrigin({_player}, {_forward}, {_right}, ({-rlt distance}, ({-rlt distance} - 0.5), ({-rlt distance} - 1)), 0.4, (-3.0), 3.0, (-2.1), 2.95, 0.7)
     if {_origin} isn't set:
         return false
 

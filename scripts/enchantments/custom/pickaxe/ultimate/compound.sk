@@ -235,7 +235,8 @@ local function compoundHit(player: player):
         playEnchantmentSound("mining", "minecraft:block.decorated_pot.hit", 1, 0.9 + 0.15 * {_hits}, {_at}, all players, {_player})
         playEnchantmentSound("mining", "minecraft:entity.pig.hurt", 0.5, 1.5, {_at}, all players, {_player})
         set {_spread} to vector(0.2, 0.2, 0.2)
-        draw (6 crit particles) with a distribution of {_spread} at ({_at} ~ vector(0, 0.3, 0))
+        set {_burst} to ({_at} ~ vector(0, 0.3, 0))
+        draw (6 crit particles) with a distribution of {_spread} at {_burst}
         compoundRender({_player})
 
 local function compoundBreak(player: player):
