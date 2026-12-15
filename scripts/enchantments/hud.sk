@@ -214,6 +214,9 @@ function enchantHudTime(time: timespan) :: string:
     return "%floor({_seconds} / 60)%m %mod({_seconds}, 60)%s"
 
 on load:
+    # stop the loops from before the reload right away: they still run the old code until their
+    # token changes, which breaks if a function they call changed
+    delete {-enchant hud token::*}
     kill {-enchant huds::*}
     delete {-enchant huds::*}, {-enchant hud::*}, {-enchant hud text::*}, {-enchant hud place::*}
     # the settings register on load too
