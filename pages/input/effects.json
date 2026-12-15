@@ -79,6 +79,13 @@
       "gui:mob_effect/health_boost"
     ]
   },
+  "hex": {
+    "type": "effect",
+    "name": "Hex",
+    "sprites": [
+      "items:item/fermented_spider_eye"
+    ]
+  },
   "hunger": {
     "type": "effect",
     "name": "Hunger",
