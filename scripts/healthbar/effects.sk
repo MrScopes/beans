@@ -9,24 +9,19 @@
 #   jump disable     = jump boost 100+ (quagmire uses jump boost 255), counting down to
 #                      {-jump disable::%entity%::*}: when quagmire's mud goes away
 #   ignite           = burning time
-#   ability disable  = can't use active abilities (bound enchant abilities), until
-#                      {-custom effect::ability disable::%entity%}
-#   passive disable  = passive enchant effects don't run (on hit, on kill, mining, ...),
-#                      until {-custom effect::passive disable::%entity%}
-#   retribution      = charging retribution (armor ultimate), seconds until the shockwave.
-#                      until {-custom effect::retribution::%entity%}, the icon (ping bars for how
-#                      much is charged) is {-custom effect icon::retribution::%entity%}
+#   ability disable  = can't use active abilities (bound enchant abilities)
+#   passive disable  = passive enchant effects don't run (on hit, on kill, mining, ...)
+#   anything else    = customEffect(entity, "name", duration) works for any name: it lasts until
+#                      {-custom effect::%name%::%entity%} ({-custom effects::%entity%::*} lists the
+#                      ones an entity has). register its icon as {-effect::%name%::display}
 #
 # any timed custom effect can swap its icon per entity with {-custom effect icon::%effect%::%entity%}
 #
-# unbreakable will (armor ultimate) shortens the disable effects as they're applied
+# armor enchants can change effects as they land: an onEffect(entity, armor, level, effect,
+# duration) :: timespan in the enchant returns the new duration (0 seconds blocks it)
 #
-#   unbreakable will = unbreakable will (armor ultimate) stacks, {-unbreakable will::%entity%}. not timed:
-#                      unbreakable will.sk redraws the bar when they change
-#
-#   dead end rainbow = lost max health from the dead end rainbow enchant, shows the stack count.
-#                      one {-custom effect::dead end rainbow::%entity%::%stack%} per stack, each
-#                      stack deletes its own and redraws the bar when it runs out
+# stacks: setEffectStacks(entity, "name", stacks) shows a count that isn't timed. whatever owns
+# the stacks sets them again when they change, and to 0 when they're gone
 #
 # nothing polls globally: the bar updates on events, and anything temporary on it (custom effects
 # and potion effects that will run out) keeps a countdown going for that one entity
@@ -58,17 +53,23 @@ on load:
 # {_add} adds to an elytra cooldown instead of replacing it.
 # {_since} (jump disable only) is when the duration started, if that wasn't now.
 function customEffect(entity: entity, effect: text, duration: timespan, add: boolean = false, since: date = {_}):
-    # unbreakable will (armor ultimate): disables are shorter, and at full stacks one is blocked outright
+    # armor enchants can change an effect as it lands: onEffect returns the new duration,
+    # 0 seconds blocks it
     set {_blocked} to false
-    if {_entity} is a player:
-        if {_effect} is "elytra disable", "firework disable", "ability disable" or "passive disable":
-            set {_will} to {-cached enchantments::%{_entity}%::armor::unbreakable_will}
-            if {_will} is set:
-                if enchantCanRun({_entity}, "unbreakable_will", {_will}) is true:
-                    if willTakeDisable({_entity}, {_will}) is true:
-                        set {_blocked} to true
-                    else:
-                        set {_duration} to {_duration} * (1 - ("reduction" of "unbreakable_will" at {_will}))
+    if {_entity}'s helmet is set:
+        for {_enchantment}, {_level} in keyed sortedEnchantments({_entity}'s helmet, {_entity}):
+            set {_onEffect} to {-ce::%{_enchantment}%::onEffect}
+            if all:
+                {_blocked} is false
+                {_onEffect} is set
+            then:
+                if enchantCanRun({_entity}, {_enchantment}, {_level}) is true:
+                    startEnchantCooldown({_entity}, {_enchantment}, {_level})
+                    set {_changed} to result of {_onEffect} with arguments ({_entity}, {_entity}'s helmet, {_level}, {_effect}, {_duration})
+                    if {_changed} is set:
+                        set {_duration} to {_changed}
+                        if {_duration} <= 0 seconds:
+                            set {_blocked} to true
 
     if {_blocked} is true:
         # nothing applied, just redraw for the reset stacks
@@ -89,7 +90,9 @@ function customEffect(entity: entity, effect: text, duration: timespan, add: boo
     else if {_effect} is "ignite":
         # ignite() fires a combust event, which starts the countdown too
         ignite({_entity}, {_duration})
-    else if {_effect} is "ability disable", "passive disable" or "retribution":
+    else:
+        # any other effect is timed: it lasts until {-custom effect::%effect%::%entity%}
+        set {-custom effects::%{_entity}%::%{_effect}%} to true
         set {_until} to {_duration} from now
         set {_current} to {-custom effect::%{_effect}%::%{_entity}%}
         if {_current} is set:
@@ -112,6 +115,7 @@ function customEffectLeft(entity: entity, effect: text) :: timespan:
 
 # ends a timed custom effect early and redraws the bar
 function customEffectClear(entity: entity, effect: text):
+    delete {-custom effects::%{_entity}%::%{_effect}%}
     delete {-custom effect::%{_effect}%::%{_entity}%}
     delete {-custom effect icon::%{_effect}%::%{_entity}%}
     updateEffectsBar({_entity})
@@ -133,6 +137,15 @@ function effectsBarCountdown(entity: entity):
                 wait {@countdown-rate}
             else:
                 delete {-effects countdown::%{_entity}%}
+
+# a stack count on the bar (hex, unbreakable will, ...). 0 removes it. not timed: whoever
+# owns the stacks sets them again when they change or run out
+function setEffectStacks(entity: entity, effect: text, stacks: number):
+    if {_stacks} > 0:
+        set {-effect stacks::%{_entity}%::%{_effect}%} to {_stacks}
+    else:
+        delete {-effect stacks::%{_entity}%::%{_effect}%}
+    updateEffectsBar({_entity})
 
 # ---------- the bar ----------
 
@@ -203,26 +216,19 @@ function updateEffectsBar(entity: entity) :: boolean:
             else:
                 delete {-firework disable::%{_entity}%}
 
-    for {_custom} in "ability disable", "passive disable" and "retribution":
+    for {_custom} in indices of {-custom effects::%{_entity}%::*}:
         set {_left} to customEffectLeft({_entity}, {_custom})
         if {_left} > 0 seconds:
             add effectBarEntry({_custom}, effectBarSeconds(ticks of {_left}), {-custom effect icon::%{_custom}%::%{_entity}%}) to {_entries::*}
             set {_timed} to true
         else:
+            delete {-custom effects::%{_entity}%::%{_custom}%}
             delete {-custom effect::%{_custom}%::%{_entity}%}
             delete {-custom effect icon::%{_custom}%::%{_entity}%}
 
-    set {_will} to {-unbreakable will::%{_entity}%} ? 0
-    if {_will} > 0:
-        add effectBarEntry("unbreakable will", {_will}) to {_entries::*}
-
-    set {_hex} to {-hex::%{_entity}%} ? 0
-    if {_hex} > 0:
-        add effectBarEntry("hex", {_hex}) to {_entries::*}
-
-    set {_rainbow} to size of {-custom effect::dead end rainbow::%{_entity}%::*}
-    if {_rainbow} > 0:
-        add effectBarEntry("dead end rainbow", {_rainbow}) to {_entries::*}
+    # stacks, set by whatever owns them (setEffectStacks)
+    for {_stack effect}, {_stacks} in keyed {-effect stacks::%{_entity}%::*}:
+        add effectBarEntry({_stack effect}, {_stacks}) to {_entries::*}
 
     set {_burning} to burning time of {_entity}
     if {_burning} > 0 seconds:
@@ -251,10 +257,11 @@ on combust:
 
 # custom effects end on death
 on death:
-    for {_custom} in "ability disable", "passive disable" and "retribution":
+    for {_custom} in indices of {-custom effects::%victim%::*}:
         delete {-custom effect::%{_custom}%::%victim%}
         delete {-custom effect icon::%{_custom}%::%victim%}
-    # dead end rainbow stacks are cleared by the enchant itself, it has to remove the modifiers too
+    delete {-custom effects::%victim%::*}
+    # stacks are cleared by whatever owns them (some have more to undo, like max health)
 
 on entity potion effect:
     wait 1 tick

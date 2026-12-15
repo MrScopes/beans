@@ -49,7 +49,7 @@ function cacheSpecificEnchantment(enchantment: string, broadcast: boolean = true
     else:
         set {_script} to script named "enchantments/custom/%{_type}%/%{_script name}%"
 
-    for {_function} in "onBreak", "onAttack", "onAttacked", "onDeath", "onApply", "onUnapply", "onShoot", "onHit", "onKill", "getDescription":
+    for {_function} in "onBreak", "onAttack", "onAttacked", "onDeath", "onApply", "onUnapply", "onShoot", "onHit", "onKill", "onEffect", "getDescription":
         set {-ce::%{_enchantment}%::%{_function}%} to function named {_function} from {_script}
 
     for {_property} in "getDescription", "max level", "display", "type", "priority", "item":

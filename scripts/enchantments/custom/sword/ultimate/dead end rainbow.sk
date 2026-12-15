@@ -39,8 +39,10 @@ local function getDescription(level: integer) :: string:
 # its time is up, or early when the target hits whoever gave it to them.
 # Transient modifiers are never saved, so a crash or restart can't leave anyone with less max health.
 #
-# {-custom effect::dead end rainbow::%victim%::%stack%} = who applied the stack
-# (the effects bar counts these, see healthbar/effects.sk)
+# {-rainbow stacks::%victim%::%stack%} = who applied the stack (the effects bar shows the count)
+
+on load:
+    set {-effect::dead end rainbow::display} to "<sprite:blocks:block/debug>"
 
 local function onAttack(attacker: entity, sword: item, level: integer, victim: entity, damage: number) :: number:
     if {_victim} is a living entity:
@@ -52,8 +54,8 @@ local function onAttack(attacker: entity, sword: item, level: integer, victim: e
             if {_amount} > 0:
                 set {_stack} to "%random uuid%"
                 {_attribute}.addTransientModifier(new AttributeModifier(deadEndRainbowKey({_stack}), 0 - {_amount}, Operation.ADD_NUMBER))
-                set {-custom effect::dead end rainbow::%{_victim}%::%{_stack}%} to {_attacker}
-                updateEffectsBar({_victim})
+                set {-rainbow stacks::%{_victim}%::%{_stack}%} to {_attacker}
+                setEffectStacks({_victim}, "dead end rainbow", size of {-rainbow stacks::%{_victim}%::*})
                 deadEndRainbowBurst({_victim})
                 playEnchantmentSound("combat", "minecraft:block.amethyst_block.resonate", 1, 1.6, location of {_victim}, all players)
                 deadEndRainbowExpire({_victim}, {_stack}, "duration" of "dead_end_rainbow" at {_level})
@@ -71,23 +73,23 @@ function deadEndRainbowRemove(victim: entity, stack: text):
     set {_attribute} to {_victim}.getAttribute(Attribute.MAX_HEALTH)
     if {_attribute} is set:
         {_attribute}.removeModifier(deadEndRainbowKey({_stack}))
-    delete {-custom effect::dead end rainbow::%{_victim}%::%{_stack}%}
+    delete {-rainbow stacks::%{_victim}%::%{_stack}%}
     if {_victim} is alive:
         updateHealthbar({_victim})
-        updateEffectsBar({_victim})
+    setEffectStacks({_victim}, "dead end rainbow", size of {-rainbow stacks::%{_victim}%::*})
 
 # combo breaker: the affected player landing a hit on whoever stacked them breaks one stack.
 # melee needs a (nearly) full charge so spam clicking doesn't clear everything
 on damage:
     attacker is set
     victim is set
-    {-custom effect::dead end rainbow::%attacker%::*} is set
+    {-rainbow stacks::%attacker%::*} is set
 
     if damage cause is attack:
         set {_charge} to {-pre attack cooldown::%attacker%} ? 1
         {_charge} >= 0.9
 
-    for {_stack}, {_owner} in keyed {-custom effect::dead end rainbow::%attacker%::*}:
+    for {_stack}, {_owner} in keyed {-rainbow stacks::%attacker%::*}:
         if {_broken} isn't set:
             if {_owner} is victim:
                 set {_broken} to {_stack}
@@ -95,12 +97,12 @@ on damage:
     if {_broken} is set:
         deadEndRainbowRemove(attacker, {_broken})
         playEnchantmentSound("combat", "minecraft:block.amethyst_block.break", 1, 1.4, location of attacker, all players)
-        set {_left} to size of {-custom effect::dead end rainbow::%attacker%::*}
+        set {_left} to size of {-rainbow stacks::%attacker%::*}
         if attacker is a player:
             send action bar "&d&lSTACK BROKEN &8» &f%{_left}% &7left" to attacker
 
 on death:
-    for {_stack} in indices of {-custom effect::dead end rainbow::%victim%::*}:
+    for {_stack} in indices of {-rainbow stacks::%victim%::*}:
         deadEndRainbowRemove(victim, {_stack})
 
 local function deadEndRainbowBurst(victim: entity):

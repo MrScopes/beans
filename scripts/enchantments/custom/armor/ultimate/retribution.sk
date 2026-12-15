@@ -50,6 +50,9 @@ ultimate armor enchantment:
         lvl. 5: 20 seconds
         ascended: 15 seconds
 
+on load:
+    set {-effect::retribution::display} to "<sprite:gui:icon/ping_5>"
+
 local function getDescription(level: integer) :: string:
     set {_stored} to "stored" of "retribution" at {_level}
     set {_max} to "max charge" of "retribution" at {_level}
