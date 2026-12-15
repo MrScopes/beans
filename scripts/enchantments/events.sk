@@ -45,8 +45,15 @@ function enchantCanRun(player: entity, enchantment: string, level: integer, luck
 
     return true
 
+# {-mining procs::%player%::*} = what procced on {-mining procs block::%player%}, for echo
+# (pickaxe ultimate). kept across rerolls of the same block
 function miningEnchants(player: player, block: block):
     {_block} is within bound with id "mine"
+
+    set {_key} to "%location of {_block}%"
+    if ({-mining procs block::%{_player}%} ? "") isn't {_key}:
+        delete {-mining procs::%{_player}%::*}
+        set {-mining procs block::%{_player}%} to {_key}
 
     for {_enchantment}, {_level} in keyed sortedEnchantments({_player}'s tool, {_player}):
         set {_onBreak} to {-ce::%{_enchantment}%::onBreak}
@@ -55,6 +62,7 @@ function miningEnchants(player: player, block: block):
         enchantCanRun({_player}, {_enchantment}, {_level}, {-mining luck::%{_player}%} ? 0) is true
 
         startEnchantCooldown({_player}, {_enchantment}, {_level})
+        add {_enchantment} to {-mining procs::%{_player}%::*}
         run {_onBreak} with arguments ({_player}, {_level}, {_block})
 
 on break with priority high:
