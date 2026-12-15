@@ -1,0 +1,148 @@
+options:
+    # how high the countdown floats above the victim (the effects bar is at 0.7)
+    height: 1.05
+
+ultimate bow enchantment:
+    id: "execution_sentence"
+    display: "&f<sprite:blocks:block/wither_rose> <rainbow><bold>Execution Sentence"
+    max level: 5
+    priority: 10
+    item: wither rose
+    cost: "expensive"
+
+    # starts when the sentence lands or fizzles, not on the first hit
+    > "recharge":
+        lvl. 1: 25 seconds
+        lvl. 2: 23 seconds
+        lvl. 3: 21 seconds
+        lvl. 4: 19 seconds
+        lvl. 5: 17 seconds
+        ascended: 13 seconds
+
+    > "threshold":
+        lvl. 1: 50%
+        lvl. 2: 50%
+        lvl. 3: 50%
+        lvl. 4: 50%
+        lvl. 5: 50%
+        ascended: 50%
+
+    # hits needed after the one that sentences them
+    > "hits":
+        lvl. 1: 3
+        lvl. 2: 3
+        lvl. 3: 3
+        lvl. 4: 2
+        lvl. 5: 2
+        ascended: 2
+
+    > "window":
+        lvl. 1: 6 seconds
+        lvl. 2: 6.5 seconds
+        lvl. 3: 7 seconds
+        lvl. 4: 7.5 seconds
+        lvl. 5: 8 seconds
+        ascended: 10 seconds
+
+    # true damage: armor and resistance don't lower it
+    > "damage":
+        lvl. 1: 3
+        lvl. 2: 3.5
+        lvl. 3: 4
+        lvl. 4: 4.5
+        lvl. 5: 5
+        ascended: 6.5
+
+local function getDescription(level: integer) :: string:
+    set {_hits} to "hits" of "execution_sentence" at {_level}
+    set {_window} to "window" of "execution_sentence" at {_level}
+    set {_damage} to "damage" of "execution_sentence" at {_level}
+    return "on hit&8, &7sentence the victim&8. &7land &f%{_hits}% &7more within &f%timeFormat({_window})% &7to deal &c%{_damage}%&4<sprite:gui:hud/heart/full> &7true dmg"
+
+# {-sentence::%shooter%} = token of their sentence that counts (one at a time)
+# {-sentence victim::%shooter%} = who it's on
+# {-sentence hits::%shooter%} = hits landed since
+
+local function onHit(shooter: entity, tool: item, projectile: entity, level: integer, force: number, victim: object):
+    if {_victim} is a living entity:
+        if enchantEnemy({_shooter}, {_victim}) is true:
+            if {-sentence::%{_shooter}%} isn't set:
+                executionSentence({_shooter}, {_victim}, {_level})
+            else if {-sentence victim::%{_shooter}%} is {_victim}:
+                add 1 to {-sentence hits::%{_shooter}%}
+                if {-sentence hits::%{_shooter}%} >= ("hits" of "execution_sentence" at {_level}):
+                    executionDetonate({_shooter}, {_victim}, {_level})
+                else:
+                    playEnchantmentSound("combat", "minecraft:block.bell.use", 0.8, 0.6 + 0.2 * {-sentence hits::%{_shooter}%}, location of {_victim}, all players)
+
+local function executionSentence(shooter: entity, victim: entity, level: integer):
+    set {_token} to "%random uuid%"
+    set {-sentence::%{_shooter}%} to {_token}
+    set {-sentence victim::%{_shooter}%} to {_victim}
+    set {-sentence hits::%{_shooter}%} to 0
+
+    spawn text display at {_victim}:
+        set {_display} to display
+        make display not persistent
+        set billboard of display to center
+        set color of display to rgb(0, 0, 0, 0)
+        apply drop shadow to display
+        set brightness override of display to 15
+        set display translation of display to vector(0, {@height}, 0)
+        set display scale of display to vector(0.6, 0.6, 0.6)
+    make {_display} ride {_victim}
+    # the victim can't see it over their own head anyway: they get a subtitle
+    if {_victim} is a player:
+        hide {_display} from {_victim}
+        send title "" with subtitle "&4☠ &cyou've been sentenced" to {_victim} for 2 seconds
+
+    playEnchantmentSound("combat", "minecraft:block.bell.resonate", 1, 0.5, location of {_victim}, all players)
+    playEnchantmentSound("combat", "minecraft:entity.wither.ambient", 0.5, 1.6, location of {_victim}, all players)
+
+    set {_need} to "hits" of "execution_sentence" at {_level}
+    set {_window} to ticks of ("window" of "execution_sentence" at {_level})
+    set {_t} to 0
+    while {_t} < {_window}:
+        if any:
+            {_victim} isn't alive
+            {_victim} isn't valid
+            {-sentence::%{_shooter}%} isn't {_token}
+        then:
+            set {_t} to {_window}
+        else:
+            set {_left} to {_need} - ({-sentence hits::%{_shooter}%} ? 0)
+            set {_seconds} to ceil(({_window} - {_t}) / 2) / 10
+            set text of {_display} to formatted "&4☠ &f%{_left}% &7hits &8· &c%{_seconds}%s"
+            add 2 to {_t}
+            wait 2 ticks
+
+    kill {_display}
+    # ran out without landing it
+    if {-sentence::%{_shooter}%} is {_token}:
+        executionEnd({_shooter}, {_level})
+        if {_victim} is alive:
+            playEnchantmentSound("combat", "minecraft:block.fire.extinguish", 0.7, 0.8, location of {_victim}, all players)
+
+local function executionDetonate(shooter: entity, victim: entity, level: integer):
+    executionEnd({_shooter}, {_level})
+
+    set {_at} to (location of {_victim}) ~ vector(0, 1, 0)
+    strike lightning effect at location of {_victim}
+    playEnchantmentSound("combat", "minecraft:entity.wither.break_block", 0.8, 0.7, {_at}, all players)
+    playEnchantmentSound("combat", "minecraft:block.anvil.land", 0.6, 0.5, {_at}, all players)
+
+    set {_spread} to vector(0.4, 0.6, 0.4)
+    set {_red} to rgb(140, 0, 0)
+    draw (30 {_red} dust particles of size 1.5) with a distribution of {_spread} at {_at}
+    draw (15 soul particles) with a distribution of {_spread} at {_at}
+
+    damage({_victim}, {_shooter}, "damage" of "execution_sentence" at {_level}, customDamage: false)
+    if {_shooter} is a player:
+        send title "" with subtitle "&4☠ &cexecuted" to {_shooter} for 1 second
+
+local function executionEnd(shooter: entity, level: integer):
+    delete {-sentence::%{_shooter}%}, {-sentence victim::%{_shooter}%}, {-sentence hits::%{_shooter}%}
+    set {-enchant cooldown::%{_shooter}%::execution_sentence} to now + ("recharge" of "execution_sentence" at {_level})
+
+on quit:
+    delete {-sentence::%player%}, {-sentence victim::%player%}, {-sentence hits::%player%}
