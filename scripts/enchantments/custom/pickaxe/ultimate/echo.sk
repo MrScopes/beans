@@ -9,8 +9,17 @@ ultimate pickaxe enchantment:
     item: echo shard
     cost: "normal"
 
-    # rolled when something echoable procs (no "chance" key: echo itself runs every block)
-    > "echo chance":
+    # rolled by echo itself, only when something it can repeat just procced (so the roll
+    # always means something). still boosted by mining luck like any other chance
+    > "manual chance":
+        lvl. 1: true
+        lvl. 2: true
+        lvl. 3: true
+        lvl. 4: true
+        lvl. 5: true
+        ascended: true
+
+    > "chance":
         lvl. 1: 8%
         lvl. 2: 10%
         lvl. 3: 12%
@@ -52,7 +61,7 @@ on load:
 #
 
 local function getDescription(level: integer) :: string:
-    set {_chance} to "echo chance" of "echo" at {_level}
+    set {_chance} to "chance" of "echo" at {_level}
     set {_distance} to "distance" of "echo" at {_level}
     return "&f%{_chance} * 100%%% &7chance some enchants repeat &f%{_distance}%m &7away"
 
@@ -66,8 +75,7 @@ local function onBreak(player: player, level: integer, block: block):
                 add {_enchantment} to {_eligible::*}
 
         if {_eligible::*} is set:
-            set {_chance} to ("echo chance" of "echo" at {_level}) * 100
-            chance of {_chance}%:
+            if enchantChanceRoll("echo", {_level}, {-mining luck::%{_player}%} ? 0) is true:
                 set {-echo ready::%{_player}%} to now + {@gap}
                 echoFire({_player}, {_level}, {_block}, random element out of {_eligible::*})
 

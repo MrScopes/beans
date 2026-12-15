@@ -1,5 +1,17 @@
 using reflection
 
+# rolls an enchant's "chance" key, boosted by luck. a chance of 0 never passes.
+# enchants with "manual chance" skip this in enchantCanRun and call it themselves once they know
+# a roll means something (echo only rolls when something it can repeat just procced)
+function enchantChanceRoll(enchantment: string, level: integer, luck: number = 0) :: boolean:
+    set {_chance} to ("chance" of {_enchantment} at {_level}) * 100
+    if {_chance} is 0:
+        return false
+    set {_chance} to {_chance} * (1 + {_luck})
+    chance of (100 - {_chance})%:
+        return false
+    return true
+
 # active = a bound ability (runAbilityBind), blocked by "ability disable".
 # everything else is passive, blocked by "passive disable".
 # {_player} can be any entity: mobs with enchanted gear (like /dummy) go through here too
@@ -21,10 +33,7 @@ function enchantCanRun(player: entity, enchantment: string, level: integer, luck
         return false
 
     if "manual chance" of {_enchantment} at {_level} isn't set:
-        set {_chance} to ("chance" of {_enchantment} at {_level}) * 100
-        {_chance} isn't 0
-        set {_chance} to {_chance} * (1 + {_luck})
-        chance of (100 - {_chance})%:
+        if enchantChanceRoll({_enchantment}, {_level}, {_luck}) is false:
             return false
 
     # enchants with an ability: the "cooldown" key belongs to the ability, passives ignore it
