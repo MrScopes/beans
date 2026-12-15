@@ -49,6 +49,9 @@ ultimate bow enchantment:
         lvl. 5: 7%
         ascended: 10%
 
+on load:
+    set {-effect::hex::display} to "<sprite:items:item/fermented_spider_eye>"
+
 local function getDescription(level: integer) :: string:
     set {_per stack} to "per stack" of "hex" at {_level}
     set {_max} to "max stacks" of "hex" at {_level}
@@ -79,7 +82,9 @@ local function onHit(shooter: entity, tool: item, projectile: entity, level: int
             draw (12 {_purple} dust particles of size 1) with a distribution of {_spread} at {_at}
             draw (6 witch particles) with a distribution of {_spread} at {_at}
             playEnchantmentSound("combat", "minecraft:entity.evoker.cast_spell", 0.7, 0.6 + 0.15 * {-hex::%{_victim}%}, {_at}, all players)
-            updateEffectsBar({_victim})
+            # every cooldown that starts on them is longer (cooldowns.sk)
+            set {-cooldown multiplier::%{_victim}%::hex} to 1 + {-hex::%{_victim}%} * {-hex multiplier::%{_victim}%}
+            setEffectStacks({_victim}, "hex", {-hex::%{_victim}%})
 
 # the newest hit's timer is the one that counts
 local function hexExpire(victim: entity, duration: timespan):
@@ -89,19 +94,14 @@ local function hexExpire(victim: entity, duration: timespan):
     if {-hex until::%{_victim}%} is {_until}:
         hexClear({_victim})
 
-function hexClear(entity: entity):
+local function hexClear(entity: entity):
     delete {-hex::%{_entity}%}, {-hex multiplier::%{_entity}%}, {-hex until::%{_entity}%}
-    updateEffectsBar({_entity})
-
-# how much longer this entity's next cooldown is (1 = normal)
-function hexCooldownMultiplier(entity: entity) :: number:
-    set {_stacks} to {-hex::%{_entity}%} ? 0
-    if {_stacks} > 0:
-        return 1 + {_stacks} * {-hex multiplier::%{_entity}%}
-    return 1
+    delete {-cooldown multiplier::%{_entity}%::hex}
+    setEffectStacks({_entity}, "hex", 0)
 
 on death:
     hexClear(victim)
 
 on quit:
     delete {-hex::%player%}, {-hex multiplier::%player%}, {-hex until::%player%}
+    delete {-cooldown multiplier::%player%::hex}, {-effect stacks::%player%::hex}

@@ -1,3 +1,11 @@
+# every cooldown that starts on this entity is multiplied by these (hex, ...). each source sets
+# {-cooldown multiplier::%entity%::%source%} and deletes it when it's done
+function cooldownMultiplier(entity: entity) :: number:
+    set {_multiplier} to 1
+    for {_each} in {-cooldown multiplier::%{_entity}%::*}:
+        set {_multiplier} to {_multiplier} * {_each}
+    return {_multiplier}
+
 function startEnchantCooldown(player: entity, enchantment: string, level: integer, active: boolean = false):
     set {_cooldown} to "cooldown" of {_enchantment} at {_level}
     set {_uses cooldown} to true
@@ -9,8 +17,7 @@ function startEnchantCooldown(player: entity, enchantment: string, level: intege
         {_uses cooldown} is true
         {_cooldown} is set
     then:
-        # hexed: every cooldown that starts is longer
-        set {_cooldown} to {_cooldown} * hexCooldownMultiplier({_player})
+        set {_cooldown} to {_cooldown} * cooldownMultiplier({_player})
         set {-enchant cooldown::%{_player}%::%{_enchantment}%} to now + {_cooldown}
         set {-enchant cooldown::%{_player}%::%{_enchantment}%::level} to {_level}
 
