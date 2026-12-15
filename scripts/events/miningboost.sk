@@ -43,12 +43,20 @@ function miningBoost(p: player) :: number:
     return eventMultiplier("mining") + personalMiningBoost({_p}) - 1
 
 # the full mining multipliers, everything additive: event + personal boost + clan
-# upgrade + fervor stacks. e.g. 2x event, 2x boost, 1.3x clan = 1 + 1 + 1 + 0.3 = 3.3x
+# upgrade + bonuses. e.g. 2x event, 2x boost, 1.3x clan = 1 + 1 + 1 + 0.3 = 3.3x
 function miningMoneyMultiplier(p: player) :: number:
-    return miningBoost({_p}) + clanMoneyMultiplier({_p}) - 1 + ({-fervor bonus::%{_p}%} ? 0)
+    return miningBoost({_p}) + clanMoneyMultiplier({_p}) - 1 + miningBonus({_p})
 
 function miningDustMultiplier(p: player) :: number:
-    return miningBoost({_p}) + clanDustMultiplier({_p}) - 1 + ({-fervor bonus::%{_p}%} ? 0)
+    return miningBoost({_p}) + clanDustMultiplier({_p}) - 1 + miningBonus({_p})
+
+# extra money and dust from anything else (enchants like fervor). each source sets
+# {-mining bonus::%player%::%source%} (0.1 = +10%) and deletes it when it's done
+function miningBonus(p: player) :: number:
+    set {_bonus} to 0
+    for {_each} in {-mining bonus::%{_p}%::*}:
+        add {_each} to {_bonus}
+    return {_bonus}
 
 function miningBoostHideBar(p: player):
     if {-mining boost bar::%{_p}%} is set:

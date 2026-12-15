@@ -1,3 +1,5 @@
+using reflection
+
 ultimate pickaxe enchantment:
     id: "compound"
     display: "&f<sprite:items:item/gold_nugget> <rainbow><bold>Compound"
@@ -70,7 +72,8 @@ local function onBreak(player: player, level: integer, block: block):
     {-compound::%{_player}%::token} isn't set
     compoundOpen({_player}, {_level})
 
-# called by blockReward and fastRadiusClear while a piggy bank is out (may run async: data only)
+# a mining earn hook (miningEarned in enchantments/utilities.sk), only set while a piggy bank is
+# out. may run async: data only
 function compoundDeposit(player: player, money: number, dust: number):
     set {_share} to {-compound::%{_player}%::share}
     if {_share} is set:
@@ -86,6 +89,7 @@ local function compoundOpen(player: player, level: integer):
     set {-compound::%{_player}%::money} to 0
     set {-compound::%{_player}%::dust} to 0
     set {-compound::%{_player}%::hits} to 0
+    set {-mining earn hooks::%{_player}%::compound} to function named "compoundDeposit"
 
     set {_forward} to vector from yaw (yaw of {_player}) and pitch 0
     set {_at} to (location of {_player}) ~ ({_forward} * 1.5) ~ vector(0, 1.1, 0)
@@ -268,7 +272,7 @@ local function compoundClose(player: player):
     for {_e} in {-compound::%{_player}%::parts::*}, {_box} and {-compound::%{_player}%::label}:
         if {_e} is valid:
             delete entity within {_e}
-    delete {-compound::%{_player}%::*}
+    delete {-compound::%{_player}%::*}, {-mining earn hooks::%{_player}%::compound}
 
 on quit:
     compoundClose(player)

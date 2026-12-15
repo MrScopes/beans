@@ -50,15 +50,11 @@ ultimate pickaxe enchantment:
         lvl. 5: 4 seconds
         ascended: 5 seconds
 
-# fervor's luck and grinder's luck (both in {-mining luck}) together never go past this.
-# grinder keeps its own share, fervor only fills up what's left
-options:
-    luck-cap: 0.5
-
 #
 # {-fervor::%player%} = stacks
 # {-fervor blocks::%player%} = blocks towards the next stack
-# {-fervor bonus::%player%} = the money and dust it adds right now (read by miningMoneyMultiplier
+# {-fervor bonus::%player%} = the money and dust it adds right now, also set as its
+#                             {-mining bonus} (read by miningMoneyMultiplier
 #                             and miningDustMultiplier in events/miningboost.sk)
 # {-fervor luck::%player%} = the luck it added to {-mining luck}, taken back out exactly on reset
 # {-fervor last::%player%} = when they last mined a block
@@ -104,11 +100,15 @@ local function onBreak(player: player, level: integer, block: block):
 local function fervorApply(player: player, level: integer):
     set {_stacks} to {-fervor::%{_player}%} ? 0
     set {-fervor bonus::%{_player}%} to {_stacks} * ("money" of "fervor" at {_level})
+    set {-mining bonus::%{_player}%::fervor} to {-fervor bonus::%{_player}%}
 
     remove ({-fervor luck::%{_player}%} ? 0) from {-mining luck::%{_player}%}
-    set {_room} to max(0, {@luck-cap} - ({-grinder mining luck::%{_player}%} ? 0))
-    set {-fervor luck::%{_player}%} to min({_stacks} * ("luck" of "fervor" at {_level}), {_room})
+    set {-fervor luck::%{_player}%} to {_stacks} * ("luck" of "fervor" at {_level})
     add {-fervor luck::%{_player}%} to {-mining luck::%{_player}%}
+
+    set {_bonus} to formatNumber({-fervor bonus::%{_player}%} * 100, "#.#")
+    set {_luck} to formatNumber({-fervor luck::%{_player}%} * 100, "#.#")
+    set {-mining bar::%{_player}%::fervor} to "&6Fervor &f%{_stacks}% &8(&a+%{_bonus}%%% $ ✦&8, &e+%{_luck}%%% &7luck&8)"
 
 # one per player while they have stacks. ends them when they stop mining or leave the mine
 local function fervorWatch(player: player):
@@ -129,6 +129,7 @@ function fervorReset(player: player):
     set {_had} to {-fervor::%{_player}%} ? 0
     remove ({-fervor luck::%{_player}%} ? 0) from {-mining luck::%{_player}%}
     delete {-fervor::%{_player}%}, {-fervor blocks::%{_player}%}, {-fervor bonus::%{_player}%}, {-fervor luck::%{_player}%}
+    delete {-mining bonus::%{_player}%::fervor}, {-mining bar::%{_player}%::fervor}
     delete {-fervor last::%{_player}%}, {-fervor grace::%{_player}%}, {-fervor block::%{_player}%}, {-fervor watch::%{_player}%}
     if all:
         {_had} > 0

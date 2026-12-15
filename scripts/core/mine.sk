@@ -63,9 +63,7 @@ function blockReward(player: player, tool: item, block: block, reason: text):
         add {_money} to {money::%{_player}%}
         add {_money} to {_earned}
 
-    # compound (pickaxe ultimate) banks a share of it while its piggy bank is out
-    if {-compound::%{_player}%::token} is set:
-        compoundDeposit({_player}, {_earned} ? 0, {_dust} ? 0)
+    miningEarned({_player}, {_earned} ? 0, {_dust} ? 0)
 
     if {_block} is a beacon:
         broadcast "%{_player}% found a beacon!"

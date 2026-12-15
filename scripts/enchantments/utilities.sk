@@ -1,3 +1,5 @@
+using reflection
+
 import:
     java.util.regex.Pattern as JavaPattern
     java.lang.StringBuffer
@@ -110,8 +112,7 @@ function fastRadiusClear(player: player, location: location, radius: number):
         add {_total blocks} to {blocks::%{_player}%}, {level progress::%{_player}%}, {total level progress::%{_player}%}
         add {_total money} to {money::%{_player}%}
         add {_total dust} to {dust::%{_player}%}
-        if {-compound::%{_player}%::token} is set:
-            compoundDeposit({_player}, {_total money} ? 0, {_total dust} ? 0)
+        miningEarned({_player}, {_total money} ? 0, {_total dust} ? 0)
         
 # {_player} can be any entity. players always use their cache. mobs use theirs if they have
 # one (cacheMobEnchantments, /dummy, bosses), otherwise the item they're holding/wearing
@@ -163,19 +164,21 @@ function enchantEnemy(player: entity, entity: entity) :: boolean:
             return false
     return true
 
-# the mining action bar: grinder and fervor both stack luck while you mine, so they share
-# one bar instead of overwriting each other's
+# the mining action bar. anything that stacks up while you mine (grinder, fervor, ...) sets its
+# own piece as {-mining bar::%player%::%source%} and deletes it when it's gone, then calls this
 function miningActionBar(player: player):
-    set {_grinder} to {-grinder mining luck::%{_player}%} ? 0
-    set {_stacks} to {-fervor::%{_player}%} ? 0
-    if {_grinder} > 0:
-        add "&cGrinder &f+%formatNumber({_grinder} * 100, "#.###")%%% &7luck" to {_parts::*}
-    if {_stacks} > 0:
-        set {_bonus} to formatNumber(({-fervor bonus::%{_player}%} ? 0) * 100, "#.#")
-        set {_luck} to formatNumber(({-fervor luck::%{_player}%} ? 0) * 100, "#.#")
-        add "&6Fervor &f%{_stacks}% &8(&a+%{_bonus}%%% $ ✦&8, &e+%{_luck}%%% &7luck&8)" to {_parts::*}
+    for {_piece} in {-mining bar::%{_player}%::*}:
+        add {_piece} to {_parts::*}
     add "&7Proc rate &f%formatNumber(1 + ({-mining luck::%{_player}%} ? 0), "#.###")%x" to {_parts::*}
     send action bar join {_parts::*} with " &8| " to {_player}
+
+# money and dust a player just got from mining blocks. anything that wants to know (compound's
+# piggy bank, ...) sets {-mining earn hooks::%player%::%source%} to a function taking
+# (player, money, dust) while it's listening, and deletes it when it's done.
+# can run async (fastRadiusClear): hooks should only touch variables
+function miningEarned(player: player, money: number, dust: number):
+    for {_hook} in {-mining earn hooks::%{_player}%::*}:
+        run {_hook} with arguments ({_player}, {_money}, {_dust})
 
 # some targets don't let certain enchants proc on them (a rift shouldn't charge atomic, build
 # momentum, etc.). they set {-no proc::%entity%::%enchantment id%} to true, and delete it when
