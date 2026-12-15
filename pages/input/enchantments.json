@@ -1396,28 +1396,33 @@
     "max level": 5,
     "levels": [
       {
+        "chance": 0.08,
         "description": "8% chance some enchants repeat 5m away",
         "level": 1
       },
       {
+        "chance": 0.1,
         "description": "10% chance some enchants repeat 5m away",
         "level": 2,
         "money cost": 500000,
         "dust cost": 500
       },
       {
+        "chance": 0.12,
         "description": "12% chance some enchants repeat 5m away",
         "level": 3,
         "money cost": 2000000,
         "dust cost": 2500
       },
       {
+        "chance": 0.14,
         "description": "14% chance some enchants repeat 6m away",
         "level": 4,
         "money cost": 6000000,
         "dust cost": 12500
       },
       {
+        "chance": 0.17,
         "description": "17% chance some enchants repeat 6m away",
         "level": 5,
         "money cost": 12500000,
@@ -1425,6 +1430,7 @@
       }
     ],
     "ascended": {
+      "chance": 0.22,
       "description": "22% chance some enchants repeat 7m away"
     }
   },
