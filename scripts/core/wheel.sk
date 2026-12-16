@@ -1083,7 +1083,7 @@ on right click:
 
 on any inventory click:
     {choosing custom enchantment::%player%} is set
-    event-inventory is {-enchantments gui::pickaxe}, {-enchantments gui::sword}, {-enchantments gui::armor}, or {-enchantments gui::bow}
+    event-inventory is {-enchantments gui::pickaxe}, {-enchantments gui::sword}, {-enchantments gui::armor}, {-enchantments gui::bow}, {-voucher enchantments gui::pickaxe}, {-voucher enchantments gui::sword}, {-voucher enchantments gui::armor}, or {-voucher enchantments gui::bow}
 
     set {_enchantment} to data tag "custom_enchantment" of event-item
     {_enchantment} is set
@@ -1113,6 +1113,6 @@ on inventory close:
     wait 2 ticks
     if all:
         player is online
-        player's current inventory isn't {-all enchantments gui}, {-enchantments gui::pickaxe}, {-enchantments gui::sword}, {-enchantments gui::armor}, or {-enchantments gui::bow}
+        player's current inventory isn't {-all enchantments gui}, {-enchantments gui::pickaxe}, {-enchantments gui::sword}, {-enchantments gui::armor}, {-enchantments gui::bow}, {-voucher enchantments gui::pickaxe}, {-voucher enchantments gui::sword}, {-voucher enchantments gui::armor}, or {-voucher enchantments gui::bow}
     then:
         refundEnchantVoucher(player)

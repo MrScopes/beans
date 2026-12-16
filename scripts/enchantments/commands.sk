@@ -150,6 +150,8 @@ on load:
 function refreshEnchantmentGui():
     for {_enchantment type} in "pickaxe", "sword", "armor", "bow":
         set {-enchantments gui::%{_enchantment type}%} to chest inventory named "%capitalizeFirst({_enchantment type})% Enchantments"
+        # what a voucher opens: the same without ultimates, since a voucher can't pick one
+        set {-voucher enchantments gui::%{_enchantment type}%} to chest inventory named "Choose %capitalizeFirst({_enchantment type})% Enchantment"
 
         for {_enchantment} in indexes of {-ce::*}:
             {-ce::%{_enchantment}%::type} is {_enchantment type}
@@ -172,6 +174,8 @@ function refreshEnchantmentGui():
                     add " &b(Cost: &a%{-money sprite}%%kNumber({-ce::%{_enchantment}%::money cost::%{_level}%})%&b, &f%{-dust sprite}%%kNumber({-ce::%{_enchantment}%::dust cost::%{_level}%})%)" to {_lore::*}
                 add formatted (join {_lore::*}) to lore of {_item}
             add {_item} to {-enchantments gui::%{_enchantment type}%}
+            if {-ce::%{_enchantment}%::ultimate} isn't true:
+                add {_item} to {-voucher enchantments gui::%{_enchantment type}%}
 
 command /enchantments [<text>]:
     trigger:
@@ -179,7 +183,10 @@ command /enchantments [<text>]:
             open {-all enchantments gui} to player
         else if arg 1 is "pickaxe", "sword", "armor", or "bow":
             set {_type} to arg 1
-            open {-enchantments gui::%{_type}%} to player
+            if {choosing custom enchantment::%player%} is set:
+                open {-voucher enchantments gui::%{_type}%} to player
+            else:
+                open {-enchantments gui::%{_type}%} to player
         else:
             player command "/enchantments"
 
@@ -206,11 +213,11 @@ on inventory click:
     player command "/enchantments %{_type}%"
 
 on inventory click:
-    player's current inventory is {-all enchantments gui}, {-enchantments gui::pickaxe}, {-enchantments gui::sword}, {-enchantments gui::armor}, or {-enchantments gui::bow}
+    player's current inventory is {-all enchantments gui}, {-enchantments gui::pickaxe}, {-enchantments gui::sword}, {-enchantments gui::armor}, {-enchantments gui::bow}, {-voucher enchantments gui::pickaxe}, {-voucher enchantments gui::sword}, {-voucher enchantments gui::armor}, or {-voucher enchantments gui::bow}
     cancel event
 
 on inventory close:
-    event-inventory is {-enchantments gui::pickaxe}, {-enchantments gui::sword}, {-enchantments gui::armor}, or {-enchantments gui::bow}
+    event-inventory is {-enchantments gui::pickaxe}, {-enchantments gui::sword}, {-enchantments gui::armor}, {-enchantments gui::bow}, {-voucher enchantments gui::pickaxe}, {-voucher enchantments gui::sword}, {-voucher enchantments gui::armor}, or {-voucher enchantments gui::bow}
     wait 1 tick
     # set when the gui was closed on purpose (e.g. a voucher pick): leave it closed
     if {-enchantments gui exit::%player%} is set:
