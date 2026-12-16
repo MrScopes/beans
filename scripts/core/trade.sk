@@ -1,0 +1,501 @@
+#
+# /trade: two players swap items and money (never dust)
+#
+# How it stays scam-proof:
+#   - an offered item leaves your inventory right away and sits in escrow, so what the other side
+#     sees is exactly what they'll get. escrow is a saved variable: a crash or a quit returns it
+#     the next time you join (or respawn, if you died mid-trade)
+#   - money isn't taken until the trade goes through, and both balances are checked again then
+#   - any change to either offer unreadies both players, warns the other one, and locks ready for
+#     a couple of seconds so nobody can swap something and get a reflex "ready" click
+#   - once both are ready there's a countdown; any change, unready, close or quit stops it
+#
+# {-trade::%player%} = id of the trade they're in
+# {-trades::%id%::players::*} = the two players
+# {-trades::%id%::gui::%player%} = that player's view (their offer on the left, the other's on the right)
+# {-trades::%id%::money::%player%} = money offered
+# {-trades::%id%::ready::%player%} = true when they've accepted the current offers
+# {-trades::%id%::changed at} = last time either offer changed
+# {-trades::%id%::countdown} / {-trades::%id%::countdown token} = the running countdown
+# {trade escrow::%player%::%1-20%} = items offered (saved)
+# {-trade requests::%target%::%sender%} = when sender asked target to trade
+# {-trade dialog::%player%} = set while they're typing a money amount (closing the gui is fine then)
+#
+
+options:
+    request-time: 60 seconds
+    ready-lock: 2 seconds
+    countdown: 3
+    slots: 20
+
+# ---------- layout ----------
+# 6 rows. your offer is columns 0-3 of rows 0-4, theirs is columns 5-8, column 4 divides them.
+# bottom row: 45 ready, 46 your money, 49 cancel, 52 their money, 53 their status
+
+function tradeSlot(index: integer, own: boolean) :: integer:
+    set {_slot} to floor(({_index} - 1) / 4) * 9 + mod({_index} - 1, 4)
+    if {_own} is false:
+        add 5 to {_slot}
+    return {_slot}
+
+# the offer index (1-20) of a slot on your own side, 0 for anything else
+function tradeIndex(slot: integer) :: integer:
+    set {_column} to mod({_slot}, 9)
+    set {_row} to floor({_slot} / 9)
+    if all:
+        {_column} < 4
+        {_row} < 5
+    then:
+        return {_row} * 4 + {_column} + 1
+    return 0
+
+function tradeOther(id: text, player: player) :: player:
+    for {_member} in {-trades::%{_id}%::players::*}:
+        if {_member} isn't {_player}:
+            return {_member}
+
+function tradeMoney(id: text, player: player) :: number:
+    return {-trades::%{_id}%::money::%{_player}%} ? 0
+
+local function tradeSound(player: player, sound: text, pitch: number):
+    play sound {_sound} at volume 1 and pitch {_pitch} to {_player}
+
+function tradeItem(base: item, name: text, lore: texts) :: item:
+    set {_item} to {_base} with all item flags
+    set name of {_item} to formatted {_name}
+    set lore of {_item} to formatted {_lore::*}
+    return {_item}
+
+# ---------- requests ----------
+
+command /trade [<text>] [<text>]:
+    trigger:
+        set {_id} to {-trade::%player%}
+        if arg 1 isn't set:
+            if {_id} is set:
+                tradeOpen(player, {_id})
+            else:
+                send "&c/trade <player> &7| &c/trade accept|deny <player> &7| &c/trade cancel"
+
+        else if arg 1 is "cancel":
+            if {_id} is set:
+                tradeCancel({_id}, "%player's name% cancelled the trade.")
+            else:
+                send "&cYou aren't trading."
+
+        else if arg 1 is "accept" or "deny":
+            set {_sender} to arg 2 parsed as player
+            if {_sender} isn't set:
+                send "&c/trade %arg 1% <player>"
+            else if tradeRequested({_sender}, player) is false:
+                send "&c%{_sender}'s name% hasn't asked to trade with you."
+            else if arg 1 is "deny":
+                delete {-trade requests::%player%::%{_sender}%}
+                send "&7You denied &f%{_sender}'s name%&7's trade."
+                send "&f%player's name% &7denied your trade." to {_sender}
+            else:
+                tradeTryStart({_sender}, player)
+
+        else:
+            set {_target} to arg 1 parsed as player
+            if {_target} isn't set:
+                send "&cThat player isn't online."
+            # they already asked you: this accepts it
+            else if tradeRequested({_target}, player) is true:
+                tradeTryStart({_target}, player)
+            else if tradeCanStart(player, {_target}) is true:
+                set {-trade requests::%{_target}%::%player%} to now
+                send "&7Trade request sent to &f%{_target}'s name%&7. It expires in {@request-time}."
+                send formatted "&f%player's name% &7wants to trade. <click:run_command:'/trade accept %player's name%'>&a&l[ACCEPT]</click> <click:run_command:'/trade deny %player's name%'>&c&l[DENY]</click>" to {_target}
+
+on tab complete of "/trade":
+    set {_names::*} to "accept", "deny" and "cancel"
+    for {_player} in all players:
+        if {_player} isn't player:
+            add {_player}'s name to {_names::*}
+    set tab completions for position 1 to {_names::*}
+    if tab arg 1 is "accept" or "deny":
+        for {_sender} in indexes of {-trade requests::%player%::*}:
+            set {_offline} to offlineplayer({_sender}, false)
+            if {_offline} is set:
+                add {_offline}'s name to {_requests::*}
+        set tab completions for position 2 to {_requests::*}
+
+function tradeRequested(sender: player, target: player) :: boolean:
+    set {_at} to {-trade requests::%{_target}%::%{_sender}%}
+    if {_at} is set:
+        if difference between {_at} and now < {@request-time}:
+            return true
+        delete {-trade requests::%{_target}%::%{_sender}%}
+    return false
+
+function tradeCombatTagged(player: player) :: boolean:
+    set {_tag} to {-combat tag::%{_player}%}
+    if {_tag} is set:
+        if difference between {_tag} and now < {-combat log time}:
+            return true
+    return false
+
+# messages {_player} with why not
+function tradeCanStart(player: player, target: player) :: boolean:
+    if {_target} is {_player}:
+        send "&cYou can't trade with yourself." to {_player}
+    else if {-trade::%{_player}%} is set:
+        send "&cYou're already trading. &7(/trade)" to {_player}
+    else if {-trade::%{_target}%} is set:
+        send "&c%{_target}'s name% is already trading." to {_player}
+    else if tradeCombatTagged({_player}) is true:
+        send "&cYou can't trade while combat tagged." to {_player}
+    else if tradeCombatTagged({_target}) is true:
+        send "&c%{_target}'s name% is combat tagged." to {_player}
+    else if {_player} isn't alive:
+        send "&cYou can't trade while dead." to {_player}
+    else if {_target} isn't alive:
+        send "&c%{_target}'s name% is dead." to {_player}
+    else:
+        return true
+    return false
+
+function tradeTryStart(sender: player, target: player):
+    delete {-trade requests::%{_target}%::%{_sender}%}
+    if tradeCanStart({_target}, {_sender}) is true:
+        tradeStart({_sender}, {_target})
+
+# ---------- the trade ----------
+
+function tradeStart(first: player, second: player):
+    add 1 to {-trade next id}
+    set {_id} to "%{-trade next id}%"
+    set {-trades::%{_id}%::players::*} to {_first} and {_second}
+    set {-trades::%{_id}%::changed at} to now
+    for {_player} in {_first} and {_second}:
+        # anything left from a crash goes back first, so escrow only ever holds this trade
+        tradeReturnEscrow({_player})
+        set {-trade::%{_player}%} to {_id}
+        delete {-trade requests::%{_player}%::*}
+        set {-trades::%{_id}%::gui::%{_player}%} to chest inventory with 6 rows named "Trade with %tradeOther({_id}, {_player})'s name%"
+    for {_player} in {_first} and {_second}:
+        tradeRender({_id}, {_player})
+        open {-trades::%{_id}%::gui::%{_player}%} to {_player}
+        tradeSound({_player}, "block.chest.open", 1.2)
+
+function tradeOpen(player: player, id: text):
+    delete {-trade dialog::%{_player}%}
+    if {-trade::%{_player}%} is {_id}:
+        tradeRender({_id}, {_player})
+        open {-trades::%{_id}%::gui::%{_player}%} to {_player}
+
+function tradeRender(id: text, player: player):
+    set {_other} to tradeOther({_id}, {_player})
+    set {_inv} to {-trades::%{_id}%::gui::%{_player}%}
+    {_inv} is set
+
+    for {_index} in integers between 1 and {@slots}:
+        set slot tradeSlot({_index}, true) of {_inv} to {trade escrow::%{_player}%::%{_index}%} ? air
+        set slot tradeSlot({_index}, false) of {_inv} to {trade escrow::%{_other}%::%{_index}%} ? air
+
+    set {_divider} to tradeItem(gray stained glass pane, " ", (""))
+    for {_slot} in 4, 13, 22, 31, 40, 47, 48, 50 and 51:
+        set slot {_slot} of {_inv} to {_divider}
+
+    set {_countdown} to {-trades::%{_id}%::countdown}
+    set {_mine} to {-trades::%{_id}%::ready::%{_player}%}
+    set {_theirs} to {-trades::%{_id}%::ready::%{_other}%}
+
+    if {_countdown} is set:
+        set slot 45 of {_inv} to tradeItem(lime concrete, "&a&lTRADING IN %{_countdown}%...", ("&7Click to stop."))
+    else if {_mine} is true:
+        set slot 45 of {_inv} to tradeItem(lime concrete, "&a&lREADY", ("&7Waiting for &f%{_other}'s name%&7.", "&7Click to unready."))
+    else:
+        set slot 45 of {_inv} to tradeItem(red concrete, "&c&lNOT READY", ("&7Check both offers, then click", "&7to accept them as they are."))
+
+    set {_my money} to tradeMoney({_id}, {_player})
+    set {_their money} to tradeMoney({_id}, {_other})
+    set slot 46 of {_inv} to tradeItem(gold ingot, "&6Your money&8: &f$%kNumber({_my money})%", ("&7Balance&8: &f$%kNumber({money::%{_player}%} ? 0)%", "", "&eClick &7to set an amount", "&eRight click &7to clear"))
+    set slot 49 of {_inv} to tradeItem(barrier, "&c&lCANCEL", ("&7Everything you offered comes back.", "", "&7Click an item on your side to take it back,", "&7click an item in your inventory to offer it."))
+    set slot 52 of {_inv} to tradeItem(gold ingot, "&6%{_other}'s name%'s money&8: &f$%kNumber({_their money})%", (""))
+    if {_theirs} is true:
+        set slot 53 of {_inv} to tradeItem(lime dye, "&a%{_other}'s name% is ready", (""))
+    else:
+        set slot 53 of {_inv} to tradeItem(gray dye, "&7%{_other}'s name% isn't ready", (""))
+
+function tradeRenderAll(id: text):
+    for {_player} in {-trades::%{_id}%::players::*}:
+        tradeRender({_id}, {_player})
+
+# either offer changed: nobody is ready anymore, and the other side hears about it
+function tradeChanged(id: text, by: player):
+    set {-trades::%{_id}%::changed at} to now
+    delete {-trades::%{_id}%::ready::*}
+    delete {-trades::%{_id}%::countdown}
+    add 1 to {-trades::%{_id}%::countdown token}
+    set {_other} to tradeOther({_id}, {_by})
+    send action bar "&e⚠ &f%{_by}'s name% &echanged their offer" to {_other}
+    tradeSound({_other}, "block.note_block.bass", 0.8)
+    tradeRenderAll({_id})
+
+function tradeToggleReady(player: player, id: text):
+    if {-trades::%{_id}%::ready::%{_player}%} is true:
+        delete {-trades::%{_id}%::ready::%{_player}%}
+        delete {-trades::%{_id}%::countdown}
+        add 1 to {-trades::%{_id}%::countdown token}
+        tradeRenderAll({_id})
+    else if difference between {-trades::%{_id}%::changed at} and now < {@ready-lock}:
+        send action bar "&cAn offer just changed. Check it first." to {_player}
+        tradeSound({_player}, "entity.villager.no", 1)
+    else:
+        set {-trades::%{_id}%::ready::%{_player}%} to true
+        tradeSound({_player}, "block.note_block.pling", 1.4)
+        set {_other} to tradeOther({_id}, {_player})
+        if {-trades::%{_id}%::ready::%{_other}%} is true:
+            tradeCountdown({_id})
+        else:
+            tradeRenderAll({_id})
+
+local function tradeCountdown(id: text):
+    add 1 to {-trades::%{_id}%::countdown token}
+    set {_token} to {-trades::%{_id}%::countdown token}
+    set {_left} to {@countdown}
+    while {_left} > 0:
+        set {-trades::%{_id}%::countdown} to {_left}
+        tradeRenderAll({_id})
+        for {_player} in {-trades::%{_id}%::players::*}:
+            tradeSound({_player}, "block.note_block.hat", 1.6)
+        wait 1 second
+        # cancelled, changed or unreadied meanwhile (each of those moves the token)
+        if {-trades::%{_id}%::countdown token} isn't {_token}:
+            set {_left} to -1
+        else:
+            remove 1 from {_left}
+    if {_left} is 0:
+        tradeComplete({_id})
+
+function tradeComplete(id: text):
+    set {_players::*} to {-trades::%{_id}%::players::*}
+    set {_first} to {_players::1}
+    set {_second} to {_players::2}
+
+    # last checks, right before anything moves
+    if any:
+        {_first} isn't online
+        {_second} isn't online
+    then:
+        tradeCancel({_id}, "Someone left.")
+    else if ({money::%{_first}%} ? 0) < tradeMoney({_id}, {_first}):
+        tradeCancel({_id}, "%{_first}'s name% doesn't have the money they offered anymore.")
+    else if ({money::%{_second}%} ? 0) < tradeMoney({_id}, {_second}):
+        tradeCancel({_id}, "%{_second}'s name% doesn't have the money they offered anymore.")
+    else:
+        set {_first money} to tradeMoney({_id}, {_first})
+        set {_second money} to tradeMoney({_id}, {_second})
+        set {_first items::*} to {trade escrow::%{_first}%::*}
+        set {_second items::*} to {trade escrow::%{_second}%::*}
+
+        # the trade ends before anything is handed over, so nothing can run it twice
+        tradeEnd({_id})
+        delete {trade escrow::%{_first}%::*}
+        delete {trade escrow::%{_second}%::*}
+
+        remove {_first money} from {money::%{_first}%}
+        add {_first money} to {money::%{_second}%}
+        remove {_second money} from {money::%{_second}%}
+        add {_second money} to {money::%{_first}%}
+        for {_item} in {_first items::*}:
+            giveORvaultORdrop({_second}, {_item})
+        for {_item} in {_second items::*}:
+            giveORvaultORdrop({_first}, {_item})
+
+        send "[trade] %{_first}'s name% gave $%{_first money}% and %size of {_first items::*}% stacks (%{_first items::*}%) to %{_second}'s name% for $%{_second money}% and %size of {_second items::*}% stacks (%{_second items::*}%)" to console
+        for {_player} in {_first} and {_second}:
+            close {_player}'s inventory
+            tradeSound({_player}, "entity.player.levelup", 1.2)
+            send formatted "&a&lTRADE COMPLETE &8» &7with &f%tradeOther2({_first}, {_second}, {_player})'s name%" to {_player}
+
+# tradeOther, for after the trade's variables are gone
+function tradeOther2(first: player, second: player, player: player) :: player:
+    if {_player} is {_first}:
+        return {_second}
+    return {_first}
+
+# forgets the trade. escrow is left alone (the caller decides where it goes)
+function tradeEnd(id: text):
+    for {_player} in {-trades::%{_id}%::players::*}:
+        delete {-trade::%{_player}%}
+        delete {-trade dialog::%{_player}%}
+    delete {-trades::%{_id}%::*}
+
+# everything offered goes back. {_hold}'s waits in escrow instead (they're dying: what's given now
+# would be lost with their inventory, so it comes back on respawn). offline players get theirs on join
+function tradeCancel(id: text, reason: text, hold: player = {_}):
+    set {_players::*} to {-trades::%{_id}%::players::*}
+    tradeEnd({_id})
+    for {_player} in {_players::*}:
+        if {_player} is online:
+            if any:
+                {_hold} isn't set
+                {_player} isn't {_hold}
+            then:
+                tradeReturnEscrow({_player})
+            close {_player}'s inventory
+            tradeSound({_player}, "block.chest.close", 0.8)
+            send formatted "&c&lTRADE CANCELLED &8» &7%{_reason}%" to {_player}
+
+function tradeReturnEscrow(player: player):
+    if {trade escrow::%{_player}%::*} is set:
+        set {_items::*} to {trade escrow::%{_player}%::*}
+        delete {trade escrow::%{_player}%::*}
+        for {_item} in {_items::*}:
+            giveORvaultORdrop({_player}, {_item})
+
+# ---------- the gui ----------
+
+on inventory click:
+    set {_id} to {-trade::%player%}
+    {_id} is set
+    set {_gui} to {-trades::%{_id}%::gui::%player%}
+    player's current inventory is {_gui}
+    cancel event
+
+    # your own inventory: offer the stack
+    if event-inventory isn't {_gui}:
+        set {_item} to event-slot
+        if {_item} isn't air:
+            for {_index} in integers between 1 and {@slots}:
+                if {_free} isn't set:
+                    if {trade escrow::%player%::%{_index}%} isn't set:
+                        set {_free} to {_index}
+            if {_free} isn't set:
+                send action bar "&cYour side is full." to player
+            else:
+                set {trade escrow::%player%::%{_free}%} to {_item}
+                set event-slot to air
+                tradeChanged({_id}, player)
+    else:
+        set {_slot} to index of event-slot
+        set {_index} to tradeIndex({_slot})
+        if {_index} > 0:
+            set {_item} to {trade escrow::%player%::%{_index}%}
+            if {_item} is set:
+                if player has space for {_item}:
+                    delete {trade escrow::%player%::%{_index}%}
+                    give {_item} to player
+                    tradeChanged({_id}, player)
+                else:
+                    send action bar "&cNo room in your inventory." to player
+        else if {_slot} is 45:
+            tradeToggleReady(player, {_id})
+        else if {_slot} is 46:
+            if click type is right mouse button or right mouse button with shift:
+                if tradeMoney({_id}, player) > 0:
+                    delete {-trades::%{_id}%::money::%player%}
+                    tradeChanged({_id}, player)
+            else:
+                tradeMoneyDialog(player, {_id})
+        else if {_slot} is 49:
+            tradeCancel({_id}, "%player's name% cancelled the trade.")
+
+on inventory drag:
+    set {_id} to {-trade::%player%}
+    {_id} is set
+    player's current inventory is {-trades::%{_id}%::gui::%player%}
+    cancel event
+
+on inventory close:
+    set {_id} to {-trade::%player%}
+    {_id} is set
+    event-inventory is {-trades::%{_id}%::gui::%player%}
+    {-trade dialog::%player%} isn't set
+    tradeCancel({_id}, "%player's name% closed the trade.")
+
+# ---------- money ----------
+
+function tradeMoneyDialog(player: player, id: text, message: text = ""):
+    set {-trade dialog::%{_player}%} to now
+    set {_token} to {-trade dialog::%{_player}%}
+    set {_current} to "%tradeMoney({_id}, {_player})%"
+    set {_balance} to kNumber({money::%{_player}%} ? 0)
+    set {_body} to "&fHow much money do you want to offer?%nl%%nl%&7Balance&8: &f$%{_balance}%%nl%&7Like &f50000&7, &f250k &7or &f1.5m"
+    if {_message} isn't "":
+        set {_body} to "%{_body}%%nl%%nl%%{_message}%"
+
+    open multi action dialog to {_player}:
+        title: "Trade Money"
+        columns: 2
+        after_action: "close"
+        body:
+            add text body:
+                contents: formatted {_body}
+                width: 300
+        inputs:
+            add text input:
+                key: "amount"
+                label: "&fAmount"
+                initial: {_current}
+                max_length: 32
+                width: 200
+        actions:
+            add callback action button:
+                label: "&aSet"
+                width: 100
+                trigger:
+                    tradeSetMoney({_player}, {_id}, string tag "amount" of event-nbt)
+            add callback action button:
+                label: "&7Back"
+                width: 100
+                trigger:
+                    tradeBack({_player}, {_id})
+
+    send formatted "&7Closed it by mistake? &f/trade &7brings the trade back." to {_player}
+    # never came back: don't leave the other player waiting
+    wait 60 seconds
+    if all:
+        {-trade dialog::%{_player}%} is {_token}
+        {-trade::%{_player}%} is {_id}
+    then:
+        tradeCancel({_id}, "%{_player}'s name% took too long.")
+
+function tradeBack(player: player, id: text):
+    wait 1 tick
+    tradeOpen({_player}, {_id})
+
+function tradeSetMoney(player: player, id: text, input: text):
+    if {-trade::%{_player}%} is {_id}:
+        set {_amount} to unformatted number {_input}
+        if {_amount} isn't set:
+            tradeMoneyDialog({_player}, {_id}, "&cThat isn't an amount.")
+        else if {_amount} < 0:
+            tradeMoneyDialog({_player}, {_id}, "&cThat isn't an amount.")
+        else if floor({_amount}) > ({money::%{_player}%} ? 0):
+            tradeMoneyDialog({_player}, {_id}, "&cYou don't have that much.")
+        else:
+            set {_amount} to floor({_amount})
+            if {_amount} isn't tradeMoney({_id}, {_player}):
+                set {-trades::%{_id}%::money::%{_player}%} to {_amount}
+                tradeChanged({_id}, {_player})
+            tradeBack({_player}, {_id})
+
+# ---------- leaving ----------
+
+on quit:
+    set {_id} to {-trade::%player%}
+    if {_id} is set:
+        tradeCancel({_id}, "%player's name% left.")
+    delete {-trade requests::%player%::*}
+
+on death of player:
+    set {_id} to {-trade::%victim%}
+    if {_id} is set:
+        tradeCancel({_id}, "%victim's name% died.", victim)
+
+on respawn:
+    tradeReturnEscrow(player)
+
+on join:
+    wait 1 second
+    if player is online:
+        if {-trade::%player%} isn't set:
+            tradeReturnEscrow(player)
+
+on unload:
+    for {_id} in indexes of {-trades::*}:
+        tradeCancel({_id}, "The server is reloading.")
