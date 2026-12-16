@@ -50,7 +50,7 @@ local function onAttack(attacker: entity, armor: item, level: integer, victim: e
         playEnchantmentSound("combat", "minecraft:entity.player.attack.knockback", 1, 0.7, location of {_victim}, all players)
         set {_at} to (location of {_victim}) ~ vector(0, 1, 0)
         set {_spread} to vector(0.3, 0.4, 0.3)
-        draw (6 crit particles) with a distribution of {_spread} at {_at}
+        draw ((6 crit particles) with a distribution of {_spread}) at {_at}
         return {_damage} * ("damage boost" of "retaliate" at {_level})
     return 0
 

@@ -53,5 +53,5 @@ local function secondWindCheck(victim: entity, level: integer):
         playEnchantmentSound("combat", "minecraft:block.beacon.power_select", 0.6, 1.6, location of {_victim}, all players)
         set {_at} to (location of {_victim}) ~ vector(0, 1, 0)
         set {_spread} to vector(0.4, 0.6, 0.4)
-        draw (10 happy villager particles) with a distribution of {_spread} at {_at}
+        draw ((10 happy villager particles) with a distribution of {_spread}) at {_at}
         send action bar "&a&lSECOND WIND" to {_victim}

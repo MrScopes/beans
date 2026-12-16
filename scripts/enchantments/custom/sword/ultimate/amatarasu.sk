@@ -110,8 +110,8 @@ local function amatarasuFlames(target: entity):
 
     set {_center} to {_base} ~ vector(0, {_height} * 0.4, 0)
     set {_spread} to vector({_width} / 4, {_height} / 4, {_width} / 4)
-    draw (1 squid ink particle) with a distribution of {_spread} at {_center}
-    draw (1 large smoke particle) with a distribution of {_spread} at {_center}
+    draw ((1 squid ink particle) with a distribution of {_spread}) at {_center}
+    draw ((1 large smoke particle) with a distribution of {_spread}) at {_center}
 
 on heal due to satiated:
     {-amatarasu ends::%player%} is set

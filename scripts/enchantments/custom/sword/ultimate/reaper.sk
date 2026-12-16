@@ -74,7 +74,7 @@ function reaperAbsorb(player: player, level: integer):
     playEnchantmentSound("combat", "minecraft:block.sculk_shrieker.shriek", 0.25, 1.8, location of {_player}, all players)
     set {_at} to (location of {_player}) ~ vector(0, 1, 0)
     set {_spread} to vector(0.4, 0.6, 0.4)
-    draw (12 soul particles) with a distribution of {_spread} at {_at}
+    draw ((12 soul particles) with a distribution of {_spread}) at {_at}
     set {_empower} to "empower" of "reaper" at {_level}
     send action bar "&b&lSOUL ABSORBED &8» &7next hit &f+%{_empower} * 100%%%" to {_player}
 
@@ -98,7 +98,7 @@ local function reaperSoul(player: player, orb: entity, level: integer):
         else:
             teleport {_orb} to {_base} ~ vector(0, 0.12 * sin({_t} * 9), 0)
             set {_at} to location of {_orb}
-            draw (2 soul particles) with a distribution of {_wisp} at {_at}
+            draw ((2 soul particles) with a distribution of {_wisp}) at {_at}
             add 2 to {_t}
             wait 2 ticks
     delete entity within {_orb}
@@ -110,7 +110,7 @@ local function onAttack(attacker: entity, sword: item, level: integer, victim: e
         playEnchantmentSound("combat", "minecraft:entity.vex.charge", 1, 0.6, location of {_victim}, all players)
         set {_at} to (location of {_victim}) ~ vector(0, 1, 0)
         set {_spread} to vector(0.3, 0.5, 0.3)
-        draw (10 sculk soul particles) with a distribution of {_spread} at {_at}
+        draw ((10 sculk soul particles) with a distribution of {_spread}) at {_at}
         return {_damage} * ("empower" of "reaper" at {_empowered})
     return 0
 

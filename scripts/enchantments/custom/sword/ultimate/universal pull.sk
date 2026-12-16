@@ -79,7 +79,7 @@ local function universal_pull(player: player, level: integer):
                 set y component of {_pull} to (y component of {_pull}) + 0.15
                 set velocity of {_entity} to {_pull}
                 set {_at} to location of {_entity}
-                draw (3 reverse portal particles) with a distribution of {_spread} at {_at}
+                draw ((3 reverse portal particles) with a distribution of {_spread}) at {_at}
         wait 2 ticks
 
     # whoever didn't make it all the way still stops where they are

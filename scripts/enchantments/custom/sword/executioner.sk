@@ -37,6 +37,6 @@ local function onAttack(attacker: entity, sword: item, level: integer, victim: e
         set {_at} to (location of {_victim}) ~ vector(0, 1, 0)
         set {_spread} to vector(0.3, 0.5, 0.3)
         set {_red} to rgb(120, 0, 0)
-        draw (6 {_red} dust particles of size 1.2) with a distribution of {_spread} at {_at}
+        draw ((6 {_red} dust particles of size 1.2) with a distribution of {_spread}) at {_at}
         return {_damage} * ("bonus" of "executioner" at {_level})
     return 0

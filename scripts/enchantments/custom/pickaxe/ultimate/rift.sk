@@ -207,8 +207,8 @@ local function riftRadius(player: player) :: number:
 local function riftParticles(at: location, radius: number, size: number):
     set {_purple} to rgb(180, 90, 255)
     set {_spread} to vector(0.25 * {_size}, 0.25 * {_size}, 0.25 * {_size})
-    draw (6 reverse portal particles) with a distribution of {_spread} at {_at}
-    draw (4 {_purple} dust particles of size 1.2) with a distribution of {_spread} at {_at}
+    draw ((6 reverse portal particles) with a distribution of {_spread}) at {_at}
+    draw ((4 {_purple} dust particles of size 1.2) with a distribution of {_spread}) at {_at}
     set {_floor} to {_at} ~ vector(0, -0.45, 0)
     for {_i} in integers between 1 and 24:
         set {_angle} to {_i} * 15
@@ -230,8 +230,8 @@ local function riftCollapse(player: player, radius: number):
     riftClose({_player}, true)
     if {_player} is online:
         set {_spread} to vector({_radius} / 3, {_radius} / 3, {_radius} / 3)
-        draw (40 reverse portal particles) with a distribution of {_spread} at {_at}
-        draw (12 end rod particles) with a distribution of {_spread} at {_at}
+        draw ((40 reverse portal particles) with a distribution of {_spread}) at {_at}
+        draw ((12 end rod particles) with a distribution of {_spread}) at {_at}
         draw (1 sonic boom particle) at {_at}
         playEnchantmentSound("mining", "minecraft:entity.generic.explode", 0.4, 0.6, {_at}, all players, {_player})
         playEnchantmentSound("mining", "minecraft:entity.enderman.teleport", 1, 0.5, {_at}, all players, {_player})
@@ -292,8 +292,8 @@ local function riftRemnant(player: player, at: location, radius: number, level: 
                     set {_step} to min({@drift}, {_distance} - {@gap})
                     set {_at} to {_at} ~ ((vector from {_at} to {_target}) * ({_step} / {_distance}))
                 teleport {_orb} to {_at}
-                draw (3 reverse portal particles) with a distribution of {_spread} at {_at}
-                draw (2 {_purple} dust particles of size 1) with a distribution of {_spread} at {_at}
+                draw ((3 reverse portal particles) with a distribution of {_spread}) at {_at}
+                draw ((2 {_purple} dust particles of size 1) with a distribution of {_spread}) at {_at}
 
                 if mod({_t}, {@pulse}) is 0:
                     if {_at} is within bound with id "mine":
@@ -354,7 +354,7 @@ on damage with priority monitor:
     set {_at} to location of victim
     playEnchantmentSound("mining", "minecraft:block.amethyst_block.hit", 1, 0.6 + min(1, {-rift::%{_owner}%::power} / 100), {_at}, all players, {_owner})
     set {_spread} to vector(0.3, 0.3, 0.3)
-    draw (6 reverse portal particles) with a distribution of {_spread} at ({_at} ~ vector(0, 0.5, 0))
+    draw ((6 reverse portal particles) with a distribution of {_spread}) at ({_at} ~ vector(0, 0.5, 0))
     set {_hitbox} to victim
     wait 1 tick
     if {_hitbox} is valid:

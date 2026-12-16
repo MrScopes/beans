@@ -133,8 +133,8 @@ local function executionDetonate(shooter: entity, victim: entity, level: integer
 
     set {_spread} to vector(0.4, 0.6, 0.4)
     set {_red} to rgb(140, 0, 0)
-    draw (30 {_red} dust particles of size 1.5) with a distribution of {_spread} at {_at}
-    draw (15 soul particles) with a distribution of {_spread} at {_at}
+    draw ((30 {_red} dust particles of size 1.5) with a distribution of {_spread}) at {_at}
+    draw ((15 soul particles) with a distribution of {_spread}) at {_at}
 
     damage({_victim}, {_shooter}, "damage" of "execution_sentence" at {_level}, "execution_sentence", customDamage: false)
     if {_shooter} is a player:

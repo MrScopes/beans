@@ -86,7 +86,7 @@ local function overdrawCharge(player: player, level: integer):
                 set {_spread} to vector(0.3, 0.2, 0.3)
                 # the count can't be a variable, so one per stage
                 for {_n} in integers between 1 and {_stage}:
-                    draw (1 crit particles) with a distribution of {_spread} at {_head}
+                    draw ((1 crit particles) with a distribution of {_spread}) at {_head}
             wait 2 ticks
 
     # the shot reads the stage in the same tick the bow is let go, after that it's stale

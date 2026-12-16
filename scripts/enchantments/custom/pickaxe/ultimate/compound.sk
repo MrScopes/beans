@@ -236,7 +236,7 @@ local function compoundHit(player: player):
         playEnchantmentSound("mining", "minecraft:entity.pig.hurt", 0.5, 1.5, {_at}, all players, {_player})
         set {_spread} to vector(0.2, 0.2, 0.2)
         set {_burst} to ({_at} ~ vector(0, 0.3, 0))
-        draw (6 crit particles) with a distribution of {_spread} at {_burst}
+        draw ((6 crit particles) with a distribution of {_spread}) at {_burst}
         compoundRender({_player})
 
 local function compoundBreak(player: player):
@@ -253,9 +253,9 @@ local function compoundBreak(player: player):
 
     set {_pink} to rgb(255, 150, 200)
     set {_spread} to vector(0.35, 0.3, 0.35)
-    draw (30 {_pink} dust particles of size 1.4) with a distribution of {_spread} at {_at}
-    draw (12 happy villager particles) with a distribution of {_spread} at {_at}
-    draw (8 end rod particles) with a distribution of {_spread} at {_at}
+    draw ((30 {_pink} dust particles of size 1.4) with a distribution of {_spread}) at {_at}
+    draw ((12 happy villager particles) with a distribution of {_spread}) at {_at}
+    draw ((8 end rod particles) with a distribution of {_spread}) at {_at}
     playEnchantmentSound("mining", "minecraft:block.decorated_pot.shatter", 1, 1, {_at}, all players, {_player})
     playEnchantmentSound("mining", "minecraft:entity.player.levelup", 0.6, 1.6, {_at}, all players, {_player})
 
@@ -265,7 +265,7 @@ local function compoundRunOff(player: player):
     compoundClose({_player})
     send title "" with subtitle "&7your piggy bank ran off with &c$%kNumber({_money})%" to {_player} for 2 seconds
     set {_spread} to vector(0.3, 0.3, 0.3)
-    draw (12 cloud particles) with a distribution of {_spread} at {_at}
+    draw ((12 cloud particles) with a distribution of {_spread}) at {_at}
     playEnchantmentSound("mining", "minecraft:entity.pig.death", 1, 1.6, {_at}, all players, {_player})
 
 local function compoundClose(player: player):

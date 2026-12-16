@@ -57,7 +57,7 @@ local function barrierWait(player: player, level: integer):
             playEnchantmentSound("combat", "minecraft:item.armor.equip_gold", 1, 1.3, location of {_player}, all players)
             set {_at} to (location of {_player}) ~ vector(0, 1, 0)
             set {_spread} to vector(0.4, 0.6, 0.4)
-            draw (8 wax on particles) with a distribution of {_spread} at {_at}
+            draw ((8 wax on particles) with a distribution of {_spread}) at {_at}
             updateHealthbar({_player})
 
 # fresh spawns start full

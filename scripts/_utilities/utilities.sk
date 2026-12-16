@@ -32,10 +32,12 @@ function capitalizeFirst(input: string) :: string:
 function kNumber(number: number) :: string:
     set {_n} to {_number}
     set {_data} to "QT,18|Q,15|T,12|B,9|M,6|k,3"
-    loop split {_data} at "|":
-        set {_s::*} to split loop-value at ","
-        {_n} >= 10 ^ {_s::2} parsed as number
-        return "%{_n} / 10 ^ {_s::2} parsed as number%%{_s::1}%"
+    for {_entry} in split {_data} at "|":
+        set {_s::*} to split {_entry} at ","
+        set {_size} to (10 ^ ({_s::2} parsed as number))
+        if {_n} >= {_size}:
+            set {_short} to ({_n} / {_size})
+            return "%{_short}%%{_s::1}%"
     return "%{_n} ? 0%"
 
 # creator: forgot 
@@ -59,8 +61,11 @@ expression unformatted number %string%:
 command /up <number>:
 	permission: beans.admin
 	trigger:
-		set block at block arg - 1 above player to glass if block at block arg - 1 above player is air
-		teleport player to block arg above player
+		set {_height} to (arg - 1)
+		set {_floor} to (block {_height} above player)
+		if {_floor} is air:
+			set block at {_floor} to glass
+		teleport player to (block arg above player)
 			
 import:
 	java.util.ArrayList

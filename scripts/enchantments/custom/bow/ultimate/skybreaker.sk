@@ -92,7 +92,7 @@ local function skybreakerSlam(shooter: entity, victim: entity, level: integer):
 
         set {_at} to location of {_victim}
         set {_spread} to vector(0.3, 0.3, 0.3)
-        draw (20 cloud particles) with a distribution of {_spread} at {_at}
+        draw ((20 cloud particles) with a distribution of {_spread}) at {_at}
         playEnchantmentSound("combat", "minecraft:entity.breeze.wind_burst", 1, 0.6, {_at}, all players)
         playEnchantmentSound("combat", "minecraft:item.mace.smash_air", 1, 0.7, {_at}, all players)
 
@@ -107,7 +107,7 @@ local function skybreakerSlam(shooter: entity, victim: entity, level: integer):
                 set {_t} to 60
             else:
                 set {_fall} to location of {_victim}
-                draw (3 cloud particles) with a distribution of {_spread} at {_fall}
+                draw ((3 cloud particles) with a distribution of {_spread}) at {_fall}
                 add 2 to {_t}
                 wait 2 ticks
 
@@ -125,7 +125,7 @@ on damage with priority low:
 
         set {_at} to location of victim
         set {_spread} to vector(1, 0.1, 1)
-        draw (30 cloud particles) with a distribution of {_spread} at {_at}
+        draw ((30 cloud particles) with a distribution of {_spread}) at {_at}
         playEnchantmentSound("combat", "minecraft:item.mace.smash_ground_heavy", 1, 0.8, {_at}, all players)
 
 on death:

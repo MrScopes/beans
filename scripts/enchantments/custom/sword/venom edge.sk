@@ -56,7 +56,7 @@ local function onAttack(attacker: entity, sword: item, level: integer, victim: e
         set {_spread} to vector(0.3, 0.5, 0.3)
         set {_green} to rgb(40, 160, 40)
         set {_size} to 0.8 + ({_stacks} * 0.2)
-        draw (8 {_green} dust particles of size {_size}) with a distribution of {_spread} at {_at}
+        draw ((8 {_green} dust particles of size {_size}) with a distribution of {_spread}) at {_at}
     return 0
 
 on death:

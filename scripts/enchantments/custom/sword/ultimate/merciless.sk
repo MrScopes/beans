@@ -121,8 +121,8 @@ local function mercilessSoulSteal(attacker: entity, victim: entity):
 
     set {_black} to rgb(10, 10, 14)
     set {_spread} to vector(0.35, 0.6, 0.35)
-    draw (30 {_black} dust particles of size 1.6) with a distribution of {_spread} at {_body}
-    draw (20 sculk soul particles) with a distribution of {_spread} at {_body}
+    draw ((30 {_black} dust particles of size 1.6) with a distribution of {_spread}) at {_body}
+    draw ((20 sculk soul particles) with a distribution of {_spread}) at {_body}
     draw (1 sonic boom particle) at {_body}
 
     if {_attacker} is a player:
@@ -145,7 +145,7 @@ local function mercilessSoulSteal(attacker: entity, victim: entity):
         set {_angle} to {_i} * 45
         set {_at} to {_body} ~ vector(0.35 * cos({_angle}), {_i} * 0.14, 0.35 * sin({_angle}))
         teleport {_soul} to {_at}
-        draw (3 soul fire flame particles) with a distribution of {_wisp} at {_at}
+        draw ((3 soul fire flame particles) with a distribution of {_wisp}) at {_at}
         draw (1 {_black} dust particle of size 1.2) at {_at}
         wait 2 ticks
 
@@ -160,7 +160,7 @@ local function mercilessSoulSteal(attacker: entity, victim: entity):
             set {_to} to {_from}
         set {_at} to {_from} ~ ((vector from {_from} to {_to}) * ({_i} / 6))
         teleport {_soul} to {_at}
-        draw (2 soul particles) with a distribution of {_wisp} at {_at}
+        draw ((2 soul particles) with a distribution of {_wisp}) at {_at}
         wait 1 tick
 
     delete entity within {_soul}
@@ -178,7 +178,7 @@ local function mercilessSoulSteal(attacker: entity, victim: entity):
     if {_attacker} is alive:
         set {_core} to (location of {_attacker}) ~ vector(0, 1, 0)
         set {_burst} to vector(0.3, 0.5, 0.3)
-        draw (12 soul particles) with a distribution of {_burst} at {_core}
+        draw ((12 soul particles) with a distribution of {_burst}) at {_core}
         playEnchantmentSound("combat", "minecraft:entity.allay.item_taken", 1, 0.5, {_core}, all players)
         playEnchantmentSound("combat", "minecraft:block.respawn_anchor.deplete", 0.6, 0.7, {_core}, all players)
 

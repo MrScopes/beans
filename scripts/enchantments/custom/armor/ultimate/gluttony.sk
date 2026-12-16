@@ -93,7 +93,7 @@ local function onKill(attacker: entity, armor: item, level: integer, victim: ent
             set {_at} to (location of {_victim}) ~ vector(0, 1, 0)
             set {_spread} to vector(0.4, 0.6, 0.4)
             set {_purple} to rgb(110, 30, 140)
-            draw (16 {_purple} dust particles of size 1.4) with a distribution of {_spread} at {_at}
+            draw ((16 {_purple} dust particles of size 1.4) with a distribution of {_spread}) at {_at}
             set {_list} to join {_names::*} with "&8, "
             send formatted "&5&lGLUTTONY &8» &7devoured %{_list}%" to {_attacker}
 

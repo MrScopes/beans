@@ -633,8 +633,8 @@ function bsumBurst(player: player, beacon: entity, rank: number):
     set {_at} to (location of {_beacon}) ~ vector(0, 0.15, 0)
     set {_color} to bsumRankColor({_rank}, 0)
     set {_spread} to vector(0.5, 0.5, 0.5)
-    draw (40 {_color} dust particles of size 1.4) with a distribution of {_spread} at {_at}
-    draw (20 end rod particles) with a distribution of {_spread} at {_at}
+    draw ((40 {_color} dust particles of size 1.4) with a distribution of {_spread}) at {_at}
+    draw ((20 end rod particles) with a distribution of {_spread}) at {_at}
 
     if {_rank} >= 4:
         play sound "minecraft:entity.ender_dragon.death" with volume 0.4 and pitch 1.2 to {_player}
@@ -693,7 +693,7 @@ function bsumReveal(player: player, count: integer, rank: number, anim: text, ti
                 set {_spread} to vector(0.25, 0.25, 0.25)
                 set {_color} to bsumRankColor({_book rank}, {_i})
                 set {_pos} to bsumPos({_player}, {_x}, {_y})
-                draw (15 {_color} dust particles of size 1.2) with a distribution of {_spread} at {_pos}
+                draw ((15 {_color} dust particles of size 1.2) with a distribution of {_spread}) at {_pos}
                 if {_book rank} >= 3:
                     play sound "minecraft:block.beacon.power_select" with volume 0.7 and pitch 1.6 to {_player}
 

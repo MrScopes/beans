@@ -86,7 +86,7 @@ local function blood_moon(player: player, level: integer):
             set {_at} to (location of {_player}) ~ vector(0, 1, 0)
             set {_spread} to vector(0.4, 0.8, 0.4)
             set {_red} to rgb(140, 0, 0)
-            draw (6 {_red} dust particles of size 1.4) with a distribution of {_spread} at {_at}
+            draw ((6 {_red} dust particles of size 1.4) with a distribution of {_spread}) at {_at}
             remove 5 from {_left}
             wait 5 ticks
 
@@ -108,7 +108,7 @@ local function onAttack(attacker: entity, sword: item, level: integer, victim: e
         set {_at} to (location of {_victim}) ~ vector(0, 1, 0)
         set {_spread} to vector(0.3, 0.5, 0.3)
         set {_red} to rgb(170, 0, 0)
-        draw (8 {_red} dust particles of size 1.2) with a distribution of {_spread} at {_at}
+        draw ((8 {_red} dust particles of size 1.2) with a distribution of {_spread}) at {_at}
         bloodMoonBleed({_victim}, {_attacker}, "bleed" of "blood_moon" at {_level})
     return 0
 
@@ -120,7 +120,7 @@ local function bloodMoonBleed(victim: entity, attacker: entity, bleed: number):
         if {_victim} is alive:
             damage({_victim}, {_attacker}, {_bleed} / 6, "blood_moon")
             set {_at} to (location of {_victim}) ~ vector(0, 1, 0)
-            draw (3 {_red} dust particles of size 1) with a distribution of {_spread} at {_at}
+            draw ((3 {_red} dust particles of size 1) with a distribution of {_spread}) at {_at}
 
 on quit:
     bloodMoonEnd(player)

@@ -79,8 +79,8 @@ local function onHit(shooter: entity, tool: item, projectile: entity, level: int
             set {_at} to (location of {_victim}) ~ vector(0, 1, 0)
             set {_spread} to vector(0.3, 0.5, 0.3)
             set {_purple} to rgb(110, 30, 140)
-            draw (12 {_purple} dust particles of size 1) with a distribution of {_spread} at {_at}
-            draw (6 witch particles) with a distribution of {_spread} at {_at}
+            draw ((12 {_purple} dust particles of size 1) with a distribution of {_spread}) at {_at}
+            draw ((6 witch particles) with a distribution of {_spread}) at {_at}
             playEnchantmentSound("combat", "minecraft:entity.evoker.cast_spell", 0.7, 0.6 + 0.15 * {-hex::%{_victim}%}, {_at}, all players)
             # every cooldown that starts on them is longer (cooldowns.sk)
             set {-cooldown multiplier::%{_victim}%::hex} to 1 + {-hex::%{_victim}%} * {-hex multiplier::%{_victim}%}
