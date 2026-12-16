@@ -4,7 +4,9 @@ using equippable components
 #  Book creation
 # ============================================================
 
-function createStoredCustomBook(enchantment: string, level: integer, special: string = {_}) :: item:
+# serial: an ascended book's number (see ascendedSerial). 0 makes a new one, so only pass 0 for a
+# book that's really being given out, and the old number when remaking one
+function createStoredCustomBook(enchantment: string, level: integer, special: string = {_}, serial: integer = 0) :: item:
     set {_item} to {-ce::%{_enchantment}%::item} with all item flags
     set {_equippable} to equippable component of {_item}
     set equipment slot of {_equippable} to saddle slot
@@ -15,7 +17,12 @@ function createStoredCustomBook(enchantment: string, level: integer, special: st
     if {_special} is set:
         set data tag "special" of {_item} to {_special}
 
-    set name of {_item} to formatted enchantmentDisplay({_enchantment}, {_level}, {_special})
+    if isAscended({_enchantment}, {_level}) is true:
+        if {_serial} < 1:
+            set {_serial} to ascendedSerial({_enchantment})
+        set data tag "serial" of {_item} to {_serial}
+
+    set name of {_item} to formatted enchantmentDisplay({_enchantment}, {_level}, {_special}, {_serial})
 
     set {_money sell value} to moneySaleValue({_enchantment}, {_level})
     set {_dust sell value} to dustSaleValue({_enchantment}, {_level})
@@ -131,12 +138,16 @@ function tryApplyStoredCustomBook(player: player, book: item, target: item):
             stop
         else if {_new level} > {_current}:
             set data tag "special_%{_stored enchantment}%" of {_target} to {_special}
+            if data tag "serial" of {_book} is set:
+                set data tag "serial_%{_stored enchantment}%" of {_target} to data tag "serial" of {_book}
             setApplyResult({_player}, "upgrade", enchantItem({_target}, {_stored enchantment}, {_new level}, {_player}))
         else:
             send "&cYou already have this enchantment." to {_player}
             setApplyResult({_player}, "none", {_target})
     else:
         set data tag "special_%{_stored enchantment}%" of {_target} to {_special}
+        if data tag "serial" of {_book} is set:
+            set data tag "serial_%{_stored enchantment}%" of {_target} to data tag "serial" of {_book}
         setApplyResult({_player}, "applied", enchantItem({_target}, {_stored enchantment}, {_level}, {_player}))
 
 function tryApplyStoredVanillaBook(player: player, book: item, target: item):

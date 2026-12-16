@@ -20,21 +20,23 @@ function updateInventory(inventory: inventory, player: player = {_}):
         set {_custom enchantment} to data tag "stored_custom_enchantment" of loop-item
 
         if {_custom enchantment} is set:
-            set loop-item to {_amount} of createStoredCustomBook({_custom enchantment}, {_level})
+            # keeps its special text and ascended number (an old ascended book gets one here)
+            set {_serial} to (data tag "serial" of loop-item) ? 0
+            set loop-item to {_amount} of createStoredCustomBook({_custom enchantment}, {_level}, data tag "special" of loop-item, {_serial})
 
         else if {_vanilla enchantment} is set:
             set loop-item to {_amount} of createStoredVanillaBook({_vanilla enchantment}, {_level})
 
         # same type check the enchant system uses (minecraft tags for swords/pickaxes)
         else if enchantmentTypeFromItem(type of loop-item) is set:
-            set loop-item to {_amount} of updateLore(loop-item, true, {_player})
+            set loop-item to {_amount} of updateLore(ascendedSerialsFill(loop-item), true, {_player})
 
     # "items in" a player's inventory skips the armor slots and the offhand
     if {_player} is set:
         if {_inventory} is {_player}'s inventory:
             set {_helmet} to {_player}'s helmet
             if enchantmentTypeFromItem(type of {_helmet}) is set:
-                set {_player}'s helmet to updateLore({_helmet}, true, {_player})
+                set {_player}'s helmet to updateLore(ascendedSerialsFill({_helmet}), true, {_player})
             set {_offhand} to {_player}'s offhand tool
             if enchantmentTypeFromItem(type of {_offhand}) is set:
-                set {_player}'s offhand tool to (item amount of {_offhand}) of updateLore({_offhand}, true, {_player})
+                set {_player}'s offhand tool to (item amount of {_offhand}) of updateLore(ascendedSerialsFill({_offhand}), true, {_player})

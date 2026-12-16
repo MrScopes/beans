@@ -244,7 +244,8 @@ function handleCustomEnchantClick(player: player, guiItem: item, click: click ty
     else if {_click} is right mouse button:
         {_level} > 0
         set {_special} to data tag "special_%{_enchantment}%" of ({_player}'s tool)
-        give createStoredCustomBook({_enchantment}, {_level}, {_special}) to {_player}
+        set {_serial} to (data tag "serial_%{_enchantment}%" of ({_player}'s tool)) ? 0
+        give createStoredCustomBook({_enchantment}, {_level}, {_special}, {_serial}) to {_player}
         set {_player}'s tool to enchantItem({_player}'s tool, {_enchantment}, 0, {_player})
         openUpgradeGui({_player})
 

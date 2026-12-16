@@ -20,10 +20,12 @@ function enchantItem(item: item, enchantment: string, level: integer, player: pl
             run {-ce::%{_enchantment}%::onUnapply} with arguments ({_item}, ({_level} ? 0), {_player})
         set level of custom enchantment {_enchantment} of {_item} to 0
         delete data tag "special_%{_enchantment}%" of {_item}
+        delete data tag "serial_%{_enchantment}%" of {_item}
     else:
         set level of custom enchantment {_enchantment} of {_item} to {_level}
         if {-ce::%{_enchantment}%::onApply} is set:
             run {-ce::%{_enchantment}%::onApply} with arguments ({_item}, {_level}, {_player})
+        set {_item} to ascendedSerialsFill({_item})
     set {_item} to updateLore({_item}, true, {_player})
 
     return {_item}
@@ -108,7 +110,25 @@ function canBeApplied(enchantment: string, item: item) :: boolean:
 
         return true
 
-function enchantmentDisplay(enchantment: text, level: integer, special: string = {_}) :: string:
+# ascended copies are numbered in the order they were made: "(2 of 5)". {ascended serials::%id%} is
+# how many there have been. a book carries data tag "serial", and once applied its item carries
+# "serial_%id%" (like special_). numbered when the book is made (createStoredCustomBook)
+function ascendedSerial(enchantment: text) :: integer:
+    add 1 to {ascended serials::%{_enchantment}%}
+    return {ascended serials::%{_enchantment}%}
+
+# numbers any ascended enchantment on the item that doesn't have one yet (from before numbering, /ce)
+function ascendedSerialsFill(item: item) :: item:
+    set {_enchantments::*} to custom enchantments of {_item}
+    for {_enchantment}, {_level} in keyed {_enchantments::*}:
+        if all:
+            isAscended({_enchantment}, {_level}) is true
+            data tag "serial_%{_enchantment}%" of {_item} isn't set
+        then:
+            set data tag "serial_%{_enchantment}%" of {_item} to ascendedSerial({_enchantment})
+    return {_item}
+
+function enchantmentDisplay(enchantment: text, level: integer, special: string = {_}, serial: integer = 0) :: string:
     if {-ce::%{_enchantment}%::display} isn't set:
         set {_name} to {-vanilla enchantment::%{_enchantment}%::display}
         if {-vanilla enchantment::%{_enchantment}%::max} > 1:
@@ -119,6 +139,9 @@ function enchantmentDisplay(enchantment: text, level: integer, special: string =
         set {_name} to {-ce::%{_enchantment}%::display}
         if isAscended({_enchantment}, {_level}) is true:
             set {_name} to "&7%{_name}% &f✦ <rainbow>Ascended</rainbow>"
+            if {_serial} > 0:
+                set {_total} to {ascended serials::%{_enchantment}%} ? {_serial}
+                set {_name} to "%{_name}% &8(&f%{_serial}% &7of &f%{_total}%&8)"
         else if {-ce::%{_enchantment}%::max level} > 1:
             set {_name} to "&7%{_name}% %romanNumeral({_level})%"
         else:
@@ -156,7 +179,8 @@ function updateLore(tool: item, showDescriptions: boolean = true, player: player
                     set data tag "deleted_custom_enchantment_%loop-index%" of {_tool} to {_enchantments::%loop-index%}
                     return updateLore({_tool}, {_showDescriptions})
         set {_special} to data tag "special_%loop-index%" of {_tool}
-        add formatted "%enchantmentDisplay(loop-index, loop-value, {_special})%§" to {_enchLore::*}
+        set {_serial} to (data tag "serial_%loop-index%" of {_tool}) ? 0
+        add formatted "%enchantmentDisplay(loop-index, loop-value, {_special}, {_serial})%§" to {_enchLore::*}
         if {_showDescriptions} is true:
             add formatted "%getDescription(loop-index, loop-value, {_player})%§" to {_enchLore::*}
 
