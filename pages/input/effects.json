@@ -7,6 +7,13 @@
       "items:item/barrier"
     ]
   },
+  "absolute_defense": {
+    "type": "effect",
+    "name": "Absolute defense",
+    "sprites": [
+      "items:item/netherite_chestplate"
+    ]
+  },
   "absorption": {
     "type": "effect",
     "name": "Absorption",

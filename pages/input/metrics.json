@@ -1,0 +1,3318 @@
+{
+  "generated": 1.797393920828E9,
+  "causes": {
+    "absolute_defense": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975403E9,
+          "reason": "first tracked",
+          "players": 0,
+          "levels": {},
+          "config": {
+            "chance 1": "0.03",
+            "chance 2": "0.035",
+            "chance 3": "0.04",
+            "chance 4": "0.045",
+            "chance 5": "0.05",
+            "chance ascended": "0.06",
+            "dodge 1": "0.05",
+            "dodge 2": "0.06",
+            "dodge 3": "0.07",
+            "dodge 4": "0.08",
+            "dodge 5": "0.1",
+            "dodge ascended": "0.12",
+            "duration 1": "4 seconds",
+            "duration 2": "4.5 seconds",
+            "duration 3": "5 seconds",
+            "duration 4": "5.5 seconds",
+            "duration 5": "6 seconds",
+            "duration ascended": "7 seconds",
+            "effect miss 1": "0.15",
+            "effect miss 2": "0.2",
+            "effect miss 3": "0.25",
+            "effect miss 4": "0.3",
+            "effect miss 5": "0.35",
+            "effect miss ascended": "0.45",
+            "manual chance 1": "true",
+            "manual chance 2": "true",
+            "manual chance 3": "true",
+            "manual chance 4": "true",
+            "manual chance 5": "true",
+            "manual chance ascended": "true",
+            "max level": "5",
+            "reduction 1": "0.08",
+            "reduction 2": "0.12",
+            "reduction 3": "0.16",
+            "reduction 4": "0.2",
+            "reduction 5": "0.25",
+            "reduction ascended": "0.3"
+          }
+        }
+      ]
+    },
+    "acrobat": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975403E9,
+          "reason": "first tracked",
+          "players": 0,
+          "levels": {},
+          "config": {
+            "damage reduction 1": "0.2",
+            "damage reduction 2": "0.35",
+            "damage reduction 3": "0.5",
+            "damage reduction 4": "0.6",
+            "damage reduction 5": "0.8",
+            "damage reduction ascended": "1.0",
+            "max level": "5"
+          }
+        }
+      ]
+    },
+    "adrenaline": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975404E9,
+          "reason": "first tracked",
+          "players": 0,
+          "levels": {},
+          "config": {
+            "chance 1": "0.4",
+            "chance 2": "0.4",
+            "chance 3": "0.4",
+            "chance 4": "0.4",
+            "chance 5": "0.4",
+            "chance ascended": "0.45",
+            "cooldown 1": "15 seconds",
+            "cooldown 2": "14 seconds",
+            "cooldown 3": "13 seconds",
+            "cooldown 4": "12 seconds",
+            "cooldown 5": "10 seconds",
+            "cooldown ascended": "9 seconds",
+            "max level": "5",
+            "resistance 1": "potion effect of resistance 1 for 2 seconds",
+            "resistance 2": "potion effect of resistance 1 for 3 seconds",
+            "resistance 3": "potion effect of resistance 2 for 3 seconds",
+            "resistance 4": "potion effect of resistance 2 for 4 seconds",
+            "resistance 5": "potion effect of resistance 3 for 4 seconds",
+            "resistance ascended": "potion effect of resistance 3 for 5 seconds",
+            "speed 1": "potion effect of speed 1 for 3 seconds",
+            "speed 2": "potion effect of speed 1 for 4 seconds",
+            "speed 3": "potion effect of speed 2 for 4 seconds",
+            "speed 4": "potion effect of speed 2 for 5 seconds",
+            "speed 5": "potion effect of speed 3 for 6 seconds",
+            "speed ascended": "potion effect of speed 3 for 7 seconds"
+          }
+        }
+      ]
+    },
+    "amatarasu": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975404E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "5": {
+              "uses": 7
+            }
+          },
+          "config": {
+            "blindness 1": "potion effect of blindness 1 for 3 seconds",
+            "blindness 2": "potion effect of blindness 1 for 3 seconds",
+            "blindness 3": "potion effect of blindness 1 for 3 seconds",
+            "blindness 4": "potion effect of blindness 1 for 3 seconds",
+            "blindness 5": "potion effect of blindness 1 for 3 seconds",
+            "blindness ascended": "potion effect of blindness 1 for 3 seconds",
+            "blindness chance 1": "0.33",
+            "blindness chance 2": "0.3",
+            "blindness chance 3": "0.25",
+            "blindness chance 4": "0.2",
+            "blindness chance 5": "0.1",
+            "blindness chance ascended": "0.0",
+            "cooldown 1": "30 seconds",
+            "cooldown 2": "27 seconds",
+            "cooldown 3": "24 seconds",
+            "cooldown 4": "21 seconds",
+            "cooldown 5": "18 seconds",
+            "cooldown ascended": "17 seconds",
+            "dps 1": "0.5",
+            "dps 2": "0.55",
+            "dps 3": "0.6",
+            "dps 4": "0.65",
+            "dps 5": "0.7",
+            "dps ascended": "0.75",
+            "max level": "5"
+          }
+        }
+      ]
+    },
+    "ambush": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975405E9,
+          "reason": "first tracked",
+          "players": 0,
+          "levels": {},
+          "config": {
+            "max level": "5",
+            "multiplier 1": "0.1",
+            "multiplier 2": "0.15",
+            "multiplier 3": "0.2",
+            "multiplier 4": "0.25",
+            "multiplier 5": "0.3",
+            "multiplier ascended": "0.42",
+            "time threshold 1": "20 seconds",
+            "time threshold 2": "20 seconds",
+            "time threshold 3": "20 seconds",
+            "time threshold 4": "20 seconds",
+            "time threshold 5": "20 seconds",
+            "time threshold ascended": "20 seconds"
+          }
+        }
+      ]
+    },
+    "anti_skill": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975405E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "5": {
+              "uses": 7
+            }
+          },
+          "config": {
+            "cooldown 1": "30 seconds",
+            "cooldown 2": "28 seconds",
+            "cooldown 3": "26 seconds",
+            "cooldown 4": "23 seconds",
+            "cooldown 5": "20 seconds",
+            "cooldown ascended": "16 seconds",
+            "duration 1": "3 seconds",
+            "duration 2": "3.5 seconds",
+            "duration 3": "4 seconds",
+            "duration 4": "5 seconds",
+            "duration 5": "6 seconds",
+            "duration ascended": "8 seconds",
+            "max level": "5",
+            "range 1": "15",
+            "range 2": "15",
+            "range 3": "15",
+            "range 4": "15",
+            "range 5": "15",
+            "range ascended": "18"
+          }
+        }
+      ]
+    },
+    "armor": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975405E9,
+          "reason": "first tracked",
+          "players": 0,
+          "levels": {},
+          "config": {
+            "armor 1": "2",
+            "armor 2": "5",
+            "armor 3": "7",
+            "armor 4": "9",
+            "armor 5": "12",
+            "armor ascended": "15",
+            "max level": "5"
+          }
+        }
+      ]
+    },
+    "arrow_rain": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975406E9,
+          "reason": "first tracked",
+          "players": 0,
+          "levels": {},
+          "config": {
+            "amount 1": "10",
+            "amount 2": "14",
+            "amount 3": "18",
+            "amount 4": "20",
+            "amount 5": "25",
+            "amount ascended": "32",
+            "cooldown 1": "15 seconds",
+            "cooldown 2": "14 seconds",
+            "cooldown 3": "13 seconds",
+            "cooldown 4": "12 seconds",
+            "cooldown 5": "10 seconds",
+            "cooldown ascended": "8 seconds",
+            "damage 1": "0.35",
+            "damage 2": "0.5",
+            "damage 3": "0.65",
+            "damage 4": "0.8",
+            "damage 5": "1.0",
+            "damage ascended": "1.3",
+            "duration 1": "3 seconds",
+            "duration 2": "4 seconds",
+            "duration 3": "5 seconds",
+            "duration 4": "6 seconds",
+            "duration 5": "7 seconds",
+            "duration ascended": "9 seconds",
+            "max level": "5",
+            "threshold 1": "1.0",
+            "threshold 2": "1.0",
+            "threshold 3": "1.0",
+            "threshold 4": "1.0",
+            "threshold 5": "1.0",
+            "threshold ascended": "1.0"
+          }
+        }
+      ]
+    },
+    "atomic": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975406E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "5": {
+              "uses": 7
+            }
+          },
+          "config": {
+            "blindness 1": "potion effect of blindness 1 for 3 seconds",
+            "blindness 2": "potion effect of blindness 1 for 3 seconds",
+            "blindness 3": "potion effect of blindness 1 for 3 seconds",
+            "blindness 4": "potion effect of blindness 1 for 3 seconds",
+            "blindness 5": "potion effect of blindness 1 for 3 seconds",
+            "blindness ascended": "potion effect of blindness 1 for 4 seconds",
+            "hit window 1": "25 seconds",
+            "hit window 2": "25 seconds",
+            "hit window 3": "25 seconds",
+            "hit window 4": "25 seconds",
+            "hit window 5": "25 seconds",
+            "hit window ascended": "25 seconds",
+            "max level": "5",
+            "percentage 1": "0.4",
+            "percentage 2": "0.45",
+            "percentage 3": "0.5",
+            "percentage 4": "0.55",
+            "percentage 5": "0.6",
+            "percentage ascended": "0.7",
+            "poison 1": "potion effect of poison 1 for 3 seconds",
+            "poison 2": "potion effect of poison 1 for 3 seconds",
+            "poison 3": "potion effect of poison 1 for 3 seconds",
+            "poison 4": "potion effect of poison 1 for 3 seconds",
+            "poison 5": "potion effect of poison 1 for 3 seconds",
+            "poison ascended": "potion effect of poison 1 for 5 seconds",
+            "radius 1": "25",
+            "radius 2": "25",
+            "radius 3": "25",
+            "radius 4": "25",
+            "radius 5": "25",
+            "radius ascended": "25",
+            "required combo 1": "6",
+            "required combo 2": "6",
+            "required combo 3": "6",
+            "required combo 4": "6",
+            "required combo 5": "5",
+            "required combo ascended": "4"
+          }
+        }
+      ]
+    },
+    "barrier": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975407E9,
+          "reason": "first tracked",
+          "players": 0,
+          "levels": {},
+          "config": {
+            "absorption 1": "1",
+            "absorption 2": "1.5",
+            "absorption 3": "2",
+            "absorption 4": "2.5",
+            "absorption 5": "3",
+            "absorption ascended": "4",
+            "delay 1": "8 seconds",
+            "delay 2": "8 seconds",
+            "delay 3": "8 seconds",
+            "delay 4": "8 seconds",
+            "delay 5": "8 seconds",
+            "delay ascended": "6.5 seconds",
+            "max level": "5"
+          }
+        }
+      ]
+    },
+    "bats": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975407E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "5": {
+              "uses": 7
+            }
+          },
+          "config": {
+            "amount 1": "8",
+            "amount 2": "10",
+            "amount 3": "12",
+            "amount 4": "14",
+            "amount 5": "18",
+            "amount ascended": "22",
+            "aoe 1": "1",
+            "aoe 2": "1.2",
+            "aoe 3": "1.4",
+            "aoe 4": "1.6",
+            "aoe 5": "2",
+            "aoe ascended": "2.5",
+            "cooldown 1": "20 seconds",
+            "cooldown 2": "18 seconds",
+            "cooldown 3": "15 seconds",
+            "cooldown 4": "12 seconds",
+            "cooldown 5": "10 seconds",
+            "cooldown ascended": "8 seconds",
+            "damage 1": "1",
+            "damage 2": "1.5",
+            "damage 3": "2",
+            "damage 4": "2.5",
+            "damage 5": "3",
+            "damage ascended": "4",
+            "distance 1": "12",
+            "distance 2": "14",
+            "distance 3": "16",
+            "distance 4": "18",
+            "distance 5": "22",
+            "distance ascended": "26",
+            "healing 1": "0.5",
+            "healing 2": "0.6",
+            "healing 3": "0.7",
+            "healing 4": "0.8",
+            "healing 5": "1",
+            "healing ascended": "1.4",
+            "max level": "5",
+            "poison 1": "potion effect of poison 1 for 3.5 seconds",
+            "poison 2": "potion effect of poison 1 for 3.5 seconds",
+            "poison 3": "potion effect of poison 1 for 3.5 seconds",
+            "poison 4": "potion effect of poison 1 for 3.25 seconds",
+            "poison 5": "potion effect of poison 1 for 5 seconds",
+            "poison ascended": "potion effect of poison 1 for 7 seconds"
+          }
+        }
+      ]
+    },
+    "beacon_finder": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975408E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "5": {
+              "uses": 702
+            }
+          },
+          "config": {
+            "chance 1": "1.0E-5",
+            "chance 2": "2.0E-5",
+            "chance 3": "3.0E-5",
+            "chance 4": "4.0E-5",
+            "chance 5": "5.0E-5",
+            "chance ascended": "7.000000000000001E-5",
+            "max level": "5"
+          }
+        }
+      ]
+    },
+    "beam": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975408E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "5": {
+              "blocks": 7046,
+              "dust": 42.55812499999965,
+              "money": 76667.0,
+              "procs": 95,
+              "uses": 702
+            }
+          },
+          "config": {
+            "chance 1": "0.05",
+            "chance 2": "0.07",
+            "chance 3": "0.09",
+            "chance 4": "0.11",
+            "chance 5": "0.13",
+            "chance ascended": "0.17",
+            "distance 1": "30",
+            "distance 2": "35",
+            "distance 3": "40",
+            "distance 4": "45",
+            "distance 5": "50",
+            "distance ascended": "60",
+            "max level": "5",
+            "radius 1": "1.25",
+            "radius 2": "1.35",
+            "radius 3": "1.5",
+            "radius 4": "1.65",
+            "radius 5": "1.75",
+            "radius ascended": "2"
+          }
+        }
+      ]
+    },
+    "black_hole": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975408E9,
+          "reason": "first tracked",
+          "players": 0,
+          "levels": {},
+          "config": {
+            "cooldown 1": "30 seconds",
+            "cooldown 2": "30 seconds",
+            "cooldown 3": "30 seconds",
+            "cooldown 4": "30 seconds",
+            "cooldown 5": "30 seconds",
+            "cooldown ascended": "25 seconds",
+            "duration 1": "3 seconds",
+            "duration 2": "4 seconds",
+            "duration 3": "5 seconds",
+            "duration 4": "6 seconds",
+            "duration 5": "7 seconds",
+            "duration ascended": "9 seconds",
+            "max level": "5",
+            "radius 1": "2",
+            "radius 2": "2.5",
+            "radius 3": "3",
+            "radius 4": "3.5",
+            "radius 5": "4",
+            "radius ascended": "4.75",
+            "threshold 1": "1.0",
+            "threshold 2": "1.0",
+            "threshold 3": "1.0",
+            "threshold 4": "1.0",
+            "threshold 5": "1.0",
+            "threshold ascended": "1.0"
+          }
+        }
+      ]
+    },
+    "blast": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975409E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "5": {
+              "blocks": 4080,
+              "dust": 24.705056682134803,
+              "money": 55558.709992450174,
+              "procs": 158,
+              "uses": 702
+            }
+          },
+          "config": {
+            "chance 1": "0.12",
+            "chance 2": "0.14",
+            "chance 3": "0.16",
+            "chance 4": "0.18",
+            "chance 5": "0.22",
+            "chance ascended": "0.26",
+            "max level": "5",
+            "radius 1": "1.75",
+            "radius 2": "1.85",
+            "radius 3": "2",
+            "radius 4": "2.15",
+            "radius 5": "2.4",
+            "radius ascended": "2.7"
+          }
+        }
+      ]
+    },
+    "blood_moon": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975409E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "5": {
+              "uses": 7
+            }
+          },
+          "config": {
+            "bleed 1": "0.5",
+            "bleed 2": "0.6",
+            "bleed 3": "0.75",
+            "bleed 4": "0.9",
+            "bleed 5": "1",
+            "bleed ascended": "1.4",
+            "cooldown 1": "1 minute",
+            "cooldown 2": "57 seconds",
+            "cooldown 3": "54 seconds",
+            "cooldown 4": "50 seconds",
+            "cooldown 5": "45 seconds",
+            "cooldown ascended": "38 seconds",
+            "duration 1": "6 seconds",
+            "duration 2": "7 seconds",
+            "duration 3": "8 seconds",
+            "duration 4": "9 seconds",
+            "duration 5": "10 seconds",
+            "duration ascended": "12.5 seconds",
+            "lifesteal 1": "0.15",
+            "lifesteal 2": "0.18",
+            "lifesteal 3": "0.21",
+            "lifesteal 4": "0.25",
+            "lifesteal 5": "0.3",
+            "lifesteal ascended": "0.38",
+            "max level": "5"
+          }
+        }
+      ]
+    },
+    "bore": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975409E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "5": {
+              "blocks": 18419,
+              "dust": 111.34937499998937,
+              "money": 198207.0,
+              "procs": 108,
+              "uses": 702
+            }
+          },
+          "config": {
+            "blocks 1": "10",
+            "blocks 2": "12",
+            "blocks 3": "14",
+            "blocks 4": "16",
+            "blocks 5": "20",
+            "blocks ascended": "24",
+            "chance 1": "0.05",
+            "chance 2": "0.07",
+            "chance 3": "0.1",
+            "chance 4": "0.13",
+            "chance 5": "0.15",
+            "chance ascended": "0.19",
+            "max level": "5"
+          }
+        }
+      ]
+    },
+    "bullseye": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.79739197541E9,
+          "reason": "first tracked",
+          "players": 0,
+          "levels": {},
+          "config": {
+            "damage 1": "0.5",
+            "damage 2": "0.75",
+            "damage 3": "1",
+            "damage 4": "1.25",
+            "damage 5": "1.75",
+            "damage ascended": "2.25",
+            "max level": "5",
+            "threshold 1": "0.75",
+            "threshold 2": "0.75",
+            "threshold 3": "0.75",
+            "threshold 4": "0.75",
+            "threshold 5": "0.75",
+            "threshold ascended": "0.75"
+          }
+        }
+      ]
+    },
+    "chain_lightning": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.79739197541E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "5": {
+              "uses": 7
+            }
+          },
+          "config": {
+            "cooldown 1": "22 seconds",
+            "cooldown 2": "20 seconds",
+            "cooldown 3": "18 seconds",
+            "cooldown 4": "16 seconds",
+            "cooldown 5": "14 seconds",
+            "cooldown ascended": "11 seconds",
+            "damage 1": "2",
+            "damage 2": "2.4",
+            "damage 3": "2.8",
+            "damage 4": "3.2",
+            "damage 5": "3.5",
+            "damage ascended": "4.5",
+            "falloff 1": "0.8",
+            "falloff 2": "0.8",
+            "falloff 3": "0.8",
+            "falloff 4": "0.8",
+            "falloff 5": "0.8",
+            "falloff ascended": "0.88",
+            "jump range 1": "6",
+            "jump range 2": "6",
+            "jump range 3": "6",
+            "jump range 4": "6",
+            "jump range 5": "6",
+            "jump range ascended": "8",
+            "jumps 1": "2",
+            "jumps 2": "3",
+            "jumps 3": "3",
+            "jumps 4": "4",
+            "jumps 5": "5",
+            "jumps ascended": "6",
+            "max level": "5"
+          }
+        }
+      ]
+    },
+    "chaos": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.79739197541E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "5": {
+              "procs": 94,
+              "uses": 702
+            }
+          },
+          "config": {
+            "chance 1": "0.05",
+            "chance 2": "0.06",
+            "chance 3": "0.07",
+            "chance 4": "0.08",
+            "chance 5": "0.1",
+            "chance ascended": "0.125",
+            "enchantments 1": "1",
+            "enchantments 2": "2",
+            "enchantments 3": "2",
+            "enchantments 4": "3",
+            "enchantments 5": "5",
+            "enchantments ascended": "6",
+            "luck boost 1": "0.05",
+            "luck boost 2": "0.1",
+            "luck boost 3": "0.15",
+            "luck boost 4": "0.2",
+            "luck boost 5": "0.25",
+            "luck boost ascended": "0.35",
+            "max level": "5"
+          }
+        }
+      ]
+    },
+    "cleanse": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.79739197541E9,
+          "reason": "first tracked",
+          "players": 0,
+          "levels": {},
+          "config": {
+            "effect reduction 1": "0.1",
+            "effect reduction 2": "0.15",
+            "effect reduction 3": "0.2",
+            "effect reduction 4": "0.25",
+            "effect reduction 5": "0.35",
+            "effect reduction ascended": "0.45",
+            "max level": "5"
+          }
+        }
+      ]
+    },
+    "cleave": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975411E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "5": {
+              "uses": 7
+            }
+          },
+          "config": {
+            "bleed 1": "0.5",
+            "bleed 2": "0.6",
+            "bleed 3": "0.7",
+            "bleed 4": "0.8",
+            "bleed 5": "1",
+            "bleed ascended": "1.3",
+            "bleed duration 1": "3 seconds",
+            "bleed duration 2": "3 seconds",
+            "bleed duration 3": "3 seconds",
+            "bleed duration 4": "3 seconds",
+            "bleed duration 5": "3 seconds",
+            "bleed duration ascended": "3.5 seconds",
+            "damage 1": "1",
+            "damage 2": "1.15",
+            "damage 3": "1.35",
+            "damage 4": "1.45",
+            "damage 5": "1.75",
+            "damage ascended": "2.25",
+            "distance 1": "5",
+            "distance 2": "6",
+            "distance 3": "7",
+            "distance 4": "8",
+            "distance 5": "9",
+            "distance ascended": "11",
+            "max level": "5",
+            "radius 1": "2",
+            "radius 2": "2.5",
+            "radius 3": "3",
+            "radius 4": "3.5",
+            "radius 5": "4",
+            "radius ascended": "5",
+            "required combo 1": "5",
+            "required combo 2": "4",
+            "required combo 3": "3",
+            "required combo 4": "2",
+            "required combo 5": "2",
+            "required combo ascended": "2"
+          }
+        }
+      ]
+    },
+    "compound": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975411E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "5": {
+              "uses": 702
+            }
+          },
+          "config": {
+            "chance 1": "5.0E-4",
+            "chance 2": "6.0E-4",
+            "chance 3": "8.0E-4",
+            "chance 4": "0.001",
+            "chance 5": "0.0012",
+            "chance ascended": "0.0015",
+            "interest 1": "0.01",
+            "interest 2": "0.0125",
+            "interest 3": "0.015",
+            "interest 4": "0.0175",
+            "interest 5": "0.02",
+            "interest ascended": "0.025",
+            "lifetime 1": "30 seconds",
+            "lifetime 2": "32 seconds",
+            "lifetime 3": "35 seconds",
+            "lifetime 4": "38 seconds",
+            "lifetime 5": "40 seconds",
+            "lifetime ascended": "45 seconds",
+            "max level": "5",
+            "save 1": "0.1",
+            "save 2": "0.12",
+            "save 3": "0.14",
+            "save 4": "0.17",
+            "save 5": "0.2",
+            "save ascended": "0.25"
+          }
+        }
+      ]
+    },
+    "concuss": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975412E9,
+          "reason": "first tracked",
+          "players": 0,
+          "levels": {},
+          "config": {
+            "chance 1": "0.2",
+            "chance 2": "0.25",
+            "chance 3": "0.3",
+            "chance 4": "0.35",
+            "chance 5": "0.4",
+            "chance ascended": "0.5",
+            "effect 1": "potion effect of slowness 1 for 4 seconds",
+            "effect 2": "potion effect of slowness 1 for 5 seconds",
+            "effect 3": "potion effect of slowness 2 for 6 seconds",
+            "effect 4": "potion effect of slowness 2 for 7 seconds",
+            "effect 5": "potion effect of slowness 3 for 7 seconds",
+            "effect ascended": "potion effect of slowness 3 for 9 seconds",
+            "max level": "5"
+          }
+        }
+      ]
+    },
+    "corrode": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975412E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "5": {
+              "blocks": 18843,
+              "dust": 114.11749582958461,
+              "money": 267995.8796611122,
+              "procs": 41,
+              "uses": 702
+            }
+          },
+          "config": {
+            "chance 1": "0.01",
+            "chance 2": "0.02",
+            "chance 3": "0.03",
+            "chance 4": "0.04",
+            "chance 5": "0.05",
+            "chance ascended": "0.07",
+            "expansion 1": "0.5",
+            "expansion 2": "0.5",
+            "expansion 3": "0.5",
+            "expansion 4": "0.5",
+            "expansion 5": "0.75",
+            "expansion ascended": "0.9",
+            "max level": "5",
+            "radius 1": "3",
+            "radius 2": "3",
+            "radius 3": "3",
+            "radius 4": "3",
+            "radius 5": "3",
+            "radius ascended": "3"
+          }
+        }
+      ]
+    },
+    "creeper": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975412E9,
+          "reason": "first tracked",
+          "players": 0,
+          "levels": {},
+          "config": {
+            "chance 1": "0.2",
+            "chance 2": "0.25",
+            "chance 3": "0.3",
+            "chance 4": "0.35",
+            "chance 5": "0.5",
+            "chance ascended": "0.6",
+            "cooldown 1": "18 seconds",
+            "cooldown 2": "17 seconds",
+            "cooldown 3": "16 seconds",
+            "cooldown 4": "15 seconds",
+            "cooldown 5": "12 seconds",
+            "cooldown ascended": "10 seconds",
+            "damage 1": "0.5",
+            "damage 2": "0.75",
+            "damage 3": "1",
+            "damage 4": "1.25",
+            "damage 5": "1.75",
+            "damage ascended": "2.25",
+            "fuse 1": "20",
+            "fuse 2": "17",
+            "fuse 3": "15",
+            "fuse 4": "13",
+            "fuse 5": "10",
+            "fuse ascended": "8",
+            "manual chance/onhit 1": "true",
+            "manual chance/onhit 2": "true",
+            "manual chance/onhit 3": "true",
+            "manual chance/onhit 4": "true",
+            "manual chance/onhit 5": "true",
+            "manual chance/onhit ascended": "true",
+            "manual cooldown/onhit 1": "true",
+            "manual cooldown/onhit 2": "true",
+            "manual cooldown/onhit 3": "true",
+            "manual cooldown/onhit 4": "true",
+            "manual cooldown/onhit 5": "true",
+            "manual cooldown/onhit ascended": "true",
+            "max level": "5",
+            "radius 1": "2.5",
+            "radius 2": "2.75",
+            "radius 3": "3",
+            "radius 4": "3.25",
+            "radius 5": "3.75",
+            "radius ascended": "4.25",
+            "threshold 1": "0.5",
+            "threshold 2": "0.4",
+            "threshold 3": "0.35",
+            "threshold 4": "0.3",
+            "threshold 5": "0.2",
+            "threshold ascended": "0.12"
+          }
+        }
+      ]
+    },
+    "crit": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975413E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "5": {
+              "procs": 2,
+              "uses": 7
+            }
+          },
+          "config": {
+            "chance 1": "0.1",
+            "chance 2": "0.12",
+            "chance 3": "0.14",
+            "chance 4": "0.16",
+            "chance 5": "0.2",
+            "chance ascended": "0.26",
+            "max level": "5",
+            "multiplier 1": "0.1",
+            "multiplier 2": "0.12",
+            "multiplier 3": "0.14",
+            "multiplier 4": "0.16",
+            "multiplier 5": "0.2",
+            "multiplier ascended": "0.26"
+          }
+        }
+      ]
+    },
+    "dash": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975413E9,
+          "reason": "first tracked",
+          "players": 0,
+          "levels": {},
+          "config": {
+            "cooldown 1": "20 seconds",
+            "cooldown 2": "18 seconds",
+            "cooldown 3": "15 seconds",
+            "cooldown 4": "12 seconds",
+            "cooldown 5": "10 seconds",
+            "cooldown ascended": "8 seconds",
+            "distance 1": "12",
+            "distance 2": "14",
+            "distance 3": "16",
+            "distance 4": "18",
+            "distance 5": "18",
+            "distance ascended": "21",
+            "max level": "5"
+          }
+        }
+      ]
+    },
+    "dead_end_rainbow": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975413E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "5": {
+              "procs": 7,
+              "uses": 7
+            }
+          },
+          "config": {
+            "duration 1": "15 seconds",
+            "duration 2": "16 seconds",
+            "duration 3": "17 seconds",
+            "duration 4": "18 seconds",
+            "duration 5": "20 seconds",
+            "duration ascended": "25 seconds",
+            "fraction 1": "10",
+            "fraction 2": "9",
+            "fraction 3": "8.5",
+            "fraction 4": "8",
+            "fraction 5": "7",
+            "fraction ascended": "6",
+            "max level": "5"
+          }
+        }
+      ]
+    },
+    "dodge": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975413E9,
+          "reason": "first tracked",
+          "players": 0,
+          "levels": {},
+          "config": {
+            "chance 1": "0.005",
+            "chance 2": "0.0075",
+            "chance 3": "0.01",
+            "chance 4": "0.0125",
+            "chance 5": "0.0175",
+            "chance ascended": "0.025",
+            "max level": "5",
+            "speed 1": "potion effect of speed 1 for 3 seconds",
+            "speed 2": "potion effect of speed 1 for 4 seconds",
+            "speed 3": "potion effect of speed 2 for 4 seconds",
+            "speed 4": "potion effect of speed 2 for 4 seconds",
+            "speed 5": "potion effect of speed 2 for 5 seconds",
+            "speed ascended": "potion effect of speed 3 for 5 seconds"
+          }
+        }
+      ]
+    },
+    "domain": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975414E9,
+          "reason": "first tracked",
+          "players": 0,
+          "levels": {},
+          "config": {
+            "cooldown 1": "1 minute",
+            "cooldown 2": "1 minute",
+            "cooldown 3": "1 minute",
+            "cooldown 4": "1 minute",
+            "cooldown 5": "1 minute",
+            "cooldown ascended": "50 seconds",
+            "duration 1": "10 seconds",
+            "duration 2": "11 seconds",
+            "duration 3": "12 seconds",
+            "duration 4": "13 seconds",
+            "duration 5": "15 seconds",
+            "duration ascended": "18 seconds",
+            "max level": "5",
+            "radius 1": "20",
+            "radius 2": "18",
+            "radius 3": "16",
+            "radius 4": "14",
+            "radius 5": "12",
+            "radius ascended": "10"
+          }
+        }
+      ]
+    },
+    "dust_boost": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975414E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "10": {
+              "dust": 22.47499999999995,
+              "procs": 600,
+              "uses": 702
+            }
+          },
+          "config": {
+            "chance 1": "0.2",
+            "chance 2": "0.25",
+            "chance 3": "0.3",
+            "chance 4": "0.35",
+            "chance 5": "0.4",
+            "chance 6": "0.45",
+            "chance 7": "0.5",
+            "chance 8": "0.55",
+            "chance 9": "0.6",
+            "chance 10": "0.75",
+            "chance ascended": "0.85",
+            "max level": "10",
+            "multiplier 1": "5",
+            "multiplier 2": "5.5",
+            "multiplier 3": "6",
+            "multiplier 4": "6.5",
+            "multiplier 5": "7",
+            "multiplier 6": "7.5",
+            "multiplier 7": "8",
+            "multiplier 8": "8.5",
+            "multiplier 9": "9",
+            "multiplier 10": "10",
+            "multiplier ascended": "12"
+          }
+        }
+      ]
+    },
+    "echo": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975414E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "5": {
+              "blocks": 1389,
+              "dust": 8.311250000000003,
+              "money": 18678.0,
+              "procs": 37,
+              "uses": 702
+            }
+          },
+          "config": {
+            "chance 1": "0.08",
+            "chance 2": "0.1",
+            "chance 3": "0.12",
+            "chance 4": "0.14",
+            "chance 5": "0.17",
+            "chance ascended": "0.22",
+            "distance 1": "5",
+            "distance 2": "5",
+            "distance 3": "5",
+            "distance 4": "6",
+            "distance 5": "6",
+            "distance ascended": "7",
+            "manual chance 1": "true",
+            "manual chance 2": "true",
+            "manual chance 3": "true",
+            "manual chance 4": "true",
+            "manual chance 5": "true",
+            "manual chance ascended": "true",
+            "max level": "5"
+          }
+        }
+      ]
+    },
+    "excavator": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975414E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "5": {
+              "procs": 124,
+              "uses": 702
+            }
+          },
+          "config": {
+            "chance 1": "0.05",
+            "chance 2": "0.06",
+            "chance 3": "0.07",
+            "chance 4": "0.08",
+            "chance 5": "0.15",
+            "chance ascended": "0.19",
+            "max level": "5"
+          }
+        }
+      ]
+    },
+    "execution_sentence": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975415E9,
+          "reason": "first tracked",
+          "players": 0,
+          "levels": {},
+          "config": {
+            "damage 1": "3",
+            "damage 2": "3.5",
+            "damage 3": "4",
+            "damage 4": "4.5",
+            "damage 5": "5",
+            "damage ascended": "6.5",
+            "hits 1": "3",
+            "hits 2": "3",
+            "hits 3": "3",
+            "hits 4": "2",
+            "hits 5": "2",
+            "hits ascended": "2",
+            "max level": "5",
+            "recharge 1": "25 seconds",
+            "recharge 2": "23 seconds",
+            "recharge 3": "21 seconds",
+            "recharge 4": "19 seconds",
+            "recharge 5": "17 seconds",
+            "recharge ascended": "13 seconds",
+            "threshold 1": "0.5",
+            "threshold 2": "0.5",
+            "threshold 3": "0.5",
+            "threshold 4": "0.5",
+            "threshold 5": "0.5",
+            "threshold ascended": "0.5",
+            "window 1": "6 seconds",
+            "window 2": "6.5 seconds",
+            "window 3": "7 seconds",
+            "window 4": "7.5 seconds",
+            "window 5": "8 seconds",
+            "window ascended": "10 seconds"
+          }
+        }
+      ]
+    },
+    "executioner": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975415E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "5": {
+              "procs": 7,
+              "uses": 7
+            }
+          },
+          "config": {
+            "bonus 1": "0.1",
+            "bonus 2": "0.15",
+            "bonus 3": "0.2",
+            "bonus 4": "0.25",
+            "bonus 5": "0.3",
+            "bonus ascended": "0.42",
+            "max level": "5",
+            "threshold 1": "0.25",
+            "threshold 2": "0.275",
+            "threshold 3": "0.3",
+            "threshold 4": "0.325",
+            "threshold 5": "0.35",
+            "threshold ascended": "0.4"
+          }
+        }
+      ]
+    },
+    "fatality": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975415E9,
+          "reason": "first tracked",
+          "players": 0,
+          "levels": {},
+          "config": {
+            "health threshold 1": "0.33",
+            "health threshold 2": "0.33",
+            "health threshold 3": "0.33",
+            "health threshold 4": "0.33",
+            "health threshold 5": "0.33",
+            "health threshold ascended": "0.36",
+            "max level": "5",
+            "multiplier 1": "0.2",
+            "multiplier 2": "0.25",
+            "multiplier 3": "0.3",
+            "multiplier 4": "0.4",
+            "multiplier 5": "0.5",
+            "multiplier ascended": "0.7"
+          }
+        }
+      ]
+    },
+    "feeding": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975415E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "5": {
+              "procs": 189,
+              "uses": 702
+            }
+          },
+          "config": {
+            "chance 1": "0.05",
+            "chance 2": "0.1",
+            "chance 3": "0.15",
+            "chance 4": "0.2",
+            "chance 5": "0.25",
+            "chance ascended": "0.35",
+            "feed 1": "1",
+            "feed 2": "2",
+            "feed 3": "3",
+            "feed 4": "4",
+            "feed 5": "5",
+            "feed ascended": "7",
+            "max level": "5"
+          }
+        }
+      ]
+    },
+    "fervor": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975416E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "5": {
+              "dust": 261.44171331712175,
+              "money": 481708.1640155818,
+              "procs": 595,
+              "uses": 702
+            }
+          },
+          "config": {
+            "blocks per stack 1": "40",
+            "blocks per stack 2": "35",
+            "blocks per stack 3": "30",
+            "blocks per stack 4": "25",
+            "blocks per stack 5": "20",
+            "blocks per stack ascended": "15",
+            "grace 1": "3 seconds",
+            "grace 2": "3 seconds",
+            "grace 3": "3.5 seconds",
+            "grace 4": "3.5 seconds",
+            "grace 5": "4 seconds",
+            "grace ascended": "5 seconds",
+            "luck 1": "0.005",
+            "luck 2": "0.005",
+            "luck 3": "0.006",
+            "luck 4": "0.006999999999999999",
+            "luck 5": "0.008",
+            "luck ascended": "0.01",
+            "max level": "5",
+            "max stacks 1": "10",
+            "max stacks 2": "10",
+            "max stacks 3": "12",
+            "max stacks 4": "12",
+            "max stacks 5": "15",
+            "max stacks ascended": "15",
+            "money 1": "0.02",
+            "money 2": "0.025",
+            "money 3": "0.025",
+            "money 4": "0.03",
+            "money 5": "0.03",
+            "money ascended": "0.04"
+          }
+        }
+      ]
+    },
+    "flamethrower": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975416E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "5": {
+              "uses": 7
+            }
+          },
+          "config": {
+            "addrange 1": "2",
+            "addrange 2": "2.25",
+            "addrange 3": "2.35",
+            "addrange 4": "2.5",
+            "addrange 5": "2.75",
+            "addrange ascended": "3.25",
+            "angle 1": "35",
+            "angle 2": "40",
+            "angle 3": "45",
+            "angle 4": "50",
+            "angle 5": "55",
+            "angle ascended": "65",
+            "base range 1": "2",
+            "base range 2": "2",
+            "base range 3": "2",
+            "base range 4": "2",
+            "base range 5": "2",
+            "base range ascended": "2",
+            "cooldown 1": "20 seconds",
+            "cooldown 2": "18 seconds",
+            "cooldown 3": "16 seconds",
+            "cooldown 4": "14 seconds",
+            "cooldown 5": "12 seconds",
+            "cooldown ascended": "10 seconds",
+            "damage 1": "0.4",
+            "damage 2": "0.45",
+            "damage 3": "0.5",
+            "damage 4": "0.55",
+            "damage 5": "0.65",
+            "damage ascended": "0.8",
+            "iterations 1": "5",
+            "iterations 2": "5",
+            "iterations 3": "5",
+            "iterations 4": "5",
+            "iterations 5": "5",
+            "iterations ascended": "6",
+            "max level": "5"
+          }
+        }
+      ]
+    },
+    "flight": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975417E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "1": {
+              "procs": 595,
+              "uses": 702
+            }
+          },
+          "config": {
+            "max level": "1"
+          }
+        }
+      ]
+    },
+    "frostbite": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975417E9,
+          "reason": "first tracked",
+          "players": 0,
+          "levels": {},
+          "config": {
+            "chance 1": "0.25",
+            "chance 2": "0.26",
+            "chance 3": "0.27",
+            "chance 4": "0.28",
+            "chance 5": "0.3",
+            "chance ascended": "0.36",
+            "damage 1": "0.35",
+            "damage 2": "0.38",
+            "damage 3": "0.4",
+            "damage 4": "0.42",
+            "damage 5": "0.45",
+            "damage ascended": "0.55",
+            "duration 1": "3 seconds",
+            "duration 2": "3 seconds",
+            "duration 3": "4 seconds",
+            "duration 4": "4 seconds",
+            "duration 5": "5 seconds",
+            "duration ascended": "6 seconds",
+            "max level": "5",
+            "threshold 1": "0.75",
+            "threshold 2": "0.75",
+            "threshold 3": "0.75",
+            "threshold 4": "0.75",
+            "threshold 5": "0.75",
+            "threshold ascended": "0.75"
+          }
+        }
+      ]
+    },
+    "genesis": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975417E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "5": {
+              "blocks": 6046,
+              "dust": 49.941874999999996,
+              "money": 113460.0,
+              "procs": 2,
+              "uses": 702
+            }
+          },
+          "config": {
+            "cooldown 1": "3 minutes",
+            "cooldown 2": "2 minutes and 45 seconds",
+            "cooldown 3": "2 minutes and 30 seconds",
+            "cooldown 4": "2 minutes and 15 seconds",
+            "cooldown 5": "2 minutes",
+            "cooldown ascended": "1 minute and 40 seconds",
+            "distance 1": "8",
+            "distance 2": "10",
+            "distance 3": "12",
+            "distance 4": "14",
+            "distance 5": "16",
+            "distance ascended": "18",
+            "max level": "5",
+            "radius 1": "4",
+            "radius 2": "6",
+            "radius 3": "8",
+            "radius 4": "10",
+            "radius 5": "12",
+            "radius ascended": "14"
+          }
+        }
+      ]
+    },
+    "gluttony": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975417E9,
+          "reason": "first tracked",
+          "players": 0,
+          "levels": {},
+          "config": {
+            "max duration 1": "20 seconds",
+            "max duration 2": "26 seconds",
+            "max duration 3": "32 seconds",
+            "max duration 4": "38 seconds",
+            "max duration 5": "45 seconds",
+            "max duration ascended": "1 minute",
+            "max level": "5",
+            "steal chance 1": "0.25",
+            "steal chance 2": "0.34",
+            "steal chance 3": "0.43",
+            "steal chance 4": "0.51",
+            "steal chance 5": "0.6",
+            "steal chance ascended": "0.72"
+          }
+        }
+      ]
+    },
+    "grinder": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975418E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "5": {
+              "procs": 595,
+              "uses": 702
+            }
+          },
+          "config": {
+            "boost 1": "1.0E-5",
+            "boost 2": "1.5E-5",
+            "boost 3": "2.0E-5",
+            "boost 4": "2.5E-5",
+            "boost 5": "3.0E-5",
+            "boost ascended": "4.0E-5",
+            "max level": "5",
+            "requirement 1": "100",
+            "requirement 2": "90",
+            "requirement 3": "85",
+            "requirement 4": "80",
+            "requirement 5": "75",
+            "requirement ascended": "65"
+          }
+        }
+      ]
+    },
+    "grounding": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975418E9,
+          "reason": "first tracked",
+          "players": 0,
+          "levels": {},
+          "config": {
+            "chance 1": "0.3",
+            "chance 2": "0.4",
+            "chance 3": "0.5",
+            "chance 4": "0.6",
+            "chance 5": "0.7",
+            "chance ascended": "0.8",
+            "duration 1": "10 seconds",
+            "duration 2": "11 seconds",
+            "duration 3": "12 seconds",
+            "duration 4": "13 seconds",
+            "duration 5": "15 seconds",
+            "duration ascended": "18 seconds",
+            "max level": "5",
+            "threshold 1": "0.5",
+            "threshold 2": "0.5",
+            "threshold 3": "0.5",
+            "threshold 4": "0.5",
+            "threshold 5": "0.5",
+            "threshold ascended": "0.5"
+          }
+        }
+      ]
+    },
+    "haste": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975418E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "4": {
+              "procs": 97,
+              "uses": 702
+            }
+          },
+          "config": {
+            "chance 1": "0.04",
+            "chance 2": "0.08",
+            "chance 3": "0.1",
+            "chance 4": "0.12",
+            "chance ascended": "0.16",
+            "haste 1": "potion effect of haste 1 for 5 seconds",
+            "haste 2": "potion effect of haste 2 for 5 seconds",
+            "haste 3": "potion effect of haste 3 for 5 seconds",
+            "haste 4": "potion effect of haste 4 for 5 seconds",
+            "haste 5": "potion effect of haste 5 for 5 seconds",
+            "haste ascended": "potion effect of haste 5 for 6 seconds",
+            "max level": "4",
+            "speed 1": "potion effect of speed 1 for 5 seconds",
+            "speed 2": "potion effect of speed 2 for 5 seconds",
+            "speed 3": "potion effect of speed 3 for 5 seconds",
+            "speed 4": "potion effect of speed 4 for 5 seconds",
+            "speed 5": "potion effect of speed 5 for 5 seconds",
+            "speed ascended": "potion effect of speed 4 for 7 seconds"
+          }
+        }
+      ]
+    },
+    "hex": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975419E9,
+          "reason": "first tracked",
+          "players": 0,
+          "levels": {},
+          "config": {
+            "drain 1": "0.03",
+            "drain 2": "0.04",
+            "drain 3": "0.05",
+            "drain 4": "0.06",
+            "drain 5": "0.07",
+            "drain ascended": "0.1",
+            "duration 1": "8 seconds",
+            "duration 2": "9 seconds",
+            "duration 3": "10 seconds",
+            "duration 4": "11 seconds",
+            "duration 5": "12 seconds",
+            "duration ascended": "15 seconds",
+            "max level": "5",
+            "max stacks 1": "3",
+            "max stacks 2": "3",
+            "max stacks 3": "4",
+            "max stacks 4": "4",
+            "max stacks 5": "5",
+            "max stacks ascended": "5",
+            "per stack 1": "0.08",
+            "per stack 2": "0.1",
+            "per stack 3": "0.12",
+            "per stack 4": "0.14",
+            "per stack 5": "0.15",
+            "per stack ascended": "0.2",
+            "threshold 1": "0.5",
+            "threshold 2": "0.5",
+            "threshold 3": "0.5",
+            "threshold 4": "0.5",
+            "threshold 5": "0.5",
+            "threshold ascended": "0.5"
+          }
+        }
+      ]
+    },
+    "ice": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975419E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "5": {
+              "procs": 9,
+              "uses": 702
+            }
+          },
+          "config": {
+            "chance 1": "0.01",
+            "chance 2": "0.0115",
+            "chance 3": "0.0125",
+            "chance 4": "0.013500000000000002",
+            "chance 5": "0.015",
+            "chance ascended": "0.018000000000000002",
+            "max level": "5",
+            "radius 1": "1.5",
+            "radius 2": "1.65",
+            "radius 3": "1.75",
+            "radius 4": "1.85",
+            "radius 5": "2.2",
+            "radius ascended": "2.55"
+          }
+        }
+      ]
+    },
+    "jackhammer": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975419E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "5": {
+              "blocks": 5997,
+              "dust": 35.85812500000033,
+              "money": 62314.0,
+              "procs": 129,
+              "uses": 702
+            }
+          },
+          "config": {
+            "chance 1": "0.1",
+            "chance 2": "0.13",
+            "chance 3": "0.15",
+            "chance 4": "0.15",
+            "chance 5": "0.15",
+            "chance ascended": "0.17",
+            "height 1": "1",
+            "height 2": "1",
+            "height 3": "2",
+            "height 4": "2",
+            "height 5": "3",
+            "height ascended": "3",
+            "max level": "5",
+            "width 1": "4",
+            "width 2": "5",
+            "width 3": "6",
+            "width 4": "7",
+            "width 5": "8",
+            "width ascended": "10"
+          }
+        }
+      ]
+    },
+    "jackpot": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975419E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "3": {
+              "uses": 702
+            }
+          },
+          "config": {
+            "chance 1": "1.0E-4",
+            "chance 2": "2.0E-4",
+            "chance 3": "4.0E-4",
+            "chance ascended": "6.0E-4",
+            "dust 1": "250",
+            "dust 2": "300",
+            "dust 3": "350",
+            "dust ascended": "450",
+            "max level": "3",
+            "money 1": "100000",
+            "money 2": "300000",
+            "money 3": "600000",
+            "money ascended": "900000",
+            "scale per level 1": "0.01",
+            "scale per level 2": "0.015",
+            "scale per level 3": "0.02",
+            "scale per level ascended": "0.03"
+          }
+        }
+      ]
+    },
+    "last_stand": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.79739197542E9,
+          "reason": "first tracked",
+          "players": 0,
+          "levels": {},
+          "config": {
+            "health threshold 1": "2",
+            "health threshold 2": "2.4",
+            "health threshold 3": "2.9",
+            "health threshold 4": "3.2",
+            "health threshold 5": "3.6",
+            "health threshold ascended": "4",
+            "max level": "5",
+            "resistance 1": "potion effect of resistance 1 for 1 second",
+            "resistance 2": "potion effect of resistance 1 for 1 second",
+            "resistance 3": "potion effect of resistance 1 for 1 second",
+            "resistance 4": "potion effect of resistance 1 for 1 second",
+            "resistance 5": "potion effect of resistance 1 for 1 second",
+            "resistance ascended": "potion effect of resistance 1 for 1.3 seconds",
+            "speed 1": "potion effect of speed 1 for 1 second",
+            "speed 2": "potion effect of speed 1 for 1 second",
+            "speed 3": "potion effect of speed 2 for 1 second",
+            "speed 4": "potion effect of speed 2 for 1 second",
+            "speed 5": "potion effect of speed 3 for 1 second",
+            "speed ascended": "potion effect of speed 3 for 1.3 seconds",
+            "strength 1": "potion effect of strength 1 for 1 second",
+            "strength 2": "potion effect of strength 1 for 1 second",
+            "strength 3": "potion effect of strength 1 for 1 second",
+            "strength 4": "potion effect of strength 1 for 1 second",
+            "strength 5": "potion effect of strength 2 for 1 second",
+            "strength ascended": "potion effect of strength 2 for 1.3 seconds"
+          }
+        }
+      ]
+    },
+    "leech": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.79739197542E9,
+          "reason": "first tracked",
+          "players": 0,
+          "levels": {},
+          "config": {
+            "cooldown 1": "9 seconds",
+            "cooldown 2": "8 seconds",
+            "cooldown 3": "7 seconds",
+            "cooldown 4": "6 seconds",
+            "cooldown 5": "5 seconds",
+            "cooldown ascended": "4 seconds",
+            "heal percentage 1": "0.15",
+            "heal percentage 2": "0.2",
+            "heal percentage 3": "0.25",
+            "heal percentage 4": "0.3",
+            "heal percentage 5": "0.35",
+            "heal percentage ascended": "0.45",
+            "max level": "5"
+          }
+        }
+      ]
+    },
+    "life_reaver": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.79739197542E9,
+          "reason": "first tracked",
+          "players": 0,
+          "levels": {},
+          "config": {
+            "heal percent 1": "0.01",
+            "heal percent 2": "0.015",
+            "heal percent 3": "0.02",
+            "heal percent 4": "0.025",
+            "heal percent 5": "0.03",
+            "heal percent ascended": "0.0375",
+            "max level": "5"
+          }
+        }
+      ]
+    },
+    "lucky": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975421E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "5": {
+              "procs": 24,
+              "uses": 702
+            }
+          },
+          "config": {
+            "boost 1": "0.2",
+            "boost 2": "0.225",
+            "boost 3": "0.25",
+            "boost 4": "0.27",
+            "boost 5": "0.3",
+            "boost ascended": "0.36",
+            "chance 1": "0.01",
+            "chance 2": "0.0125",
+            "chance 3": "0.0175",
+            "chance 4": "0.02",
+            "chance 5": "0.03",
+            "chance ascended": "0.04",
+            "duration 1": "5 seconds",
+            "duration 2": "5.5 seconds",
+            "duration 3": "6 seconds",
+            "duration 4": "6.5 seconds",
+            "duration 5": "7 seconds",
+            "duration ascended": "8 seconds",
+            "max level": "5"
+          }
+        }
+      ]
+    },
+    "mark": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975421E9,
+          "reason": "first tracked",
+          "players": 0,
+          "levels": {},
+          "config": {
+            "cooldown 1": "20 seconds",
+            "cooldown 2": "20 seconds",
+            "cooldown 3": "20 seconds",
+            "cooldown 4": "20 seconds",
+            "cooldown 5": "20 seconds",
+            "cooldown ascended": "16 seconds",
+            "duration 1": "15 seconds",
+            "duration 2": "15 seconds",
+            "duration 3": "15 seconds",
+            "duration 4": "15 seconds",
+            "duration 5": "15 seconds",
+            "duration ascended": "18 seconds",
+            "max level": "5",
+            "multiplier 1": "0.1",
+            "multiplier 2": "0.12",
+            "multiplier 3": "0.15",
+            "multiplier 4": "0.17",
+            "multiplier 5": "0.2",
+            "multiplier ascended": "0.26"
+          }
+        }
+      ]
+    },
+    "melee": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797393808762E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "0": {
+              "uses": 7
+            }
+          },
+          "config": {}
+        }
+      ]
+    },
+    "merciless": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975421E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "5": {
+              "procs": 7,
+              "uses": 7
+            }
+          },
+          "config": {
+            "health 1": "0.1",
+            "health 2": "0.13",
+            "health 3": "0.17",
+            "health 4": "0.2",
+            "health 5": "0.25",
+            "health ascended": "0.32",
+            "max level": "5"
+          }
+        }
+      ]
+    },
+    "meteor": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975421E9,
+          "reason": "first tracked",
+          "players": 0,
+          "levels": {},
+          "config": {
+            "aoe per block 1": "0.1",
+            "aoe per block 2": "0.12",
+            "aoe per block 3": "0.15",
+            "aoe per block 4": "0.17",
+            "aoe per block 5": "0.2",
+            "aoe per block ascended": "0.24",
+            "cooldown 1": "20 seconds",
+            "cooldown 2": "20 seconds",
+            "cooldown 3": "20 seconds",
+            "cooldown 4": "20 seconds",
+            "cooldown 5": "20 seconds",
+            "cooldown ascended": "16 seconds",
+            "damage per block 1": "0.2",
+            "damage per block 2": "0.22",
+            "damage per block 3": "0.25",
+            "damage per block 4": "0.27",
+            "damage per block 5": "0.3",
+            "damage per block ascended": "0.36",
+            "manual cooldown/onhit 1": "true",
+            "manual cooldown/onhit 2": "true",
+            "manual cooldown/onhit 3": "true",
+            "manual cooldown/onhit 4": "true",
+            "manual cooldown/onhit 5": "true",
+            "manual cooldown/onhit ascended": "true",
+            "max aoe 1": "4",
+            "max aoe 2": "4",
+            "max aoe 3": "4",
+            "max aoe 4": "4",
+            "max aoe 5": "4",
+            "max aoe ascended": "5",
+            "max damage 1": "5",
+            "max damage 2": "5",
+            "max damage 3": "5",
+            "max damage 4": "5",
+            "max damage 5": "5",
+            "max damage ascended": "6",
+            "max level": "5",
+            "threshold 1": "1.0",
+            "threshold 2": "1.0",
+            "threshold 3": "1.0",
+            "threshold 4": "1.0",
+            "threshold 5": "1.0",
+            "threshold ascended": "1.0"
+          }
+        }
+      ]
+    },
+    "mining": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797393649523E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "0": {
+              "blocks": 410,
+              "dust": 2.8968749999999943,
+              "money": 32302.0,
+              "uses": 702
+            }
+          },
+          "config": {}
+        }
+      ]
+    },
+    "miracle": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975422E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "5": {
+              "procs": 2,
+              "uses": 702
+            }
+          },
+          "config": {
+            "cooldown 1": "3 minutes",
+            "cooldown 2": "2 minutes and 30 seconds",
+            "cooldown 3": "2 minutes",
+            "cooldown 4": "1 minute and 30 seconds",
+            "cooldown 5": "1 minute",
+            "cooldown ascended": "45 seconds",
+            "max level": "5"
+          }
+        }
+      ]
+    },
+    "momentum": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975422E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "5": {
+              "uses": 7
+            }
+          },
+          "config": {
+            "max level": "5",
+            "max stacks 1": "5",
+            "max stacks 2": "5",
+            "max stacks 3": "5",
+            "max stacks 4": "5",
+            "max stacks 5": "5",
+            "max stacks ascended": "6",
+            "per stack 1": "0.03",
+            "per stack 2": "0.04",
+            "per stack 3": "0.05",
+            "per stack 4": "0.06",
+            "per stack 5": "0.08",
+            "per stack ascended": "0.1",
+            "window 1": "2 seconds",
+            "window 2": "2 seconds",
+            "window 3": "2 seconds",
+            "window 4": "2 seconds",
+            "window 5": "2 seconds",
+            "window ascended": "2.5 seconds"
+          }
+        }
+      ]
+    },
+    "money_boost": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975422E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "10": {
+              "money": 40040.0,
+              "procs": 572,
+              "uses": 702
+            }
+          },
+          "config": {
+            "chance 1": "0.1",
+            "chance 2": "0.15",
+            "chance 3": "0.2",
+            "chance 4": "0.25",
+            "chance 5": "0.3",
+            "chance 6": "0.35",
+            "chance 7": "0.4",
+            "chance 8": "0.45",
+            "chance 9": "0.5",
+            "chance 10": "0.7",
+            "chance ascended": "0.8",
+            "max level": "10",
+            "reward 1": "20",
+            "reward 2": "25",
+            "reward 3": "30",
+            "reward 4": "35",
+            "reward 5": "40",
+            "reward 6": "45",
+            "reward 7": "50",
+            "reward 8": "55",
+            "reward 9": "60",
+            "reward 10": "70",
+            "reward ascended": "90"
+          }
+        }
+      ]
+    },
+    "nuke": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975422E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "5": {
+              "blocks": 4224,
+              "dust": 25.8025,
+              "money": 59928.0,
+              "uses": 702
+            }
+          },
+          "config": {
+            "chance 1": "5.0E-4",
+            "chance 2": "7.5E-4",
+            "chance 3": "0.001",
+            "chance 4": "0.00125",
+            "chance 5": "0.0017499999999999998",
+            "chance ascended": "0.0023",
+            "max level": "5",
+            "radius 1": "8",
+            "radius 2": "9",
+            "radius 3": "10",
+            "radius 4": "11",
+            "radius 5": "13",
+            "radius ascended": "15"
+          }
+        }
+      ]
+    },
+    "overdraw": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975423E9,
+          "reason": "first tracked",
+          "players": 0,
+          "levels": {},
+          "config": {
+            "damage 1": "0.12",
+            "damage 2": "0.14",
+            "damage 3": "0.16",
+            "damage 4": "0.18",
+            "damage 5": "0.2",
+            "damage ascended": "0.26",
+            "knockback 1": "0.4",
+            "knockback 2": "0.45",
+            "knockback 3": "0.5",
+            "knockback 4": "0.55",
+            "knockback 5": "0.6",
+            "knockback ascended": "0.75",
+            "max level": "5",
+            "stage time 1": "1.25 seconds",
+            "stage time 2": "1.15 seconds",
+            "stage time 3": "1.05 seconds",
+            "stage time 4": "0.95 seconds",
+            "stage time 5": "0.85 seconds",
+            "stage time ascended": "0.7 seconds"
+          }
+        }
+      ]
+    },
+    "overdrive": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975423E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "3": {
+              "blocks": 326,
+              "dust": 2.305625,
+              "money": 5955.0,
+              "procs": 75,
+              "uses": 702
+            }
+          },
+          "config": {
+            "chance 1": "0.05",
+            "chance 2": "0.075",
+            "chance 3": "0.1",
+            "chance ascended": "0.13",
+            "enchantments 1": "1",
+            "enchantments 2": "2",
+            "enchantments 3": "3",
+            "enchantments ascended": "3",
+            "level boost 1": "1",
+            "level boost 2": "2",
+            "level boost 3": "3",
+            "level boost ascended": "3",
+            "max level": "3"
+          }
+        }
+      ]
+    },
+    "overload": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975423E9,
+          "reason": "first tracked",
+          "players": 0,
+          "levels": {},
+          "config": {
+            "absorption 1": "potion effect of absorption 1 for 5 seconds",
+            "absorption 2": "potion effect of absorption 1 for 6 seconds",
+            "absorption 3": "potion effect of absorption 1 for 7 seconds",
+            "absorption 4": "potion effect of absorption 2 for 8 seconds",
+            "absorption 5": "potion effect of absorption 2 for 10 seconds",
+            "absorption ascended": "potion effect of absorption 2 for 11 seconds",
+            "feed 1": "2",
+            "feed 2": "3",
+            "feed 3": "4",
+            "feed 4": "5",
+            "feed 5": "10",
+            "feed ascended": "10",
+            "health boost 1": "potion effect of health boost 1 for 15 seconds",
+            "health boost 2": "potion effect of health boost 2 for 15 seconds",
+            "health boost 3": "potion effect of health boost 2 for 15 seconds",
+            "health boost 4": "potion effect of health boost 2 for 15 seconds",
+            "health boost 5": "potion effect of health boost 3 for 15 seconds",
+            "health boost ascended": "potion effect of health boost 3 for 18 seconds",
+            "max level": "5",
+            "regeneration 1": "potion effect of regeneration 2 for 3 seconds",
+            "regeneration 2": "potion effect of regeneration 2 for 4 seconds",
+            "regeneration 3": "potion effect of regeneration 2 for 5 seconds",
+            "regeneration 4": "potion effect of regeneration 2 for 6 seconds",
+            "regeneration 5": "potion effect of regeneration 3 for 6 seconds",
+            "regeneration ascended": "potion effect of regeneration 3 for 6 seconds",
+            "speed 1": "potion effect of speed 2 for 3 seconds",
+            "speed 2": "potion effect of speed 2 for 4 seconds",
+            "speed 3": "potion effect of speed 2 for 5 seconds",
+            "speed 4": "potion effect of speed 2 for 5 seconds",
+            "speed 5": "potion effect of speed 3 for 6 seconds",
+            "speed ascended": "potion effect of speed 3 for 7 seconds"
+          }
+        }
+      ]
+    },
+    "phantom_blades": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975424E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "5": {
+              "procs": 7,
+              "uses": 7
+            }
+          },
+          "config": {
+            "blades 1": "3",
+            "blades 2": "3",
+            "blades 3": "4",
+            "blades 4": "4",
+            "blades 5": "5",
+            "blades ascended": "7",
+            "cooldown 1": "35 seconds",
+            "cooldown 2": "33 seconds",
+            "cooldown 3": "31 seconds",
+            "cooldown 4": "28 seconds",
+            "cooldown 5": "25 seconds",
+            "cooldown ascended": "20 seconds",
+            "damage 1": "1.5",
+            "damage 2": "1.75",
+            "damage 3": "2",
+            "damage 4": "2.5",
+            "damage 5": "3",
+            "damage ascended": "3.6",
+            "duration 1": "12 seconds",
+            "duration 2": "12 seconds",
+            "duration 3": "12 seconds",
+            "duration 4": "12 seconds",
+            "duration 5": "12 seconds",
+            "duration ascended": "15 seconds",
+            "max level": "5"
+          }
+        }
+      ]
+    },
+    "precision": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975424E9,
+          "reason": "first tracked",
+          "players": 0,
+          "levels": {},
+          "config": {
+            "max level": "5",
+            "max multiplier 1": "1.0",
+            "max multiplier 2": "1.0",
+            "max multiplier 3": "1.0",
+            "max multiplier 4": "1.0",
+            "max multiplier 5": "1.0",
+            "max multiplier ascended": "1.0",
+            "multiplier 1": "0.1",
+            "multiplier 2": "0.15",
+            "multiplier 3": "0.2",
+            "multiplier 4": "0.25",
+            "multiplier 5": "0.3",
+            "multiplier ascended": "0.4"
+          }
+        }
+      ]
+    },
+    "quagmire": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975424E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "5": {
+              "uses": 7
+            }
+          },
+          "config": {
+            "cooldown 1": "40 seconds",
+            "cooldown 2": "40 seconds",
+            "cooldown 3": "40 seconds",
+            "cooldown 4": "40 seconds",
+            "cooldown 5": "40 seconds",
+            "cooldown ascended": "32 seconds",
+            "duration 1": "7 seconds",
+            "duration 2": "8 seconds",
+            "duration 3": "9 seconds",
+            "duration 4": "10 seconds",
+            "duration 5": "12 seconds",
+            "duration ascended": "15 seconds",
+            "max level": "5",
+            "radius 1": "4",
+            "radius 2": "4",
+            "radius 3": "5",
+            "radius 4": "5",
+            "radius 5": "6",
+            "radius ascended": "7",
+            "slowness 1": "potion effect of slowness 4 for 0.1 seconds",
+            "slowness 2": "potion effect of slowness 4 for 0.1 seconds",
+            "slowness 3": "potion effect of slowness 4 for 0.1 seconds",
+            "slowness 4": "potion effect of slowness 5 for 0.1 seconds",
+            "slowness 5": "potion effect of slowness 5 for 0.1 seconds",
+            "slowness ascended": "potion effect of slowness 5 for 0.1 seconds"
+          }
+        }
+      ]
+    },
+    "reaper": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975425E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "5": {
+              "procs": 7,
+              "uses": 7
+            }
+          },
+          "config": {
+            "empower 1": "0.15",
+            "empower 2": "0.2",
+            "empower 3": "0.25",
+            "empower 4": "0.3",
+            "empower 5": "0.4",
+            "empower ascended": "0.55",
+            "heal 1": "2",
+            "heal 2": "2.5",
+            "heal 3": "3",
+            "heal 4": "3.5",
+            "heal 5": "4",
+            "heal ascended": "5",
+            "max level": "5",
+            "soul duration 1": "10 seconds",
+            "soul duration 2": "10 seconds",
+            "soul duration 3": "10 seconds",
+            "soul duration 4": "10 seconds",
+            "soul duration 5": "10 seconds",
+            "soul duration ascended": "14 seconds",
+            "speed 1": "potion effect of speed 1 for 10 seconds",
+            "speed 2": "potion effect of speed 1 for 12 seconds",
+            "speed 3": "potion effect of speed 1 for 14 seconds",
+            "speed 4": "potion effect of speed 1 for 16 seconds",
+            "speed 5": "potion effect of speed 1 for 20 seconds",
+            "speed ascended": "potion effect of speed 1 for 26 seconds"
+          }
+        }
+      ]
+    },
+    "reroll": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975425E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "5": {
+              "blocks": 1769,
+              "dust": 490.31179905411756,
+              "money": 858975.8463899636,
+              "procs": 146,
+              "uses": 702
+            }
+          },
+          "config": {
+            "chance 1": "0.03",
+            "chance 2": "0.06",
+            "chance 3": "0.09",
+            "chance 4": "0.12",
+            "chance 5": "0.18",
+            "chance ascended": "0.22",
+            "max level": "5"
+          }
+        }
+      ]
+    },
+    "resolve": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975425E9,
+          "reason": "first tracked",
+          "players": 0,
+          "levels": {},
+          "config": {
+            "max level": "5",
+            "reduction 1": "0.1",
+            "reduction 2": "0.15",
+            "reduction 3": "0.2",
+            "reduction 4": "0.25",
+            "reduction 5": "0.3",
+            "reduction ascended": "0.35"
+          }
+        }
+      ]
+    },
+    "retaliate": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975425E9,
+          "reason": "first tracked",
+          "players": 0,
+          "levels": {},
+          "config": {
+            "damage boost 1": "0.1",
+            "damage boost 2": "0.13",
+            "damage boost 3": "0.17",
+            "damage boost 4": "0.2",
+            "damage boost 5": "0.25",
+            "damage boost ascended": "0.35",
+            "max level": "5",
+            "window 1": "2 seconds",
+            "window 2": "2 seconds",
+            "window 3": "2 seconds",
+            "window 4": "2 seconds",
+            "window 5": "2 seconds",
+            "window ascended": "2.5 seconds"
+          }
+        }
+      ]
+    },
+    "retribution": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975426E9,
+          "reason": "first tracked",
+          "players": 0,
+          "levels": {},
+          "config": {
+            "max charge 1": "6",
+            "max charge 2": "7",
+            "max charge 3": "8",
+            "max charge 4": "9",
+            "max charge 5": "10",
+            "max charge ascended": "13",
+            "max level": "5",
+            "radius 1": "5",
+            "radius 2": "5.5",
+            "radius 3": "6",
+            "radius 4": "6.5",
+            "radius 5": "7",
+            "radius ascended": "8",
+            "recharge 1": "30 seconds",
+            "recharge 2": "28 seconds",
+            "recharge 3": "26 seconds",
+            "recharge 4": "24 seconds",
+            "recharge 5": "20 seconds",
+            "recharge ascended": "15 seconds",
+            "stored 1": "0.3",
+            "stored 2": "0.35",
+            "stored 3": "0.4",
+            "stored 4": "0.45",
+            "stored 5": "0.5",
+            "stored ascended": "0.62",
+            "window 1": "5 seconds",
+            "window 2": "5 seconds",
+            "window 3": "5 seconds",
+            "window 4": "5 seconds",
+            "window 5": "5 seconds",
+            "window ascended": "5 seconds"
+          }
+        }
+      ]
+    },
+    "ricochet": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975426E9,
+          "reason": "first tracked",
+          "players": 0,
+          "levels": {},
+          "config": {
+            "bounces 1": "2",
+            "bounces 2": "2",
+            "bounces 3": "3",
+            "bounces 4": "3",
+            "bounces 5": "4",
+            "bounces ascended": "5",
+            "falloff 1": "0.55",
+            "falloff 2": "0.6",
+            "falloff 3": "0.65",
+            "falloff 4": "0.7",
+            "falloff 5": "0.75",
+            "falloff ascended": "0.85",
+            "max level": "5",
+            "range 1": "8",
+            "range 2": "8",
+            "range 3": "8",
+            "range 4": "8",
+            "range 5": "8",
+            "range ascended": "10",
+            "threshold 1": "0.9",
+            "threshold 2": "0.9",
+            "threshold 3": "0.9",
+            "threshold 4": "0.9",
+            "threshold 5": "0.9",
+            "threshold ascended": "0.9"
+          }
+        }
+      ]
+    },
+    "rift": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975426E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "5": {
+              "blocks": 704,
+              "dust": 4.15125,
+              "money": 9600.0,
+              "procs": 1,
+              "uses": 702
+            }
+          },
+          "config": {
+            "chance 1": "5.0E-4",
+            "chance 2": "7.000000000000001E-4",
+            "chance 3": "9.0E-4",
+            "chance 4": "0.0011",
+            "chance 5": "0.0014000000000000002",
+            "chance ascended": "0.0018",
+            "follow 1": "6 seconds",
+            "follow 2": "6 seconds",
+            "follow 3": "7 seconds",
+            "follow 4": "7 seconds",
+            "follow 5": "8 seconds",
+            "follow ascended": "10 seconds",
+            "growth 1": "0.04",
+            "growth 2": "0.045",
+            "growth 3": "0.05",
+            "growth 4": "0.055",
+            "growth 5": "0.06",
+            "growth ascended": "0.07",
+            "lifetime 1": "10 seconds",
+            "lifetime 2": "11 seconds",
+            "lifetime 3": "12 seconds",
+            "lifetime 4": "13 seconds",
+            "lifetime 5": "15 seconds",
+            "lifetime ascended": "18 seconds",
+            "max level": "5",
+            "max radius 1": "9",
+            "max radius 2": "10",
+            "max radius 3": "11",
+            "max radius 4": "12",
+            "max radius 5": "13",
+            "max radius ascended": "15",
+            "radius 1": "3",
+            "radius 2": "3",
+            "radius 3": "3.5",
+            "radius 4": "3.5",
+            "radius 5": "4",
+            "radius ascended": "4.5"
+          }
+        }
+      ]
+    },
+    "second_wind": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975426E9,
+          "reason": "first tracked",
+          "players": 0,
+          "levels": {},
+          "config": {
+            "health threshold 1": "4",
+            "health threshold 2": "4",
+            "health threshold 3": "4",
+            "health threshold ascended": "5",
+            "max level": "3",
+            "recharge 1": "2 minutes and 30 seconds",
+            "recharge 2": "2 minutes and 15 seconds",
+            "recharge 3": "2 minutes",
+            "recharge ascended": "1 minute and 30 seconds",
+            "regeneration 1": "potion effect of regeneration 2 for 5 seconds",
+            "regeneration 2": "potion effect of regeneration 2 for 5.75 seconds",
+            "regeneration 3": "potion effect of regeneration 2 for 6.5 seconds",
+            "regeneration ascended": "potion effect of regeneration 2 for 9 seconds"
+          }
+        }
+      ]
+    },
+    "shockwave": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975427E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "5": {
+              "uses": 7
+            }
+          },
+          "config": {
+            "cooldown 1": "25 seconds",
+            "cooldown 2": "23 seconds",
+            "cooldown 3": "21 seconds",
+            "cooldown 4": "18 seconds",
+            "cooldown 5": "15 seconds",
+            "cooldown ascended": "12 seconds",
+            "damage 1": "1",
+            "damage 2": "1.25",
+            "damage 3": "1.5",
+            "damage 4": "1.75",
+            "damage 5": "2",
+            "damage ascended": "2.75",
+            "knockback 1": "1",
+            "knockback 2": "1.15",
+            "knockback 3": "1.3",
+            "knockback 4": "1.45",
+            "knockback 5": "1.6",
+            "knockback ascended": "1.8",
+            "max level": "5",
+            "radius 1": "4",
+            "radius 2": "4.5",
+            "radius 3": "5",
+            "radius 4": "5.5",
+            "radius 5": "6",
+            "radius ascended": "7"
+          }
+        }
+      ]
+    },
+    "skybreaker": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975427E9,
+          "reason": "first tracked",
+          "players": 0,
+          "levels": {},
+          "config": {
+            "bonus 1": "0.2",
+            "bonus 2": "0.25",
+            "bonus 3": "0.3",
+            "bonus 4": "0.35",
+            "bonus 5": "0.4",
+            "bonus ascended": "0.55",
+            "gravity 1": "1.2",
+            "gravity 2": "1.3",
+            "gravity 3": "1.4",
+            "gravity 4": "1.5",
+            "gravity 5": "1.6",
+            "gravity ascended": "1.85",
+            "manual cooldown 1": "true",
+            "manual cooldown 2": "true",
+            "manual cooldown 3": "true",
+            "manual cooldown 4": "true",
+            "manual cooldown 5": "true",
+            "manual cooldown ascended": "true",
+            "max level": "5",
+            "recharge 1": "20 seconds",
+            "recharge 2": "18 seconds",
+            "recharge 3": "16 seconds",
+            "recharge 4": "14 seconds",
+            "recharge 5": "12 seconds",
+            "recharge ascended": "9 seconds"
+          }
+        }
+      ]
+    },
+    "snatch": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975427E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "5": {
+              "uses": 7
+            }
+          },
+          "config": {
+            "cooldown 1": "20 seconds",
+            "cooldown 2": "18 seconds",
+            "cooldown 3": "15 seconds",
+            "cooldown 4": "12 seconds",
+            "cooldown 5": "10 seconds",
+            "cooldown ascended": "8 seconds",
+            "disable duration 1": "2 seconds",
+            "disable duration 2": "3 seconds",
+            "disable duration 3": "4 seconds",
+            "disable duration 4": "5 seconds",
+            "disable duration 5": "6 seconds",
+            "disable duration ascended": "8 seconds",
+            "distance 1": "20",
+            "distance 2": "22",
+            "distance 3": "25",
+            "distance 4": "27",
+            "distance 5": "30",
+            "distance ascended": "34",
+            "max level": "5"
+          }
+        }
+      ]
+    },
+    "sniper": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975427E9,
+          "reason": "first tracked",
+          "players": 0,
+          "levels": {},
+          "config": {
+            "max level": "5",
+            "scale 1": "0.05",
+            "scale 2": "0.06",
+            "scale 3": "0.07",
+            "scale 4": "0.08",
+            "scale 5": "0.1",
+            "scale ascended": "0.125"
+          }
+        }
+      ]
+    },
+    "speed_blitz": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975428E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "5": {
+              "procs": 7,
+              "uses": 7
+            }
+          },
+          "config": {
+            "cooldown 1": "25 seconds",
+            "cooldown 2": "23 seconds",
+            "cooldown 3": "21 seconds",
+            "cooldown 4": "19 seconds",
+            "cooldown 5": "17 seconds",
+            "cooldown ascended": "13 seconds",
+            "damage boost 1": "0.1",
+            "damage boost 2": "0.12",
+            "damage boost 3": "0.14",
+            "damage boost 4": "0.16",
+            "damage boost 5": "0.2",
+            "damage boost ascended": "0.3",
+            "health 1": "0.3",
+            "health 2": "0.35",
+            "health 3": "0.4",
+            "health 4": "0.45",
+            "health 5": "0.5",
+            "health ascended": "0.6",
+            "max level": "5",
+            "range 1": "10",
+            "range 2": "11",
+            "range 3": "12",
+            "range 4": "13",
+            "range 5": "14",
+            "range ascended": "16"
+          }
+        }
+      ]
+    },
+    "stagger": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975428E9,
+          "reason": "first tracked",
+          "players": 0,
+          "levels": {},
+          "config": {
+            "delayed 1": "0.3",
+            "delayed 2": "0.35",
+            "delayed 3": "0.4",
+            "delayed 4": "0.45",
+            "delayed 5": "0.5",
+            "delayed ascended": "0.6",
+            "max level": "5"
+          }
+        }
+      ]
+    },
+    "starve": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975428E9,
+          "reason": "first tracked",
+          "players": 0,
+          "levels": {},
+          "config": {
+            "hunger 1": "0.5",
+            "hunger 2": "0.6",
+            "hunger 3": "0.7",
+            "hunger 4": "0.8",
+            "hunger 5": "1",
+            "hunger ascended": "1.4",
+            "max level": "5",
+            "threshold 1": "0.75",
+            "threshold 2": "0.75",
+            "threshold 3": "0.75",
+            "threshold 4": "0.75",
+            "threshold 5": "0.75",
+            "threshold ascended": "0.75"
+          }
+        }
+      ]
+    },
+    "substitution": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975428E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "5": {
+              "uses": 7
+            }
+          },
+          "config": {
+            "cooldown 1": "6 seconds",
+            "cooldown 2": "6 seconds",
+            "cooldown 3": "6 seconds",
+            "cooldown 4": "6 seconds",
+            "cooldown 5": "6 seconds",
+            "cooldown ascended": "5 seconds",
+            "max level": "5",
+            "speed 1": "potion effect of speed 1 for 3 seconds",
+            "speed 2": "potion effect of speed 1 for 4 seconds",
+            "speed 3": "potion effect of speed 1 for 5 seconds",
+            "speed 4": "potion effect of speed 1 for 6 seconds",
+            "speed 5": "potion effect of speed 2 for 6 seconds",
+            "speed ascended": "potion effect of speed 2 for 8 seconds",
+            "window 1": "0.5 seconds",
+            "window 2": "0.6 seconds",
+            "window 3": "0.7 seconds",
+            "window 4": "0.8 seconds",
+            "window 5": "1 second",
+            "window ascended": "1.25 seconds"
+          }
+        }
+      ]
+    },
+    "super_fortune": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975429E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "5": {
+              "money": 39915.0,
+              "procs": 38,
+              "uses": 702
+            }
+          },
+          "config": {
+            "chance 1": "0.01",
+            "chance 2": "0.02",
+            "chance 3": "0.03",
+            "chance 4": "0.04",
+            "chance 5": "0.05",
+            "chance ascended": "0.07",
+            "max level": "5",
+            "multiplier 1": "20",
+            "multiplier 2": "40",
+            "multiplier 3": "60",
+            "multiplier 4": "80",
+            "multiplier 5": "100",
+            "multiplier ascended": "130"
+          }
+        }
+      ]
+    },
+    "tree_of_life": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.79739197543E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "5": {
+              "uses": 7
+            }
+          },
+          "config": {
+            "cooldown 1": "45 seconds",
+            "cooldown 2": "45 seconds",
+            "cooldown 3": "45 seconds",
+            "cooldown 4": "45 seconds",
+            "cooldown 5": "45 seconds",
+            "cooldown ascended": "38 seconds",
+            "duration 1": "5 seconds",
+            "duration 2": "6 seconds",
+            "duration 3": "7 seconds",
+            "duration 4": "8 seconds",
+            "duration 5": "10 seconds",
+            "duration ascended": "12.5 seconds",
+            "heal 1": "0.5",
+            "heal 2": "1",
+            "heal 3": "1.5",
+            "heal 4": "2",
+            "heal 5": "2.5",
+            "heal ascended": "3.5",
+            "health boost 1": "potion effect of health boost 1 for 10 seconds",
+            "health boost 2": "potion effect of health boost 1 for 11 seconds",
+            "health boost 3": "potion effect of health boost 1 for 12 seconds",
+            "health boost 4": "potion effect of health boost 1 for 13 seconds",
+            "health boost 5": "potion effect of health boost 1 for 15 seconds",
+            "health boost ascended": "potion effect of health boost 2 for 15 seconds",
+            "max level": "5",
+            "radius 1": "5",
+            "radius 2": "5.5",
+            "radius 3": "6",
+            "radius 4": "6.5",
+            "radius 5": "7",
+            "radius ascended": "8",
+            "regeneration 1": "potion effect of regeneration 1 for 10 seconds",
+            "regeneration 2": "potion effect of regeneration 1 for 10 seconds",
+            "regeneration 3": "potion effect of regeneration 1 for 10 seconds",
+            "regeneration 4": "potion effect of regeneration 1 for 10 seconds",
+            "regeneration 5": "potion effect of regeneration 1 for 10 seconds",
+            "regeneration ascended": "potion effect of regeneration 1 for 14 seconds",
+            "resistance 1": "potion effect of resistance 1 for 10 seconds",
+            "resistance 2": "potion effect of resistance 1 for 10 seconds",
+            "resistance 3": "potion effect of resistance 1 for 10 seconds",
+            "resistance 4": "potion effect of resistance 1 for 10 seconds",
+            "resistance 5": "potion effect of resistance 1 for 10 seconds",
+            "resistance ascended": "potion effect of resistance 1 for 14 seconds",
+            "speed 1": "potion effect of speed 1 for 10 seconds",
+            "speed 2": "potion effect of speed 1 for 11 seconds",
+            "speed 3": "potion effect of speed 1 for 12 seconds",
+            "speed 4": "potion effect of speed 1 for 13 seconds",
+            "speed 5": "potion effect of speed 1 for 15 seconds",
+            "speed ascended": "potion effect of speed 1 for 18 seconds",
+            "strength 1": "potion effect of strength 1 for 10 seconds",
+            "strength 2": "potion effect of strength 1 for 10 seconds",
+            "strength 3": "potion effect of strength 1 for 10 seconds",
+            "strength 4": "potion effect of strength 1 for 10 seconds",
+            "strength 5": "potion effect of strength 1 for 10 seconds",
+            "strength ascended": "potion effect of strength 1 for 14 seconds"
+          }
+        }
+      ]
+    },
+    "unbreakable_will": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.79739197543E9,
+          "reason": "first tracked",
+          "players": 0,
+          "levels": {},
+          "config": {
+            "max level": "5",
+            "reduction 1": "0.1",
+            "reduction 2": "0.15",
+            "reduction 3": "0.2",
+            "reduction 4": "0.25",
+            "reduction 5": "0.3",
+            "reduction ascended": "0.4",
+            "stacks 1": "4",
+            "stacks 2": "4",
+            "stacks 3": "3",
+            "stacks 4": "3",
+            "stacks 5": "3",
+            "stacks ascended": "2"
+          }
+        }
+      ]
+    },
+    "universal_pull": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975431E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "5": {
+              "uses": 7
+            }
+          },
+          "config": {
+            "cooldown 1": "1 minute",
+            "cooldown 2": "55 seconds",
+            "cooldown 3": "50 seconds",
+            "cooldown 4": "45 seconds",
+            "cooldown 5": "40 seconds",
+            "cooldown ascended": "32 seconds",
+            "elytra disable 1": "3 seconds",
+            "elytra disable 2": "3.5 seconds",
+            "elytra disable 3": "4 seconds",
+            "elytra disable 4": "5 seconds",
+            "elytra disable 5": "6 seconds",
+            "elytra disable ascended": "8 seconds",
+            "max level": "5",
+            "radius 1": "8",
+            "radius 2": "9.5",
+            "radius 3": "11",
+            "radius 4": "12.5",
+            "radius 5": "14",
+            "radius ascended": "16"
+          }
+        }
+      ]
+    },
+    "usurper": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975431E9,
+          "reason": "first tracked",
+          "players": 0,
+          "levels": {},
+          "config": {
+            "copy chance 1": "0.08",
+            "copy chance 2": "0.1",
+            "copy chance 3": "0.12",
+            "copy chance 4": "0.14",
+            "copy chance 5": "0.17",
+            "copy chance ascended": "0.22",
+            "copy duration 1": "15 seconds",
+            "copy duration 2": "18 seconds",
+            "copy duration 3": "21 seconds",
+            "copy duration 4": "25 seconds",
+            "copy duration 5": "30 seconds",
+            "copy duration ascended": "40 seconds",
+            "max level": "5",
+            "usurp chance 1": "0.04",
+            "usurp chance 2": "0.05",
+            "usurp chance 3": "0.06",
+            "usurp chance 4": "0.07",
+            "usurp chance 5": "0.09",
+            "usurp chance ascended": "0.12",
+            "usurp duration 1": "5 seconds",
+            "usurp duration 2": "6 seconds",
+            "usurp duration 3": "7 seconds",
+            "usurp duration 4": "8 seconds",
+            "usurp duration 5": "10 seconds",
+            "usurp duration ascended": "14 seconds"
+          }
+        }
+      ]
+    },
+    "vengeful_spirit": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975431E9,
+          "reason": "first tracked",
+          "players": 0,
+          "levels": {},
+          "config": {
+            "haunt 1": "8 seconds",
+            "haunt 2": "10 seconds",
+            "haunt 3": "11 seconds",
+            "haunt 4": "13 seconds",
+            "haunt 5": "15 seconds",
+            "haunt ascended": "20 seconds",
+            "max level": "5",
+            "wither 1": "potion effect of wither 1 for 1.5 seconds",
+            "wither 2": "potion effect of wither 1 for 1.5 seconds",
+            "wither 3": "potion effect of wither 1 for 1.5 seconds",
+            "wither 4": "potion effect of wither 2 for 1.5 seconds",
+            "wither 5": "potion effect of wither 2 for 1.5 seconds",
+            "wither ascended": "potion effect of wither 2 for 2 seconds"
+          }
+        }
+      ]
+    },
+    "venom_edge": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975432E9,
+          "reason": "first tracked",
+          "players": 1,
+          "levels": {
+            "5": {
+              "procs": 2,
+              "uses": 7
+            }
+          },
+          "config": {
+            "chance 1": "0.15",
+            "chance 2": "0.18",
+            "chance 3": "0.21",
+            "chance 4": "0.24",
+            "chance 5": "0.3",
+            "chance ascended": "0.38",
+            "duration 1": "3 seconds",
+            "duration 2": "3.5 seconds",
+            "duration 3": "4 seconds",
+            "duration 4": "4.5 seconds",
+            "duration 5": "5 seconds",
+            "duration ascended": "6.5 seconds",
+            "max level": "5",
+            "max stacks 1": "2",
+            "max stacks 2": "2",
+            "max stacks 3": "3",
+            "max stacks 4": "3",
+            "max stacks 5": "4",
+            "max stacks ascended": "4"
+          }
+        }
+      ]
+    },
+    "wither": {
+      "versions": [
+        {
+          "version": 1,
+          "started": 1.797391975432E9,
+          "reason": "first tracked",
+          "players": 0,
+          "levels": {},
+          "config": {
+            "cooldown 1": "10 seconds",
+            "cooldown 2": "10 seconds",
+            "cooldown 3": "10 seconds",
+            "cooldown 4": "10 seconds",
+            "cooldown 5": "10 seconds",
+            "cooldown ascended": "8 seconds",
+            "effect 1": "potion effect of wither 1 for 4 seconds",
+            "effect 2": "potion effect of wither 1 for 5 seconds",
+            "effect 3": "potion effect of wither 2 for 6 seconds",
+            "effect 4": "potion effect of wither 2 for 7 seconds",
+            "effect 5": "potion effect of wither 3 for 7 seconds",
+            "effect ascended": "potion effect of wither 3 for 9 seconds",
+            "max level": "5",
+            "threshold 1": "0.5",
+            "threshold 2": "0.5",
+            "threshold 3": "0.5",
+            "threshold 4": "0.5",
+            "threshold 5": "0.5",
+            "threshold ascended": "0.5"
+          }
+        }
+      ]
+    }
+  }
+}
