@@ -1,8 +1,6 @@
-using reflection
-
 # ---------------------------------------------------------------
-# Leaderboard holograms (one text display per leaderboard that has a
-# location). refreshLeaderboards() re-sorts every leaderboard, then makes
+# Leaderboard holograms (a card of displays per leaderboard that has a
+# location, see "the card" below). refreshLeaderboards() re-sorts every leaderboard, then makes
 # sure each hologram exists and updates its text, all in that order, so a
 # hologram never reads a list that's still being rebuilt.
 #
@@ -18,78 +16,225 @@ on load:
 every 5 minutes:
     refreshLeaderboards()
 
-# hologram for {_board}, spawned again if it's missing (e.g. its chunk unloaded)
-function leaderboardHologram(board: text) :: entity:
-    set {_entity} to {-leaderboard display::%{_board}%}
-    if {_entity} isn't set:
-        set {_missing} to true
-    else if {_entity} isn't valid:
-        set {_missing} to true
-    if {_missing} is true:
-        spawn text display at {-leaderboard::%{_board}%::location}:
-            set {_entity} to display
-            make display not persistent
-            set billboard of display to center
-            # a soft dark panel behind the text
-            set color of display to rgb(8, 10, 18, 70)
-            apply drop shadow to display
-            set line width of display to 1000
-            set text alignment of display to left aligned
-        set {-leaderboard display::%{_board}%} to {_entity}
+# ---------- the card ----------
+# every part stands on the board's location with a vertical billboard and is placed with its
+# translation, so the whole card turns to face the player as one piece:
+#   frame  = the entries again with invisible text (opacity 0) and an accent background, stretched a
+#            little past the panel: a border that always fits the text
+#   panel  = the entries on a dark background (text grows up from the location)
+#   tab    = the title with rim lights, on its own framed strip above the panel
+#   icon   = spins above the tab (fixed billboard, turned with each teleport), with a particle ring
+# {-leaderboard parts::%board%::panel|frame|tab|tab frame|icon} = the entities
+# {-leaderboard height::%board%} = the panel's height, so the tab and icon sit on top of it
+# {-leaderboard anim::%board%} = token of the running animation
+#
+# under each card every player gets their own strip with their row (or their clan's), which only
+# they can see:
+# {-leaderboard mine::%board%::%uuid%::strip|frame} = that player's strip and its frame
+# {-leaderboard hidden::*} = every strip, hidden from players who join
+
+function leaderboardSpawnText(board: text, background: color, scale: number, translation: vector) :: entity:
+    spawn text display at {-leaderboard::%{_board}%::location}:
+        set {_entity} to display
+        make display not persistent
+        set billboard of display to vertical
+        set color of display to {_background}
+        set line width of display to 1000
+        set brightness override of display to 15
+        set display scale of display to vector({_scale}, {_scale}, 1)
+        set display translation of display to {_translation}
+        apply drop shadow to display
     return {_entity}
+
+# true when every part is still there; otherwise whatever's left is removed so it can be rebuilt
+function leaderboardPartsAlive(board: text) :: boolean:
+    for {_part} in "panel", "frame", "tab", "tab frame" and "icon":
+        set {_entity} to {-leaderboard parts::%{_board}%::%{_part}%}
+        if {_entity} isn't set:
+            set {_broken} to true
+        else if {_entity} isn't valid:
+            set {_broken} to true
+    if {_broken} isn't true:
+        return true
+    for {_entity} in {-leaderboard parts::%{_board}%::*}:
+        delete entity within {_entity}
+    delete {-leaderboard parts::%{_board}%::*}
+    return false
+
+function leaderboardBuild(board: text):
+    set {_accent} to {-leaderboard::%{_board}%::accent} ? rgb(201, 162, 39)
+    set {_dark} to rgb(13, 15, 24, 250)
+    # the frames' scale and translation are set with the text, since they depend on its height
+    set {-leaderboard parts::%{_board}%::frame} to leaderboardSpawnText({_board}, {_accent}, 1, vector(0, 0, 0))
+    set {-leaderboard parts::%{_board}%::panel} to leaderboardSpawnText({_board}, {_dark}, 1, vector(0, 0, 0))
+    set {-leaderboard parts::%{_board}%::tab frame} to leaderboardSpawnText({_board}, {_accent}, 1, vector(0, 0, 0))
+    set {-leaderboard parts::%{_board}%::tab} to leaderboardSpawnText({_board}, {_dark}, 1.22, vector(0, 0, 0))
+    set text opacity of {-leaderboard parts::%{_board}%::frame} to 0
+    set text opacity of {-leaderboard parts::%{_board}%::tab frame} to 0
+    set text alignment of {-leaderboard parts::%{_board}%::frame} to left aligned
+    set text alignment of {-leaderboard parts::%{_board}%::panel} to left aligned
+
+    set {_item} to {-leaderboard::%{_board}%::icon} ? nether star
+    spawn item display at {-leaderboard::%{_board}%::location}:
+        set {_icon} to display
+        make display not persistent
+        set item of display to {_item}
+        # shields and tridents have an off-center hand model: show their inventory icon instead
+        if type of {_item} is shield or trident:
+            set item display transform of display to gui
+        set billboard of display to fixed
+        set brightness override of display to 15
+        set display scale of display to vector(0.85, 0.85, 0.85)
+        set teleport duration of display to 10 ticks
+    set {-leaderboard parts::%{_board}%::icon} to {_icon}
+    leaderboardAnimate({_board})
 
 function leaderboardHologramText(board: text):
     if {-leaderboard::%{_board}%::location} is set:
+        if leaderboardPartsAlive({_board}) is false:
+            leaderboardBuild({_board})
+
         set {_variable} to {-leaderboard::%{_board}%::variable}
         for {_rank} in integers between 1 and 5:
             set {_key} to {-leaderboard sorted::%{_variable}%::%{_rank}%::player}
             if {_key} is set:
-                add leaderboardEntry({_board}, {_key}) to {_top::*}
-        set {_rule} to "<gradient:#2b2f3a:#c9a227:#2b2f3a>━━━━━━━━━━━━━━━━━━━━</gradient>"
-        set {_lines::*} to "", {_rule}, "<#FFE08A><bold>%{-leaderboard::%{_board}%::title}%</bold>", {_rule}, "", {_top::*}, "", "&8&oupdates every 5 minutes", ""
-        set text of leaderboardHologram({_board}) to formatted {_lines::*}
-        leaderboardIcon({_board}, size of {_lines::*})
+                set {_entry} to leaderboardEntry({_board}, {_key})
+            else:
+                delete {_entry}
+            # an open spot keeps the board 5 rows tall
+            add ({_entry} ? "%leaderboardRank({_rank})% &8??? &7&o(open spot)") to {_top::*}
+        set {_lines::*} to "", {_top::*}, "", "&8⟳ updates every 5 minutes"
+        # a little room between the text and the panel's sides
+        for {_index} in indexes of {_lines::*}:
+            set {_lines::%{_index}%} to "  %{_lines::%{_index}%}%<reset>  "
+        set text of {-leaderboard parts::%{_board}%::panel} to formatted {_lines::*}
+        set text of {-leaderboard parts::%{_board}%::frame} to formatted {_lines::*}
 
-# a spinning icon floating over the board ({-leaderboard::%board%::icon}). text displays grow up
-# from their location, so it sits above however many lines there are
-# {-leaderboard icon::%board%} = the item display, {-leaderboard icon at::%board%} = where it spins
-function leaderboardIcon(board: text, lines: number):
-    set {_item} to {-leaderboard::%{_board}%::icon}
-    if {_item} is set:
-        set {_at} to ({-leaderboard::%{_board}%::location} ~ vector(0, (0.45 + ({_lines} * 0.25)), 0))
-        set {-leaderboard icon at::%{_board}%} to {_at}
-        set {_entity} to {-leaderboard icon::%{_board}%}
-        if {_entity} isn't set:
-            set {_missing} to true
-        else if {_entity} isn't valid:
-            set {_missing} to true
-        if {_missing} is true:
-            spawn item display at {_at}:
-                set {_entity} to display
-                make display not persistent
-                set item of display to {_item}
-                set brightness override of display to 15
-                set display scale of display to vector(0.9, 0.9, 0.9)
-                set teleport duration of display to 20 ticks
-            set {-leaderboard icon::%{_board}%} to {_entity}
-            leaderboardIconSpin({_board}, {_entity})
+        # a line is about a quarter block tall. each frame is its panel stretched so about 0.05 of a
+        # block shows on every side (sideways 3.5%, which is about that on a 3 block wide card), set
+        # 0.05 lower and a hair behind
+        set {_height} to ((size of {_lines::*}) * 0.25)
+        set {-leaderboard height::%{_board}%} to {_height}
+        set display scale of {-leaderboard parts::%{_board}%::frame} to vector(1.035, (({_height} + 0.1) / {_height}), 1)
+        set display translation of {-leaderboard parts::%{_board}%::frame} to vector(0, -0.05, -0.012)
 
-# a quarter turn a second, smoothed by the teleport duration. ends when the icon is replaced or gone
-local function leaderboardIconSpin(board: text, entity: entity):
-    set {_yaw} to 0
-    set {_spinning} to true
-    while {_spinning} is true:
-        if any:
-            {-leaderboard icon::%{_board}%} isn't {_entity}
-            {_entity} isn't valid
-        then:
-            set {_spinning} to false
+        # the tab sits just above the frame; at scale 1.22 it's about 0.3 tall
+        set {_tab} to ({_height} + 0.14)
+        set display translation of {-leaderboard parts::%{_board}%::tab} to vector(0, {_tab}, 0)
+        set display scale of {-leaderboard parts::%{_board}%::tab frame} to vector(1.27, 1.62, 1)
+        set display translation of {-leaderboard parts::%{_board}%::tab frame} to vector(0, ({_tab} - 0.05), -0.012)
+        leaderboardTab({_board}, 0)
+        for {_viewer} in all players:
+            leaderboardMine({_board}, {_viewer})
+
+# the title between two rows of rim lights; {_step} moves which lights are lit (a chase)
+function leaderboardTab(board: text, step: number):
+    set {_hex} to {-leaderboard::%{_board}%::accent hex} ? "#FFE08A"
+    for {_i} in integers between 0 and 2:
+        if mod(({_i} + {_step}), 3) is 0:
+            add "<%{_hex}%>●" to {_lights::*}
         else:
-            set {_yaw} to mod(({_yaw} + 90), 360)
-            set {_spin} to {-leaderboard icon at::%{_board}%}.clone()
-            set yaw of {_spin} to {_yaw}
-            teleport {_entity} to {_spin}
-            wait 20 ticks
+            add "&8●" to {_lights::*}
+    set {_left} to join {_lights::*} with " "
+    set {_right} to join {_lights::3}, {_lights::2} and {_lights::1} with " "
+    set {_title} to "  %{_left}%  <%{_hex}%><bold>%{-leaderboard::%{_board}%::title}%</bold>  %{_right}%  "
+    set text of {-leaderboard parts::%{_board}%::tab} to formatted {_title}
+    set text of {-leaderboard parts::%{_board}%::tab frame} to formatted {_title}
+
+# twice a second: the icon turns, the tab lights chase, and a ring of the accent color circles the
+# icon. ends when the card is rebuilt or gone
+local function leaderboardAnimate(board: text):
+    set {_token} to "%random uuid%"
+    set {-leaderboard anim::%{_board}%} to {_token}
+    set {_accent} to {-leaderboard::%{_board}%::accent} ? rgb(201, 162, 39)
+    set {_step} to 0
+    set {_running} to true
+    while {_running} is true:
+        set {_icon} to {-leaderboard parts::%{_board}%::icon}
+        if any:
+            {-leaderboard anim::%{_board}%} isn't {_token}
+            {_icon} isn't valid
+        then:
+            set {_running} to false
+        else:
+            add 1 to {_step}
+            set {_height} to {-leaderboard height::%{_board}%} ? 2
+            set {_center} to ({-leaderboard::%{_board}%::location} ~ vector(0, ({_height} + 0.95), 0))
+            set yaw of {_center} to mod(({_step} * 45), 360)
+            teleport {_icon} to {_center}
+            leaderboardTab({_board}, {_step})
+            for {_k} in integers between 0 and 5:
+                set {_angle} to (({_k} * 60) + ({_step} * 20))
+                set {_point} to ({_center} ~ vector((0.6 * cos({_angle})), 0, (0.6 * sin({_angle}))))
+                draw (1 {_accent} dust particle of size 0.8) at {_point}
+            if mod({_step}, 4) is 0:
+                draw ((2 end rod particles) with a distribution of vector(0.25, 0.25, 0.25)) at {_center}
+            wait 10 ticks
+
+# ---------- the player's own strip ----------
+
+# what the strip says: where they (or their clan) stand on {_board}
+function leaderboardMineText(board: text, player: player) :: text:
+    set {_hex} to {-leaderboard::%{_board}%::accent hex} ? "#FFE08A"
+    set {_key} to leaderboardKey({_board}, {_player})
+    if {_key} isn't set:
+        # only boards with a key function leave a player out: the clans board
+        return "&7You aren't in a clan yet"
+    set {_rank} to {-leaderboard sorted::%{-leaderboard::%{_board}%::variable}%::%{_key}%}
+    if {_rank} isn't set:
+        return "&7You aren't ranked yet"
+    if {-leaderboard::%{_board}%::key function} is set:
+        set {_who} to "Your clan is"
+    else:
+        set {_who} to "You're"
+    if {_rank} <= 5:
+        return "<%{_hex}%>★ &f%{_who}% %leaderboardRank({_rank})% &fon this board! <%{_hex}%>★"
+    return "<%{_hex}%>➜ %leaderboardEntry({_board}, {_key})%"
+
+# spawns {_player}'s strip under {_board} if it's missing, then updates its text
+function leaderboardMine(board: text, player: player):
+    set {_uuid} to "%uuid of {_player}%"
+    set {_strip} to {-leaderboard mine::%{_board}%::%{_uuid}%::strip}
+    set {_frame} to {-leaderboard mine::%{_board}%::%{_uuid}%::frame}
+    if any:
+        {_strip} isn't valid
+        {_frame} isn't valid
+    then:
+        leaderboardMineRemove({_board}, {_uuid})
+        set {_accent} to {-leaderboard::%{_board}%::accent} ? rgb(201, 162, 39)
+        # one line, set below the card's frame; its own frame shows about 0.05 around it
+        set {_frame} to leaderboardSpawnText({_board}, {_accent}, 1, vector(0, -0.5, -0.012))
+        set display scale of {_frame} to vector(1.06, 1.4, 1)
+        set text opacity of {_frame} to 0
+        set {_strip} to leaderboardSpawnText({_board}, rgb(13, 15, 24, 250), 1, vector(0, -0.45, 0))
+        for {_entity} in {_frame} and {_strip}:
+            hide {_entity} from all players where [input isn't {_player}]
+            add {_entity} to {-leaderboard hidden::*}
+        set {-leaderboard mine::%{_board}%::%{_uuid}%::strip} to {_strip}
+        set {-leaderboard mine::%{_board}%::%{_uuid}%::frame} to {_frame}
+    set {_text} to "  %leaderboardMineText({_board}, {_player})%<reset>  "
+    set text of {_strip} to formatted {_text}
+    set text of {_frame} to formatted {_text}
+
+function leaderboardMineRemove(board: text, uuid: text):
+    for {_entity} in {-leaderboard mine::%{_board}%::%{_uuid}%::*}:
+        remove {_entity} from {-leaderboard hidden::*}
+        delete entity within {_entity}
+    delete {-leaderboard mine::%{_board}%::%{_uuid}%::*}
+
+on join:
+    if {-leaderboard hidden::*} is set:
+        hide {-leaderboard hidden::*} from player
+    # their strips, once the boards near spawn are around
+    wait 1 second
+    if player is online:
+        for {_board} in indexes of {-leaderboard parts::*}:
+            if {-leaderboard parts::%{_board}%::panel} is valid:
+                leaderboardMine({_board}, player)
+
+on quit:
+    for {_board} in indexes of {-leaderboard mine::*}:
+        leaderboardMineRemove({_board}, "%uuid of player%")
 
 function refreshLeaderboards():
     calculateTops()
@@ -108,6 +253,16 @@ on chunk load:
             leaderboardHologramText({_board})
 
 on unload:
+    for {_board} in indexes of {-leaderboard parts::*}:
+        for {_entity} in {-leaderboard parts::%{_board}%::*}:
+            delete entity within {_entity}
+    delete {-leaderboard parts::*}
+    delete {-leaderboard anim::*}
+    for {_entity} in {-leaderboard hidden::*}:
+        delete entity within {_entity}
+    delete {-leaderboard hidden::*}
+    delete {-leaderboard mine::*}
+    # from before the cards
     for {_board} in indexes of {-leaderboard display::*}:
         delete entity within {-leaderboard display::%{_board}%}
     delete {-leaderboard display::*}

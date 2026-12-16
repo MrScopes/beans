@@ -6,8 +6,10 @@ on load:
         set leaderboard variable to "money"
         set leaderboard display to "%{-money sprite}%&avalue"
         set leaderboard display function to function named "kNumber"
-        set leaderboard location to location(79.5, 52, 90.5)
+        set leaderboard location to location(79.5, 52, 90)
         set leaderboard icon to gold ingot
+        set leaderboard accent to rgb(76, 175, 80)
+        set leaderboard accent hex to "#7CE38B"
 
     create leaderboard named "bounty":
         set leaderboard title to "Top Bounties"
@@ -20,16 +22,20 @@ on load:
         set leaderboard variable to "blocks"
         set leaderboard display to "&bvalue%{-blocks sprite}%"
         set leaderboard display function to function named "kNumber"
-        set leaderboard location to location(79.5, 52, 95.5)
+        set leaderboard location to location(79.5, 52, 96)
         set leaderboard icon to diamond pickaxe
+        set leaderboard accent to rgb(41, 182, 246)
+        set leaderboard accent hex to "#7FD8FF"
 
     create leaderboard named "trophies":
         set leaderboard title to "Top Trophies"
         set leaderboard variable to "trophies"
         set leaderboard display to "&6🏆value"
         set leaderboard display function to function named "formatNum"
-        set leaderboard location to location(79.5, 52, 85.5)
+        set leaderboard location to location(79.5, 52, 84)
         set leaderboard icon to totem of undying
+        set leaderboard accent to rgb(255, 179, 0)
+        set leaderboard accent hex to "#FFD36B"
 
     create leaderboard named "level":
         set leaderboard title to "Highest Level"
@@ -75,8 +81,10 @@ on load:
         set leaderboard display function to function named "kNumber"
         set leaderboard entry function to function named "clanTopEntry"
         set leaderboard key function to function named "clanTopKey"
-        set leaderboard location to location(79.5, 52, 100.5)
+        set leaderboard location to location(79.5, 52, 102)
         set leaderboard icon to shield
+        set leaderboard accent to rgb(171, 71, 188)
+        set leaderboard accent hex to "#D59BF6"
 
     # re-sort and update the holograms (leaderboard/displays.sk)
     wait 1 tick
@@ -87,10 +95,21 @@ function calculateTops():
         set {_variable} to {-leaderboard::%{_stat}%::variable}
         delete {-leaderboard sorted::%{_variable}%::*}
 
+        set {_rank} to 0
         for {_player} in sorted indices of {%{_variable}%::*} in descending order:
-            set {-leaderboard sorted::%{_variable}%::%loop-iteration-2%::player} to {_player}
-            set {-leaderboard sorted::%{_variable}%::%loop-iteration-2%::value} to {%{_variable}%::%{_player}%}
-            set {-leaderboard sorted::%{_variable}%::%{_player}%} to loop-iteration-2
+            # a player board skips uuids that never played here (no name or head to draw), so
+            # the ranks stay in order instead of leaving a hole
+            if {-leaderboard::%{_stat}%::entry function} is set:
+                set {_ranked} to true
+            else if offlineplayer({_player}, false) is set:
+                set {_ranked} to true
+            else:
+                set {_ranked} to false
+            if {_ranked} is true:
+                add 1 to {_rank}
+                set {-leaderboard sorted::%{_variable}%::%{_rank}%::player} to {_player}
+                set {-leaderboard sorted::%{_variable}%::%{_rank}%::value} to {%{_variable}%::%{_player}%}
+                set {-leaderboard sorted::%{_variable}%::%{_player}%} to {_rank}
 
 # gold, silver and bronze for the podium
 function leaderboardRank(index: number) :: text:
