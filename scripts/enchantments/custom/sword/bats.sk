@@ -89,6 +89,7 @@ local function bats(player: player, level: integer):
         summon bat at {_origin} ~ vector(random number between 1 and -1, random number between 1 and -1, random number between 1 and -1):
             add bat to {_bats::*}
             set {-no bar::%bat%} to true
+            set {-%bat%::owner} to {_player}
 
     while size of {_bats::*} > 1:
         wait 1 tick
@@ -105,11 +106,13 @@ local function bats(player: player, level: integer):
             if distance between {_bat} and {_origin} > {_distance}: 
                 set {_stop} to true
             
+            # can be stolen mid-flight (usurper)
+            set {_owner} to {-%{_bat}%::owner} ? {_player}
             loop all living entities in radius 2 around {_bat}:
-                loop-entity isn't {_player}
+                loop-entity isn't {_owner}
                 loop-entity isn't a bat
                 difference between {_affected::%loop-entity%} and now isn't less than 0.25 seconds
                 set {_affected::%loop-entity%} to now
-                damage(loop-entity, {_player}, {_damage})
-                heal({_player}, {_healing})
+                summonDamage(loop-entity, {_bat}, {_damage}, "bats")
+                heal({_owner}, {_healing})
                 apply {_poison} to loop-entity
