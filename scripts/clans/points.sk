@@ -1,7 +1,10 @@
 #
 # clan points: what members earn for their clan while they're in it
 #
-# {clan points::%id%} = the clan's points (the "clans" leaderboard sorts this)
+# {clan points::%id%} = the clan's points (the "clans" leaderboard sorts this): what it earned plus
+#   its members' trophies. trophies count the most, so a clan climbs by winning fights, not just
+#   by playing longer. recalculated every minute, since trophies change in fights and with members
+# {clans::%id%::earned} = points earned from kills and blocks
 # {clans::%id%::stats::kills|blocks} = everything its members did for it
 # {clans::%id%::contribution::%player%::points|kills|blocks} = what each member did for it.
 #   kept after they leave, so former members still show (and their points stay with the clan)
@@ -12,19 +15,41 @@
 #
 
 options:
+    # points for each trophy the clan's current members hold. trophies move between players in
+    # fights (core/combat.sk), so this is the part a clan can lose
+    trophy-points: 25
     # points for a kill of a player outside your clan
     kill-points: 25
-    # points for each block mined (0.01 = 10 points per 1,000 blocks)
-    block-points: 0.01
+    # points for each block mined (0.002 = 2 points per 1,000 blocks)
+    block-points: 0.002
     # the same victim only scores again after this long (stops kill farming alts)
     kill-cooldown: 10 minutes
 
 function clanPointsAdd(id: number, player: offline player, stat: text, amount: number, points: number):
     if {clans::%{_id}%::id} is set:
-        add {_points} to {clan points::%{_id}%}
+        add {_points} to {clans::%{_id}%::earned}
         add {_amount} to {clans::%{_id}%::stats::%{_stat}%}
         add {_points} to {clans::%{_id}%::contribution::%{_player}%::points}
         add {_amount} to {clans::%{_id}%::contribution::%{_player}%::%{_stat}%}
+        clanPointsUpdate({_id})
+
+# every trophy the clan's current members hold
+function clanTrophies(id: number) :: number:
+    set {_total} to 0
+    for {_member} in {clans::%{_id}%::members::*}:
+        add ({trophies::%{_member}%} ? 0) to {_total}
+    return {_total}
+
+function clanPointsUpdate(id: number):
+    if {clans::%{_id}%::id} is set:
+        set {clan points::%{_id}%} to (({clans::%{_id}%::earned} ? 0) + (clanTrophies({_id}) * {@trophy-points}))
+
+on load:
+    # before trophies counted, {clan points} was only the earned part
+    for {_id} in indexes of {clan points::*}:
+        if {clans::%{_id}%::earned} isn't set:
+            set {clans::%{_id}%::earned} to {clan points::%{_id}%}
+        clanPointsUpdate({_id} parsed as number)
 
 # called for every block mined (core/mine.sk, fastRadiusClear). only touches a memory variable, so
 # it's fine async
@@ -57,9 +82,11 @@ function clanPointsKill(killer: player, victim: player):
         then:
             set {-clan kill cooldown::%{_killer}%::%{_victim}%} to now
             clanPointsAdd({_id}, {_killer}, "kills", 1, {@kill-points})
-            send formatted "&3&lCLAN &8» &a+{@kill-points} &7points for %clanDisplay({_id})%" to {_killer}
+            send formatted "&3&lCLAN &8» &a+{@kill-points}%{-clan points sprite}% &7for %clanDisplay({_id})%" to {_killer}
 
 every minute:
+    for {_id} in indexes of {clans::*}:
+        clanPointsUpdate({_id} parsed as number)
     for {_key} in indexes of {-clan pending blocks::*}:
         set {_player} to offlineplayer({_key}, false)
         if {_player} is set:
@@ -76,21 +103,25 @@ on unload:
 
 # /clan points: the clan's total, where it ranks, and who earned what
 function clanPointsInfo(viewer: player, id: number):
+    clanPointsUpdate({_id})
+    set {_trophies} to clanTrophies({_id})
     send "" to {_viewer}
-    send formatted " &3&l| &8[%clanDisplay({_id}, true)%&8] &bPoints&8: &f%kNumber({clan points::%{_id}%} ? 0)%" to {_viewer}
+    send formatted " &3&l| &8[%clanDisplay({_id}, true)%&8] &bPoints&8: &f%kNumber({clan points::%{_id}%} ? 0)%%{-clan points sprite}%" to {_viewer}
     set {_rank} to {-leaderboard sorted::clan points::%{_id}%}
     if {_rank} is set:
         send formatted "   &7Rank &b#%{_rank}% &7(/top clans)" to {_viewer}
-    send formatted "   &7Kills&8: &f%kNumber({clans::%{_id}%::stats::kills} ? 0)%&8, &7Blocks&8: &f%kNumber({clans::%{_id}%::stats::blocks} ? 0)%%{-blocks sprite}%" to {_viewer}
+    send formatted "   &6🏆 &7Trophies&8: &f%kNumber({_trophies})% &8(&b%kNumber({_trophies} * {@trophy-points})%%{-clan points sprite}%&7, {@trophy-points} each&8)" to {_viewer}
+    send formatted "   &7Earned&8: &b%kNumber({clans::%{_id}%::earned} ? 0)%%{-clan points sprite}% &8(&7Kills&8: &f%kNumber({clans::%{_id}%::stats::kills} ? 0)%&8, &7Blocks&8: &f%kNumber({clans::%{_id}%::stats::blocks} ? 0)%%{-blocks sprite}%&8)" to {_viewer}
     send "" to {_viewer}
 
     for {_key} in indexes of {clans::%{_id}%::contribution::*}:
         set {_points::%{_key}%} to {clans::%{_id}%::contribution::%{_key}%::points} ? 0
     if {_points::*} isn't set:
-        send formatted "   &7Nobody has earned points yet. &f{@kill-points} &7per kill, &f{@block-points} &7per block." to {_viewer}
+        send formatted "   &7Nobody has earned points yet. &f{@kill-points} &7per kill, &f{@block-points} &7per block, plus &f{@trophy-points} &7per trophy held." to {_viewer}
     else:
         send formatted " &3&l| &bContributions" to {_viewer}
-        set {_total} to max({clan points::%{_id}%} ? 0, 1)
+        # shares of the earned part: trophies belong to whoever holds them now
+        set {_total} to max({clans::%{_id}%::earned} ? 0, 1)
         for {_key} in sorted indices of {_points::*} in descending order:
             set {_player} to offlineplayer({_key}, false)
             if {_player} is set:
@@ -98,7 +129,7 @@ function clanPointsInfo(viewer: player, id: number):
                 set {_blocks} to {clans::%{_id}%::contribution::%{_key}%::blocks} ? 0
                 set {_share} to formatNumber(100 * {_points::%{_key}%} / {_total}, "#.#")
                 set {_former} to ("" if {clan::%{_player}%} is {_id}, else " &8(former)")
-                send formatted "   &f%{_player}'s name%%{_former}%&8: &b%kNumber({_points::%{_key}%})% &7pts &8(&f%{_share}%%%&8) &8| &f%kNumber({_kills})% &7kills&8, &f%kNumber({_blocks})%%{-blocks sprite}%" to {_viewer}
+                send formatted "   &f%{_player}'s name%%{_former}%&8: &b%kNumber({_points::%{_key}%})%%{-clan points sprite}% &8(&f%{_share}%%%&8) &8| &f%kNumber({_kills})% &7kills&8, &f%kNumber({_blocks})%%{-blocks sprite}%" to {_viewer}
     send "" to {_viewer}
 
 # the clans leaderboard's line for one clan (leaderboard/leaderboards.sk)

@@ -77,7 +77,7 @@ on load:
     create leaderboard named "clans":
         set leaderboard title to "Top Clans"
         set leaderboard variable to "clan points"
-        set leaderboard display to "&bvalue points"
+        set leaderboard display to "&bvalue%{-clan points sprite}%"
         set leaderboard display function to function named "kNumber"
         set leaderboard entry function to function named "clanTopEntry"
         set leaderboard key function to function named "clanTopKey"
