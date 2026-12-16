@@ -23,7 +23,7 @@ on damage with priority highest:
     {_attacker} is set
     {_attacker} isn't victim
 
-    set {_level} to {-cached enchantments::%{_attacker}%::helmet::life_reaver}
+    set {_level} to {-cached enchantments::%{_attacker}%::armor::life_reaver}
     {_level} is set
 
     set {_heal percent} to "heal percent" of "life_reaver" at {_level}

@@ -33,7 +33,7 @@ local function onKill(attacker: entity, armor: item, level: integer, victim: ent
         delete {-%{_attacker}%::reducing::%{_type}%}
 
 on combust:
-    set {_level} to {-cached enchantments::%entity%::helmet::cleanse}
+    set {_level} to {-cached enchantments::%entity%::armor::cleanse}
     {_level} is set
 
     set {_reduction} to "effect reduction" of "cleanse" at {_level}
@@ -45,7 +45,7 @@ on entity potion effect added or changed:
     {-negative effects::*} contains event-potioneffecttype
     {-%entity%::reducing::%event-potioneffecttype%} is not set
 
-    set {_level} to {-cached enchantments::%entity%::helmet::cleanse}
+    set {_level} to {-cached enchantments::%entity%::armor::cleanse}
     {_level} is set
 
     cancel event
