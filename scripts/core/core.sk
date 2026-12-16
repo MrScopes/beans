@@ -384,7 +384,7 @@ on item damage:
     cancel event
 
 on skript start:
-    command "/map restore"
+    make console execute command "/map restore"
 
 on elytra boost:
     event isn't canceled

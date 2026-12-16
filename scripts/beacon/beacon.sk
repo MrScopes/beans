@@ -324,7 +324,7 @@ command /beacons [<text>] [<text>] [<integer>]:
                             else:
                                 send "&cYou don't have enough inventory space."
                         else:
-                            player command "/beacons"
+                            make player execute command "/beacons"
 
             else if arg 1 is "deposit":
                 if arg 2 isn't set:
@@ -354,7 +354,7 @@ command /beacons [<text>] [<text>] [<integer>]:
                         send "&7%{_target}% now has &b&l%arg 3% BEACONS&7."
 
             else:
-                player command "/beacons"
+                make player execute command "/beacons"
 
 on tab complete of "/beacons":
     if player is op:

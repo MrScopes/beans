@@ -203,9 +203,9 @@ on inventory click:
     if player's current inventory is {-buy gui::%player%}:
         cancel event
         if index of event-slot is 1:
-            player command "/buy ranks"
+            make player execute command "/buy ranks"
         else if index of event-slot is 3:
-            player command "/buy beacons"
+            make player execute command "/buy beacons"
 
     else if player's current inventory is {-ranks gui::%player%}:
         cancel event
@@ -242,4 +242,4 @@ on inventory close:
     event-inventory is {-ranks gui::%player%} or {-beacons gui::%player%}
     difference between {-don't open buy gui again when closing ranks or beacons gui::%player%} and now isn't less than 1 second
     wait 1 tick
-    player command "/buy"
+    make player execute command "/buy"

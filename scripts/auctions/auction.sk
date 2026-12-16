@@ -134,7 +134,7 @@ command /auction [<text>] [<text>]:
                         
                         set {auction::end} to 30 seconds
 
-                        all players command "/auction info"
+                        make all players execute command "/auction info"
                         wait 1 tick
 
                         while {auction::item} is set:
@@ -199,7 +199,7 @@ on tab complete of "/bid":
 
 command /bid [<text>]:
     trigger:
-        player command "/auction bid %arg 1%"
+        make player execute command "/auction bid %arg 1%"
 
 on skript start:
     # clear up old auction

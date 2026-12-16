@@ -14,7 +14,7 @@ command /group [<offline player>] [<text>] [<text>]:
                 remove arg 3 from groups of arg 1
                 send "&7Removed group '%arg 3%' from '%arg 1%'."
             else:
-                player command "/group"
+                make player execute command "/group"
         
 on tab complete of "/group":
     player has permission "beans.admin"

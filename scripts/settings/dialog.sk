@@ -108,6 +108,6 @@ on tab complete of "/settings":
 
 on custom click:
     if event-namespacedkey is "beans:settings":
-        player command "/settings"
+        make player execute command "/settings"
     else if event-namespacedkey is "beans:links":
         open dialog with id "beans:links" to player

@@ -85,4 +85,4 @@ function blockReward(player: player, tool: item, block: block, cause: string):
                     add 1 to {_beacons}
             broadcast "There are currently %{_beacons}% beacons in the mine."
             if {_beacons} isn't greater than 8:
-                execute console command "mine"
+                make console execute command "mine"

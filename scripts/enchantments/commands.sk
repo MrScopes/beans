@@ -52,13 +52,13 @@ command /reloadenchantment [<text>]:
             else:
                 set {_name} to {-cached enchantment file::%arg 1%}.toString()
                 replace all "plugins/Skript/scripts" with "" in {_name}
-                sender command "/sk reload %{_name}%"
+                make sender execute command "/sk reload %{_name}%"
                 wait 1 tick
                 cacheSpecificEnchantment(arg 1)
                 refreshEnchantmentGui()
         else:
-            sender command "/sk reload enchantments/custom/"
-            sender command "/sk reload enchantments/zcache.sk"
+            make sender execute command "/sk reload enchantments/custom/"
+            make sender execute command "/sk reload enchantments/zcache.sk"
 
 on AsyncTabCompleteEvent:
     if event.getBuffer() starts with "/reloadenchantment ":
@@ -137,7 +137,7 @@ on right click:
     player's tool is tagged with paper tag "pickaxes", paper tag "swords", paper tag "helmets", or paper tag "bows"
     player is sneaking
     cancel event
-    player command "/upgrade"
+    make player execute command "/upgrade"
 
 on load:
     set {-all enchantments gui} to dropper inventory named "All Enchantments"
@@ -188,7 +188,7 @@ command /enchantments [<text>]:
             else:
                 open {-enchantments gui::%{_type}%} to player
         else:
-            player command "/enchantments"
+            make player execute command "/enchantments"
 
 on tab complete of "/enchantments":
     set tab completions for position 1 to "pickaxe", "sword", "armor", and "bow"
@@ -210,7 +210,7 @@ on inventory click:
         send formatted "<click:open_url:'https://mrscopes.github.io/beans/'>Click to visit our website!</click>"
 
     {_type} is set
-    player command "/enchantments %{_type}%"
+    make player execute command "/enchantments %{_type}%"
 
 on inventory click:
     player's current inventory is {-all enchantments gui}, {-enchantments gui::pickaxe}, {-enchantments gui::sword}, {-enchantments gui::armor}, {-enchantments gui::bow}, {-voucher enchantments gui::pickaxe}, {-voucher enchantments gui::sword}, {-voucher enchantments gui::armor}, or {-voucher enchantments gui::bow}
@@ -223,7 +223,7 @@ on inventory close:
     if {-enchantments gui exit::%player%} is set:
         delete {-enchantments gui exit::%player%}
     else:
-        player command "/enchantments"
+        make player execute command "/enchantments"
 
 import:
     com.google.gson.GsonBuilder

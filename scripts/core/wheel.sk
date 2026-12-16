@@ -1020,17 +1020,17 @@ on right click:
         {_voucher} is 1 or -1
         {choosing custom enchantment::%player%} is set
     then:
-        player command "/enchantments"
+        make player execute command "/enchantments"
     else:
         remove 1 from item amount of event-item
 
         if {_voucher} is 1:
             set {choosing custom enchantment::%player%} to "level 1"
-            player command "/enchantments"
+            make player execute command "/enchantments"
 
         else if {_voucher} is -1:
             set {choosing custom enchantment::%player%} to "max"
-            player command "/enchantments"
+            make player execute command "/enchantments"
 
         else if {_voucher} is -2:
             set {_enchantment} to randomUltimateEnchantment()

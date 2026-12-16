@@ -181,17 +181,17 @@ on inventory click:
     if player's current inventory is {-quest gui::%player%}:
         cancel event
         if index of event-slot is 1:
-            player command "/quests blocks"
+            make player execute command "/quests blocks"
         else if index of event-slot is 2:
-            player command "/quests levels"
+            make player execute command "/quests levels"
         else if index of event-slot is 3:
-            player command "/quests playtime"
+            make player execute command "/quests playtime"
     else if player's current inventory is {-blocks quest gui::%player%} or {-level quest gui::%player%} or {-playtime quest gui::%player%}:
         cancel event
         if event-item is a black stained glass pane:
-            player command "/quests"
+            make player execute command "/quests"
 
 on inventory close:
     event-inventory is {-blocks quest gui::%player%} or {-level quest gui::%player%} or {-playtime quest gui::%player%}
     wait 1 tick
-    player command "/quests"
+    make player execute command "/quests"
