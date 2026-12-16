@@ -1,0 +1,119 @@
+#
+# clan points: what members earn for their clan while they're in it
+#
+# {clan points::%id%} = the clan's points (the "clans" leaderboard sorts this)
+# {clans::%id%::stats::kills|blocks} = everything its members did for it
+# {clans::%id%::contribution::%player%::points|kills|blocks} = what each member did for it.
+#   kept after they leave, so former members still show (and their points stay with the clan)
+# {-clan pending blocks::%player%} = blocks mined since the last flush. mining is too frequent to
+#   write the saved variables every block, so it's moved over every minute, on quit, before
+#   leaving the clan and on unload
+# {-clan kill cooldown::%killer%::%victim%} = when the killer last scored off that victim
+#
+
+options:
+    # points for a kill of a player outside your clan
+    kill-points: 25
+    # points for each block mined (0.01 = 10 points per 1,000 blocks)
+    block-points: 0.01
+    # the same victim only scores again after this long (stops kill farming alts)
+    kill-cooldown: 10 minutes
+
+function clanPointsAdd(id: number, player: offline player, stat: text, amount: number, points: number):
+    if {clans::%{_id}%::id} is set:
+        add {_points} to {clan points::%{_id}%}
+        add {_amount} to {clans::%{_id}%::stats::%{_stat}%}
+        add {_points} to {clans::%{_id}%::contribution::%{_player}%::points}
+        add {_amount} to {clans::%{_id}%::contribution::%{_player}%::%{_stat}%}
+
+# called for every block mined (core/mine.sk, fastRadiusClear). only touches a memory variable, so
+# it's fine async
+function clanPointsBlocks(player: player, amount: number):
+    if {clan::%{_player}%} is set:
+        add {_amount} to {-clan pending blocks::%{_player}%}
+
+function clanPointsFlush(player: offline player):
+    set {_blocks} to {-clan pending blocks::%{_player}%}
+    delete {-clan pending blocks::%{_player}%}
+    if all:
+        {_blocks} > 0
+        {clan::%{_player}%} is set
+    then:
+        clanPointsAdd({clan::%{_player}%}, {_player}, "blocks", {_blocks}, {_blocks} * {@block-points})
+
+# from the death handler (core/combat.sk). nothing for a clanmate, yourself, or the same victim
+# again too soon
+function clanPointsKill(killer: player, victim: player):
+    set {_id} to {clan::%{_killer}%}
+    if all:
+        {_id} is set
+        {_killer} isn't {_victim}
+        {clan::%{_victim}%} isn't {_id}
+    then:
+        set {_last} to {-clan kill cooldown::%{_killer}%::%{_victim}%}
+        if any:
+            {_last} isn't set
+            difference between {_last} and now >= {@kill-cooldown}
+        then:
+            set {-clan kill cooldown::%{_killer}%::%{_victim}%} to now
+            clanPointsAdd({_id}, {_killer}, "kills", 1, {@kill-points})
+            send formatted "&3&lCLAN &8» &a+{@kill-points} &7points for %clanDisplay({_id})%" to {_killer}
+
+every minute:
+    for {_key} in indexes of {-clan pending blocks::*}:
+        set {_player} to offlineplayer({_key}, false)
+        if {_player} is set:
+            clanPointsFlush({_player})
+        else:
+            delete {-clan pending blocks::%{_key}%}
+
+on quit:
+    clanPointsFlush(player)
+
+on unload:
+    for {_player} in all players:
+        clanPointsFlush({_player})
+
+# /clan points: the clan's total, where it ranks, and who earned what
+function clanPointsInfo(viewer: player, id: number):
+    send "" to {_viewer}
+    send formatted " &3&l| &8[%clanDisplay({_id}, true)%&8] &bPoints&8: &f%kNumber({clan points::%{_id}%} ? 0)%" to {_viewer}
+    set {_rank} to {-leaderboard sorted::clan points::%{_id}%}
+    if {_rank} is set:
+        send formatted "   &7Rank &b#%{_rank}% &7(/top clans)" to {_viewer}
+    send formatted "   &7Kills&8: &f%kNumber({clans::%{_id}%::stats::kills} ? 0)%&8, &7Blocks&8: &f%kNumber({clans::%{_id}%::stats::blocks} ? 0)%%{-blocks sprite}%" to {_viewer}
+    send "" to {_viewer}
+
+    for {_key} in indexes of {clans::%{_id}%::contribution::*}:
+        set {_points::%{_key}%} to {clans::%{_id}%::contribution::%{_key}%::points} ? 0
+    if {_points::*} isn't set:
+        send formatted "   &7Nobody has earned points yet. &f{@kill-points} &7per kill, &f{@block-points} &7per block." to {_viewer}
+    else:
+        send formatted " &3&l| &bContributions" to {_viewer}
+        set {_total} to max({clan points::%{_id}%} ? 0, 1)
+        for {_key} in sorted indices of {_points::*} in descending order:
+            set {_player} to offlineplayer({_key}, false)
+            if {_player} is set:
+                set {_kills} to {clans::%{_id}%::contribution::%{_key}%::kills} ? 0
+                set {_blocks} to {clans::%{_id}%::contribution::%{_key}%::blocks} ? 0
+                set {_share} to formatNumber(100 * {_points::%{_key}%} / {_total}, "#.#")
+                set {_former} to ("" if {clan::%{_player}%} is {_id}, else " &8(former)")
+                send formatted "   &f%{_player}'s name%%{_former}%&8: &b%kNumber({_points::%{_key}%})% &7pts &8(&f%{_share}%%%&8) &8| &f%kNumber({_kills})% &7kills&8, &f%kNumber({_blocks})%%{-blocks sprite}%" to {_viewer}
+    send "" to {_viewer}
+
+# the clans leaderboard's line for one clan (leaderboard/leaderboards.sk)
+function clanTopEntry(key: text, board: text) :: text:
+    if {clans::%{_key}%::id} is set:
+        set {_index} to {-leaderboard sorted::clan points::%{_key}%}
+        set {_value} to leaderboardValue({_board}, {-leaderboard sorted::clan points::%{_index}%::value})
+        set {_id} to {clans::%{_key}%::id}
+        set {_members} to size of {clans::%{_key}%::members::*}
+        # /clan info on hover, the same way playerDisplay's [clan hover] does it (holograms ignore it)
+        set {_hover} to join clanInfoLines({_id}) with "<newline>"
+        replace all "'" with "\'" in {_hover}
+        return "%leaderboardRank({_index})% <hover:show_text:'%{_hover}%'>&8[%clanDisplay({_id})%&8]</hover> &7(%{_members}% members)&8: &f%{_value}%"
+
+# the player's own row on the clans board is their clan
+function clanTopKey(player: player) :: text:
+    if {clan::%{_player}%} is set:
+        return "%{clan::%{_player}%}%"

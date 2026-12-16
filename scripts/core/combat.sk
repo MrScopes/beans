@@ -43,6 +43,8 @@ on death of player:
     else:
         set death message to "%playerDisplay({_attacker})% &7killed %playerDisplay(victim)%&7."
         add 1 to {kills::%{_attacker}%}
+        if {_attacker} is a player:
+            clanPointsKill({_attacker}, victim)
         set {_money reward} to floor(2% of {money::%victim%})
         add {_money reward} to {money::%{_attacker}%}
         remove {_money reward} from {money::%victim%}

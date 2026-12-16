@@ -4,7 +4,7 @@ condition create leaderboard named %string%:
         set {-current leaderboard} to expr-1
         return true
 
-expression leaderboard (title:title|variable:variable|display:display|display function:display function|location:location) [of %-string%]:
+expression leaderboard (title:title|variable:variable|display:display|display function:display function|location:location|entry function:entry function|key function:key function|icon:icon) [of %-string%]:
     parse:
         set {_key} to first element out of parse tags
         continue

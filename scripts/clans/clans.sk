@@ -85,6 +85,8 @@ function clanAddMember(id: number, player: offline player):
     delete {-clan invites::%{_player}%::%{_id}%}
 
 function clanRemoveMember(id: number, player: offline player):
+    # blocks they mined still count for the clan they mined them for (clans/points.sk)
+    clanPointsFlush({_player})
     remove {_player} from {clans::%{_id}%::members::*}
     delete {clan::%{_player}%}
 
@@ -93,6 +95,7 @@ function clanDisband(id: number):
         delete {clan::%{_member}%}
     delete {-clan names::%lower case {clans::%{_id}%::name}%}
     delete {clans::%{_id}%::*}
+    delete {clan points::%{_id}%}
 
 function clanBroadcast(id: number, message: text):
     for {_member} in {clans::%{_id}%::members::*}:
@@ -177,9 +180,9 @@ function clanConfirm(player: player, action: text) :: boolean:
 
 function clanUsage(player: player):
     if {_player} has permission "{@admin-permission}":
-        send "&c/clan <info | history | shop | manage | join | leave | &4admin&c> (...)" to {_player}
+        send "&c/clan <info | history | points | top | shop | manage | join | leave | &4admin&c> (...)" to {_player}
     else:
-        send "&c/clan <info | history | shop | manage | join | leave> (...)" to {_player}
+        send "&c/clan <info | history | points | top | shop | manage | join | leave> (...)" to {_player}
 
 # ---------- command ----------
 
@@ -222,6 +225,23 @@ command /clan [<text>] [<text>] [<text>] [<text>] [<text>]:
                 send "&cClan not found."
             else:
                 send "&c/clan history (clan name | player name | clan id)"
+
+        # ----- points (clans/points.sk) -----
+        else if arg 1 is "points":
+            if arg 2 is set:
+                set {_id} to searchClan(arg 2)
+            else:
+                set {_id} to {_clan}
+
+            if {_id} is set:
+                clanPointsInfo(player, {_id})
+            else if arg 2 is set:
+                send "&cClan not found."
+            else:
+                send "&c/clan points (clan name | player name | clan id)"
+
+        else if arg 1 is "top":
+            make player execute command "/top clans"
 
         # ----- shop -----
         else if arg 1 is "shop":
@@ -461,12 +481,12 @@ command /clan [<text>] [<text>] [<text>] [<text>] [<text>]:
             clanUsage(player)
 
 on tab complete of "/clan":
-    set {_first::*} to "info", "history", "shop", "manage", "join" and "leave"
+    set {_first::*} to "info", "history", "points", "top", "shop", "manage", "join" and "leave"
     if player has permission "{@admin-permission}":
         add "admin" to {_first::*}
     set tab completions for position 1 to {_first::*}
 
-    if tab arg 1 is "info" or "history":
+    if tab arg 1 is "info", "history" or "points":
         set tab completions for position 2 to all players
 
     else if tab arg 1 is "manage":

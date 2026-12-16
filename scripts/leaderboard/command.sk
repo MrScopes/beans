@@ -3,15 +3,16 @@ command /top [<text>]:
         async:
             set {_variable} to {-leaderboard::%arg 1%::variable}
             if {_variable} is set:
-                loop 5 times:
-                    set {_player} to offlineplayer({-leaderboard sorted::%{_variable}%::%loop-value%::player}, false)
-                    {_player} is set
-                    set {_top::%loop-iteration-2%} to topEntryDisplay({_player}, arg 1)
+                for {_rank} in integers between 1 and 5:
+                    set {_key} to {-leaderboard sorted::%{_variable}%::%{_rank}%::player}
+                    if {_key} is set:
+                        set {_top::%{_rank}%} to leaderboardEntry(arg 1, {_key})
 
-                if {-leaderboard sorted::%{_variable}%::%player%} is set:
-                    set {_player iteration} to {-leaderboard sorted::%{_variable}%::%player%}
+                set {_self} to leaderboardKey(arg 1, player)
+                if {_self} is set:
+                    set {_player iteration} to {-leaderboard sorted::%{_variable}%::%{_self}%}
                     if {_player iteration} > 5:
-                        set {_top::%{_player iteration}%} to topEntryDisplay(player, arg 1)
+                        set {_top::%{_player iteration}%} to leaderboardEntry(arg 1, {_self})
     
                 send ""
                 send {-leaderboard::%arg 1%::title}

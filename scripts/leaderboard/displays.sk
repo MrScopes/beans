@@ -1,3 +1,5 @@
+using reflection
+
 # ---------------------------------------------------------------
 # Leaderboard holograms (one text display per leaderboard that has a
 # location). refreshLeaderboards() re-sorts every leaderboard, then makes
@@ -28,7 +30,8 @@ function leaderboardHologram(board: text) :: entity:
             set {_entity} to display
             make display not persistent
             set billboard of display to center
-            set color of display to rgb(0, 0, 0, 0)
+            # a soft dark panel behind the text
+            set color of display to rgb(8, 10, 18, 70)
             apply drop shadow to display
             set line width of display to 1000
             set text alignment of display to left aligned
@@ -39,10 +42,54 @@ function leaderboardHologramText(board: text):
     if {-leaderboard::%{_board}%::location} is set:
         set {_variable} to {-leaderboard::%{_board}%::variable}
         for {_rank} in integers between 1 and 5:
-            set {_player} to offlineplayer({-leaderboard sorted::%{_variable}%::%{_rank}%::player}, false)
-            if {_player} is set:
-                add topEntryDisplay({_player}, {_board}) to {_top::*}
-        set text of leaderboardHologram({_board}) to formatted "", {-leaderboard::%{_board}%::title}, "", {_top::*}, ""
+            set {_key} to {-leaderboard sorted::%{_variable}%::%{_rank}%::player}
+            if {_key} is set:
+                add leaderboardEntry({_board}, {_key}) to {_top::*}
+        set {_rule} to "<gradient:#2b2f3a:#c9a227:#2b2f3a>━━━━━━━━━━━━━━━━━━━━</gradient>"
+        set {_lines::*} to "", {_rule}, "<#FFE08A><bold>%{-leaderboard::%{_board}%::title}%</bold>", {_rule}, "", {_top::*}, "", "&8&oupdates every 5 minutes", ""
+        set text of leaderboardHologram({_board}) to formatted {_lines::*}
+        leaderboardIcon({_board}, size of {_lines::*})
+
+# a spinning icon floating over the board ({-leaderboard::%board%::icon}). text displays grow up
+# from their location, so it sits above however many lines there are
+# {-leaderboard icon::%board%} = the item display, {-leaderboard icon at::%board%} = where it spins
+function leaderboardIcon(board: text, lines: number):
+    set {_item} to {-leaderboard::%{_board}%::icon}
+    if {_item} is set:
+        set {_at} to ({-leaderboard::%{_board}%::location} ~ vector(0, (0.45 + ({_lines} * 0.25)), 0))
+        set {-leaderboard icon at::%{_board}%} to {_at}
+        set {_entity} to {-leaderboard icon::%{_board}%}
+        if {_entity} isn't set:
+            set {_missing} to true
+        else if {_entity} isn't valid:
+            set {_missing} to true
+        if {_missing} is true:
+            spawn item display at {_at}:
+                set {_entity} to display
+                make display not persistent
+                set item of display to {_item}
+                set brightness override of display to 15
+                set display scale of display to vector(0.9, 0.9, 0.9)
+                set teleport duration of display to 20 ticks
+            set {-leaderboard icon::%{_board}%} to {_entity}
+            leaderboardIconSpin({_board}, {_entity})
+
+# a quarter turn a second, smoothed by the teleport duration. ends when the icon is replaced or gone
+local function leaderboardIconSpin(board: text, entity: entity):
+    set {_yaw} to 0
+    set {_spinning} to true
+    while {_spinning} is true:
+        if any:
+            {-leaderboard icon::%{_board}%} isn't {_entity}
+            {_entity} isn't valid
+        then:
+            set {_spinning} to false
+        else:
+            set {_yaw} to mod(({_yaw} + 90), 360)
+            set {_spin} to {-leaderboard icon at::%{_board}%}.clone()
+            set yaw of {_spin} to {_yaw}
+            teleport {_entity} to {_spin}
+            wait 20 ticks
 
 function refreshLeaderboards():
     calculateTops()
@@ -64,6 +111,9 @@ on unload:
     for {_board} in indexes of {-leaderboard display::*}:
         delete entity within {-leaderboard display::%{_board}%}
     delete {-leaderboard display::*}
+    for {_board} in indexes of {-leaderboard icon::*}:
+        delete entity within {-leaderboard icon::%{_board}%}
+    delete {-leaderboard icon::*}
 
 local function formatNum(number: number) :: text:
     return formatNumber({_number})

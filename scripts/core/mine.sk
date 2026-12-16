@@ -48,6 +48,7 @@ function blockReward(player: player, tool: item, block: block, cause: string):
     if type of {_block} isn't air:
         add 1 to {blocks::%{_player}%}
         set {_blocks} to 1
+        clanPointsBlocks({_player}, 1)
 
     add 1 to {level progress::%{_player}%}
     add 1 to {total level progress::%{_player}%}
