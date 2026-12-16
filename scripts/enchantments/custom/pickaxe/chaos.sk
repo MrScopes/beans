@@ -53,4 +53,6 @@ local function onBreak(player: player, level: integer, block: block):
         if {-ce::%loop-value%::onBreak} is set:
             if enchantCanRun({_player}, loop-value, {_enchantments::%loop-value%}, {_luck boost}) is true:
                 startEnchantCooldown({_player}, loop-value, {_enchantments::%loop-value%})
+                metricsCreditStart({_player}, "chaos")
                 run {-ce::%loop-value%::onBreak} with arguments ({_player}, {_enchantments::%loop-value%}, {_block})
+                metricsCreditEnd({_player}, "chaos")

@@ -1,5 +1,7 @@
 # Builds the enchantment viewer (pages/gen.js) and deploys it to GitHub Pages.
-# Commit pages/input/enchantments.json and pages/input/effects.json; this does the rest.
+# Run /enchantmentjson in-game (or /metrics export for just the metrics), then commit
+# pages/input/enchantments.json, effects.json and metrics.json; this does the rest.
+# metrics.json is optional: without it the site builds with no Metrics view.
 name: Deploy enchantment viewer to Pages
 
 on:

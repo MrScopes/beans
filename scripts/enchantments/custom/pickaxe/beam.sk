@@ -56,7 +56,7 @@ local function onBreak(player: player, level: integer, block: block):
             if mod(loop-iteration-1, 8) = 0:
                 wait 1 tick
 
-            blockReward({_player}, {_player}'s tool, loop-block, "beam enchantment")
+            blockReward({_player}, {_player}'s tool, loop-block, "beam")
 
             set loop-block to air
             add loop-block to {_affected::*}

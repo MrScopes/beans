@@ -79,7 +79,7 @@ local function amatarasu(player: player, level: integer):
             then:
                 stop loop
 
-            damage({_target}, {_player}, {_damage per tick})
+            damage({_target}, {_player}, {_damage per tick}, "amatarasu")
 
             amatarasuFlames({_target})
 

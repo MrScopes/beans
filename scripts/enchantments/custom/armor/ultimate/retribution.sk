@@ -114,7 +114,7 @@ local function retributionRelease(player: player, level: integer):
         if {_charge} > 0:
             for {_entity} in all living entities in radius {_radius} around {_origin}:
                 if enchantEnemy({_player}, {_entity}) is true:
-                    damage({_entity}, {_player}, {_charge})
+                    damage({_entity}, {_player}, {_charge}, "retribution")
                     if distance between {_entity} and {_origin} > 0.1:
                         set {_push} to normalized (vector from {_origin} to location of {_entity})
                         set y component of {_push} to 0

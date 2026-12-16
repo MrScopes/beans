@@ -50,6 +50,7 @@ local function onBreak(player: player, level: integer, block: block):
 
     add {_dust} to {dust::%{_player}%}
     add {_money} to {money::%{_player}%}
+    metricMining({_player}, "jackpot", {_money}, {_dust}, 0)
 
     playEnchantmentSound("mining", "minecraft:ui.toast.challenge_complete", 1, 1, location of {_player}, all players, {_player})
     send "&6&lJACKPOT!" to {_player}

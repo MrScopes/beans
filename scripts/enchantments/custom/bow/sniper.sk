@@ -27,5 +27,5 @@ local function onHit(shooter: entity, tool: item, projectile: entity, level: int
     set {_distance} to distance between location of {_projectile} and {-%{_projectile}%::starting}
     set {_damage} to {_distance} * {_scale}
     send action bar "&lSNIPER: &f%{_damage}%&f<sprite:gui:hud/heart/full> &7, &lDISTANCE: &f%{_distance}%" to {_shooter}
-    damage({_victim}, {_shooter}, {_damage})
+    damage({_victim}, {_shooter}, {_damage}, "sniper")
     delete {-%{_projectile}%::starting}

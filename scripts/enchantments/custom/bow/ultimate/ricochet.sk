@@ -84,7 +84,7 @@ local function ricochetChain(shooter: entity, victim: entity, damage: number, le
                 set {_to} to (location of {_current}) ~ vector(0, 1, 0)
                 ricochetTrail({_from}, {_to})
                 set {_damage} to {_damage} * {_falloff}
-                damage({_current}, {_shooter}, {_damage})
+                damage({_current}, {_shooter}, {_damage}, "ricochet")
                 playEnchantmentSound("combat", "minecraft:entity.arrow.hit", 1, 1.2 + 0.15 * {_hit}, {_to}, all players)
                 playEnchantmentSound("combat", "minecraft:block.chain.hit", 0.8, 1.4, {_to}, all players)
                 set {_from} to {_to}

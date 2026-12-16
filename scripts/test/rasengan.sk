@@ -197,7 +197,7 @@ function rasengan(player: player, duration: timespan):
                 # DAMAGE + DEBUFFS
                 # -------------------------
 
-                damage(loop-entity, {_player}, 5)
+                damage(loop-entity, {_player}, 5, "rasengan")
 
                 add potion effect of slowness 2 for 5 seconds to loop-entity's potion effects
                 add potion effect of blindness 1 for 1 second to loop-entity's potion effects

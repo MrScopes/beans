@@ -85,5 +85,8 @@ function cacheSpecificEnchantment(enchantment: string, broadcast: boolean = true
         if {-ability binds::*} doesn't contain {-ce ability::%{_ability}%::bind}:
             send "Enchantment %{_enchantment}% ability %{_ability}% has an invalid bind: %{_ce ability::%{_ability}%::bind} ? "none"%" to ops and console
 
+    # a new metrics version when its balance values changed (enchantments/metrics.sk)
+    metricsCheckConfig({_enchantment})
+
     if {_broadcast} is true:
         send "Cached %{_enchantment}% enchantment in %((current ns - {_now}) / 1_000_000)% ms." to ops and console

@@ -115,6 +115,7 @@ local function riftOpen(player: player, level: integer, at: location):
     set {-rift owner::%{_hitbox}%} to {_player}
     for {_enchantment} in {-rift no proc::*}:
         set {-no proc::%{_hitbox}%::%{_enchantment}%} to true
+    set {-no metrics::%{_hitbox}%} to true
     set {-rift::%{_player}%::entity} to {_hitbox}
     {_hitbox}.setSize(2)
     {_hitbox}.setInvisible(true)
@@ -247,7 +248,7 @@ local function riftClear(player: player, at: location, radius: number):
             if {_below} isn't air:
                 set {_floor} to {_below}
                 set {_floor type} to type of {_below}
-    fastRadiusClear({_player}, {_at}, {_radius})
+    fastRadiusClear({_player}, {_at}, {_radius}, "rift")
     if {_floor} is set:
         if {_floor} is air:
             set block at {_floor} to {_floor type}
@@ -314,6 +315,7 @@ local function riftClose(player: player, collapsed: boolean):
     if {_hitbox} is set:
         delete {-rift owner::%{_hitbox}%}
         delete {-no proc::%{_hitbox}%::*}
+        delete {-no metrics::%{_hitbox}%}
         if {_hitbox} is valid:
             delete entity within {_hitbox}
     for {_entity} in {-rift::%{_player}%::core} and {-rift::%{_player}%::label}:

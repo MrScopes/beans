@@ -118,7 +118,7 @@ local function bloodMoonBleed(victim: entity, attacker: entity, bleed: number):
     loop 6 times:
         wait 10 ticks
         if {_victim} is alive:
-            damage({_victim}, {_attacker}, {_bleed} / 6)
+            damage({_victim}, {_attacker}, {_bleed} / 6, "blood_moon")
             set {_at} to (location of {_victim}) ~ vector(0, 1, 0)
             draw (3 {_red} dust particles of size 1) with a distribution of {_spread} at {_at}
 

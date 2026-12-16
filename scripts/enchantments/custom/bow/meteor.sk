@@ -86,4 +86,4 @@ local function onHit(shooter: entity, tool: item, projectile: entity, level: int
         loop-block isn't bedrock or black concrete
         set loop-block to air
     loop all living entities in radius {_aoe} around {_victim}:
-        damage(loop-value, {_shooter}, {_damage})
+        damage(loop-value, {_shooter}, {_damage}, "meteor")

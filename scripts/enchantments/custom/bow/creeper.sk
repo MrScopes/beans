@@ -114,7 +114,7 @@ on damage:
     cancel event
     loop living entities in radius {-%attacker%::radius} around location of victim:
         {-%attacker%::owner} isn't loop-entity
-        damage(loop-entity, attacker, {-%attacker%::damage})
+        damage(loop-entity, attacker, {-%attacker%::damage}, "creeper")
 
 on target:
     {-%entity%::owner} is set

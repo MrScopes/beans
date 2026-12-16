@@ -71,11 +71,14 @@ function miningEnchants(player: player, block: block):
         enchantCanRun({_player}, {_enchantment}, {_level}, {-mining luck::%{_player}%} ? 0) is true
 
         startEnchantCooldown({_player}, {_enchantment}, {_level})
+        metricProc({_player}, {_enchantment}, {_level})
         add {_enchantment} to {-mining procs::%{_player}%::*}
         run {_onBreak} with arguments ({_player}, {_level}, {_block})
 
 on break with priority high:
     event isn't canceled
+    if block is within bound with id "mine":
+        metricUse(player, "pickaxe", "mining")
     miningEnchants(player, block)
 
 on entity shoot bow:
@@ -99,6 +102,7 @@ on entity shoot bow:
             continue
 
         startEnchantCooldown(shooter, {_enchantment}, {_level})
+        metricProc(shooter, {_enchantment}, {_level})
         run {_onShoot} with arguments (shooter, shooter's tool, projectile, {_level}, projectile force)
 
 on projectile hit with priority highest:
@@ -126,6 +130,7 @@ on projectile hit with priority highest:
             continue
 
         startEnchantCooldown(shooter, {_enchantment}, {_level})
+        metricProc(shooter, {_enchantment}, {_level})
         run {_onHit} with arguments (shooter, shooter's tool, projectile, {_level}, {-%projectile%::force}, (victim ? block))
 
 on attack attempt:
@@ -137,6 +142,7 @@ on damage with priority highest:
 
     if damage cause is projectile:
         attacker is holding a bow
+        metricUse(attacker, "bow", "bow")
 
         for {_enchantment}, {_level} in keyed sortedEnchantments(attacker's tool, attacker):
             set {_onAttack} to {-ce::%{_enchantment}%::onAttack}
@@ -155,13 +161,18 @@ on damage with priority highest:
                 continue
 
             startEnchantCooldown(attacker, {_enchantment}, {_level})
-            add result of {_onAttack} with arguments (attacker, victim, projectile, {_level}, {-%projectile%::force}, damage) to damage
+            metricProc(attacker, {_enchantment}, {_level})
+            set {_change} to result of {_onAttack} with arguments (attacker, victim, projectile, {_level}, {-%projectile%::force}, damage)
+            add {_change} to damage
+            add {_change} to {_bonus::%{_enchantment}%}
+            set {_bonus level::%{_enchantment}%} to {_level}
 
     else if damage cause is attack:
         # mobs have no attack charge: every hit they land counts as a full one
         if attacker isn't a player:
             set {-pre attack cooldown::%attacker%} to 1
         {-pre attack cooldown::%attacker%} is 1
+        metricUse(attacker, "sword", "melee")
 
         for {_enchantment}, {_level} in keyed sortedEnchantments(attacker's tool, attacker):
             set {_onAttack} to {-ce::%{_enchantment}%::onAttack}
@@ -171,7 +182,11 @@ on damage with priority highest:
             enchantCanRun(attacker, {_enchantment}, {_level}) is true
 
             startEnchantCooldown(attacker, {_enchantment}, {_level})
-            add result of {_onAttack} with arguments (attacker, attacker's tool, {_level}, victim, damage) to damage
+            metricProc(attacker, {_enchantment}, {_level})
+            set {_change} to result of {_onAttack} with arguments (attacker, attacker's tool, {_level}, victim, damage)
+            add {_change} to damage
+            add {_change} to {_bonus::%{_enchantment}%}
+            set {_bonus level::%{_enchantment}%} to {_level}
 
     # arguments are one flattened list: with no attacker everything after it would shift left,
     # so the victim stands in (same as the armor loop below)
@@ -184,7 +199,10 @@ on damage with priority highest:
         enchantCanRun(victim, {_enchantment}, {_level}) is true
 
         startEnchantCooldown(victim, {_enchantment}, {_level})
-        add result of {_onAttacked} with arguments (victim, victim's tool, {_level}, {_tool attacker}, damage, damage cause) to damage
+        metricProc(victim, {_enchantment}, {_level})
+        set {_change} to result of {_onAttacked} with arguments (victim, victim's tool, {_level}, {_tool attacker}, damage, damage cause)
+        add {_change} to damage
+        metricMitigated(victim, {_enchantment}, {_level}, {_change})
 
     if attacker's helmet is a leather helmet:
         for {_enchantment}, {_level} in keyed sortedEnchantments(attacker's helmet, attacker):
@@ -199,10 +217,17 @@ on damage with priority highest:
             enchantCanRun(attacker, {_enchantment}, {_level}) is true
 
             startEnchantCooldown(attacker, {_enchantment}, {_level})
-            add result of {_onAttack} with arguments (attacker, attacker's helmet, {_level}, victim, damage, damage cause) to damage
+            metricProc(attacker, {_enchantment}, {_level})
+            set {_change} to result of {_onAttack} with arguments (attacker, attacker's helmet, {_level}, victim, damage, damage cause)
+            add {_change} to damage
+            add {_change} to {_bonus::%{_enchantment}%}
+            set {_bonus level::%{_enchantment}%} to {_level}
 
     if victim's helmet is set:
         set {_attacker} to attacker ? victim
+        # a hit taken is a use for every armor enchant
+        if attacker is set:
+            metricUse(victim, "armor")
 
         for {_enchantment}, {_level} in keyed sortedEnchantments(victim's helmet, victim):
             if {_victim armor already processed::%{_enchantment}%} is set:
@@ -215,7 +240,24 @@ on damage with priority highest:
             enchantCanRun(victim, {_enchantment}, {_level}) is true
 
             startEnchantCooldown(victim, {_enchantment}, {_level})
-            add result of {_onAttacked} with arguments (victim, victim's helmet, {_level}, {_attacker}, damage, damage cause) to damage
+            metricProc(victim, {_enchantment}, {_level})
+            set {_change} to result of {_onAttacked} with arguments (victim, victim's helmet, {_level}, {_attacker}, damage, damage cause)
+            add {_change} to damage
+            metricMitigated(victim, {_enchantment}, {_level}, {_change})
+
+    # each attack enchant's share of this hit, for the metrics damage listener (enchantments/metrics.sk).
+    # locals until here, so a damage() call inside a hook (its own event) can't mix into this one
+    delete {-metric share::%victim%::*}
+    delete {-metric share level::%victim%::*}
+    if all:
+        attacker is a player
+        damage > 0
+        {_bonus::*} is set
+    then:
+        for {_enchantment}, {_amount} in keyed {_bonus::*}:
+            if {_amount} > 0:
+                set {-metric share::%victim%::%{_enchantment}%} to min({_amount} / damage, 1)
+                set {-metric share level::%victim%::%{_enchantment}%} to {_bonus level::%{_enchantment}%}
 
     if damage < 0:
         cancel event
@@ -235,6 +277,7 @@ on death with priority monitor:
             enchantCanRun(victim, {_enchantment}, {_level}) is true
 
             startEnchantCooldown(victim, {_enchantment}, {_level})
+            metricProc(victim, {_enchantment}, {_level})
             run {_onDeath} with arguments (victim, {_item}, {_level}, attacker)
 
     for {_item} in attacker's tool and attacker's armor:
@@ -247,6 +290,7 @@ on death with priority monitor:
             enchantCanRun(attacker, {_enchantment}, {_level}) is true
 
             startEnchantCooldown(attacker, {_enchantment}, {_level})
+            metricProc(attacker, {_enchantment}, {_level})
             run {_onKill} with arguments (attacker, {_item}, {_level}, victim)
 
 ### summon related events

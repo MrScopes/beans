@@ -65,7 +65,7 @@ local function onBreak(player: player, level: integer, block: block):
             {_block} is within bound with id "mine"
             {_affected::*} doesn't contain {_block}
 
-            blockReward({_player}, {_player}'s tool, {_block}, "bore enchantment")
+            blockReward({_player}, {_player}'s tool, {_block}, "bore")
             
             add {_block} to {_affected::*}
             set block within {_block} to air

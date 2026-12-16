@@ -42,9 +42,12 @@ on break with priority highest:
     cancel drops
     blockReward(player, player's tool, block, "mining")
 
-function blockReward(player: player, tool: item, block: block, reason: text):
+# cause: what broke it, for metrics (enchantments/metrics.sk). "mining", or an enchant's id
+function blockReward(player: player, tool: item, block: block, cause: string):
+    set {_blocks} to 0
     if type of {_block} isn't air:
         add 1 to {blocks::%{_player}%}
+        set {_blocks} to 1
 
     add 1 to {level progress::%{_player}%}
     add 1 to {total level progress::%{_player}%}
@@ -64,10 +67,12 @@ function blockReward(player: player, tool: item, block: block, reason: text):
         add {_money} to {_earned}
 
     miningEarned({_player}, {_earned} ? 0, {_dust} ? 0)
+    metricMining({_player}, {_cause}, {_earned} ? 0, {_dust} ? 0, {_blocks})
 
     if {_block} is a beacon:
         broadcast "%{_player}% found a beacon!"
         giveBeacons({_player}, 2)
+        metricAdd({_player}, {_cause}, "beacons", 2)
         # 10% chance of a bonus wheel spin
         if chance of 10%:
             add 1 to {wheel spins::%{_player}%}

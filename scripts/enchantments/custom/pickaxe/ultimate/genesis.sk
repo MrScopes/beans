@@ -58,7 +58,7 @@ local function onBreak(player: player, level: integer, block: block):
         draw (20 white flash particle) at {_east}
         draw (20 white flash particle) at {_west}
 
-        fastRadiusClear({_player}, {_north}, {_radius})
-        fastRadiusClear({_player}, {_south}, {_radius})
-        fastRadiusClear({_player}, {_east}, {_radius})
-        fastRadiusClear({_player}, {_west}, {_radius})
+        fastRadiusClear({_player}, {_north}, {_radius}, "genesis")
+        fastRadiusClear({_player}, {_south}, {_radius}, "genesis")
+        fastRadiusClear({_player}, {_east}, {_radius}, "genesis")
+        fastRadiusClear({_player}, {_west}, {_radius}, "genesis")

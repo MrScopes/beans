@@ -131,7 +131,7 @@ local function phantomBladeFire(player: entity, blade: entity, victim: entity, l
         playEnchantmentSound("combat", "minecraft:item.trident.throw", 0.8, 1.5, {_start}, all players)
         wait 3 ticks
         if {_victim} is alive:
-            damage({_victim}, {_player}, "damage" of "phantom_blades" at {_level})
+            damage({_victim}, {_player}, "damage" of "phantom_blades" at {_level}, "phantom_blades")
             playEnchantmentSound("combat", "minecraft:item.trident.hit", 1, 1.3, location of {_victim}, all players)
             set {_at} to (location of {_victim}) ~ vector(0, 1, 0)
             set {_spread} to vector(0.3, 0.5, 0.3)

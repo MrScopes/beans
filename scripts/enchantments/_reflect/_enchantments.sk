@@ -39,6 +39,8 @@ effect:
             stop
 
         set {-current ce::name} to {_id}
+        # every balance value, flat, for metrics to notice changes (metricsCheckConfig)
+        delete {-ce signature::%{_id}%::*}
 
         set {-ce::%{_id}%::id} to {_id}
         set {-ce::%{_id}%::type} to {-current ce::type}
@@ -60,6 +62,8 @@ effect:
     trigger:
         set {_enchantment} to {-current ce::name}
         set {-ce::%{_enchantment}%::%{_key}%} to expr-1
+        if {_key} is "max level":
+            set {-ce signature::%{_enchantment}%::max level} to expr-1
 
 condition > %string%:
     check:
@@ -75,6 +79,9 @@ effect:
         set {_enchantment} to {-current ce::name}
         set {_key} to {-current ce::level value key}
         set {-ce::%{_enchantment}%::%{_key}%::%expr-1%} to expr-2
+        set {_flat} to {_key}
+        replace all "::" with "/" in {_flat}
+        set {-ce signature::%{_enchantment}%::%{_flat}% %expr-1%} to expr-2
 
 # value used at every level above max (see isAscended)
 effect:
@@ -86,6 +93,9 @@ effect:
         set {_enchantment} to {-current ce::name}
         set {_key} to {-current ce::level value key}
         set {-ce::%{_enchantment}%::%{_key}%::ascended} to expr-1
+        set {_flat} to {_key}
+        replace all "::" with "/" in {_flat}
+        set {-ce signature::%{_enchantment}%::%{_flat}% ascended} to expr-1
 
 expression %string% of %string% at %integer%:
     get:

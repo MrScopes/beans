@@ -29,5 +29,5 @@ local function getDescription(level: integer) :: string:
 local function onBreak(player: player, level: integer, block: block):
     set {_radius} to "radius" of "blast" at {_level}
     playEnchantmentSound("mining", "minecraft:entity.generic.explode", 0.25, 1, location of {_block}, all players, {_player})
-    fastRadiusClear({_player}, location of {_block}, {_radius})
+    fastRadiusClear({_player}, location of {_block}, {_radius}, "blast")
     

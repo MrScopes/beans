@@ -82,7 +82,7 @@ local function chain_lightning(player: player, level: integer):
             set {_to} to (location of {_current}) ~ vector(0, 1, 0)
             chainLightningArc({_from}, {_to})
             strike lightning effect at location of {_current}
-            damage({_current}, {_player}, {_damage})
+            damage({_current}, {_player}, {_damage}, "chain_lightning")
 
             set {_from} to {_to}
             set {_damage} to {_damage} * {_falloff}

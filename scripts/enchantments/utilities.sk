@@ -89,7 +89,10 @@ function inlineDiff(string1: text, string2: text, color: text = "&6", colorAfter
 import:
     me.mrscopes.beans.mine.FastBlocks
 
-function fastRadiusClear(player: player, location: location, radius: number):
+# cause: the enchant clearing it, for metrics (enchantments/metrics.sk)
+function fastRadiusClear(player: player, location: location, radius: number, cause: string):
+    # who gets the credit is decided now: the totals below are added async, later
+    set {_cause} to metricCause({_player}, {_cause})
     set {_drops} to FastBlocks.nuke({_location}, {_radius})
     set {_fortune} to {-cached enchantments::%{_player}%::pickaxe::vanilla::fortune}
     set {_money mult} to (1 + ({_fortune} / 2)) * miningMoneyMultiplier({_player})
@@ -113,7 +116,8 @@ function fastRadiusClear(player: player, location: location, radius: number):
         add {_total money} to {money::%{_player}%}
         add {_total dust} to {dust::%{_player}%}
         miningEarned({_player}, {_total money} ? 0, {_total dust} ? 0)
-        
+        metricMining({_player}, {_cause}, {_total money} ? 0, {_total dust} ? 0, {_total blocks} ? 0)
+
 # {_player} can be any entity. players always use their cache. mobs use theirs if they have
 # one (cacheMobEnchantments, /dummy, bosses), otherwise the item they're holding/wearing
 function sortedEnchantments(item: item, player: entity = {_}) :: objects:

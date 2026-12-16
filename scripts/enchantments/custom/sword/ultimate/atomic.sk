@@ -279,7 +279,7 @@ function atomic(player: player, level: integer):
         for {_affected} in {_affected::*}:
             set {_max hp} to {_affected}'s max health
             set {_damage} to clamp(({_max hp} * {_percentage}) / 5, 0, {_max hp})
-            damage({_affected}, {_player}, {_damage})
+            damage({_affected}, {_player}, {_damage}, "atomic")
             loop-iteration-1 is 5
             add {_poison} to {_affected}'s potion effects
             add {_blindness} to {_affected}'s potion effects

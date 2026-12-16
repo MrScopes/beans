@@ -47,4 +47,4 @@ local function onBreak(player: player, level: integer, block: block):
         playEnchantmentSound("mining", "minecraft:entity.zombie.break_wooden_door", 0.5, 1, {_center}, all players, {_player})
         add {_expansion} to {_radius}
 
-        fastRadiusClear({_player}, {_center}, {_radius})
+        fastRadiusClear({_player}, {_center}, {_radius}, "corrode")

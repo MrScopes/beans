@@ -38,4 +38,6 @@ local function onBreak(player: player, level: integer, block: block):
     if {_value} isn't set:
         set {_value} to a random integer between 100 and 1000
 
-    add {_value} * miningMoneyMultiplier({_player}) to {money::%{_player}%}
+    set {_value} to {_value} * miningMoneyMultiplier({_player})
+    add {_value} to {money::%{_player}%}
+    metricMining({_player}, "super_fortune", {_value}, 0, 0)

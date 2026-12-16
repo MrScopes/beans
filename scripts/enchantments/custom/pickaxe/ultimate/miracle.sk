@@ -27,4 +27,6 @@ local function onBreak(player: player, level: integer, block: block):
     # rift and compound are one-at-a-time rare procs, echo needs what procced on the block
     remove "miracle", "reroll", "jackpot", "chaos", "beacon_finder", "genesis", "overdrive", "rift", "compound", "echo" from {_indices::*}
     loop {_indices::*}:
+        metricsCreditStart({_player}, "miracle")
         run {-ce::%loop-value%::onBreak} with arguments ({_player}, {_enchantments::%loop-value%}, {_block})
+        metricsCreditEnd({_player}, "miracle")

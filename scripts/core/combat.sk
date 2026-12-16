@@ -10,16 +10,20 @@ function customDamage(victim: entity, damage: number, attacker: entity = {_}) ::
     set {_damage} to {_damage} * (1 - ({_armor} * 0.02))
     return {_damage}
 
-function damage(victim: entity, attacker: entity, damage: number, customDamage: boolean = true, calculateWithEffects: boolean = false) :: number:
+# cause: what dealt it, for metrics (enchantments/metrics.sk). an enchant's id, like "atomic"
+function damage(victim: entity, attacker: entity, damage: number, cause: string, customDamage: boolean = true, calculateWithEffects: boolean = false) :: number:
     set {-last attacker::%{_victim}%} to {_attacker}
     if {_customDamage} is true:
         if {_calculateWithEffects} is false:
             set {_damage} to customDamage({_victim}, {_damage})
         else:
             set {_damage} to customDamage({_victim}, {_damage}, {_attacker})
+    # read by the metrics damage listener while this hit goes through
+    set {-damage cause::%{_victim}%} to {_cause}
     reset {_victim}'s no damage time
     damage {_victim} by {_damage}
     reset {_victim}'s no damage time
+    delete {-damage cause::%{_victim}%}
 
 on damage of player with priority lowest:
     if attacker is a player:

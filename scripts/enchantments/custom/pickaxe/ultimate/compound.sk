@@ -247,6 +247,8 @@ local function compoundBreak(player: player):
 
     add {_money} to {money::%{_player}%}
     add {_dust} to {dust::%{_player}%}
+    metricAdd({_player}, "compound", "money", {_money})
+    metricAdd({_player}, "compound", "dust", {_dust})
     send title "" with subtitle formatted "&d&lCRACKED! &a+$%kNumber({_money})% &8· %{-dust sprite}%&f+%formatNumber({_dust}, "#.###")%" to {_player} for 2 seconds
 
     set {_pink} to rgb(255, 150, 200)

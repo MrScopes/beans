@@ -31,4 +31,4 @@ local function onBreak(player: player, level: integer, block: block):
     playEnchantmentSound("mining", "minecraft:entity.creeper.primed", 1, 1, location of {_player}, all players, {_player})
     wait 1 second
     playEnchantmentSound("mining", "minecraft:entity.generic.explode", 0.25, 1, location of {_block}, all players, {_player})
-    fastRadiusClear({_player}, location of {_block}, {_radius})
+    fastRadiusClear({_player}, location of {_block}, {_radius}, "nuke")

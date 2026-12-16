@@ -89,7 +89,7 @@ local function mercilessDevour(attacker: entity, victim: entity):
     # sets the reaper hand-off flag before the kill, so reaper's onKill sees it
     mercilessSoulSteal({_attacker}, {_victim})
     # straight damage, no reductions: the kill credit stays with the attacker
-    damage({_victim}, {_attacker}, 10000, false)
+    damage({_victim}, {_attacker}, 10000, "merciless", false)
 
 # low enough, and the attacker is behind them
 local function mercilessExposed(attacker: entity, victim: entity, level: integer) :: boolean:

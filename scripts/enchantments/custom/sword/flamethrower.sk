@@ -105,7 +105,7 @@ local function flamethrower(player: player, level: integer):
             {_entity} is not {_player} or an armor stand
             if coneHit({_player}, {_entity}, {_range}, {_angle} * 1.25, 10) is true:
                 customEffect({_entity}, "ignite", 2 seconds)
-                damage({_entity}, {_player}, {_damage})
+                damage({_entity}, {_player}, {_damage}, "flamethrower")
 
         add {_addrange} to {_range}
 

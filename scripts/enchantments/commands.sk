@@ -389,4 +389,5 @@ command /enchantmentjson:
         async:
             writeJson("plugins/Skript/pages/input/enchantments.json", enchantmentsJson())
             writeJson("plugins/Skript/pages/input/effects.json", effectsJson())
-            send "Wrote enchantments.json and effects.json to plugins/Skript/pages/input/"
+            writeJson("plugins/Skript/pages/input/metrics.json", metricsJson())
+            send "Wrote enchantments.json, effects.json and metrics.json to plugins/Skript/pages/input/"

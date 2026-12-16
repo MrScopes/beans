@@ -77,4 +77,4 @@ on damage with priority monitor:
     set {_shooter} to {-%{_projectile}%::shooter}
     {_damage} and {_shooter} are set
     cancel event
-    damage(victim, {_shooter}, {_damage})
+    damage(victim, {_shooter}, {_damage}, "arrow_rain")
