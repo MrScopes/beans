@@ -1,11 +1,16 @@
 using reflection
 
-# rolls an enchant's "chance" key, boosted by luck. a chance of 0 never passes.
+# rolls an enchant's "chance" key, boosted by luck. no "chance" key means it isn't chance based
+# (miracle, grinder, cleave, ...: only cooldowns or their own rules hold them back), so it passes.
+# a chance of 0 never passes.
 # enchants with "manual chance" skip this in enchantCanRun and call it themselves once they know
 # a roll means something (echo only rolls when something it can repeat just procced)
 function enchantChanceRoll(enchantment: string, level: integer, luck: number = 0) :: boolean:
-    set {_chance} to ("chance" of {_enchantment} at {_level}) * 100
-    if {_chance} is 0:
+    set {_chance} to "chance" of {_enchantment} at {_level}
+    if {_chance} isn't set:
+        return true
+    set {_chance} to ({_chance} * 100)
+    if {_chance} <= 0:
         return false
     set {_chance} to {_chance} * (1 + {_luck})
     chance of (100 - {_chance})%:
