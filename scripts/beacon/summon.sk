@@ -295,7 +295,7 @@ function bsumHand(player: player) :: number:
 # takes from the /beacons balance first, then from wherever they are in the inventory
 function bsumTake(player: player, count: integer):
     set {_left} to {_count}
-    set {_balance} to min({_left}, {beacons::%{_player}%} ? 0)
+    set {_balance} to min({_left}, ({beacons::%{_player}%} ? 0))
     if {_balance} > 0:
         remove {_balance} from {beacons::%{_player}%}
         remove {_balance} from {_left}

@@ -121,7 +121,7 @@ function clanPointsInfo(viewer: player, id: number):
     else:
         send formatted " &3&l| &bContributions" to {_viewer}
         # shares of the earned part: trophies belong to whoever holds them now
-        set {_total} to max({clans::%{_id}%::earned} ? 0, 1)
+        set {_total} to max(({clans::%{_id}%::earned} ? 0), 1)
         for {_key} in sorted indices of {_points::*} in descending order:
             set {_player} to offlineplayer({_key}, false)
             if {_player} is set:

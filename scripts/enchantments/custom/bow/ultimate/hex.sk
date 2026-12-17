@@ -70,7 +70,7 @@ local function onHit(shooter: entity, tool: item, projectile: entity, level: int
             set {_per stack} to "per stack" of "hex" at {_level}
 
             set {-hex::%{_victim}%} to min({_max}, ({-hex::%{_victim}%} ? 0) + 1)
-            set {-hex multiplier::%{_victim}%} to max({_per stack}, {-hex multiplier::%{_victim}%} ? 0)
+            set {-hex multiplier::%{_victim}%} to max({_per stack}, ({-hex multiplier::%{_victim}%} ? 0))
             hexExpire({_victim}, "duration" of "hex" at {_level})
 
             if {_shooter} is a player:
