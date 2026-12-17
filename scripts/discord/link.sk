@@ -32,7 +32,7 @@ command /link [<text>]:
                         addTag(player, "verified")
                         delete {-link token::%arg 1%}
                         if {discord link reward::%player%} isn't set:
-                            giveBeacons(player, 3)
+                            giveBeacons(player, 3, "linking your Discord")
                             send "&bReceived your one time link reward!"
                             set {discord link reward::%player%} to true
 

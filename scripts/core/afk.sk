@@ -26,7 +26,7 @@ async every second:
 
             if {_whole} > 0:
                 remove {_whole} from {-afk beacons::%loop-player%}
-                giveBeacons(loop-player, {_whole})
+                giveBeacons(loop-player, {_whole}, "being AFK for 2 hours")
 
                 send title "&b&lBEACON" with subtitle "You received %{_whole}% beacon(s) for being AFK for 2 hours!" to loop-player
 

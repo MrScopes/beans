@@ -20,7 +20,7 @@ function tutorialStep(player: player, step: number, title: text, lines: texts):
 function tutorialFinish(player: player):
     set {tutorial::%{_player}%} to now
     teleport {_player} to {spawn}
-    giveBeacons({_player}, 9)
+    giveBeacons({_player}, 9, "finishing the tutorial")
     giveORvaultORdrop({_player}, createStoredCustomBook("dust_boost", 1))
     giveORvaultORdrop({_player}, createStoredCustomBook("money_boost", 1))
     send "" to {_player}
@@ -74,7 +74,7 @@ teleport player to {tutorial afk}
 send "&7This is the AFK area&8. &7You can sit here and earn rewards&8."
 
 wait 3 seconds
-giveBeacons(player, 1)
+giveBeacons(player, 1, "the tutorial")
 
 send "&7Here's a beacon&8. &7You can find these by mining&8, &7or by doing certain tasks&8."
 wait 3 seconds

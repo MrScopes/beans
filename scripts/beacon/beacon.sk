@@ -11,11 +11,10 @@ on load:
     delete {-beacon level::*}
     set {-beacon level::1} to 83
     set {-beacon level::2} to 10
-    set {-beacon level::3} to 5
-    set {-beacon level::4} to 0.9
+    set {-beacon level::3} to 5.9
     set {-beacon level::max} to 1
     set {-beacon level::ascended} to 0.1
-    set {-beacon tiers::*} to "1", "2", "3", "4", "max" and "ascended"
+    set {-beacon tiers::*} to "1", "2", "3", "max" and "ascended"
 
 # % chance of an ultimate. the ultimate event multiplies it (the extra comes out of common)
 function beaconUltimateChance(kind: text) :: number:
@@ -35,8 +34,6 @@ function beaconTierName(tier: text) :: text:
         return "<rainbow><obf>!!</obf> <bold>Ascended</bold> <obf>!!</obf></rainbow>"
     else if {_tier} is "max":
         return "<gold><bold>Max Level"
-    else if {_tier} is "4":
-        return "<aqua><bold>Level 4"
     else if {_tier} is "1":
         return "<gray>Level 1"
     return "<aqua>Level %{_tier}%"
@@ -310,11 +307,13 @@ command /beacons [<text>] [<text>] [<integer>]:
 
             else if arg 1 is "withdraw":
                 if arg 2 isn't set:
-                    send "&c/beacons withdraw <amount>"
+                    send "&c/beacons withdraw <amount | all>"
                 else:
                     set {_amount} to arg 2 parsed as integer
+                    if arg 2 is "all":
+                        set {_amount} to {beacons::%player%} ? 0
                     if {_amount} isn't greater than 0:
-                        send "&c/beacons withdraw <amount>"
+                        send "&c/beacons withdraw <amount | all>"
                     else:
                         if {beacons::%player%} >= {_amount}:
                             if player has space for {_amount} of beaconItem():
@@ -327,19 +326,25 @@ command /beacons [<text>] [<text>] [<integer>]:
                             make player execute command "/beacons"
 
             else if arg 1 is "deposit":
-                if arg 2 isn't set:
-                    send "&c/beacons deposit <amount>"
+                # no amount (or "all") deposits every beacon in their inventory
+                if any:
+                    arg 2 isn't set
+                    arg 2 is "all"
+                then:
+                    set {_amount} to amount of beaconItem() in player's inventory
+                    if {_amount} is 0:
+                        send "&cYou don't have any beacon items."
+                        stop
                 else:
                     set {_amount} to arg 2 parsed as integer
-                    if {_amount} isn't greater than 0:
-                        send "&c/beacons deposit <amount>"
-                    else:
-                        if player has {_amount} of beaconItem():
-                            remove {_amount} of beaconItem() from player's inventory
-                            add {_amount} to {beacons::%player%}
-                            send "&7Deposited &b&l%{_amount}% BEACONS &7from your inventory."
-                        else:
-                            send "&cYou don't have that many beacon items."
+                if {_amount} isn't greater than 0:
+                    send "&c/beacons deposit [amount | all]"
+                else if player has {_amount} of beaconItem():
+                    remove {_amount} of beaconItem() from player's inventory
+                    add {_amount} to {beacons::%player%}
+                    send "&7Deposited &b&l%{_amount}% BEACONS &7from your inventory."
+                else:
+                    send "&cYou don't have that many beacon items."
 
             else if arg 1 is "admin":
                 player is op
@@ -368,12 +373,23 @@ on tab complete of "/beacons":
     else if tab arg 1 is "admin":
         set tab completions of position 2 to all players
     else if tab arg 1 is "withdraw":
-        set tab completions of position 2 to {beacons::%player%} ? 0
+        set tab completions of position 2 to "all" and ("%{beacons::%player%} ? 0%")
+    else if tab arg 1 is "deposit":
+        set tab completions of position 2 to "all"
 
-function giveBeacons(player: player, amount: integer):
+# {_reason} finishes "You got 2 beacons for ...", like "reaching level 25"
+function giveBeacons(player: player, amount: integer, reason: text = ""):
+    if {_amount} is 1:
+        set {_beacons} to "&b1 beacon"
+    else:
+        set {_beacons} to "&b%{_amount}% beacons"
+    if {_reason} is "":
+        set {_got} to "&7You got %{_beacons}%&7."
+    else:
+        set {_got} to "&7You got %{_beacons}% &7for &f%{_reason}%&7."
     if {_player} has space for {_amount} of beaconItem():
         give {_amount} of beaconItem() to {_player}
-        send "&7Added &b%{_amount}% beacons &7to your inventory." to {_player}
+        send {_got} to {_player}
     else:
         add {_amount} to {beacons::%{_player}%}
-        send "&7Your inventory is full. Added &b%{_amount}% beacons &7to your balance (/beacons)." to {_player}
+        send "%{_got}% Your inventory is full, so they went to your balance &8(&f/beacons&8)&7." to {_player}

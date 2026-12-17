@@ -25,7 +25,7 @@ command /trophies <text>:
         
 command /beacon <text>:
     trigger:
-        giveBeacons(player, unformatted number arg-1)
+        giveBeacons(player, unformatted number arg-1, "cheats")
         send "Gave you beacons."
 
 command /max:

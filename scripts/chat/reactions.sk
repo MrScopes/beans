@@ -101,7 +101,7 @@ function isChatReaction(player: player, message: text component) :: boolean:
 		set {_dust} to round({_dust} + ({_level} * 1.5))
 		add {_dust} to {dust::%{_player}%}
 	if {-chat reaction::reward::beacon} is set:
-		giveBeacons({_player}, {-chat reaction::reward::beacon})
+		giveBeacons({_player}, {-chat reaction::reward::beacon}, "winning the chat reaction")
 	if {-chat reaction::reward::wheel} is set:
 		add {-chat reaction::reward::wheel} to {wheel spins::%{_player}%}
 		send "&a&l+%{-chat reaction::reward::wheel}% WHEEL SPINS!" to {_player}
