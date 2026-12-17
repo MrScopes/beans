@@ -1,3 +1,6 @@
+import:
+    me.mrscopes.beans.mine.AsyncBlocks
+
 using reflection
 
 pickaxe enchantment:
@@ -7,6 +10,15 @@ pickaxe enchantment:
     priority: 10
     item: netherite pickaxe
     cost: "normal"
+
+    # mining backlog: a proc that would land too late pays this many blocks instead (width x width x height)
+    > "compensation":
+        lvl. 1: 16
+        lvl. 2: 25
+        lvl. 3: 72
+        lvl. 4: 98
+        lvl. 5: 192
+        ascended: 300
 
     > "chance":
         lvl. 1: 10%
@@ -58,18 +70,7 @@ local function onBreak(player: player, level: integer, block: block):
     set {_maxZ} to {_centerZ} + {_right}
     set {_maxY} to {_centerY} + ({_height} - 1)
 
-    loop all numbers between {_centerY} and {_maxY}:
-        set {_y} to loop-value
+    # one layer at a time, each planned, broken and paid off the main thread (AsyncBlocks)
+    for {_y} in integers between {_centerY} and {_maxY}:
         wait 3 ticks
-        loop all numbers between {_minX} and {_maxX}:
-            set {_x} to loop-value-2
-            loop all numbers between {_minZ} and {_maxZ}:
-                set {_z} to loop-value-3
-                set {_b} to block at location({_x}, {_y}, {_z}, {_world})
-
-                {_b} is within bound with id "mine"
-                {_b} isn't air, bedrock, beacon, obsidian, packed ice, or black concrete
-
-                blockReward({_player}, {_player}'s tool, {_b}, "jackhammer")
-                
-                set block within {_b} to air
+        miningAsyncPayout({_player}, AsyncBlocks.box({_world}, {_minX}, {_y}, {_minZ}, {_maxX}, {_y}, {_maxZ}))

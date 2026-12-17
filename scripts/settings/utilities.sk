@@ -1,25 +1,8 @@
-function playEnchantmentSound(type: text, sound: text, volume: number, pitch: number, at: location, players: players, origin player: player = {_}):
-    if {_type} is "mining":
-        for {_player} in {_players::*}:
-            set {_setting} to setting "mining enchantment sounds" for {_player}
-
-            if {_setting} is "None":
-                continue
-
-            if {_setting} is "Yours Only":
-                if {_origin player} isn't set:
-                    continue
-                if {_player} isn't {_origin player}:
-                    continue
-
-            play sound {_sound} with volume {_volume} and pitch {_pitch} at {_at} for {_player}
-
-    else if {_type} is "combat":
-        for {_player} in {_players::*}:
-            if setting "combat enchantment sounds" for {_player} is "disabled":
-                continue
-
-            play sound {_sound} with volume {_volume} and pitch {_pitch} at {_at} for {_player}
+# playEnchantmentSound(type, sound, volume, pitch, at, players, [origin player]) is the beans
+# plugin's (EnchantSounds): it plays an enchant's sound to whoever of the players is close enough to
+# hear it (16 blocks, or 16 x its volume when that's louder) and hasn't turned it off. "mining"
+# sounds follow "mining enchantment sounds" (origin player: whose enchant it is, for "Yours Only"),
+# "combat" ones "combat enchantment sounds", read from the settings here
 
 function playersWithSetting(setting: text, values: texts) :: players:
     for {_player} in all players:
@@ -36,3 +19,9 @@ function saveNumberSliderSettings(player: player, category: string, nbt: nbt com
         # let's just hardcode this since it's the only setting that requires an immediate inventory update
         if {_key} is "enchantment_lore_length":
             updateInventory({_player}'s inventory)
+
+# a setting was just changed in the menu. most are read when they're used; the ones that
+# change something already on screen apply here
+function settingChanged(player: player, setting: text):
+    if {_setting} is "view own bars":
+        barOwnView({_player})

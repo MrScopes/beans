@@ -59,32 +59,9 @@ function enchantCanRun(player: entity, enchantment: string, level: integer, luck
 
     return true
 
-# {-mining procs::%player%::*} = what procced on {-mining procs block::%player%}, for echo
-# (pickaxe ultimate). kept across rerolls of the same block
-function miningEnchants(player: player, block: block):
-    {_block} is within bound with id "mine"
-
-    set {_key} to "%location of {_block}%"
-    if ({-mining procs block::%{_player}%} ? "") isn't {_key}:
-        delete {-mining procs::%{_player}%::*}
-        set {-mining procs block::%{_player}%} to {_key}
-
-    for {_enchantment}, {_level} in keyed sortedEnchantments({_player}'s tool, {_player}):
-        set {_onBreak} to {-ce::%{_enchantment}%::onBreak}
-        {_onBreak} is set
-
-        enchantCanRun({_player}, {_enchantment}, {_level}, {-mining luck::%{_player}%} ? 0) is true
-
-        startEnchantCooldown({_player}, {_enchantment}, {_level})
-        metricProc({_player}, {_enchantment}, {_level})
-        add {_enchantment} to {-mining procs::%{_player}%::*}
-        run {_onBreak} with arguments ({_player}, {_level}, {_block})
-
-on break with priority high:
-    event isn't canceled
-    if block is within bound with id "mine":
-        metricUse(player, "pickaxe", "mining")
-    miningEnchants(player, block)
+# pickaxe enchants (onBreak) are rolled by the beans plugin (MiningEnchants) from the mining queue
+# (enchantments/queue.sk), a tick or so later, never inside the break event. it rolls them the
+# same way enchantCanRun and startEnchantCooldown above do, from the same variables
 
 on entity shoot bow:
     location of shooter isn't within bound with id "spawn"
@@ -107,7 +84,6 @@ on entity shoot bow:
             continue
 
         startEnchantCooldown(shooter, {_enchantment}, {_level})
-        metricProc(shooter, {_enchantment}, {_level})
         run {_onShoot} with arguments (shooter, shooter's tool, projectile, {_level}, projectile force)
 
 on projectile hit with priority highest:
@@ -135,7 +111,6 @@ on projectile hit with priority highest:
             continue
 
         startEnchantCooldown(shooter, {_enchantment}, {_level})
-        metricProc(shooter, {_enchantment}, {_level})
         run {_onHit} with arguments (shooter, shooter's tool, projectile, {_level}, {-%projectile%::force}, (victim ? block))
         if victim is set:
             enchantProcHooks(shooter, victim, {_enchantment}, {_level})
@@ -149,7 +124,6 @@ on damage with priority highest:
 
     if damage cause is projectile:
         attacker is holding a bow
-        metricUse(attacker, "bow", "bow")
 
         for {_enchantment}, {_level} in keyed sortedEnchantments(attacker's tool, attacker):
             set {_onAttack} to {-ce::%{_enchantment}%::onAttack}
@@ -168,11 +142,8 @@ on damage with priority highest:
                 continue
 
             startEnchantCooldown(attacker, {_enchantment}, {_level})
-            metricProc(attacker, {_enchantment}, {_level})
             set {_change} to result of {_onAttack} with arguments (attacker, victim, projectile, {_level}, {-%projectile%::force}, damage)
             add {_change} to damage
-            add {_change} to {_bonus::%{_enchantment}%}
-            set {_bonus level::%{_enchantment}%} to {_level}
             enchantProcHooks(attacker, victim, {_enchantment}, {_level})
 
     else if damage cause is attack:
@@ -180,7 +151,6 @@ on damage with priority highest:
         if attacker isn't a player:
             set {-pre attack cooldown::%attacker%} to 1
         {-pre attack cooldown::%attacker%} is 1
-        metricUse(attacker, "sword", "melee")
 
         for {_enchantment}, {_level} in keyed sortedEnchantments(attacker's tool, attacker):
             set {_onAttack} to {-ce::%{_enchantment}%::onAttack}
@@ -190,11 +160,8 @@ on damage with priority highest:
             enchantCanRun(attacker, {_enchantment}, {_level}) is true
 
             startEnchantCooldown(attacker, {_enchantment}, {_level})
-            metricProc(attacker, {_enchantment}, {_level})
             set {_change} to result of {_onAttack} with arguments (attacker, attacker's tool, {_level}, victim, damage)
             add {_change} to damage
-            add {_change} to {_bonus::%{_enchantment}%}
-            set {_bonus level::%{_enchantment}%} to {_level}
             enchantProcHooks(attacker, victim, {_enchantment}, {_level})
 
     # arguments are one flattened list: with no attacker everything after it would shift left,
@@ -208,10 +175,8 @@ on damage with priority highest:
         enchantCanRun(victim, {_enchantment}, {_level}) is true
 
         startEnchantCooldown(victim, {_enchantment}, {_level})
-        metricProc(victim, {_enchantment}, {_level})
         set {_change} to result of {_onAttacked} with arguments (victim, victim's tool, {_level}, {_tool attacker}, damage, damage cause)
         add {_change} to damage
-        metricMitigated(victim, {_enchantment}, {_level}, {_change})
         if attacker is set:
             enchantProcHooks(victim, attacker, {_enchantment}, {_level})
 
@@ -228,19 +193,12 @@ on damage with priority highest:
             enchantCanRun(attacker, {_enchantment}, {_level}) is true
 
             startEnchantCooldown(attacker, {_enchantment}, {_level})
-            metricProc(attacker, {_enchantment}, {_level})
             set {_change} to result of {_onAttack} with arguments (attacker, attacker's helmet, {_level}, victim, damage, damage cause)
             add {_change} to damage
-            add {_change} to {_bonus::%{_enchantment}%}
-            set {_bonus level::%{_enchantment}%} to {_level}
             enchantProcHooks(attacker, victim, {_enchantment}, {_level})
 
     if victim's helmet is set:
         set {_attacker} to attacker ? victim
-        # a hit taken is a use for every armor enchant
-        if attacker is set:
-            metricUse(victim, "armor")
-
         for {_enchantment}, {_level} in keyed sortedEnchantments(victim's helmet, victim):
             if {_victim armor already processed::%{_enchantment}%} is set:
                 continue
@@ -252,26 +210,10 @@ on damage with priority highest:
             enchantCanRun(victim, {_enchantment}, {_level}) is true
 
             startEnchantCooldown(victim, {_enchantment}, {_level})
-            metricProc(victim, {_enchantment}, {_level})
             set {_change} to result of {_onAttacked} with arguments (victim, victim's helmet, {_level}, {_attacker}, damage, damage cause)
             add {_change} to damage
-            metricMitigated(victim, {_enchantment}, {_level}, {_change})
             if attacker is set:
                 enchantProcHooks(victim, attacker, {_enchantment}, {_level})
-
-    # each attack enchant's share of this hit, for the metrics damage listener (enchantments/metrics.sk).
-    # locals until here, so a damage() call inside a hook (its own event) can't mix into this one
-    delete {-metric share::%victim%::*}
-    delete {-metric share level::%victim%::*}
-    if all:
-        attacker is a player
-        damage > 0
-        {_bonus::*} is set
-    then:
-        for {_enchantment}, {_amount} in keyed {_bonus::*}:
-            if {_amount} > 0:
-                set {-metric share::%victim%::%{_enchantment}%} to min({_amount} / damage, 1)
-                set {-metric share level::%victim%::%{_enchantment}%} to {_bonus level::%{_enchantment}%}
 
     if damage < 0:
         cancel event
@@ -291,7 +233,6 @@ on death with priority monitor:
             enchantCanRun(victim, {_enchantment}, {_level}) is true
 
             startEnchantCooldown(victim, {_enchantment}, {_level})
-            metricProc(victim, {_enchantment}, {_level})
             run {_onDeath} with arguments (victim, {_item}, {_level}, attacker)
 
     for {_item} in attacker's tool and attacker's armor:
@@ -304,7 +245,6 @@ on death with priority monitor:
             enchantCanRun(attacker, {_enchantment}, {_level}) is true
 
             startEnchantCooldown(attacker, {_enchantment}, {_level})
-            metricProc(attacker, {_enchantment}, {_level})
             run {_onKill} with arguments (attacker, {_item}, {_level}, victim)
 
 ### summon related events

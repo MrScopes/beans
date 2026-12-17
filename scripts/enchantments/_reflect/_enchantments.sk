@@ -39,8 +39,6 @@ effect:
             stop
 
         set {-current ce::name} to {_id}
-        # every balance value, flat, for metrics to notice changes (metricsCheckConfig)
-        delete {-ce signature::%{_id}%::*}
 
         set {-ce::%{_id}%::id} to {_id}
         set {-ce::%{_id}%::type} to {-current ce::type}
@@ -62,8 +60,6 @@ effect:
     trigger:
         set {_enchantment} to {-current ce::name}
         set {-ce::%{_enchantment}%::%{_key}%} to expr-1
-        if {_key} is "max level":
-            set {-ce signature::%{_enchantment}%::max level} to expr-1
 
 condition > %string%:
     check:
@@ -79,9 +75,6 @@ effect:
         set {_enchantment} to {-current ce::name}
         set {_key} to {-current ce::level value key}
         set {-ce::%{_enchantment}%::%{_key}%::%expr-1%} to expr-2
-        set {_flat} to {_key}
-        replace all "::" with "/" in {_flat}
-        set {-ce signature::%{_enchantment}%::%{_flat}% %expr-1%} to expr-2
 
 # value used at every level above max (see isAscended)
 effect:
@@ -93,60 +86,55 @@ effect:
         set {_enchantment} to {-current ce::name}
         set {_key} to {-current ce::level value key}
         set {-ce::%{_enchantment}%::%{_key}%::ascended} to expr-1
-        set {_flat} to {_key}
-        replace all "::" with "/" in {_flat}
-        set {-ce signature::%{_enchantment}%::%{_flat}% ascended} to expr-1
 
-expression %string% of %string% at %integer%:
-    get:
-        set {_key} to expr-1
-        set {_enchantment} to expr-2
-        set {_level} to expr-3
+# "<stat>" of <enchantment> at <level> is the beans plugin's (EnchantStats): it reads {-ce::*}
+# itself and works out ascended and above-max levels. Only a potion effect above max level comes
+# here, to be stretched the same way
+function enchantStatFallback(key: string, enchantment: string, level: integer) :: object:
+    set {_value} to {-ce::%{_enchantment}%::%{_key}%::%{_level}%}
 
-        set {_value} to {-ce::%{_enchantment}%::%{_key}%::%{_level}%}
+    # ascended: hand-tuned value, or if not tuned yet, extrapolate as the old overlevel
+    if all:
+        {_value} isn't set
+        isAscended({_enchantment}, {_level}) is true
+    then:
+        set {_value} to {-ce::%{_enchantment}%::%{_key}%::ascended}
+        set {_level} to legacyOverlevel({_enchantment})
 
-        # ascended: hand-tuned value, or if not tuned yet, extrapolate as the old overlevel
-        if all:
-            {_value} isn't set
-            isAscended({_enchantment}, {_level}) is true
-        then:
-            set {_value} to {-ce::%{_enchantment}%::%{_key}%::ascended}
-            set {_level} to legacyOverlevel({_enchantment})
+    if {_value} isn't set:
+        set {_max} to {-ce::%{_enchantment}%::max level}
 
-        if {_value} isn't set:
-            set {_max} to {-ce::%{_enchantment}%::max level}
+        if {_max} is set:
+            set {_maxValue} to {-ce::%{_enchantment}%::%{_key}%::%{_max}%}
+            set {_previousValue} to {-ce::%{_enchantment}%::%{_key}%::%{_max} - 1%}
 
-            if {_max} is set:
-                set {_maxValue} to {-ce::%{_enchantment}%::%{_key}%::%{_max}%}
-                set {_previousValue} to {-ce::%{_enchantment}%::%{_key}%::%{_max} - 1%}
+            if {_maxValue} is an instance of SkriptPotionEffect:
+                set {_maxValue} to ({_maxValue}.clone())
+                set {_maxDur} to duration of {_maxValue}
+                set {_prevDur} to duration of {_previousValue}
+                set {_maxAmp} to amplifier of {_maxValue}
+                set {_prevAmp} to amplifier of {_previousValue}
 
-                if {_maxValue} is an instance of SkriptPotionEffect:
-                    set {_maxValue} to ({_maxValue}.clone())
-                    set {_maxDur} to duration of {_maxValue}
-                    set {_prevDur} to duration of {_previousValue}
-                    set {_maxAmp} to amplifier of {_maxValue}
-                    set {_prevAmp} to amplifier of {_previousValue}
+                set {_durDiff} to {_maxDur} - {_prevDur}
+                set {_newDur} to {_maxDur} + ({_level} - {_max}) * {_durDiff}
 
-                    set {_durDiff} to {_maxDur} - {_prevDur}
-                    set {_newDur} to {_maxDur} + ({_level} - {_max}) * {_durDiff}
+                set {_ampDiff} to {_maxAmp} - {_prevAmp}
+                set {_newAmp} to {_maxAmp} + ({_level} - {_max}) * {_ampDiff}
 
-                    set {_ampDiff} to {_maxAmp} - {_prevAmp}
-                    set {_newAmp} to {_maxAmp} + ({_level} - {_max}) * {_ampDiff}
+                set {_type} to type of {_maxValue}
+                set {_value} to potion effect of {_type} {_newAmp} for {_newDur}
 
-                    set {_type} to type of {_maxValue}
-                    set {_value} to potion effect of {_type} {_newAmp} for {_newDur}
+            else:
+                if {_level} > {_max}:
+                    if {_maxValue} and {_previousValue} are set:
+                        if {_maxValue} > {_previousValue}:
+                            set {_difference} to {_maxValue} - {_previousValue}
+                            set {_value} to {_maxValue} + ({_level} - {_max}) * {_difference}
+                        else:
+                            set {_ratio} to {_previousValue} / {_maxValue}
+                            set {_value} to {_maxValue} / ({_ratio} ^ ({_level} - {_max}))
 
-                else:
-                    if {_level} > {_max}:
-                        if {_maxValue} and {_previousValue} are set:
-                            if {_maxValue} > {_previousValue}:
-                                set {_difference} to {_maxValue} - {_previousValue}
-                                set {_value} to {_maxValue} + ({_level} - {_max}) * {_difference}
-                            else:
-                                set {_ratio} to {_previousValue} / {_maxValue}
-                                set {_value} to {_maxValue} / ({_ratio} ^ ({_level} - {_max}))
-
-        return {_value}
+    return {_value}
 
 # Ascended is stored as level 100. max level 1 enchantments can't ascend.
 function ascendedLevel() :: integer:

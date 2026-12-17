@@ -93,17 +93,13 @@ local function echoFire(player: player, level: integer, block: block, enchantmen
         playEnchantmentSound("mining", "minecraft:block.sculk_shrieker.shriek", 0.35, 1.6, {_origin}, all players, {_player})
         playEnchantmentSound("mining", "minecraft:block.amethyst_block.resonate", 1, 0.7, {_origin}, all players, {_player})
         send action bar formatted "&3Echo &8» %{-ce::%{_enchantment}%::display}%" to {_player}
-        # manual chance: echo counts its own procs (metrics.sk)
-        metricAddAt({_player}, "echo", {_level}, "procs")
 
         for {_direction} in vector(1, 0, 0), vector(-1, 0, 0), vector(0, 0, 1), vector(0, 0, -1), vector(0, 1, 0) and vector(0, -1, 0):
             set {_at} to {_origin} ~ ({_direction} * {_distance})
             set {_target} to block at {_at}
             if {_target} is within bound with id "mine":
                 echoTrail({_origin}, {_at})
-                metricsCreditStart({_player}, "echo")
-                run {_onBreak} with arguments ({_player}, {_enchantment level}, {_target})
-                metricsCreditEnd({_player}, "echo")
+                miningQueueProc({_player}, {_enchantment}, {_enchantment level}, {_target}, type of {_target})
 
 local function echoTrail(from: location, to: location):
     set {_steps} to ceil((distance between {_from} and {_to}) * 2)

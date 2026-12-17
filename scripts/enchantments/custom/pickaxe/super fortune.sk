@@ -28,16 +28,24 @@ local function getDescription(level: integer) :: string:
 
 local function onBreak(player: player, level: integer, block: block):
     set {_multiplier} to "multiplier" of "super_fortune" at {_level}
-    set {_drops::*} to drops of {_block} using {_player}'s tool
-    if type of {_block} is packed ice:
-        add (({-cached enchantments::%{_player}%::pickaxe::vanilla::fortune} + 1) of packed ice) to {_drops::*}
-    loop {_drops::*}:
-        set item amount of loop-value to item amount of loop-value * {_multiplier}
-        add {-sell::%type of loop-value%} * item amount of loop-value to {_value}
-    
+    # it runs from the mining queue, after the block is gone: value it by what it was. the sell
+    # table prices ores the same as what they drop
+    set {_type} to minedType({_player}, {_block})
+    set {_fortune} to {-cached enchantments::%{_player}%::pickaxe::vanilla::fortune} ? 0
+    if {_type} is packed ice:
+        # packed ice drops nothing itself: the mine gives fortune + 1 of it
+        set {_amount} to {_fortune} + 1
+    else if {_type} is coal ore, iron ore, diamond ore or emerald ore:
+        # what vanilla fortune drops from an ore on average
+        set {_amount} to (({_fortune} ^ 2) + (3 * {_fortune}) + 4) / ((2 * {_fortune}) + 4)
+    else:
+        set {_amount} to 1
+    set {_sell} to {-sell::%{_type}%}
+    if {_sell} is set:
+        set {_value} to {_sell} * {_amount} * {_multiplier}
+
     if {_value} isn't set:
         set {_value} to a random integer between 100 and 1000
 
     set {_value} to {_value} * miningMoneyMultiplier({_player})
     add {_value} to {money::%{_player}%}
-    metricMining({_player}, "super_fortune", {_value}, 0, 0)

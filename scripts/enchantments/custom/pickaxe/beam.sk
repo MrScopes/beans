@@ -1,3 +1,6 @@
+import:
+    me.mrscopes.beans.mine.AsyncBlocks
+
 pickaxe enchantment:
     id: "beam"
     display: "&f<sprite:gui:container/bundle/bundle_progressbar_full> &4Beam"
@@ -5,6 +8,15 @@ pickaxe enchantment:
     priority: 10
     item: blaze rod
     cost: "normal"
+
+    # mining backlog: a proc that would land too late pays this many blocks instead (a beam this long and wide)
+    > "compensation":
+        lvl. 1: 150
+        lvl. 2: 200
+        lvl. 3: 280
+        lvl. 4: 380
+        lvl. 5: 480
+        ascended: 750
 
     > "chance":
         lvl. 1: 5%
@@ -41,22 +53,9 @@ local function onBreak(player: player, level: integer, block: block):
     set {_origin} to location of {_player}'s head
     set {_vector} to vector from yaw {_player}'s yaw and pitch {_player}'s pitch
 
+    # the blocks along the beam are planned, broken and paid off the main thread (AsyncBlocks)
+    miningAsyncPayout({_player}, AsyncBlocks.beam({_origin}, {_vector}, {_distance}, 0.25, {_radius}))
+
     loop {_distance} times:
         set vector length of {_vector} to loop-value / 4
-        set {_bullet} to {_origin} ~ {_vector}
-        
-        draw (4 red dust particle) at {_bullet}
-
-        loop all blocks in radius {_radius} around {_bullet}:
-            loop-block isn't air
-            loop-block isn't bedrock, beacon, obsidian, black concrete, or packed ice
-            loop-block is within bound with id "mine"
-            {_affected::*} doesn't contain loop-block
-
-            if mod(loop-iteration-1, 8) = 0:
-                wait 1 tick
-
-            blockReward({_player}, {_player}'s tool, loop-block, "beam")
-
-            set loop-block to air
-            add loop-block to {_affected::*}
+        draw (4 red dust particle) at ({_origin} ~ {_vector})

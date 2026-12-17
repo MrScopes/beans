@@ -46,9 +46,7 @@ local function onBreak(player: player, level: integer, block: block):
             set {_level} to {-cached enchantments::%{_player}%::pickaxe::%{_enchantment}%} + {_level boost}
             if enchantCanRun({_player}, {_enchantment}, {_level}) is true:
                 startEnchantCooldown({_player}, {_enchantment}, {_level})
-                metricsCreditStart({_player}, "overdrive")
-                run {-ce::%{_enchantment}%::onBreak} with arguments ({_player}, {_level}, {_block})
-                metricsCreditEnd({_player}, "overdrive")
+                miningQueueProc({_player}, {_enchantment}, {_level}, {_block})
 
 local function viableEnchantments(enchantments: strings) :: strings:
     remove "overdrive", "reroll", "lucky", "jackpot", "rift", "compound", "echo" from {_enchantments::*}

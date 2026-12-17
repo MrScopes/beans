@@ -43,7 +43,7 @@ local function onBreak(player: player, level: integer, block: block):
 
     playEnchantmentSound("mining", "minecraft:entity.evoker.cast_spell", 0.5, 1, location of {_player}, all players, {_player})
     
-    set {_enchantments::*} to {-cached enchantments::%{_player}%::pickaxe::*}
+    set {_enchantments::*} to keyed {-cached enchantments::%{_player}%::pickaxe::*}
     set {_indices::*} to indices of {_enchantments::*}
     set {_indices::*} to shuffled {_indices::*}
     remove "chaos", "reroll", "lucky" from {_indices::*}
@@ -53,6 +53,4 @@ local function onBreak(player: player, level: integer, block: block):
         if {-ce::%loop-value%::onBreak} is set:
             if enchantCanRun({_player}, loop-value, {_enchantments::%loop-value%}, {_luck boost}) is true:
                 startEnchantCooldown({_player}, loop-value, {_enchantments::%loop-value%})
-                metricsCreditStart({_player}, "chaos")
-                run {-ce::%loop-value%::onBreak} with arguments ({_player}, {_enchantments::%loop-value%}, {_block})
-                metricsCreditEnd({_player}, "chaos")
+                miningQueueProc({_player}, loop-value, {_enchantments::%loop-value%}, {_block})

@@ -6,6 +6,15 @@ pickaxe enchantment:
     item: fermented spider eye
     cost: "normal"
 
+    # mining backlog: a proc that would land too late pays this many blocks instead (its final sphere)
+    > "compensation":
+        lvl. 1: 700
+        lvl. 2: 700
+        lvl. 3: 700
+        lvl. 4: 700
+        lvl. 5: 1290
+        ascended: 1770
+
     > "chance":
         lvl. 1: 1%
         lvl. 2: 2%
@@ -47,4 +56,4 @@ local function onBreak(player: player, level: integer, block: block):
         playEnchantmentSound("mining", "minecraft:entity.zombie.break_wooden_door", 0.5, 1, {_center}, all players, {_player})
         add {_expansion} to {_radius}
 
-        fastRadiusClear({_player}, {_center}, {_radius}, "corrode")
+        fastRadiusClear({_player}, {_center}, {_radius})

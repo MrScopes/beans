@@ -17,12 +17,7 @@ pickaxe enchantment:
 local function getDescription(level: integer) :: string:
     return "retry enchantments"
 
+# the reroll is queued like the block was (enchantments/queue.sk), marked so it can't reroll again
 local function onBreak(player: player, level: integer, block: block):
-    {-rerolling::%{_player}%} isn't set
     playEnchantmentSound("mining", "minecraft:block.wooden_button.click_on", 0.5, 1, location of {_player}, all players, {_player})
-    set {-rerolling::%{_player}%} to true
-    metricsCreditStart({_player}, "reroll")
-    miningEnchants({_player}, {_block})
-    metricsCreditEnd({_player}, "reroll")
-    wait 1 tick
-    delete {-rerolling::%{_player}%}
+    miningQueueBlock({_player}, {_block}, minedType({_player}, {_block}), true)

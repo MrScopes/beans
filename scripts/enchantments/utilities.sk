@@ -87,37 +87,53 @@ function inlineDiff(string1: text, string2: text, color: text = "&6", colorAfter
     return {_out}
 
 import:
-    me.mrscopes.beans.mine.FastBlocks
+    me.mrscopes.beans.mine.AsyncBlocks
 
-# cause: the enchant clearing it, for metrics (enchantments/metrics.sk)
-function fastRadiusClear(player: player, location: location, radius: number, cause: string):
-    # who gets the credit is decided now: the totals below are added async, later
-    set {_cause} to metricCause({_player}, {_cause})
-    set {_drops} to FastBlocks.nuke({_location}, {_radius})
-    set {_fortune} to {-cached enchantments::%{_player}%::pickaxe::vanilla::fortune}
+# AsyncBlocks only ever touches blocks inside the mine (core/mine.sk sets the corners first)
+on load:
+    set {_a} to {-mine corner 1} ? location(0, -50, 0, world "world")
+    set {_b} to {-mine corner 2} ? location(-100, 0, -100, world "world")
+    # one simple argument each: six "x-coordinate of" arguments in one Java call parse for minutes
+    set {_x1} to x-coordinate of {_a}
+    set {_y1} to y-coordinate of {_a}
+    set {_z1} to z-coordinate of {_a}
+    set {_x2} to x-coordinate of {_b}
+    set {_y2} to y-coordinate of {_b}
+    set {_z2} to z-coordinate of {_b}
+    AsyncBlocks.setBounds({_x1}, {_y1}, {_z1}, {_x2}, {_y2}, {_z2})
+
+# clears the mine blocks in a sphere without the work landing on the main thread: AsyncBlocks plans
+# it off thread and writes it in a per-tick budget, then the payout waits for it off thread too
+function fastRadiusClear(player: player, location: location, radius: number):
+    miningAsyncPayout({_player}, AsyncBlocks.nuke({_location}, {_radius}))
+
+# pays for an AsyncBlocks job once it's done, all off the main thread: what it broke at the sell
+# and dust values, with fortune and multipliers, plus blocks, levels and clan points
+function miningAsyncPayout(player: player, job: object):
+    set {_fortune} to {-cached enchantments::%{_player}%::pickaxe::vanilla::fortune} ? 0
     set {_money mult} to (1 + ({_fortune} / 2)) * miningMoneyMultiplier({_player})
     set {_dust mult} to (1 + ({_fortune} * 0.025)) * miningDustMultiplier({_player})
 
     async:
+        set {_drops} to {_job}.join()
         loop ...{_drops}:
             set {_material} to loop-value.material()
             set {_amount} to loop-value.amount()
             add {_amount} to {_total blocks}
 
             set {_material} to "%{_material}%" parsed as item type
-            
+
             set {_sell value} to {-sell::%{_material}%} * {_amount} * {_money mult}
             set {_dust value} to {-dust::%{_material}%} * {_amount} * {_dust mult}
 
             add {_sell value} to {_total money}
             add {_dust value} to {_total dust}
-            
+
         add {_total blocks} to {blocks::%{_player}%}, {level progress::%{_player}%}, {total level progress::%{_player}%}
         clanPointsBlocks({_player}, {_total blocks} ? 0)
         add {_total money} to {money::%{_player}%}
         add {_total dust} to {dust::%{_player}%}
         miningEarned({_player}, {_total money} ? 0, {_total dust} ? 0)
-        metricMining({_player}, {_cause}, {_total money} ? 0, {_total dust} ? 0, {_total blocks} ? 0)
 
 # {_player} can be any entity. players always use their cache. mobs use theirs if they have
 # one (cacheMobEnchantments, /dummy, bosses), otherwise the item they're holding/wearing

@@ -1,3 +1,6 @@
+import:
+    me.mrscopes.beans.mine.MiningRewards
+
 on load:
     set {-mine corner 1} to location(-0, -50, -0, world "world")
     set {-mine corner 2} to location(-100, 0, -100, world "world")
@@ -37,52 +40,56 @@ on load:
     set {-dust::%("obsidian" parsed as item type)%} to 0.05
     set {-dust::%("beacon" parsed as item type)%} to 10.0
 
-on break with priority highest:
-    event isn't canceled
-    cancel drops
-    blockReward(player, player's tool, block, "mining")
+# a mined block's rewards. the beans plugin (MiningRewards) cancels its drops and counts them up on
+# the break: the money, dust, blocks, levels and clan points are paid off the main thread every few
+# ticks (miningPayout), from {-sell::*} and {-dust::*} above as they are then
 
-# cause: what broke it, for metrics (enchantments/metrics.sk). "mining", or an enchant's id
-function blockReward(player: player, tool: item, block: block, cause: string):
-    set {_blocks} to 0
-    if type of {_block} isn't air:
-        add 1 to {blocks::%{_player}%}
-        set {_blocks} to 1
-        clanPointsBlocks({_player}, 1)
+# the beans plugin runs this when someone breaks a beacon
+function miningBeaconFound(player: player):
+    broadcast "%{_player}% found a beacon!"
+    giveBeacons({_player}, 2, "finding a beacon")
+    # 10% chance of a bonus wheel spin
+    if chance of 10%:
+        add 1 to {wheel spins::%{_player}%}
+        send "&e&lBONUS! &fThe beacon also gave you a &ewheel spin&f! &7(/wheel)" to {_player}
+        play sound "minecraft:entity.player.levelup" with volume 0.7 and pitch 1.5 to {_player}
+    async:
+        loop all blocks within bound (bound with id "mine"):
+            if loop-block is a beacon:
+                add 1 to {_beacons}
+        broadcast "There are currently %{_beacons}% beacons in the mine."
+        if {_beacons} isn't greater than 8:
+            make console execute command "mine"
 
-    add 1 to {level progress::%{_player}%}
-    add 1 to {total level progress::%{_player}%}
+# pays what the plugin counted since last time (MiningRewards.drain): each player's blocks, level
+# progress, what their drops and broken blocks are worth, compensation (queue.sk) and boosts (money
+# boost, dust boost). multipliers are applied here, once per player. only touches variables, so it
+# runs async
+function miningPayout():
+    for {_payout} in ...MiningRewards.drain():
+        set {_player} to {_payout}.player()
+        set {_blocks} to {_payout}.blocks()
+        set {_progress} to {_payout}.progress()
+        set {_money multiplier} to miningMoneyMultiplier({_player})
+        set {_dust multiplier} to miningDustMultiplier({_player})
+        set {_money} to {_payout}.money() * {_money multiplier}
+        set {_fortune} to {-cached enchantments::%{_player}%::pickaxe::vanilla::fortune} ? 0
+        set {_dust} to (({_payout}.dust() * (1 + ({_fortune} * 0.025))) + {_payout}.fortunedDust()) * {_dust multiplier}
+        # boosts (money boost, dust boost) count as earned too: they're most of what mining pays
+        add ({_payout}.boostMoney() * {_money multiplier}) to {_money}
+        add ({_payout}.boostDust() * {_dust multiplier}) to {_dust}
 
-    set {_fortune} to {-cached enchantments::%{_player}%::pickaxe::vanilla::fortune}
-    set {_dust} to {-dust::%type of {_block}%} * (1 + ({_fortune} * 0.025)) * miningDustMultiplier({_player})
-    add {_dust} to {dust::%{_player}%}
-
-    set {_drops::*} to drops of {_block} using {_tool}
-    if type of {_block} is packed ice:
-        add (({-cached enchantments::%{_player}%::pickaxe::vanilla::fortune} + 1) of packed ice) to {_drops::*}
-
-    set {_clan money mult} to miningMoneyMultiplier({_player})
-    loop {_drops::*}:
-        set {_money} to ({-sell::%type of loop-value%} * item amount of loop-value) * {_clan money mult}
+        add {_blocks} to {blocks::%{_player}%}
+        add {_progress} to {level progress::%{_player}%}, {total level progress::%{_player}%}
         add {_money} to {money::%{_player}%}
-        add {_money} to {_earned}
+        add {_dust} to {dust::%{_player}%}
+        if {_blocks} > 0:
+            clanPointsBlocks({_player}, {_blocks})
+        miningEarned({_player}, {_money}, {_dust})
 
-    miningEarned({_player}, {_earned} ? 0, {_dust} ? 0)
-    metricMining({_player}, {_cause}, {_earned} ? 0, {_dust} ? 0, {_blocks})
+async every 5 ticks:
+    miningPayout()
 
-    if {_block} is a beacon:
-        broadcast "%{_player}% found a beacon!"
-        giveBeacons({_player}, 2)
-        metricAdd({_player}, {_cause}, "beacons", 2)
-        # 10% chance of a bonus wheel spin
-        if chance of 10%:
-            add 1 to {wheel spins::%{_player}%}
-            send "&e&lBONUS! &fThe beacon also gave you a &ewheel spin&f! &7(/wheel)" to {_player}
-            play sound "minecraft:entity.player.levelup" with volume 0.7 and pitch 1.5 to {_player}
-        async:
-            loop all blocks within bound (bound with id "mine"):
-                if loop-block is a beacon:
-                    add 1 to {_beacons}
-            broadcast "There are currently %{_beacons}% beacons in the mine."
-            if {_beacons} isn't greater than 8:
-                make console execute command "mine"
+# nothing pending survives a restart: pay it now
+on unload:
+    miningPayout()

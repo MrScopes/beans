@@ -6,6 +6,15 @@ pickaxe enchantment:
     item: dragon head
     cost: "normal"
 
+    # mining backlog: a proc that would land too late pays this many blocks instead (a sphere this size)
+    > "compensation":
+        lvl. 1: 2150
+        lvl. 2: 3050
+        lvl. 3: 4190
+        lvl. 4: 5580
+        lvl. 5: 9200
+        ascended: 14140
+
     > "chance":
         lvl. 1: 0.05%
         lvl. 2: 0.075%
@@ -31,4 +40,4 @@ local function onBreak(player: player, level: integer, block: block):
     playEnchantmentSound("mining", "minecraft:entity.creeper.primed", 1, 1, location of {_player}, all players, {_player})
     wait 1 second
     playEnchantmentSound("mining", "minecraft:entity.generic.explode", 0.25, 1, location of {_block}, all players, {_player})
-    fastRadiusClear({_player}, location of {_block}, {_radius}, "nuke")
+    fastRadiusClear({_player}, location of {_block}, {_radius})

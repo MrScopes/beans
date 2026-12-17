@@ -2,6 +2,10 @@ package me.mrscopes.beans;
 
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import me.mrscopes.beans.command.Registry;
+import me.mrscopes.beans.display.PlayerDisplays;
+import me.mrscopes.beans.mine.AsyncBlocks;
+import me.mrscopes.beans.mine.MiningEnchants;
+import me.mrscopes.beans.mine.MiningRewards;
 import me.mrscopes.beans.map.MapManager;
 import me.mrscopes.beans.mine.MineManager;
 import me.mrscopes.beans.skript.BeansSkript;
@@ -44,6 +48,10 @@ public final class Beans extends JavaPlugin {
 
         mapManager = new MapManager(this);
         mineManager = new MineManager(this);
+        PlayerDisplays.enable(this);
+        AsyncBlocks.enable(this);
+        MiningEnchants.enable(this);
+        MiningRewards.enable(this);
 
         this.getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, commands -> {
             new Registry(commands.registrar());
@@ -60,6 +68,9 @@ public final class Beans extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        me.mrscopes.beans.test.FakePlayers.removeAll();
+        MiningEnchants.disable();
+        AsyncBlocks.disable();
         if (mineManager != null) {
             mineManager.stopBeaconSoundTask();
         }

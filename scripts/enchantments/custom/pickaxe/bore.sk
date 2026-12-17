@@ -1,3 +1,6 @@
+import:
+    me.mrscopes.beans.mine.AsyncBlocks
+
 pickaxe enchantment:
     id: "bore"
     display: "&f<sprite:items:item/pointed_dripstone> &9Bore"
@@ -5,6 +8,15 @@ pickaxe enchantment:
     priority: 10
     item: pointed dripstone
     cost: "normal"
+
+    # mining backlog: a proc that would land too late pays this many blocks instead (a shaft this deep)
+    > "compensation":
+        lvl. 1: 70
+        lvl. 2: 84
+        lvl. 3: 98
+        lvl. 4: 112
+        lvl. 5: 140
+        ascended: 168
 
     > "chance":
         lvl. 1: 5%
@@ -59,15 +71,7 @@ local function onBreak(player: player, level: integer, block: block):
         playEnchantmentSound("mining", "block.deepslate.break", 1, 0.6, location of {_center block}, all players, {_player})
         teleport {_display} to {_display} ~ vector(0, -1, 0)
 
-        for {_block} in all blocks in radius 1.25 around {_center block}:
-            {_block} isn't air
-            {_block} isn't bedrock, beacon, obsidian, black concrete, or packed ice
-            {_block} is within bound with id "mine"
-            {_affected::*} doesn't contain {_block}
-
-            blockReward({_player}, {_player}'s tool, {_block}, "bore")
-            
-            add {_block} to {_affected::*}
-            set block within {_block} to air
+        # this layer's blocks are broken and paid off the main thread (AsyncBlocks)
+        miningAsyncPayout({_player}, AsyncBlocks.sphere(location of {_center block}, 1.25, false))
 
     kill {_display}

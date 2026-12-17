@@ -38,7 +38,7 @@ local function getDescription(level: integer) :: string:
 
 local function onBreak(player: player, level: integer, block: block):
     set {_multiplier} to "multiplier" of "dust_boost" at {_level}
-    set {_dust} to {_multiplier} * {-dust::%type of {_block}%} * miningDustMultiplier({_player})
-    add {_dust} to {dust::%{_player}%}
-    metricMining({_player}, "dust_boost", 0, {_dust}, 0)
+    set {_dust} to {_multiplier} * ({-dust::%minedType({_player}, {_block})%} ? 0)
+    # paid with the next mining payout (core/mine.sk), multipliers applied there
+    miningAddBoost({_player}, 0, {_dust})
     playEnchantmentSound("mining", "minecraft:entity.experience_orb.pickup", 0.5, 1, location of {_player}, all players, {_player})

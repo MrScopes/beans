@@ -1,10 +1,15 @@
 using reflection
 
+import:
+    me.mrscopes.beans.mine.MiningEnchants
+
 on load:
     set {_now} to current ns
 
     delete {-ce::*}
     delete {-ce ability::*}
+    # the hud keeps names and cooldown checks built from these
+    delete {-enchant hud name::*}, {-enchant hud cooldown::*}
     call custom event "enchantment"
 
     loop indexes of {-ce::*}:
@@ -22,6 +27,8 @@ on load:
                 send "Vanilla enchantment %loop-value-1% level %loop-value-2% is missing a money cost!" to ops and console
 
     refreshEnchantmentGui()
+    # the mining roll (Java) caches what it reads from {-ce::*}
+    MiningEnchants.reloadAll()
 
     set {_ms took} to (current ns - {_now}) / 1_000_000
     send "Loaded %size of indices of {-ce::*}% enchantments in %{_ms took}% ms." to ops and console
@@ -85,8 +92,7 @@ function cacheSpecificEnchantment(enchantment: string, broadcast: boolean = true
         if {-ability binds::*} doesn't contain {-ce ability::%{_ability}%::bind}:
             send "Enchantment %{_enchantment}% ability %{_ability}% has an invalid bind: %{_ce ability::%{_ability}%::bind} ? "none"%" to ops and console
 
-    # a new metrics version when its balance values changed (enchantments/metrics.sk)
-    metricsCheckConfig({_enchantment})
+    MiningEnchants.reload({_enchantment})
 
     if {_broadcast} is true:
         send "Cached %{_enchantment}% enchantment in %((current ns - {_now}) / 1_000_000)% ms." to ops and console
