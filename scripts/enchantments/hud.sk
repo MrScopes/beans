@@ -11,10 +11,14 @@
 # {-enchant hud text::%player%} / {-enchant hud place::%player%} = last text / placement, to skip
 #   sending the same thing again
 # {-enchant huds::*} = every hud, hidden from whoever joins
+# {-enchant hud order::%player%::%type%::*} = their sorted enchants per type, cleared by
+#   cacheEnchantments whenever their items change
+# {-enchant hud name::%enchantment%::%level%} / {-enchant hud cooldown::%enchantment%::%level%} =
+#   the name and whether it has something to track, the same for everyone. cleared on load
 
 options:
     # how often it updates, in ticks
-    rate: 4
+    rate: 10
     # how far in front of the eyes it sits. further = less drift when looking up/down
     distance: 3
     # line width in pixels. the top line is this many pixels of spaces, so the panel is always
@@ -48,38 +52,42 @@ function enchantHudRemove(player: player):
     delete {-enchant hud::%{_player}%}, {-enchant hud text::%{_player}%}, {-enchant hud place::%{_player}%}
 
 function enchantHudUpdate(player: player):
-    set {_lines::*} to enchantHudLines({_player})
+    # the setting is off by default, so check it before building any lines
     if any:
         setting "enchant hud" for {_player} is "disabled"
         {_player} isn't alive
         {_player}'s gamemode is spectator
-        {_lines::*} isn't set
     then:
         enchantHudRemove({_player})
     else:
-        set {_hud} to {-enchant hud::%{_player}%}
-        if any:
-            {_hud} isn't set
-            {_hud} isn't valid
-        then:
+        set {_lines::*} to enchantHudLines({_player})
+        # nothing enchanted in hand or on the head
+        if {_lines::*} isn't set:
             enchantHudRemove({_player})
-            set {_hud} to enchantHudSpawn({_player})
+        else:
+            set {_hud} to {-enchant hud::%{_player}%}
+            if any:
+                {_hud} isn't set
+                {_hud} isn't valid
+            then:
+                enchantHudRemove({_player})
+                set {_hud} to enchantHudSpawn({_player})
 
-        # teleports and deaths knock riders off
-        set {_vehicle} to vehicle of {_hud}
-        if any:
-            {_vehicle} isn't set
-            {_vehicle} isn't {_player}
-        then:
-            teleport {_hud} to {_player}
-            make {_hud} ride {_player}
+            # teleports and deaths knock riders off
+            set {_vehicle} to vehicle of {_hud}
+            if any:
+                {_vehicle} isn't set
+                {_vehicle} isn't {_player}
+            then:
+                teleport {_hud} to {_player}
+                make {_hud} ride {_player}
 
-        enchantHudPlace({_player}, {_hud})
+            enchantHudPlace({_player}, {_hud})
 
-        set {_text} to join {_lines::*} with nl
-        if {-enchant hud text::%{_player}%} isn't {_text}:
-            set {-enchant hud text::%{_player}%} to {_text}
-            set text of {_hud} to formatted {_text}
+            set {_text} to join {_lines::*} with nl
+            if {-enchant hud text::%{_player}%} isn't {_text}:
+                set {-enchant hud text::%{_player}%} to {_text}
+                set text of {_hud} to formatted {_text}
 
 function enchantHudSpawn(player: player) :: entity:
     spawn text display at {_player}:
@@ -138,13 +146,18 @@ function enchantHudLines(player: player) :: texts:
         if setting "hud active only" for {_player} is "enabled":
             set {_active only} to true
 
-        for {_enchantment}, {_level} in keyed sortedEnchantments({_tool}, {_player}):
+        set {_order::*} to keyed {-enchant hud order::%{_player}%::%{_type}%::*}
+        if {_order::*} isn't set:
+            set {_order::*} to keyed sortedEnchantments({_tool}, {_player})
+            set {-enchant hud order::%{_player}%::%{_type}%::*} to keyed {_order::*}
+
+        for {_enchantment}, {_level} in keyed {_order::*}:
             # passives with no ability or cooldown have nothing to track
             if {_active only} is true:
                 if enchantHudHasCooldown({_enchantment}, {_level}) is false:
                     continue
 
-            set {_line} to "%enchantmentDisplay({_enchantment}, {_level})%%enchantHudStatus({_player}, {_enchantment}, {_level})%"
+            set {_line} to "%enchantHudName({_enchantment}, {_level})%%enchantHudStatus({_player}, {_enchantment}, {_level})%"
 
             # borrowed with gluttony: higher than what the item has on its own
             set {_stolen} to {-stolen enchantments::%{_player}%::%{_type}%::%{_enchantment}%}
@@ -194,14 +207,25 @@ function enchantHudStatus(player: player, enchantment: string, level: integer) :
 
     return {_status}
 
+function enchantHudName(enchantment: string, level: integer) :: string:
+    set {_name} to {-enchant hud name::%{_enchantment}%::%{_level}%}
+    if {_name} isn't set:
+        set {_name} to enchantmentDisplay({_enchantment}, {_level})
+        set {-enchant hud name::%{_enchantment}%::%{_level}%} to {_name}
+    return {_name}
+
 function enchantHudHasCooldown(enchantment: string, level: integer) :: boolean:
-    if {-ce::%{_enchantment}%::abilities::*} is set:
-        return true
-    else if "cooldown" of {_enchantment} at {_level} is set:
-        return true
-    else if "recharge" of {_enchantment} at {_level} is set:
-        return true
-    return false
+    set {_tracked} to {-enchant hud cooldown::%{_enchantment}%::%{_level}%}
+    if {_tracked} isn't set:
+        set {_tracked} to false
+        if {-ce::%{_enchantment}%::abilities::*} is set:
+            set {_tracked} to true
+        else if "cooldown" of {_enchantment} at {_level} is set:
+            set {_tracked} to true
+        else if "recharge" of {_enchantment} at {_level} is set:
+            set {_tracked} to true
+        set {-enchant hud cooldown::%{_enchantment}%::%{_level}%} to {_tracked}
+    return {_tracked}
 
 # 4.3s under 10 seconds, 27s under a minute, then 1m 5s
 function enchantHudTime(time: timespan) :: string:
@@ -219,6 +243,7 @@ on load:
     delete {-enchant hud token::*}
     kill {-enchant huds::*}
     delete {-enchant huds::*}, {-enchant hud::*}, {-enchant hud text::*}, {-enchant hud place::*}
+    delete {-enchant hud order::*}, {-enchant hud name::*}, {-enchant hud cooldown::*}
     # the settings register on load too
     wait 1 second
     for {_player} in all players:
@@ -232,3 +257,4 @@ on join:
 on quit:
     delete {-enchant hud token::%player%}
     enchantHudRemove(player)
+    delete {-enchant hud order::%player%::*}

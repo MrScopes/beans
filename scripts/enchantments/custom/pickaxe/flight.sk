@@ -8,30 +8,34 @@ pickaxe enchantment:
 local function getDescription(level: integer) :: string:
     return "enables flight while mining"
 
+# one loop per player while they're in the mine and not combat tagged. flight and the break speed
+# are only set when they change (setting them sends the player a packet, every tick was a lot)
 local function onBreak(player: player, level: integer, block: block):
     set {_dif} to difference between {-combat tag::%{_player}%} and now
     {_dif} isn't less than {-combat log time}
     if {-fly loop::%{_player}%} is not set:
         set {-fly loop::%{_player}%} to true
+        set {_boosted} to false
         while {-fly loop::%{_player}%} is true:
             wait 1 tick
             set {_dif} to difference between {-combat tag::%{_player}%} and now
-            if {_dif} < {-combat log time}:
-                set {-fly loop::%{_player}%} to false
-                if {_player}'s game mode isn't creative:
-                    set {_player}'s flight mode to false
-                reset {_player}'s block break speed attribute
+            if any:
+                {_player} isn't online
+                {_dif} < {-combat log time}
+                {_player} isn't within bound with id "mine flight"
+            then:
                 delete {-fly loop::%{_player}%}
-
-            if {_player} is within bound with id "mine flight":
-                set {_player}'s flight mode to true
-                if {_player} is flying:
-                    set {_player}'s block break speed attribute to 5
-                else:
+                if {_player} is online:
+                    if {_player}'s game mode isn't creative:
+                        set {_player}'s flight mode to false
                     reset {_player}'s block break speed attribute
             else:
-                set {-fly loop::%{_player}%} to false
-                if {_player}'s game mode isn't creative:
-                    set {_player}'s flight mode to false
-                reset {_player}'s block break speed attribute
-                delete {-fly loop::%{_player}%}
+                if {_player}'s flight mode is false:
+                    set {_player}'s flight mode to true
+                if {_player} is flying:
+                    if {_boosted} is false:
+                        set {_boosted} to true
+                        set {_player}'s block break speed attribute to 5
+                else if {_boosted} is true:
+                    set {_boosted} to false
+                    reset {_player}'s block break speed attribute

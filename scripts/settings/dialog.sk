@@ -54,6 +54,7 @@ function settings(player: player, category: string = {_}):
                                 trigger:
                                     saveNumberSliderSettings({_player}, {_category}, event-nbt)
                                     set {setting::%{_player}%::%{_setting}%} to "disabled"
+                                    settingChanged({_player}, {_setting})
                                     settings({_player}, {_category})
                         else:
                             add callback action button:
@@ -63,6 +64,7 @@ function settings(player: player, category: string = {_}):
                                 trigger:
                                     saveNumberSliderSettings({_player}, {_category}, event-nbt)
                                     set {setting::%{_player}%::%{_setting}%} to "enabled"
+                                    settingChanged({_player}, {_setting})
                                     settings({_player}, {_category})
                     else if {_type} is "multi choice":
                         set {_options::*} to setting options of {_setting}
@@ -83,6 +85,7 @@ function settings(player: player, category: string = {_}):
                                     set {_next index} to 1
                                 set {_next} to {_next index}th element out of {_options::*}
                                 set {setting::%{_player}%::%{_setting}%} to {_next}
+                                settingChanged({_player}, {_setting})
                                 settings({_player}, {_category})
             exit_action:
                 add callback action button:

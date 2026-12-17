@@ -6,7 +6,8 @@ import:
 on load:
     set {-spark} to SparkProvider.get()
 
-async every tick:
+# every 3 ticks: every tick was 20 rebuilds a second for every player, for numbers nobody reads that fast
+async every 3 ticks:
     set {_mspt} to Bukkit.getAverageTickTime() #Bukkit.getTickTimes()[0] / 1_000_000
 
     #if {_mspt} > 50:

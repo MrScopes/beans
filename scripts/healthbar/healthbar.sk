@@ -1,8 +1,38 @@
+# in spawn an entity only has its nametag. the health bar, health number and effects bar are made
+# when it leaves spawn and removed when it comes back (fewer displays for the tracker where
+# players crowd, and nobody fights there)
 function bar(entity: entity):
     canBeBarred({_entity}) is true
 
     # clean the old bar
     deleteBar({_entity})
+
+    # nametag
+    spawn text display at {_entity}:
+        hide text display from {_entity}
+        set {-nametag::%{_entity}%} to text display
+        make text display not persistent
+        make text display ride {_entity}
+        set billboard of text display to center
+        set transformation translation of text display to vector(0, 0.15 + {-bar height modifier::%{_entity}%}, 0)
+        set transformation scale of text display to vector(0.75, 0.75, 0.75)
+        set line width of text display to 400
+        set view range of text display to 0.5
+        make text display visible through blocks
+        apply drop shadow to text display
+        set data tag "bar" of text display to true
+
+    updateNametag({_entity})
+    if {_entity} isn't within bound with id "spawn":
+        barParts({_entity})
+    else:
+        barOwnView({_entity})
+    updateVisibility({_entity})
+
+# the health bar, health number and effects bar, for outside spawn
+function barParts(entity: entity):
+    {-nametag::%{_entity}%} is set
+    {-healthbar::%{_entity}%} isn't set
 
     # healthbar
     spawn text display at {_entity}:
@@ -33,21 +63,6 @@ function bar(entity: entity):
         apply drop shadow to text display
         set data tag "bar" of text display to true
 
-    # nametag
-    spawn text display at {_entity}:
-        hide text display from {_entity}
-        set {-nametag::%{_entity}%} to text display
-        make text display not persistent
-        make text display ride {-healthbar::%{_entity}%}
-        set billboard of text display to center
-        set transformation translation of text display to vector(0, 0.15 + {-bar height modifier::%{_entity}%}, 0)
-        set transformation scale of text display to vector(0.75, 0.75, 0.75)
-        set line width of text display to 400
-        set view range of text display to 0.5
-        make text display visible through blocks
-        apply drop shadow to text display
-        set data tag "bar" of text display to true
-
     # effects bar (see effects.sk)
     spawn text display at {_entity}:
         hide text display from {_entity}
@@ -64,10 +79,25 @@ function bar(entity: entity):
         apply drop shadow to text display
         set data tag "bar" of text display to true
 
+    barOwnView({_entity})
     updateHealthbar({_entity})
-    updateNametag({_entity})
     effectsBarCountdown({_entity})
-    updateVisibility({_entity})
+
+# a player sees their own nametag, health bar, health number and effects bar only with "view own
+# bars" on (they all start hidden from them)
+function barOwnView(entity: entity):
+    {_entity} is a player
+    set {_parts::*} to {-nametag::%{_entity}%}, {-healthbar::%{_entity}%}, {-health number::%{_entity}%} and {-effects bar::%{_entity}%}
+    if setting "view own bars" for {_entity} is "enabled":
+        reveal {_parts::*} to {_entity}
+    else:
+        hide {_parts::*} from {_entity}
+
+# back in spawn: only the nametag stays. the effects countdown stops by itself once its bar is gone
+function barPartsRemove(entity: entity):
+    kill {-healthbar::%{_entity}%}, {-health number::%{_entity}%}, {-effects bar::%{_entity}%}
+    delete {-healthbar::%{_entity}%}, {-health number::%{_entity}%}, {-effects bar::%{_entity}%}
+    delete {-healthbar text::%{_entity}%}, {-health number text::%{_entity}%}, {-effects text::%{_entity}%}, {-lasthealth::%{_entity}%}
 
 function canBeBarred(entity: entity) :: boolean:
     {_entity} is a living entity
@@ -79,9 +109,30 @@ function deleteBar(entity: entity):
     delete {-no bar::%{_entity}%}
     kill {-healthbar::%{_entity}%}, {-nametag::%{_entity}%}, {-health number::%{_entity}%}, {-effects bar::%{_entity}%}
     delete {-healthbar::%{_entity}%}, {-nametag::%{_entity}%}, {-health number::%{_entity}%}, {-lasthealth::%{_entity}%}
+    delete {-healthbar text::%{_entity}%}, {-health number text::%{_entity}%}, {-healthbar queue::%{_entity}%}, {-visibility queue::%{_entity}%}
     delete {-effects bar::%{_entity}%}, {-effects text::%{_entity}%}, {-effects countdown::%{_entity}%}, {-firework disable::%{_entity}%}, {-jump disable::%{_entity}%::*}
 
+# events don't redraw right away: they mark the entity, and it's redrawn once at the start of
+# the next tick however many hits, heals and effects it got (a fight is dozens a second)
+function healthbarQueue(entity: entity, visibility: boolean = false):
+    set {-healthbar queue::%{_entity}%} to {_entity}
+    if {_visibility} is true:
+        set {-visibility queue::%{_entity}%} to {_entity}
+
+every tick:
+    set {_queued::*} to {-healthbar queue::*}
+    set {_visibility::*} to {-visibility queue::*}
+    delete {-healthbar queue::*}, {-visibility queue::*}
+    for {_entity} in {_queued::*}:
+        if {_entity} is valid:
+            updateHealthbar({_entity})
+    for {_entity} in {_visibility::*}:
+        if {_entity} is valid:
+            updateVisibility({_entity})
+
 function updateHealthbar(entity: entity):
+    # no bar in spawn
+    {-healthbar::%{_entity}%} is set
     set {_currentHealth} to {_entity}'s health
     set {_maxHealth} to {_entity}'s max health
     set {_absorption} to {_entity}'s absorption amount / 2
@@ -95,7 +146,9 @@ function updateHealthbar(entity: entity):
     if {_absorption} > 0:
         set {_shownAbsorption} to round({_absorption} * 10) / 10
         set {_healthText} to "%{_healthText}% &6+%{_shownAbsorption}%"
-    set text of {-health number::%{_entity}%} to {_healthText}
+    if {-health number text::%{_entity}%} isn't {_healthText}:
+        set {-health number text::%{_entity}%} to {_healthText}
+        set text of {-health number::%{_entity}%} to {_healthText}
 
     set {_totalCapacity} to {_maxHealth} + {_absorption}
     set {_lastHealth} to {-lasthealth::%{_entity}%} ? {_currentHealth}
@@ -148,7 +201,8 @@ function updateHealthbar(entity: entity):
 
         add "&8&m " repeated {_remaining} times to {_flashBar::*}
 
-        set text of {-healthbar::%{_entity}%} to join {_flashBar::*} with ""
+        set {-healthbar text::%{_entity}%} to join {_flashBar::*} with ""
+        set text of {-healthbar::%{_entity}%} to {-healthbar text::%{_entity}%}
 
         wait 1 tick
         delete {_flashBar::*}
@@ -161,7 +215,10 @@ function updateHealthbar(entity: entity):
 
     add "&8&m " repeated {_remainingEmpty} times to {_bar::*}
 
-    set text of {-healthbar::%{_entity}%} to join {_bar::*} with ""
+    set {_barText} to join {_bar::*} with ""
+    if {-healthbar text::%{_entity}%} isn't {_barText}:
+        set {-healthbar text::%{_entity}%} to {_barText}
+        set text of {-healthbar::%{_entity}%} to {_barText}
     set {-lasthealth::%{_entity}%} to {_currentHealth}
 
 function updateNametag(entity: entity):

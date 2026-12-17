@@ -46,16 +46,33 @@ local function getDescription(level: integer) :: string:
 
     return "when below &f%{_health threshold}%<sprite:gui:hud/heart/full>&8, &7gain &f%effectDisplay({_speed})%&8, &f%effectDisplay({_strength})%&8, &f%effectDisplay({_resistance})%"
 
+# one loop per entity however many hits land while low. the effects last a second, so topping
+# them up every half second keeps them on without re-applying them every tick
+# {-last stand::%entity%} = their loop is running
 local function onAttacked(victim: entity, armor: item, level: integer, attacker: entity = {_}, damage: number, damage cause: damage cause) :: number:
     wait 1 tick
     set {_health threshold} to "health threshold" of "last_stand" at {_level}
-    if {_victim}'s health < {_health threshold}:
+    if all:
+        {_victim}'s health < {_health threshold}
+        {-last stand::%{_victim}%} isn't set
+    then:
+        set {-last stand::%{_victim}%} to true
         set {_speed} to "speed" of "last_stand" at {_level}
         set {_strength} to "strength" of "last_stand" at {_level}
         set {_resistance} to "resistance" of "last_stand" at {_level}
-        while {_victim}'s health < {_health threshold}:
-            add {_speed} to {_victim}'s potion effects
-            add {_strength} to {_victim}'s potion effects
-            add {_resistance} to {_victim}'s potion effects
-            wait 1 tick
-            
+        set {_active} to true
+        while {_active} is true:
+            if any:
+                {_victim} isn't alive
+                {_victim}'s health >= {_health threshold}
+            then:
+                set {_active} to false
+            else:
+                add {_speed} to {_victim}'s potion effects
+                add {_strength} to {_victim}'s potion effects
+                add {_resistance} to {_victim}'s potion effects
+                wait 10 ticks
+        delete {-last stand::%{_victim}%}
+
+on load:
+    delete {-last stand::*}

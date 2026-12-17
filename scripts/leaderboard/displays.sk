@@ -1,3 +1,6 @@
+import:
+    me.mrscopes.beans.display.PlayerDisplays
+
 # ---------------------------------------------------------------
 # Leaderboard holograms (a card of displays per leaderboard that has a
 # location, see "the card" below). refreshLeaderboards() re-sorts every leaderboard, then makes
@@ -28,23 +31,28 @@ every 5 minutes:
 # {-leaderboard height::%board%} = the panel's height, so the tab and icon sit on top of it
 # {-leaderboard anim::%board%} = token of the running animation
 #
-# under each card every player gets their own strip with their row (or their clan's), which only
-# they can see:
-# {-leaderboard mine::%board%::%uuid%::strip|frame} = that player's strip and its frame
-# {-leaderboard hidden::*} = every strip, hidden from players who join
+# under each card every player in spawn gets their own strip with their row (or their clan's), which
+# only they can see. made when they come into spawn and removed when they leave. they're packet
+# displays (PlayerDisplays in the beans plugin): never in the world, sent only to that player, so
+# the server doesn't check them against every other player every tick like hidden entities.
+# their keys are "leaderboard <board> strip" and "leaderboard <board> frame"
 
 function leaderboardSpawnText(board: text, background: color, scale: number, translation: vector) :: entity:
     spawn text display at {-leaderboard::%{_board}%::location}:
         set {_entity} to display
         make display not persistent
-        set billboard of display to vertical
-        set color of display to {_background}
-        set line width of display to 1000
-        set brightness override of display to 15
-        set display scale of display to vector({_scale}, {_scale}, 1)
-        set display translation of display to {_translation}
-        apply drop shadow to display
+    leaderboardStyleText({_entity}, {_background}, {_scale}, {_translation})
     return {_entity}
+
+# the look every card part shares, for spawned parts and the packet strips alike
+function leaderboardStyleText(display: entity, background: color, scale: number, translation: vector):
+    set billboard of {_display} to vertical
+    set color of {_display} to {_background}
+    set line width of {_display} to 1000
+    set brightness override of {_display} to 15
+    set display scale of {_display} to vector({_scale}, {_scale}, 1)
+    set display translation of {_display} to {_translation}
+    apply drop shadow to {_display}
 
 # true when every part is still there; otherwise whatever's left is removed so it can be rebuilt
 function leaderboardPartsAlive(board: text) :: boolean:
@@ -124,8 +132,14 @@ function leaderboardHologramText(board: text):
         set display scale of {-leaderboard parts::%{_board}%::tab frame} to vector(1.27, 1.62, 1)
         set display translation of {-leaderboard parts::%{_board}%::tab frame} to vector(0, ({_tab} - 0.05), -0.012)
         leaderboardTab({_board}, 0)
+        # the strips of everyone in spawn, 10 players a tick
         for {_viewer} in all players:
-            leaderboardMine({_board}, {_viewer})
+            if {_viewer} is within bound with id "spawn":
+                add 1 to {_updated}
+                if mod({_updated}, 10) is 0:
+                    wait 1 tick
+                if {_viewer} is online:
+                    leaderboardMine({_board}, {_viewer})
 
 # the title between two rows of rim lights; {_step} moves which lights are lit (a chase)
 function leaderboardTab(board: text, step: number):
@@ -191,55 +205,76 @@ function leaderboardMineText(board: text, player: player) :: text:
         return "<%{_hex}%>★ &f%{_who}% %leaderboardRank({_rank})% &fon this board! <%{_hex}%>★"
     return "<%{_hex}%>➜ %leaderboardEntry({_board}, {_key})%"
 
-# spawns {_player}'s strip under {_board} if it's missing, then updates its text
+# sends {_player}'s strip under {_board} if they don't have it (or the board moved), then updates its text
 function leaderboardMine(board: text, player: player):
-    set {_uuid} to "%uuid of {_player}%"
-    set {_strip} to {-leaderboard mine::%{_board}%::%{_uuid}%::strip}
-    set {_frame} to {-leaderboard mine::%{_board}%::%{_uuid}%::frame}
+    set {_location} to {-leaderboard::%{_board}%::location}
+    set {_strip key} to "leaderboard %{_board}% strip"
+    set {_frame key} to "leaderboard %{_board}% frame"
+    set {_strip} to PlayerDisplays.get({_player}, {_strip key})
+    set {_frame} to PlayerDisplays.get({_player}, {_frame key})
     if any:
-        {_strip} isn't valid
-        {_frame} isn't valid
+        {_strip} isn't set
+        {_frame} isn't set
+        location of {_strip} isn't {_location}
     then:
-        leaderboardMineRemove({_board}, {_uuid})
         set {_accent} to {-leaderboard::%{_board}%::accent} ? rgb(201, 162, 39)
         # one line, set below the card's frame; its own frame shows about 0.05 around it
-        set {_frame} to leaderboardSpawnText({_board}, {_accent}, 1, vector(0, -0.5, -0.012))
+        set {_frame} to PlayerDisplays.create({_player}, {_frame key}, {_location})
+        leaderboardStyleText({_frame}, {_accent}, 1, vector(0, -0.5, -0.012))
         set display scale of {_frame} to vector(1.06, 1.4, 1)
         set text opacity of {_frame} to 0
-        set {_strip} to leaderboardSpawnText({_board}, rgb(13, 15, 24, 250), 1, vector(0, -0.45, 0))
-        for {_entity} in {_frame} and {_strip}:
-            hide {_entity} from all players where [input isn't {_player}]
-            add {_entity} to {-leaderboard hidden::*}
-        set {-leaderboard mine::%{_board}%::%{_uuid}%::strip} to {_strip}
-        set {-leaderboard mine::%{_board}%::%{_uuid}%::frame} to {_frame}
+        set {_strip} to PlayerDisplays.create({_player}, {_strip key}, {_location})
+        leaderboardStyleText({_strip}, rgb(13, 15, 24, 250), 1, vector(0, -0.45, 0))
     set {_text} to "  %leaderboardMineText({_board}, {_player})%<reset>  "
     set text of {_strip} to formatted {_text}
     set text of {_frame} to formatted {_text}
+    # the frame first, so the strip draws over it
+    PlayerDisplays.update({_player}, {_frame key})
+    PlayerDisplays.update({_player}, {_strip key})
 
-function leaderboardMineRemove(board: text, uuid: text):
-    for {_entity} in {-leaderboard mine::%{_board}%::%{_uuid}%::*}:
-        remove {_entity} from {-leaderboard hidden::*}
-        delete entity within {_entity}
-    delete {-leaderboard mine::%{_board}%::%{_uuid}%::*}
+# all of {_player}'s strips, on every board that's up
+function leaderboardMineAll(player: player):
+    for {_board} in indexes of {-leaderboard parts::*}:
+        if {-leaderboard parts::%{_board}%::panel} is valid:
+            leaderboardMine({_board}, {_player})
+
+function leaderboardMineClear(player: player):
+    PlayerDisplays.removeAll({_player}, "leaderboard ")
 
 on join:
-    if {-leaderboard hidden::*} is set:
-        hide {-leaderboard hidden::*} from player
     # their strips, once the boards near spawn are around
     wait 1 second
     if player is online:
-        for {_board} in indexes of {-leaderboard parts::*}:
-            if {-leaderboard parts::%{_board}%::panel} is valid:
-                leaderboardMine({_board}, player)
+        if player is within bound with id "spawn":
+            leaderboardMineAll(player)
+
+on bound enter with id "spawn":
+    entity is a player
+    set {_player} to entity
+    wait 1 tick
+    if {_player} is online:
+        leaderboardMineAll({_player})
+
+on bound exit with id "spawn":
+    entity is a player
+    set {_player} to entity
+    wait 1 tick
+    # still out (not just stepping over the edge and back)
+    if {_player} isn't within bound with id "spawn":
+        leaderboardMineClear({_player})
 
 on quit:
-    for {_board} in indexes of {-leaderboard mine::*}:
-        leaderboardMineRemove({_board}, "%uuid of player%")
+    leaderboardMineClear(player)
 
+# sorting every board's variable is the slow part: it runs off the main thread. then one board a
+# tick, so a refresh never lands in a single tick
 function refreshLeaderboards():
-    calculateTops()
-    for {_board} in indexes of {-leaderboard::*}:
-        leaderboardHologramText({_board})
+    async:
+        calculateTops()
+        sync:
+            for {_board} in indexes of {-leaderboard::*}:
+                leaderboardHologramText({_board})
+                wait 1 tick
 
 # a hologram's chunk loaded again: put it back
 on chunk load:
@@ -258,6 +293,9 @@ on unload:
             delete entity within {_entity}
     delete {-leaderboard parts::*}
     delete {-leaderboard anim::*}
+    for {_player} in all players:
+        leaderboardMineClear({_player})
+    # strips from before they were packets
     for {_entity} in {-leaderboard hidden::*}:
         delete entity within {_entity}
     delete {-leaderboard hidden::*}
