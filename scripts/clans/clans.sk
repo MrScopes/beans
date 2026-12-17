@@ -112,9 +112,18 @@ function clanInfoLines(id: number) :: texts:
     add "" to {_lines::*}
     add " &3&l| &bOwner: &f%{clans::%{_id}%::owner}%" to {_lines::*}
     add " &3&l| &bMembers &7(%size of {clans::%{_id}%::members::*}%/%clanMaxMembers({_id})%)&b: &f%{_members}%" to {_lines::*}
-    add " &3&l| &bMultipliers: &f%clanUpgradeValue("money", clanUpgradeLevel({_id}, "money"))% &7money&8, &f%clanUpgradeValue("dust", clanUpgradeLevel({_id}, "dust"))% &7dust" to {_lines::*}
     if size of {clans::%{_id}%::name history::*} > 1:
         add " &3&l| &bPrevious Names: &f%size of {clans::%{_id}%::name history::*} - 1% &7(/clan history %{_id}%)" to {_lines::*}
+    add "" and " &3&l| &bUpgrades" to {_lines::*}
+    for {_key} in {-clan upgrades::*}:
+        set {_level} to clanUpgradeLevel({_id}, {_key})
+        set {_max} to clanUpgradeMax({_key})
+        # one pip per level: filled up to the clan's level, green once maxed
+        if {_level} >= {_max}:
+            set {_pips} to "&a%"■" repeated {_max} times%"
+        else:
+            set {_pips} to "&b%"■" repeated {_level} times%&8%"■" repeated ({_max} - {_level}) times%"
+        add "   &7%{-clan upgrade::%{_key}%::name}%&8: &f%clanUpgradeValue({_key}, {_level})% %{_pips}%" to {_lines::*}
     return {_lines::*}
 
 function clanInfo(viewer: player, id: number):
