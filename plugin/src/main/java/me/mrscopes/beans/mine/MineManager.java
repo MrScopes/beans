@@ -9,9 +9,12 @@ import com.sk89q.worldedit.math.BlockVector3;
 import com.sk89q.worldedit.regions.CuboidRegion;
 import com.sk89q.worldedit.world.block.BlockTypes;
 import me.mrscopes.beans.Beans;
-import net.minecraft.network.protocol.game.ClientboundForgetLevelChunkPacket;
-import net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket;
+import it.unimi.dsi.fastutil.shorts.ShortOpenHashSet;
+import net.minecraft.core.SectionPos;
+import net.minecraft.network.protocol.game.ClientboundSectionBlocksUpdatePacket;
+import net.minecraft.server.level.ThreadedLevelLightEngine;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -192,61 +195,70 @@ public class MineManager {
         return savedMine;
     }
 
+    /**
+     * Puts a saved mine back by swapping in copies of its chunk sections. Players who have a chunk
+     * loaded get only the blocks that changed, as one block update per section: the client changes
+     * them in place and keeps drawing the chunk, so the reset doesn't flash (sending whole chunks
+     * makes the client hide each one until it has relit and redrawn it). Lighting is redone on the
+     * light engine's threads.
+     */
     private void restoreMine(SavedMine mine) {
-        List<SavedMineChunk> refreshedChunks = new ArrayList<>(mine.chunks.size());
+        ServerLevel level = ((CraftWorld) mine.world).getHandle();
+        ThreadedLevelLightEngine light = level.getChunkSource().getLightEngine();
+        Set<ChunkPos> relight = new HashSet<>();
 
         for (SavedMineChunk savedChunk : mine.chunks) {
             Chunk chunk = mine.world.getChunkAt(savedChunk.x, savedChunk.z);
             LevelChunk nmsChunk = getNmsChunk(chunk);
+            List<ServerPlayer> viewers = level.getChunkSource().chunkMap.getPlayers(nmsChunk.getPos(), false);
 
             LevelChunkSection[] liveSections = nmsChunk.getSections();
             LevelChunkSection[] savedSections = savedChunk.sections;
-
             int length = Math.min(liveSections.length, savedSections.length);
 
             for (int i = 0; i < length; i++) {
-                liveSections[i] = savedSections[i].copy();
-            }
+                LevelChunkSection old = liveSections[i];
+                LevelChunkSection restored = savedSections[i].copy();
+                ShortOpenHashSet changed = changedPositions(old, restored);
+                if (changed.isEmpty()) continue;
 
-            refreshedChunks.add(savedChunk);
+                liveSections[i] = restored;
+                SectionPos sectionPos = SectionPos.of(savedChunk.x, level.getSectionYFromSectionIndex(i), savedChunk.z);
+                if (old.hasOnlyAir() != restored.hasOnlyAir()) {
+                    light.updateSectionStatus(sectionPos, restored.hasOnlyAir());
+                }
+                if (!viewers.isEmpty()) {
+                    ClientboundSectionBlocksUpdatePacket packet = new ClientboundSectionBlocksUpdatePacket(sectionPos, changed, restored);
+                    for (ServerPlayer viewer : viewers) {
+                        viewer.connection.send(packet);
+                    }
+                }
+                relight.add(nmsChunk.getPos());
+            }
         }
 
-        forceClientChunkReload(mine.world, refreshedChunks);
+        if (!relight.isEmpty()) {
+            light.starlight$serverRelightChunks(relight, ignored -> {}, ignored -> {});
+        }
 
         activeBeacons.clear();
         activeBeacons.addAll(mine.beacons);
     }
 
-    private void forceClientChunkReload(World world, List<SavedMineChunk> chunks) {
-        ServerLevel level = ((CraftWorld) world).getHandle();
-
-        for (Player player : world.getPlayers()) {
-            CraftPlayer craftPlayer = (CraftPlayer) player;
-
-            for (SavedMineChunk savedChunk : chunks) {
-                ChunkPos pos = new ChunkPos(savedChunk.x, savedChunk.z);
-
-                craftPlayer.getHandle().connection.send(
-                        new ClientboundForgetLevelChunkPacket(pos)
-                );
+    /** Positions (packed like a section blocks update) whose block differs between two sections. */
+    private static ShortOpenHashSet changedPositions(LevelChunkSection before, LevelChunkSection after) {
+        ShortOpenHashSet changed = new ShortOpenHashSet();
+        if (before.hasOnlyAir() && after.hasOnlyAir()) return changed;
+        for (int y = 0; y < 16; y++) {
+            for (int z = 0; z < 16; z++) {
+                for (int x = 0; x < 16; x++) {
+                    if (before.getBlockState(x, y, z) != after.getBlockState(x, y, z)) {
+                        changed.add((short) (x << 8 | z << 4 | y));
+                    }
+                }
             }
-
-            Bukkit.getScheduler().runTaskLater(plugin, () -> {
-                if (!player.isOnline() || player.getWorld() != world) {
-                    return;
-                }
-
-                CraftPlayer currentCraftPlayer = (CraftPlayer) player;
-
-                for (SavedMineChunk savedChunk : chunks) {
-                    LevelChunk nmsChunk = getNmsChunk(world.getChunkAt(savedChunk.x, savedChunk.z));
-
-                    currentCraftPlayer.getHandle().connection.send(
-                            new ClientboundLevelChunkWithLightPacket(nmsChunk, level.getLightEngine(), null, null)
-                    );
-                }
-            }, 2L);
         }
+        return changed;
     }
 
     private Set<BlockVector3> placeExactBeacons(CuboidRegion region, EditSession editSession, int amount) throws Exception {
