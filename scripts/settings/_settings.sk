@@ -113,7 +113,7 @@ on load:
             add setting option named "All" with description "show all of your beacon rewards"
             add setting option named "Rare" with description "show your rare or better beacon rewards"
             add setting option named "Ultra Rare" with description "show your ultra rare or better beacon rewards"
-            add setting option named "Ultimate" with description "show only your ultimate beacon rewards"
+            add setting option named "Legendary" with description "show only your legendary or better beacon rewards"
             add setting option named "None" with description "show none of your beacon rewards"
 
         create multi choice setting named "others beacon announcements":
@@ -121,5 +121,5 @@ on load:
             add setting option named "All" with description "show all beacon rewards from other players"
             add setting option named "Rare" with description "show rare or better beacon rewards from other players"
             add setting option named "Ultra Rare" with description "show ultra rare or better beacon rewards from other players"
-            add setting option named "Ultimate" with description "show only ultimate beacon rewards from other players"
+            add setting option named "Legendary" with description "show only legendary or better beacon rewards from other players"
             add setting option named "None" with description "show no beacon rewards from other players"

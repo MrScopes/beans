@@ -1,0 +1,108 @@
+legendary bow enchantment:
+    id: "hex"
+    display: "&f<sprite:items:item/fermented_spider_eye> <#BA68C8><bold>Hex"
+    color: "#BA68C8"
+    max level: 5
+    priority: 10
+    item: fermented spider eye
+    cost: "expensive"
+
+    > "threshold":
+        lvl. 1: 50%
+        lvl. 2: 50%
+        lvl. 3: 50%
+        lvl. 4: 50%
+        lvl. 5: 50%
+        ascended: 50%
+
+    # each stack makes their new enchant cooldowns this much longer
+    > "per stack":
+        lvl. 1: 8%
+        lvl. 2: 10%
+        lvl. 3: 12%
+        lvl. 4: 14%
+        lvl. 5: 15%
+        ascended: 20%
+
+    > "max stacks":
+        lvl. 1: 3
+        lvl. 2: 3
+        lvl. 3: 4
+        lvl. 4: 4
+        lvl. 5: 5
+        ascended: 5
+
+    # every hit refreshes all their stacks
+    > "duration":
+        lvl. 1: 8 seconds
+        lvl. 2: 9 seconds
+        lvl. 3: 10 seconds
+        lvl. 4: 11 seconds
+        lvl. 5: 12 seconds
+        ascended: 15 seconds
+
+    # each hit takes this much off your own running cooldowns
+    > "drain":
+        lvl. 1: 3%
+        lvl. 2: 4%
+        lvl. 3: 5%
+        lvl. 4: 6%
+        lvl. 5: 7%
+        ascended: 10%
+
+on load:
+    set {-effect::hex::display} to "<sprite:items:item/fermented_spider_eye>"
+
+local function getDescription(level: integer) :: string:
+    set {_per stack} to "per stack" of "hex" at {_level}
+    set {_max} to "max stacks" of "hex" at {_level}
+    set {_duration} to "duration" of "hex" at {_level}
+    set {_drain} to "drain" of "hex" at {_level}
+    return "on hit&8, &7their cooldowns are &f%{_per stack} * 100%%% &7longer per stack &8(&7max &f%{_max}%&8, &f%timeFormat({_duration})%&8)&8, &7yours drop &f%{_drain} * 100%%%"
+
+# {-hex::%entity%} = stacks
+# {-hex multiplier::%entity%} = how much longer per stack (the strongest hex on them)
+# {-hex until::%entity%} = when the stacks run out
+
+local function onHit(shooter: entity, tool: item, projectile: entity, level: integer, force: number, victim: object):
+    if {_victim} is a living entity:
+        if enchantEnemy({_shooter}, {_victim}) is true:
+            set {_max} to "max stacks" of "hex" at {_level}
+            set {_per stack} to "per stack" of "hex" at {_level}
+
+            set {-hex::%{_victim}%} to min({_max}, ({-hex::%{_victim}%} ? 0) + 1)
+            set {-hex multiplier::%{_victim}%} to max({_per stack}, ({-hex multiplier::%{_victim}%} ? 0))
+            hexExpire({_victim}, "duration" of "hex" at {_level})
+
+            if {_shooter} is a player:
+                reduceCooldown({_shooter}, percent: ("drain" of "hex" at {_level}) * 100)
+
+            set {_at} to (location of {_victim}) ~ vector(0, 1, 0)
+            set {_spread} to vector(0.3, 0.5, 0.3)
+            set {_purple} to rgb(110, 30, 140)
+            draw ((12 {_purple} dust particles of size 1) with a distribution of {_spread}) at {_at}
+            draw ((6 witch particles) with a distribution of {_spread}) at {_at}
+            playEnchantmentSound("combat", "minecraft:entity.evoker.cast_spell", 0.7, 0.6 + 0.15 * {-hex::%{_victim}%}, {_at}, all players)
+            # every cooldown that starts on them is longer (cooldowns.sk)
+            set {-cooldown multiplier::%{_victim}%::hex} to 1 + {-hex::%{_victim}%} * {-hex multiplier::%{_victim}%}
+            setEffectStacks({_victim}, "hex", {-hex::%{_victim}%})
+
+# the newest hit's timer is the one that counts
+local function hexExpire(victim: entity, duration: timespan):
+    set {_until} to now + {_duration}
+    set {-hex until::%{_victim}%} to {_until}
+    wait {_duration}
+    if {-hex until::%{_victim}%} is {_until}:
+        hexClear({_victim})
+
+local function hexClear(entity: entity):
+    delete {-hex::%{_entity}%}, {-hex multiplier::%{_entity}%}, {-hex until::%{_entity}%}
+    delete {-cooldown multiplier::%{_entity}%::hex}
+    setEffectStacks({_entity}, "hex", 0)
+
+on death:
+    hexClear(victim)
+
+on quit:
+    delete {-hex::%player%}, {-hex multiplier::%player%}, {-hex until::%player%}
+    delete {-cooldown multiplier::%player%::hex}, {-effect stacks::%player%::hex}

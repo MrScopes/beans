@@ -1,13 +1,17 @@
 using reflection
 
 custom event "enchantment":
-    pattern: [disabled:disabled] [ultimate:ultimate] (pickaxe:pickaxe|sword:sword|armor:armor|bow:bow) enchantment
+    # legendary: the rarer pool. ultimate: only one copy on the whole server (ultimates.sk)
+    pattern: [disabled:disabled] [(legendary:legendary|ultimate:ultimate)] (pickaxe:pickaxe|sword:sword|armor:armor|bow:bow) enchantment
     check:
         delete {-current ce::*}
         delete {-current ce ability::*}
 
-        set {_type} to first element out of parse tags where [input isn't "ultimate" or "disabled"]
+        set {_type} to first element out of parse tags where [input isn't "legendary" or "ultimate" or "disabled"]
         set {-current ce::type} to {_type}
+
+        if parse tags contains "legendary":
+            set {-current ce::legendary} to true
 
         if parse tags contains "ultimate":
             set {-current ce::ultimate} to true
@@ -43,6 +47,9 @@ effect:
         set {-ce::%{_id}%::id} to {_id}
         set {-ce::%{_id}%::type} to {-current ce::type}
 
+        if {-current ce::legendary} is true:
+            set {-ce::%{_id}%::legendary} to true
+
         if {-current ce::ultimate} is true:
             set {-ce::%{_id}%::ultimate} to true
 
@@ -51,7 +58,7 @@ effect:
 
 effect:
     patterns:
-        (display:display|max level:max level|priority:priority|item:item|cost:cost)\: %object%
+        (display:display|color:color|max level:max level|priority:priority|item:item|cost:cost)\: %object%
     usable in:
         custom event "enchantment"
     parse:
@@ -136,7 +143,7 @@ function enchantStatFallback(key: string, enchantment: string, level: integer) :
 
     return {_value}
 
-# Ascended is stored as level 100. max level 1 enchantments can't ascend.
+# Ascended is stored as level 100. max level 1 enchantments and ultimates can't ascend.
 function ascendedLevel() :: integer:
     return 100
 
@@ -146,6 +153,7 @@ function isAscended(enchantment: string, level: integer) :: boolean:
         {_max} is set
         {_max} > 1
         {_level} >= ascendedLevel()
+        {-ce::%{_enchantment}%::ultimate} isn't true
     then:
         return true
     return false

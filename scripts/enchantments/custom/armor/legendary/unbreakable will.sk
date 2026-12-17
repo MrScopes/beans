@@ -1,0 +1,82 @@
+legendary armor enchantment:
+    id: "unbreakable_will"
+    display: "&f<sprite:items:item/nether_star> <#CFD8DC><bold>Unbreakable Will"
+    color: "#CFD8DC"
+    max level: 5
+    priority: 0
+    item: nether star
+    cost: "expensive"
+
+    # how much shorter disables applied to you are
+    > "reduction":
+        lvl. 1: 10%
+        lvl. 2: 15%
+        lvl. 3: 20%
+        lvl. 4: 25%
+        lvl. 5: 30%
+        ascended: 40%
+
+    # disables taken to build up stacks. the one after that is blocked
+    > "stacks":
+        lvl. 1: 4
+        lvl. 2: 4
+        lvl. 3: 3
+        lvl. 4: 3
+        lvl. 5: 3
+        ascended: 2
+
+local function getDescription(level: integer) :: string:
+    set {_reduction} to "reduction" of "unbreakable_will" at {_level}
+    set {_stacks} to "stacks" of "unbreakable_will" at {_level}
+    return "disables on you last &f%{_reduction} * 100%%% &7shorter&8, &7after &f%{_stacks}% &7the next is &bblocked"
+
+# every disable that lands (elytra, firework, ability, passive) adds a stack,
+# shown on the effects bar. With full stacks the next one is blocked completely and they reset.
+#
+# {-unbreakable will::%entity%} = current stacks
+
+on load:
+    set {-effect::unbreakable will::display} to "<sprite:items:item/nether_star>"
+
+# customEffect (healthbar/effects.sk) runs this as each effect lands: disables are shorter,
+# and with full stacks one is blocked outright (0 seconds)
+local function onEffect(entity: entity, armor: item, level: integer, effect: text, duration: timespan) :: timespan:
+    if {_effect} is "elytra disable", "firework disable", "ability disable" or "passive disable":
+        if willTakeDisable({_entity}, {_level}) is true:
+            return 0 seconds
+        return {_duration} * (1 - ("reduction" of "unbreakable_will" at {_level}))
+    return {_duration}
+
+# true = block this disable
+local function willTakeDisable(player: entity, level: integer) :: boolean:
+    set {_needed} to "stacks" of "unbreakable_will" at {_level}
+    set {_stacks} to {-unbreakable will::%{_player}%} ? 0
+
+    if {_stacks} >= {_needed}:
+        delete {-unbreakable will::%{_player}%}
+        setEffectStacks({_player}, "unbreakable will", 0)
+        playEnchantmentSound("combat", "minecraft:item.shield.break", 1, 0.8, location of {_player}, all players)
+        playEnchantmentSound("combat", "minecraft:block.beacon.deactivate", 0.6, 1.8, location of {_player}, all players)
+        set {_at} to (location of {_player}) ~ vector(0, 1, 0)
+        set {_spread} to vector(0.4, 0.6, 0.4)
+        set {_white} to rgb(235, 245, 255)
+        draw ((16 {_white} dust particles of size 1.3) with a distribution of {_spread}) at {_at}
+        draw ((8 end rod particles) with a distribution of {_spread}) at {_at}
+        if {_player} is a player:
+            send action bar "&b&lUNBREAKABLE WILL &8» &7disable blocked" to {_player}
+        return true
+
+    set {-unbreakable will::%{_player}%} to {_stacks} + 1
+    if {_stacks} + 1 >= {_needed}:
+        playEnchantmentSound("combat", "minecraft:block.beacon.power_select", 0.6, 1.6, location of {_player}, all players)
+        if {_player} is a player:
+            send action bar "&b&lUNBREAKABLE WILL &8» &7ready" to {_player}
+    setEffectStacks({_player}, "unbreakable will", {_stacks} + 1)
+    return false
+
+on death:
+    delete {-unbreakable will::%victim%}
+    setEffectStacks(victim, "unbreakable will", 0)
+
+on quit:
+    delete {-unbreakable will::%player%}, {-effect stacks::%player%::unbreakable will}

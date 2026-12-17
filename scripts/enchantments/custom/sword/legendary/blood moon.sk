@@ -1,0 +1,139 @@
+import:
+    org.bukkit.Bukkit
+
+legendary sword enchantment:
+    id: "blood_moon"
+    display: "&f<sprite:items:item/redstone> <#D32F2F><bold>Blood Moon"
+    color: "#D32F2F"
+    max level: 5
+    priority: 0
+    item: redstone
+    cost: "normal"
+
+    ability:
+        id: "blood_moon"
+        bind: "offhand"
+
+        > "cooldown":
+            lvl. 1: 60 seconds
+            lvl. 2: 57 seconds
+            lvl. 3: 54 seconds
+            lvl. 4: 50 seconds
+            lvl. 5: 45 seconds
+            ascended: 38 seconds
+
+        > "duration":
+            lvl. 1: 6 seconds
+            lvl. 2: 7 seconds
+            lvl. 3: 8 seconds
+            lvl. 4: 9 seconds
+            lvl. 5: 10 seconds
+            ascended: 12.5 seconds
+
+        # healed for this much of the damage you deal
+        > "lifesteal":
+            lvl. 1: 15%
+            lvl. 2: 18%
+            lvl. 3: 21%
+            lvl. 4: 25%
+            lvl. 5: 30%
+            ascended: 38%
+
+        # bled out of the target over 3 seconds, per hit
+        > "bleed":
+            lvl. 1: 0.5
+            lvl. 2: 0.6
+            lvl. 3: 0.75
+            lvl. 4: 0.9
+            lvl. 5: 1
+            ascended: 1.4
+
+local function getDescription(level: integer) :: string:
+    set {_duration} to "duration" of "blood_moon" at {_level}
+    set {_lifesteal} to "lifesteal" of "blood_moon" at {_level}
+    set {_bleed} to "bleed" of "blood_moon" at {_level}
+    return "&e[<blood_moon>] &7for &f%timeFormat({_duration})%&8, &7hits bleed and heal you &8(&c%{_bleed}%&f<sprite:gui:hud/heart/full> &7over &f3s&8, &f%{_lifesteal} * 100%%% &7lifesteal&8)"
+
+# while it's up: adventure mode (survival players only), and a personal world
+# border far away with a huge warning distance, which tints the screen red
+local function blood_moon(player: player, level: integer):
+    bloodMoonEnd({_player})
+    set {_id} to "%random uuid%"
+    set {-blood moon::%{_player}%::id} to {_id}
+    set {-blood moon::%{_player}%::level} to {_level}
+
+    if {_player}'s gamemode is survival:
+        set {-blood moon::%{_player}%::gamemode} to survival
+        set {_player}'s gamemode to adventure
+
+    set {_border} to Bukkit.createWorldBorder()
+    {_border}.setCenter(location of {_player})
+    {_border}.setSize(59999968)
+    {_border}.setWarningDistance(2147483647)
+    {_player}.setWorldBorder({_border})
+
+    playEnchantmentSound("combat", "minecraft:entity.wither.spawn", 0.4, 0.6, location of {_player}, all players)
+    playEnchantmentSound("combat", "minecraft:ambient.cave", 1, 0.5, location of {_player}, {_player})
+
+    set {_left} to ticks of ("duration" of "blood_moon" at {_level})
+    while {_left} > 0:
+        if any:
+            {_player} isn't online
+            {_player} isn't alive
+            {-blood moon::%{_player}%::id} isn't {_id}
+        then:
+            set {_left} to 0
+        else:
+            set {_at} to (location of {_player}) ~ vector(0, 1, 0)
+            set {_spread} to vector(0.4, 0.8, 0.4)
+            set {_red} to rgb(140, 0, 0)
+            draw ((6 {_red} dust particles of size 1.4) with a distribution of {_spread}) at {_at}
+            remove 5 from {_left}
+            wait 5 ticks
+
+    if {-blood moon::%{_player}%::id} is {_id}:
+        bloodMoonEnd({_player})
+
+function bloodMoonEnd(player: player):
+    if {-blood moon::%{_player}%::id} is set:
+        if {-blood moon::%{_player}%::gamemode} is set:
+            if {_player}'s gamemode is adventure:
+                set {_player}'s gamemode to {-blood moon::%{_player}%::gamemode}
+        {_player}.setWorldBorder(null)
+        delete {-blood moon::%{_player}%::*}
+
+local function onAttack(attacker: entity, sword: item, level: integer, victim: entity, damage: number) :: number:
+    set {_level} to {-blood moon::%{_attacker}%::level}
+    if {_level} is set:
+        heal {_attacker} by {_damage} * ("lifesteal" of "blood_moon" at {_level})
+        set {_at} to (location of {_victim}) ~ vector(0, 1, 0)
+        set {_spread} to vector(0.3, 0.5, 0.3)
+        set {_red} to rgb(170, 0, 0)
+        draw ((8 {_red} dust particles of size 1.2) with a distribution of {_spread}) at {_at}
+        bloodMoonBleed({_victim}, {_attacker}, "bleed" of "blood_moon" at {_level})
+    return 0
+
+local function bloodMoonBleed(victim: entity, attacker: entity, bleed: number):
+    set {_red} to rgb(120, 0, 0)
+    set {_spread} to vector(0.25, 0.4, 0.25)
+    loop 6 times:
+        wait 10 ticks
+        if {_victim} is alive:
+            damage({_victim}, {_attacker}, {_bleed} / 6, "blood_moon")
+            set {_at} to (location of {_victim}) ~ vector(0, 1, 0)
+            draw ((3 {_red} dust particles of size 1) with a distribution of {_spread}) at {_at}
+
+on quit:
+    bloodMoonEnd(player)
+
+on death of player:
+    bloodMoonEnd(victim)
+
+on unload:
+    loop all players:
+        set {_player} to loop-player
+        if {-blood moon::%{_player}%::id} is set:
+            if {-blood moon::%{_player}%::gamemode} is set:
+                set {_player}'s gamemode to {-blood moon::%{_player}%::gamemode}
+            {_player}.setWorldBorder(null)
+            delete {-blood moon::%{_player}%::*}

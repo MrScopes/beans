@@ -46,13 +46,13 @@ function cacheSpecificEnchantment(enchantment: string, broadcast: boolean = true
         call custom event "enchantment"
 
     set {_type} to {-ce::%{_enchantment}%::type}
-    set {_ultimate} to {-ce::%{_enchantment}%::ultimate}
-
     set {_script name} to {_enchantment}
     replace all "_" in {_script name} with " "
 
-    if {_ultimate} is true:
+    if {-ce::%{_enchantment}%::ultimate} is true:
         set {_script} to script named "enchantments/custom/%{_type}%/ultimate/%{_script name}%"
+    else if {-ce::%{_enchantment}%::legendary} is true:
+        set {_script} to script named "enchantments/custom/%{_type}%/legendary/%{_script name}%"
     else:
         set {_script} to script named "enchantments/custom/%{_type}%/%{_script name}%"
 

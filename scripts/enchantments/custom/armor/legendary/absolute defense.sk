@@ -1,0 +1,165 @@
+legendary armor enchantment:
+    id: "absolute_defense"
+    display: "&f<sprite:items:item/netherite_chestplate> <#6EC6FF><bold>Absolute Defense"
+    color: "#6EC6FF"
+    max level: 5
+    priority: 0
+    item: netherite chestplate
+    cost: "expensive"
+
+    # rolled here, only on hits from something and only while the aura is down. every hit also has to
+    # run onAttacked (for the reduction) and onEffect (for misses), so the chance can't gate those
+    > "manual chance":
+        lvl. 1: true
+        lvl. 2: true
+        lvl. 3: true
+        lvl. 4: true
+        lvl. 5: true
+        ascended: true
+
+    # chance a hit starts the aura
+    > "chance":
+        lvl. 1: 3%
+        lvl. 2: 3.5%
+        lvl. 3: 4%
+        lvl. 4: 4.5%
+        lvl. 5: 5%
+        ascended: 6%
+
+    > "duration":
+        lvl. 1: 4 seconds
+        lvl. 2: 4.5 seconds
+        lvl. 3: 5 seconds
+        lvl. 4: 5.5 seconds
+        lvl. 5: 6 seconds
+        ascended: 7 seconds
+
+    # everything below only while the aura is up
+    > "reduction":
+        lvl. 1: 8%
+        lvl. 2: 12%
+        lvl. 3: 16%
+        lvl. 4: 20%
+        lvl. 5: 25%
+        ascended: 30%
+
+    > "dodge":
+        lvl. 1: 5%
+        lvl. 2: 6%
+        lvl. 3: 7%
+        lvl. 4: 8%
+        lvl. 5: 10%
+        ascended: 12%
+
+    # chance a negative potion effect or custom effect (disables, ignite) misses
+    > "effect miss":
+        lvl. 1: 15%
+        lvl. 2: 20%
+        lvl. 3: 25%
+        lvl. 4: 30%
+        lvl. 5: 35%
+        ascended: 45%
+
+local function getDescription(level: integer) :: string:
+    set {_chance} to "chance" of "absolute_defense" at {_level}
+    set {_duration} to "duration" of "absolute_defense" at {_level}
+    set {_reduction} to "reduction" of "absolute_defense" at {_level}
+    set {_dodge} to "dodge" of "absolute_defense" at {_level}
+    set {_miss} to "effect miss" of "absolute_defense" at {_level}
+    return "&f%{_chance} * 100%%% &7when hit for a &f%timeFormat({_duration})% &7aura&8: &f-%{_reduction} * 100%%% &7damage&8, &f%{_dodge} * 100%%% &7dodge&8, &f%{_miss} * 100%%% &7for debuffs to miss"
+
+# the aura is the custom effect "absolute defense" (healthbar/effects.sk), so it shows on the
+# effects bar and hasCustomEffect tells if it's up. a token loop per player draws it while it lasts.
+# {-absolute defense::%entity%} = token of the running aura loop
+
+on load:
+    set {-effect::absolute defense::display} to "<sprite:items:item/netherite_chestplate>"
+    set {-absolute defense negative::*} to poison, blindness, wither, nausea, slowness, weakness, levitation, hunger, bad omen, darkness, mining fatigue
+    set {-absolute defense debuffs::*} to "elytra disable", "firework disable", "jump disable", "ignite", "ability disable" and "passive disable"
+
+local function onAttacked(victim: entity, armor: item, level: integer, attacker: entity = {_}, damage: number, damage cause: damage cause) :: number:
+    if hasCustomEffect({_victim}, "absolute defense") is false:
+        if all:
+            {_attacker} is set
+            {_attacker} isn't {_victim}
+            enchantChanceRoll("absolute_defense", {_level}) is true
+        then:
+            absoluteDefenseStart({_victim}, {_level})
+
+    # the hit that starts it is already covered
+    if hasCustomEffect({_victim}, "absolute defense") is true:
+        if random number between 0 and 1 < "dodge" of "absolute_defense" at {_level}:
+            playEnchantmentSound("combat", "minecraft:item.trident.return", 1, 1.6, location of {_victim}, all players)
+            set {_at} to (location of {_victim}) ~ vector(0, 1, 0)
+            draw ((10 end rod particles) with a distribution of vector(0.4, 0.6, 0.4)) at {_at}
+            if {_victim} is a player:
+                send action bar "&8&lABSOLUTE DEFENSE &8» &7dodged" to {_victim}
+            return -1000
+        return -1 * {_damage} * ("reduction" of "absolute_defense" at {_level})
+    return 0
+
+# custom effects as they land (healthbar/effects.sk customEffect): debuffs can miss while it's up
+local function onEffect(entity: entity, armor: item, level: integer, effect: text, duration: timespan) :: timespan:
+    if all:
+        {-absolute defense debuffs::*} contains {_effect}
+        hasCustomEffect({_entity}, "absolute defense") is true
+        random number between 0 and 1 < "effect miss" of "absolute_defense" at {_level}
+    then:
+        absoluteDefenseMiss({_entity})
+        return 0 seconds
+    return {_duration}
+
+on entity potion effect added or changed:
+    {-absolute defense negative::*} contains event-potioneffecttype
+    set {_level} to {-cached enchantments::%entity%::armor::absolute_defense}
+    {_level} is set
+    hasCustomEffect(entity, "absolute defense") is true
+    random number between 0 and 1 < "effect miss" of "absolute_defense" at {_level}
+    cancel event
+    absoluteDefenseMiss(entity)
+
+local function absoluteDefenseMiss(entity: entity):
+    playEnchantmentSound("combat", "minecraft:block.amethyst_block.chime", 1, 1.4, location of {_entity}, all players)
+    if {_entity} is a player:
+        send action bar "&8&lABSOLUTE DEFENSE &8» &7effect missed" to {_entity}
+
+local function absoluteDefenseStart(entity: entity, level: integer):
+    set {_duration} to "duration" of "absolute_defense" at {_level}
+    customEffect({_entity}, "absolute defense", {_duration})
+    playEnchantmentSound("combat", "minecraft:block.beacon.activate", 1, 1.4, location of {_entity}, all players)
+    playEnchantmentSound("combat", "minecraft:item.armor.equip_netherite", 1, 0.8, location of {_entity}, all players)
+    if {_entity} is a player:
+        send action bar "&8&lABSOLUTE DEFENSE &8» &fyour aura is up" to {_entity}
+
+    set {_token} to "%random uuid%"
+    set {-absolute defense::%{_entity}%} to {_token}
+    set {_gray} to rgb(90, 90, 100)
+    set {_white} to rgb(235, 235, 245)
+    set {_angle} to 0
+    set {_running} to true
+    while {_running} is true:
+        # two dots circling opposite each other at waist height, a slow shimmer above
+        set {_base} to (location of {_entity}) ~ vector(0, 1, 0)
+        set {_offset} to vector(cos({_angle}) * 0.9, 0, sin({_angle}) * 0.9)
+        draw (2 {_gray} dust particles of size 1.2) at ({_base} ~ {_offset})
+        draw (2 {_white} dust particles of size 1) at ({_base} ~ ({_offset} * -1))
+        if mod({_angle}, 90) is 0:
+            draw ((1 end rod particle) with a distribution of vector(0.5, 0.6, 0.5)) at {_base}
+        add 30 to {_angle}
+        wait 2 ticks
+        if any:
+            {-absolute defense::%{_entity}%} isn't {_token}
+            {_entity} isn't alive
+            hasCustomEffect({_entity}, "absolute defense") is false
+        then:
+            set {_running} to false
+    if {-absolute defense::%{_entity}%} is {_token}:
+        delete {-absolute defense::%{_entity}%}
+
+on death:
+    if {-absolute defense::%victim%} is set:
+        delete {-absolute defense::%victim%}
+        customEffectClear(victim, "absolute defense")
+
+on quit:
+    delete {-absolute defense::%player%}

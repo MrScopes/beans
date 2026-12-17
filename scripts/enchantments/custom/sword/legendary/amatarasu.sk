@@ -1,0 +1,123 @@
+legendary sword enchantment:
+    id: "amatarasu"
+    display: "&f<sprite:particles:sculk_soul_7> <#FF6E40><bold>Amatarasu"
+    color: "#FF6E40"
+    max level: 5
+    priority: 0
+    item: netherite nautilus armor
+    cost: "normal"
+
+    ability:
+        id: "amatarasu"
+        bind: "left click"
+
+        > "dps":
+            lvl. 1: 0.5
+            lvl. 2: 0.55
+            lvl. 3: 0.6
+            lvl. 4: 0.65
+            lvl. 5: 0.7
+            ascended: 0.75
+
+        > "blindness":
+            lvl. 1: potion effect of blindness 1 for 3 seconds
+            lvl. 2: potion effect of blindness 1 for 3 seconds
+            lvl. 3: potion effect of blindness 1 for 3 seconds
+            lvl. 4: potion effect of blindness 1 for 3 seconds
+            lvl. 5: potion effect of blindness 1 for 3 seconds
+            ascended: potion effect of blindness 1 for 3 seconds
+
+        > "blindness chance":
+            lvl. 1: 33%
+            lvl. 2: 30%
+            lvl. 3: 25%
+            lvl. 4: 20%
+            lvl. 5: 10%
+            ascended: 0%
+
+        > "cooldown":
+            lvl. 1: 30 seconds
+            lvl. 2: 27 seconds
+            lvl. 3: 24 seconds
+            lvl. 4: 21 seconds
+            lvl. 5: 18 seconds
+            ascended: 17 seconds
+
+local function getDescription(level: integer) :: string:
+    set {_dps} to "dps" of "amatarasu" at {_level}
+    set {_blindness chance} to "blindness chance" of "amatarasu" at {_level}
+    set {_blindness} to "blindness" of "amatarasu" at {_level}
+    if {_level} is 100:
+        return "&e[<amatarasu>] &7set black flames on your target for &f7s &8(&c%{_dps}%&4<sprite:gui:hud/heart/full>&8/&fs&8, &7no natural healing&8)"
+    else:
+        return "&e[<amatarasu>] &7set black flames on your target for &f7s &8(&c%{_dps}%&4<sprite:gui:hud/heart/full>&8/&fs&8, &7no natural healing&8, &7Recoil&8: &f%{_blindness chance} * 100%%% &7for &f%effectDisplay({_blindness})%&8)"
+
+local function amatarasu(player: player, level: integer):
+    set {_target} to {_player}'s target entity
+    if any:
+        {_target} isn't set
+        {_target} is dead
+        {_target} isn't a living entity
+        {_target} is invisible
+    then:
+        resetEnchantCooldown({_player}, "amatarasu")
+    else:
+        set {_chance} to "blindness chance" of "amatarasu" at {_level}
+        chance of {_chance}:
+            set {_blindness} to "blindness" of "amatarasu" at {_level}
+            add {_blindness} to {_player}'s potion effects
+
+        set {_dps} to "dps" of "amatarasu" at {_level}
+        set {_per second} to 5
+        set {_ticks} to {_per second} * 7
+        set {_damage per tick} to {_dps} / {_per second}
+        set {-amatarasu ends::%{_target}%} to 7 seconds from now
+
+        loop {_ticks} times:
+            if any:
+                {_target} is dead
+                {-amatarasu ends::%{_target}%} isn't set
+            then:
+                stop loop
+
+            damage({_target}, {_player}, {_damage per tick}, "amatarasu")
+
+            amatarasuFlames({_target})
+
+            wait 1 / {_per second} * 1 second
+
+
+# black flames on the target, made of particles: black dust stays black in any
+# light (even with night vision) and never hides the target. drawn each damage
+# tick: wide and thick at the feet, narrowing toward the head, dark red tips,
+# plus an ink blob and some smoke.
+local function amatarasuFlames(target: entity):
+    set {_width} to {_target}.getWidth()
+    set {_height} to {_target}.getHeight()
+    set {_base} to location of {_target}
+
+    loop 14 times:
+        # most of the flame sits low: t = how far up (0 = feet, 1 = just over the head)
+        set {_t} to (random number between 0 and 1) ^ 1.6
+        set {_angle} to random number between 0 and 360
+        # the flame narrows as it goes up
+        set {_radius} to {_width} * 0.55 * (1 - {_t} * 0.7) * (random number between 0.6 and 1)
+        set {_loc} to {_base} ~ vector({_radius} * cos({_angle}), {_t} * {_height} * 1.05, {_radius} * sin({_angle}))
+        set {_size} to 1.8 - {_t}
+        if {_t} > 0.6:
+            draw (1 black dust particle of size {_size} that transitions to rgb(90, 0, 15)) at {_loc}
+        else:
+            draw (1 black dust particle of size {_size}) at {_loc}
+
+    set {_center} to {_base} ~ vector(0, {_height} * 0.4, 0)
+    set {_spread} to vector({_width} / 4, {_height} / 4, {_width} / 4)
+    draw ((1 squid ink particle) with a distribution of {_spread}) at {_center}
+    draw ((1 large smoke particle) with a distribution of {_spread}) at {_center}
+
+on heal due to satiated:
+    {-amatarasu ends::%player%} is set
+    {-amatarasu ends::%player%} isn't in the past
+    cancel event
+
+on death:
+    delete {-amatarasu ends::%victim%}
