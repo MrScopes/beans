@@ -20,7 +20,14 @@ on load:
     delete {-event types::*}
     delete {-event::*}
 
-    eventType("ultimate", "&d&lULTIMATE ODDS", "Ultimate enchantment odds (beacon + wheel)", pink, 10, 0.5)
+    # "ultimate" meant legendary before ultimates became one of a kind. moved once
+    if {events migrated legendary} isn't set:
+        set {events migrated legendary} to true
+        for {_key}, {_value} in keyed {events::ultimate::*}:
+            set {events::legendary::%{_key}%} to {_value}
+        delete {events::ultimate::*}
+    eventType("legendary", "&6&lLEGENDARY ODDS", "Legendary enchantment odds (beacon + wheel)", yellow, 10, 0.5)
+    eventType("ultimate", "&c&l✦ ULTIMATE ODDS", "Ultimate enchantment odds (beacon + wheel)", red, 10, 0.5)
     eventType("ascended", "&5&lASCENDED ODDS", "Ascended enchantment odds (beacon + wheel)", purple, 10, 0.5)
     eventType("mining", "&a&lMINING BOOST", "Money and dust from mining", green, 5, 0.25)
     eventType("super_wheel", "&b&lSUPER WHEEL ODDS", "Chance of a /wheel spin being a super wheel", blue, 10, 0.5)
@@ -138,7 +145,6 @@ function eventDialog(player: player, message: text = ""):
             add "&8- %{-event::%{_key}%::name}% &f%{events::%{_key}%::multiplier}%x &8(&7%eventTimeLeft({events::%{_key}%::end} - unix timestamp of now)% left&8)" to {_lines::*}
     if size of {_lines::*} is 1:
         add "&8- &7None" to {_lines::*}
-    add "" and "&7Set a slider above &f1x &7to start that event, or to &f1x &7to end it." and "&7Events you don't change keep running. Changed ones use the new duration." to {_lines::*}
     if {_message} isn't "":
         add "" and {_message} to {_lines::*}
     set {_body} to join {_lines::*} with nl
@@ -158,7 +164,8 @@ function eventDialog(player: player, message: text = ""):
                     label: "%{-event::%{_key}%::name}%"
                     width: 300
                     start: 1
-                    end: {-event::%{_key}%::max}
+                    # a bigger multiplier from /event stretches the slider so Apply doesn't lower it
+                    end: max({-event::%{_key}%::max}, eventMultiplier({_key}))
                     step: {-event::%{_key}%::step}
                     initial: eventMultiplier({_key})
             add text input:
@@ -217,10 +224,65 @@ function eventApply(player: player, nbt: nbt compound):
                 eventStart({_key}, {_mults::%{_key}%}, {_seconds}, "%{_player}%")
             eventDialog({_player}, "&aEvents updated.")
 
-command /event:
+# /event                                 the dialog
+# /event <event> <duration> [multiplier]  start one (2x unless given, no upper limit)
+# /event <event|all> end                  stop one, or every event
+command /event [<text>] [<text>] [<text>]:
     permission: {@admin-permission}
+    usage: &c/event <event> <duration> [multiplier] &7or &c/event <event|all> end
     trigger:
-        eventDialog(player)
+        if arg-1 isn't set:
+            if sender is a player:
+                eventDialog(player)
+            else:
+                for {_key} in {-event types::*}:
+                    if eventMultiplier({_key}) > 1:
+                        send "%{_key}%: %{events::%{_key}%::multiplier}%x, %eventTimeLeft({events::%{_key}%::end} - unix timestamp of now)% left"
+                send "&7/event <event> <duration> [multiplier] or /event <event|all> end"
+        else if all:
+            arg-1 is "all"
+            arg-2 is "end" or "stop"
+        then:
+            for {_key} in {-event types::*}:
+                eventEnd({_key}, true)
+            send "&aEnded all events."
+        else if {-event::%arg-1%::name} isn't set:
+            send "&cUnknown event &f%arg-1%&c. Events: &f%join {-event types::*} with ", "%"
+        else if arg-2 isn't set:
+            send "&c/event %arg-1% <duration> [multiplier] &7or &c/event %arg-1% end"
+        else if arg-2 is "end" or "stop":
+            if eventMultiplier(arg-1) > 1:
+                eventEnd(arg-1, true)
+                send "&aEnded %{-event::%arg-1%::name}%&a."
+            else:
+                send "&cThat event isn't running."
+        else:
+            set {_key} to arg-1
+            set {_seconds} to 0
+            set {_span} to duration(arg-2)
+            if {_span} is a timespan:
+                set {_seconds} to unix timestamp of ({_span} from now) - unix timestamp of now
+            set {_mult} to 2
+            if arg-3 is set:
+                set {_mult} to round((arg-3 parsed as number) * 100) / 100
+            if {_seconds} < 1:
+                send "&cThat isn't a valid duration &7(e.g. 30m, 1h, 1d12h)&c."
+            else if any:
+                {_mult} isn't set
+                {_mult} <= 1
+            then:
+                send "&cThe multiplier has to be above 1."
+            else:
+                eventStart({_key}, {_mult}, {_seconds}, "%sender%")
+
+on tab complete of "/event":
+    set tab completions for position 1 to {-event types::*} and "all"
+    if tab arg 1 is "all":
+        set tab completions for position 2 to "end"
+    else:
+        set tab completions for position 2 to "30m", "1h", "2h", "6h", "1d" and "end"
+        if tab arg 2 isn't "end":
+            set tab completions for position 3 to "1.5", "2", "3", "5", "10" and "100"
 
 on join:
     eventUpdateBars()
