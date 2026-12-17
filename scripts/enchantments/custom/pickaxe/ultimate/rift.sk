@@ -9,6 +9,15 @@ ultimate pickaxe enchantment:
     item: ender eye
     cost: "normal"
 
+    # mining backlog: a proc that would land too late pays this many blocks instead (its collapse plus what the leftover mines, a guess)
+    > "compensation":
+        lvl. 1: 300
+        lvl. 2: 330
+        lvl. 3: 400
+        lvl. 4: 450
+        lvl. 5: 550
+        ascended: 750
+
     > "chance":
         lvl. 1: 0.05%
         lvl. 2: 0.07%
@@ -46,12 +55,12 @@ ultimate pickaxe enchantment:
 
     # after it collapses, what's left of it drifts after you and keeps mining for this long
     > "follow":
-        lvl. 1: 6 seconds
-        lvl. 2: 6 seconds
-        lvl. 3: 7 seconds
-        lvl. 4: 7 seconds
-        lvl. 5: 8 seconds
-        ascended: 10 seconds
+        lvl. 1: 10 seconds
+        lvl. 2: 11 seconds
+        lvl. 3: 12 seconds
+        lvl. 4: 13 seconds
+        lvl. 5: 15 seconds
+        ascended: 20 seconds
 
     > "max radius":
         lvl. 1: 9
@@ -62,12 +71,20 @@ ultimate pickaxe enchantment:
         ascended: 15
 
 options:
-    # the leftover energy: how far it drifts each 2 ticks (0.2 = 2 blocks a second),
-    # how close it comes, how often it mines, and its radius (part of the collapse radius)
-    drift: 0.2
+    # the leftover energy: how far it drifts each 2 ticks (0.5 = 5 blocks a second, keeps up with
+    # a flying miner), how close it comes, how often it mines (ticks), and its radius (part of
+    # the collapse radius, at least remnant-min)
+    drift: 0.5
     gap: 1.5
-    pulse: 10
-    remnant-size: 0.35
+    pulse: 6
+    remnant-size: 0.5
+    remnant-min: 2.5
+    # the open rift follows too, slower and further back so it stays in sword reach, and mines
+    # around itself every open-pulse ticks with open-size of its radius (at least 2)
+    open-drift: 0.35
+    open-gap: 2.5
+    open-pulse: 10
+    open-size: 0.3
 
 on load:
     # enchants that don't proc when hitting a rift (it can't fight back or die, so anything
@@ -79,8 +96,9 @@ on load:
     add "blood_moon" to {-rift no proc::*}
 
 #
-# A rift opens where you mined. Hit it with your sword and it grows (the damage it takes, after
-# every sword enchant, is its power), then it collapses and mines everything in its radius.
+# A rift opens where you mined and follows you, mining around itself. Hit it with your sword and
+# it grows (the damage it takes, after every sword enchant, is its power), then it collapses and
+# mines everything in its radius, and what's left keeps following you and mining.
 #
 # It's an invisible, frozen magma cube so hits on it are real melee hits: every sword enchant
 # runs on it like on any mob. Only the owner's melee hits land, everything else is cancelled,
@@ -92,7 +110,7 @@ on load:
 
 local function getDescription(level: integer) :: string:
     set {_max} to "max radius" of "rift" at {_level}
-    return "open a rift&8, &7hit it with your sword to grow it &8(&7max &f%{_max}%m&8)"
+    return "open a rift that follows you and mines&8, &7hit it with your sword to grow it &8(&7max &f%{_max}%m&8)"
 
 local function onBreak(player: player, level: integer, block: block):
     {-rift::%{_player}%::token} isn't set
@@ -115,7 +133,6 @@ local function riftOpen(player: player, level: integer, at: location):
     set {-rift owner::%{_hitbox}%} to {_player}
     for {_enchantment} in {-rift no proc::*}:
         set {-no proc::%{_hitbox}%::%{_enchantment}%} to true
-    set {-no metrics::%{_hitbox}%} to true
     set {-rift::%{_player}%::entity} to {_hitbox}
     {_hitbox}.setSize(2)
     {_hitbox}.setInvisible(true)
@@ -138,6 +155,7 @@ local function riftOpen(player: player, level: integer, at: location):
     spawn text display at {_at} ~ vector(0, 1.1, 0):
         set {_label} to display
         make display not persistent
+        set teleport duration of display to 2 ticks
         set billboard of display to center
         set color of display to rgb(0, 0, 0, 0)
         apply drop shadow to display
@@ -148,7 +166,6 @@ local function riftOpen(player: player, level: integer, at: location):
 
     playEnchantmentSound("mining", "minecraft:block.end_portal.spawn", 0.5, 1.6, {_at}, all players, {_player})
     playEnchantmentSound("mining", "minecraft:entity.enderman.teleport", 1, 0.5, {_at}, all players, {_player})
-    send title "" with subtitle "&5a rift opened&7, hit it with your sword!" to {_player} for 2 seconds
 
     riftLoop({_player}, {_token})
 
@@ -169,10 +186,20 @@ local function riftLoop(player: player, token: text):
         else if {-rift::%{_player}%::until} <= now:
             riftCollapse({_player}, {_radius})
         else:
-            # back in place if anything moved it, and bigger with more power
+            # drifts after them (in the same world), keeping back enough to stay in sword reach
+            set {_target} to (location of {_player}) ~ vector(0, 1.2, 0)
+            if world of {_target} is world of {_at}:
+                set {_distance} to distance between {_at} and {_target}
+                if {_distance} > {@open-gap}:
+                    set {_step} to min({@open-drift}, {_distance} - {@open-gap})
+                    set {_at} to {_at} ~ ((vector from {_at} to {_target}) * ({_step} / {_distance}))
+                    set {-rift::%{_player}%::at} to {_at}
+
+            # the hitbox goes where it is (and stays there if anything knocked it), bigger with more power
             if {_hitbox} is valid:
                 teleport {_hitbox} to {_at} ~ vector(0, -0.5, 0)
                 set velocity of {_hitbox} to vector(0, 0, 0)
+            teleport {_label} to {_at} ~ vector(0, 1.1, 0)
 
             set {_level} to {-rift::%{_player}%::level}
             set {_min} to "radius" of "rift" at {_level}
@@ -191,8 +218,12 @@ local function riftLoop(player: player, token: text):
             set {_seconds} to ceil((unix timestamp of {-rift::%{_player}%::until}) - (unix timestamp of now))
             set text of {_label} to formatted "&5&lRIFT &8· &d%formatNumber({_radius}, "#.#")%m &8· &f%{_seconds}%s"
 
+            riftSwirl({_at}, {_yaw}, {_size})
             if mod({_t}, 4) is 0:
                 riftParticles({_at}, {_radius}, {_size})
+            if mod({_t}, {@open-pulse}) is 0:
+                if {_at} is within bound with id "mine":
+                    riftClear({_player}, {_at}, max(2, {_radius} * {@open-size}))
             if mod({_t}, 20) is 0:
                 playEnchantmentSound("mining", "minecraft:block.portal.ambient", 0.25, 1.5 + 0.5 * {_fill}, {_at}, all players, {_player})
             add 2 to {_t}
@@ -203,7 +234,19 @@ local function riftRadius(player: player) :: number:
     set {_radius} to ("radius" of "rift" at {_level}) + ({-rift::%{_player}%::power} ? 0) * ("growth" of "rift" at {_level})
     return min({_radius}, "max radius" of "rift" at {_level})
 
-# a swirl around the core, and a ring on the floor showing how far it'll reach
+# three arms of dust orbiting {_at} with an inner swirl going the other way, turned by {_angle}
+# (degrees). called every 2 ticks while the rift or what's left of it is around
+local function riftSwirl(at: location, angle: number, size: number):
+    set {_purple} to rgb(180, 90, 255)
+    set {_pink} to rgb(240, 140, 255)
+    set {_reach} to 0.5 + 0.5 * {_size}
+    for {_arm} in 0, 120 and 240:
+        set {_outer} to {_angle} + {_arm}
+        set {_inner} to {_arm} - {_angle} * 1.5
+        draw (1 {_purple} dust particle of size 1.1) at ({_at} ~ vector(({_reach} * cos({_outer})), (0.3 * sin({_outer} * 2)), ({_reach} * sin({_outer}))))
+        draw (1 {_pink} dust particle of size 0.8) at ({_at} ~ vector((0.55 * {_reach} * cos({_inner})), (-0.25 * sin({_inner} * 2)), (0.55 * {_reach} * sin({_inner}))))
+
+# a ring on the floor showing how far the collapse will reach, and some portal around the core
 local function riftParticles(at: location, radius: number, size: number):
     set {_purple} to rgb(180, 90, 255)
     set {_spread} to vector(0.25 * {_size}, 0.25 * {_size}, 0.25 * {_size})
@@ -248,7 +291,7 @@ local function riftClear(player: player, at: location, radius: number):
             if {_below} isn't air:
                 set {_floor} to {_below}
                 set {_floor type} to type of {_below}
-    fastRadiusClear({_player}, {_at}, {_radius}, "rift")
+    fastRadiusClear({_player}, {_at}, {_radius})
     if {_floor} is set:
         if {_floor} is air:
             set block at {_floor} to {_floor type}
@@ -258,7 +301,7 @@ local function riftClear(player: player, at: location, radius: number):
 local function riftRemnant(player: player, at: location, radius: number, level: integer):
     set {_token} to "%random uuid%"
     set {-rift remnant::%{_player}%} to {_token}
-    set {_size} to max(2, {_radius} * {@remnant-size})
+    set {_size} to max({@remnant-min}, {_radius} * {@remnant-size})
     set {_follow} to ticks of ("follow" of "rift" at {_level})
     if {_follow} isn't set:
         set {_follow} to 120
@@ -272,9 +315,9 @@ local function riftRemnant(player: player, at: location, radius: number, level: 
         set display scale of display to vector(0.5, 0.5, 0.5)
         set teleport duration of display to 2 ticks
 
-    set {_purple} to rgb(180, 90, 255)
     set {_spread} to vector(0.3, 0.3, 0.3)
     set {_t} to 0
+    set {_angle} to 0
     while {_t} < {_follow}:
         if any:
             {-rift remnant::%{_player}%} isn't {_token}
@@ -292,8 +335,9 @@ local function riftRemnant(player: player, at: location, radius: number, level: 
                     set {_step} to min({@drift}, {_distance} - {@gap})
                     set {_at} to {_at} ~ ((vector from {_at} to {_target}) * ({_step} / {_distance}))
                 teleport {_orb} to {_at}
-                draw ((3 reverse portal particles) with a distribution of {_spread}) at {_at}
-                draw ((2 {_purple} dust particles of size 1) with a distribution of {_spread}) at {_at}
+                add 24 to {_angle}
+                riftSwirl({_at}, {_angle}, 1)
+                draw ((2 reverse portal particles) with a distribution of {_spread}) at {_at}
 
                 if mod({_t}, {@pulse}) is 0:
                     if {_at} is within bound with id "mine":
@@ -315,7 +359,6 @@ local function riftClose(player: player, collapsed: boolean):
     if {_hitbox} is set:
         delete {-rift owner::%{_hitbox}%}
         delete {-no proc::%{_hitbox}%::*}
-        delete {-no metrics::%{_hitbox}%}
         if {_hitbox} is valid:
             delete entity within {_hitbox}
     for {_entity} in {-rift::%{_player}%::core} and {-rift::%{_player}%::label}:
