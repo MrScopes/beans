@@ -26,7 +26,7 @@ command /quests [<text>]:
                 set slot 2 + {_n} of {-blocks quest gui::%player%} to repeatableQuestItem(player, {_n})
 
             # One-time block quests
-            loop 21 times:
+            loop 22 times:
                 if {-quests::blocks::%loop-number%::blocks} is set:
                     if {quests::%player%::blocks::%loop-number%} is set:
                         # Completed
@@ -35,6 +35,9 @@ command /quests [<text>]:
 
                         if {-quests::blocks::%loop-number%::reward::beacon} is set:
                             add formatted "&b%{-quests::blocks::%loop-number%::reward::beacon}% Beacons" to lore of {_item}
+
+                        if {-quests::blocks::%loop-number%::reward::wheel} is set:
+                            add formatted "&e%{-quests::blocks::%loop-number%::reward::wheel}% Wheel Spins" to lore of {_item}
 
                         if {-quests::blocks::%loop-number%::reward::item} is set:
                             set {_name} to name of {-quests::blocks::%loop-number%::reward::item}
@@ -55,6 +58,9 @@ command /quests [<text>]:
 
                         if {-quests::blocks::%loop-number%::reward::beacon} is set:
                             add formatted "&b%{-quests::blocks::%loop-number%::reward::beacon}% Beacons" to lore of {_item}
+
+                        if {-quests::blocks::%loop-number%::reward::wheel} is set:
+                            add formatted "&e%{-quests::blocks::%loop-number%::reward::wheel}% Wheel Spins" to lore of {_item}
 
                         if {-quests::blocks::%loop-number%::reward::item} is set:
                             add formatted "%{_name}%" to lore of {_item}
@@ -88,6 +94,12 @@ command /quests [<text>]:
                     if {-quests::level::%{_needed level}%::reward::beacon} is set:
                         add "&b%{-quests::level::%{_needed level}%::reward::beacon}% Beacons" to lore of {_item}
 
+                    if {-quests::level::%{_needed level}%::reward::wheel} is set:
+                        add "&e%{-quests::level::%{_needed level}%::reward::wheel}% Wheel Spins" to lore of {_item}
+
+                    if {-quests::level::%{_needed level}%::reward::unlock} is set:
+                        add "&dUnlocks %{-quests::level::%{_needed level}%::reward::unlock}%" to lore of {_item}
+
                     if {-quests::level::%{_needed level}%::reward::text} is set:
                         add "&e%{-quests::level::%{_needed level}%::reward::text}%" to lore of {_item}
 
@@ -110,6 +122,12 @@ command /quests [<text>]:
 
                     if {-quests::level::%{_needed level}%::reward::beacon} is set:
                         add "&b%{-quests::level::%{_needed level}%::reward::beacon}% Beacons" to {_lore::*}
+
+                    if {-quests::level::%{_needed level}%::reward::wheel} is set:
+                        add "&e%{-quests::level::%{_needed level}%::reward::wheel}% Wheel Spins" to {_lore::*}
+
+                    if {-quests::level::%{_needed level}%::reward::unlock} is set:
+                        add "&dUnlocks %{-quests::level::%{_needed level}%::reward::unlock}%" to {_lore::*}
 
                     if {-quests::level::%{_needed level}%::reward::text} is set:
                         add "&e%{-quests::level::%{_needed level}%::reward::text}%" to {_lore::*}
