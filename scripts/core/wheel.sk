@@ -4,7 +4,7 @@ options:
 
 # Two reward pools: "normal" and "super". Each spin rolls a pool first
 # ({-wheel pool::%player%}); a super wheel (1%) uses much better odds.
-# kind: "ultimate" or "ascended" makes the chance go up during those events
+# kind: "legendary", "ascended" or "ultimate" makes the chance go up during those events
 function addWheelReward(pool: text, chance: number, item: item stack, display: text, kind: text = ""):
     add 1 to {-wheel reward count::%{_pool}%}
     set {_id} to {-wheel reward count::%{_pool}%}
@@ -31,11 +31,26 @@ function enchantVoucherItem(tier: number) :: item:
     set data tag "enchantment_voucher" of {_item} to {_tier}
     return {_item}
 
+# Legendary Enchantment vouchers: a legendary of their choice, at a level rolled from the beacon
+# odds (no ascended), or at max. the data tags are the same as when these were "ultimate" vouchers
+function legendaryVoucherItem(max: boolean) :: item:
+    if {_max} is true:
+        set {_item} to 1 nether star named formatted "<gold><bold>Legendary Enchantment</bold></gold> &b&l(MAX)" with lore "&7Use this to get a maxed legendary enchantment of your choice."
+        set data tag "enchantment_voucher" of {_item} to -2
+    else:
+        set {_item} to 1 nether star named formatted "<gold><bold>Legendary Enchantment" with lore "&7Use this to get a legendary enchantment of your choice.", "&8Its level is rolled like a beacon's."
+        set data tag "ultimate_enchantment" of {_item} to 1
+    return {_item}
+
 # gives back the voucher of someone who left the choose gui without picking
 function refundEnchantVoucher(player: player):
     if {choosing custom enchantment::%{_player}%} is set:
         if {choosing custom enchantment::%{_player}%} is "max":
             set {_item} to enchantVoucherItem(-1)
+        else if {choosing custom enchantment::%{_player}%} is "legendary max":
+            set {_item} to legendaryVoucherItem(true)
+        else if {choosing custom enchantment::%{_player}%} is "legendary":
+            set {_item} to legendaryVoucherItem(false)
         else:
             set {_item} to enchantVoucherItem(1)
         delete {choosing custom enchantment::%{_player}%}
@@ -48,13 +63,11 @@ function setupWheelRewards():
 
     set {_voucher} to enchantVoucherItem(1)
 
-    set {_ultimate} to 1 nether star named formatted "<rainbow>Ultimate Enchantment" with lore "&7Use this to get a random ultimate enchantment."
-    set data tag "ultimate_enchantment" of {_ultimate} to 1
-
+    set {_legendary} to legendaryVoucherItem(false)
     set {_maxVoucher} to enchantVoucherItem(-1)
-
-    set {_maxUltimate} to 1 nether star named formatted "<rainbow>Ultimate Enchantment</rainbow> &b&l(MAX)" with lore "&7Use this to get a random maxed ultimate enchantment."
-    set data tag "enchantment_voucher" of {_maxUltimate} to -2
+    set {_maxLegendary} to legendaryVoucherItem(true)
+    # one of a kind (ultimates.sk): rarer than ascended. the ultimate event boosts it
+    set {_ultimate} to ultimateVoucherItem()
 
     set {_overleveled} to barrier named formatted "<rainbow><obf>!!</obf> <bold>ASCENDED</bold> <obf>!!</obf></rainbow> <white>Enchantment" with lore "&7Get a random ascended enchantment."
     set data tag "enchantment_voucher" of {_overleveled} to 99
@@ -65,15 +78,17 @@ function setupWheelRewards():
     addWheelReward("normal", 10, miningBoostVoucher(2, 30 minutes), "&a&lMining Boost &f2x &7(30m)")
     addWheelReward("normal", 2.5, 6 of beaconItem(), "&f6x &b&lBEACON")
     addWheelReward("normal", 1.65, {_voucher}, "&3Enchantment Voucher")
-    addWheelReward("normal", 0.5, {_ultimate}, formatted "<rainbow>Ultimate Enchantment", "ultimate")
+    addWheelReward("normal", 0.5, {_legendary}, formatted "<gold><bold>Legendary Enchantment", "legendary")
     addWheelReward("normal", 0.25, {_maxVoucher}, "&3Enchantment Voucher &b&l(MAX)")
     addWheelReward("normal", 0.1, {_overleveled}, formatted "<rainbow><obf>!!</obf> <bold>ASCENDED</bold> <obf>!!</obf></rainbow>", "ascended")
+    addWheelReward("normal", 0.02, {_ultimate}, formatted "<gradient:#ff3b3b:#ffd54f:#ff3b3b><bold>✦ ULTIMATE ✦", "ultimate")
 
     addWheelReward("super", 50, 10 of beaconItem(), "&f10x &b&lBEACON")
     addWheelReward("super", 35, {_maxVoucher}, "&3Enchantment Voucher &b&l(MAX)")
     addWheelReward("super", 10, 5 of miningBoostVoucher(2, 1 hour), "&f5x &a&lMining Boost &f2x &7(1h)")
-    addWheelReward("super", 3, {_maxUltimate}, formatted "<rainbow>Ultimate Enchantment</rainbow> &b&l(MAX)", "ultimate")
+    addWheelReward("super", 3, {_maxLegendary}, formatted "<gold><bold>Legendary Enchantment</bold></gold> &b&l(MAX)", "legendary")
     addWheelReward("super", 2, {_overleveled}, formatted "<rainbow><obf>!!</obf> <bold>ASCENDED</bold> <obf>!!</obf></rainbow>", "ascended")
+    addWheelReward("super", 0.4, {_ultimate}, formatted "<gradient:#ff3b3b:#ffd54f:#ff3b3b><bold>✦ ULTIMATE ✦", "ultimate")
 
 # % chance of a super wheel, with the super wheel event applied
 function wheelSuperChance() :: number:
@@ -1017,7 +1032,7 @@ on right click:
 
     # already choosing: don't use another voucher, just reopen the gui
     if all:
-        {_voucher} is 1 or -1
+        {_voucher} is 1 or -1 or -2
         {choosing custom enchantment::%player%} is set
     then:
         make player execute command "/enchantments"
@@ -1033,19 +1048,14 @@ on right click:
             make player execute command "/enchantments"
 
         else if {_voucher} is -2:
-            set {_enchantment} to randomUltimateEnchantment()
-            set {_item} to createStoredCustomBook({_enchantment}, {-ce::%{_enchantment}%::max level}, "Wheel Reward")
-
-            wait 1 tick
-            give player 1 of {_item}
-            broadcast formatted "%player% rolled %name of {_item}%&f!"
+            set {choosing custom enchantment::%player%} to "legendary max"
+            make player execute command "/enchantments"
 
         else if {_voucher} is 99:
             loop indexes of {-ce::*}:
-                # any enchantment that can ascend, ultimate or not
+                # any enchantment that can ascend, legendary or not (ultimates never do)
                 beaconCanRoll(loop-value) is true
-                set {_max} to {-ce::%loop-value%::max level}
-                {_max} > 1
+                isAscended(loop-value, ascendedLevel()) is true
 
                 set {_random enchantment::%loop-value%} to ascendedLevel()
 
@@ -1056,46 +1066,53 @@ on right click:
             give player 1 of {_item}
             broadcast formatted "%player% rolled %name of {_item}%&f!"
 
-# random enabled ultimate enchantment
-function randomUltimateEnchantment() :: text:
+# random enabled legendary enchantment
+function randomLegendaryEnchantment() :: text:
     for {_enchantment} in indexes of {-ce::*}:
         if all:
-            {-ce::%{_enchantment}%::ultimate} is true
+            {-ce::%{_enchantment}%::legendary} is true
             beaconCanRoll({_enchantment}) is true
         then:
-            add {_enchantment} to {_ultimates::*}
-    return random element out of {_ultimates::*}
+            add {_enchantment} to {_legendaries::*}
+    return random element out of {_legendaries::*}
 
-# Ultimate Enchantment voucher (wheel reward): a random ultimate, with its level
-# rolled from the beacon level odds (without ascended)
+# Legendary Enchantment voucher: they choose the legendary, its level is rolled from the beacon
+# level odds (without ascended) once they pick
 on right click:
     data tag "ultimate_enchantment" of event-item is set
     cancel event
-    remove 1 from item amount of event-item
-
-    set {_enchantment} to randomUltimateEnchantment()
-    set {_level} to beaconTierLevel({_enchantment}, beaconRollTier(false))
-
-    set {_item} to createStoredCustomBook({_enchantment}, {_level}, "Wheel Reward")
-    wait 1 tick
-    giveORvaultORdrop(player, {_item})
-    broadcast formatted "%player% rolled %name of {_item}%&f!"
+    if {choosing custom enchantment::%player%} is set:
+        make player execute command "/enchantments"
+    else:
+        remove 1 from item amount of event-item
+        set {choosing custom enchantment::%player%} to "legendary"
+        make player execute command "/enchantments"
 
 on any inventory click:
     {choosing custom enchantment::%player%} is set
-    event-inventory is {-enchantments gui::pickaxe}, {-enchantments gui::sword}, {-enchantments gui::armor}, {-enchantments gui::bow}, {-voucher enchantments gui::pickaxe}, {-voucher enchantments gui::sword}, {-voucher enchantments gui::armor}, or {-voucher enchantments gui::bow}
+    isEnchantmentGui(event-inventory) is true
 
     set {_enchantment} to data tag "custom_enchantment" of event-item
     {_enchantment} is set
     {-ce::%{_enchantment}%::ultimate} isn't set
+    set {_choosing} to {choosing custom enchantment::%player%}
+    # legendary vouchers pick legendaries, the others commons
+    if {_choosing} starts with "legendary":
+        {-ce::%{_enchantment}%::legendary} is true
+    else:
+        {-ce::%{_enchantment}%::legendary} isn't set
 
-    if {choosing custom enchantment::%player%} is "level 1":
+    if {_choosing} is "level 1":
         set {_level} to 1
-    else if {choosing custom enchantment::%player%} is "max":
+    else if {_choosing} is "max" or "legendary max":
         set {_level} to {-ce::%{_enchantment}%::max level}
+    else:
+        set {_level} to beaconTierLevel({_enchantment}, beaconRollTier(false))
 
     set {_item} to createStoredCustomBook({_enchantment}, {_level})
     give player 1 of {_item}
+    if {_choosing} starts with "legendary":
+        broadcast formatted "%player% chose %name of {_item}%&f!"
 
     delete {choosing custom enchantment::%player%}
     set {-enchantments gui exit::%player%} to true
@@ -1113,6 +1130,7 @@ on inventory close:
     wait 2 ticks
     if all:
         player is online
-        player's current inventory isn't {-all enchantments gui}, {-enchantments gui::pickaxe}, {-enchantments gui::sword}, {-enchantments gui::armor}, {-enchantments gui::bow}, {-voucher enchantments gui::pickaxe}, {-voucher enchantments gui::sword}, {-voucher enchantments gui::armor}, or {-voucher enchantments gui::bow}
+        player's current inventory isn't {-all enchantments gui}
+        isEnchantmentGui(player's current inventory) is false
     then:
         refundEnchantVoucher(player)

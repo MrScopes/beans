@@ -398,7 +398,7 @@ function bsumRenderOdds(player: player):
         set {_type} to {-bsum::%{_player}%::type}
         set {_kind} to ("random" if {_type} is "random", else "specific")
         add " " and " %bsumTypeName({_type})% &b&lODDS " and " " to {_lines::*}
-        for {_line} in beaconOddsLines({_kind}):
+        for {_line} in beaconOddsLines({_kind}, {_type}):
             add " %{_line}% " to {_lines::*}
         add " " to {_lines::*}
         set text of {_odds} to formatted (join {_lines::*} with nl)
@@ -530,7 +530,7 @@ function bsumSummon(player: player, count: integer):
         set {_type} to {-bsum::%{_player}%::type}
         set {_best} to 0
         for {_i} in integers between 1 and {_count}:
-            set {_book} to beaconRoll({_type})
+            set {_book} to beaconRoll({_type}, {_player})
             set {-bsum::%{_player}%::pending::%{_i}%} to {_book}
             set {_best} to max({_best}, beaconRarityRank(beaconRarity({_book})))
 
@@ -540,7 +540,12 @@ function bsumSummon(player: player, count: integer):
 
 # the color the ring turns: how good the best book is
 function bsumRankColor(rank: number, t: number) :: color:
-    if {_rank} >= 4:
+    # ultimate: crimson and gold
+    if {_rank} >= 5:
+        if mod(floor({_t} / 2), 2) is 0:
+            return rgb(255, 50, 50)
+        return rgb(255, 213, 79)
+    else if {_rank} >= 4:
         set {_hue} to mod(floor({_t} / 2), 5)
         if {_hue} is 0:
             return rgb(255, 80, 80)
@@ -636,7 +641,11 @@ function bsumBurst(player: player, beacon: entity, rank: number):
     draw ((40 {_color} dust particles of size 1.4) with a distribution of {_spread}) at {_at}
     draw ((20 end rod particles) with a distribution of {_spread}) at {_at}
 
-    if {_rank} >= 4:
+    if {_rank} >= 5:
+        play sound "minecraft:entity.wither.spawn" with volume 0.5 and pitch 1.4 to {_player}
+        play sound "minecraft:block.end_portal.spawn" with volume 0.6 and pitch 1 to {_player}
+        draw ((60 totem of undying particles) with a distribution of {_spread}) at {_at}
+    else if {_rank} >= 4:
         play sound "minecraft:entity.ender_dragon.death" with volume 0.4 and pitch 1.2 to {_player}
         play sound "minecraft:ui.toast.challenge_complete" with volume 0.8 and pitch 1 to {_player}
     else if {_rank} is 3:
@@ -706,10 +715,12 @@ function bsumReveal(player: player, count: integer, rank: number, anim: text, ti
                 wait 4 ticks
 
     if {-bsum::%{_player}%::anim} is {_anim}:
-        if {_rank} >= 4:
+        if {_rank} >= 5:
+            set {_header} to "<gradient:#ff3b3b:#ffd54f:#ff3b3b><bold>✦ ULTIMATE ✦"
+        else if {_rank} >= 4:
             set {_header} to "<rainbow><obf>!!</obf> <bold>ASCENDED!</bold> <obf>!!</obf>"
         else if {_rank} is 3:
-            set {_header} to "<rainbow><bold>ULTIMATE!"
+            set {_header} to "<gold><bold>LEGENDARY!"
         else if {_rank} is 2:
             set {_header} to "&b&lINSANELY LUCKY!"
         else if {_rank} is 1:
