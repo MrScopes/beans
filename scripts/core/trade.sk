@@ -1,11 +1,11 @@
 #
-# /trade: two players swap items and money (never dust)
+# /trade: two players swap items, money and beacons from /beacons (never dust)
 #
 # How it stays scam-proof:
 #   - an offered item leaves your inventory right away and sits in escrow, so what the other side
 #     sees is exactly what they'll get. escrow is a saved variable: a crash or a quit returns it
 #     the next time you join (or respawn, if you died mid-trade)
-#   - money isn't taken until the trade goes through, and both balances are checked again then
+#   - money and beacons aren't taken until the trade goes through, and both balances are checked again then
 #   - any change to either offer unreadies both players, warns the other one, and locks ready for
 #     a couple of seconds so nobody can swap something and get a reflex "ready" click
 #   - once both are ready there's a countdown; any change, unready, close or quit stops it
@@ -14,12 +14,13 @@
 # {-trades::%id%::players::*} = the two players
 # {-trades::%id%::gui::%player%} = that player's view (their offer on the left, the other's on the right)
 # {-trades::%id%::money::%player%} = money offered
+# {-trades::%id%::beacons::%player%} = beacons offered (from {beacons::%player%})
 # {-trades::%id%::ready::%player%} = true when they've accepted the current offers
 # {-trades::%id%::changed at} = last time either offer changed
 # {-trades::%id%::countdown} / {-trades::%id%::countdown token} = the running countdown
 # {trade escrow::%player%::%1-20%} = items offered (saved)
 # {-trade requests::%target%::%sender%} = when sender asked target to trade
-# {-trade dialog::%player%} = set while they're typing a money amount (closing the gui is fine then)
+# {-trade dialog::%player%} = set while they're typing a money or beacon amount (closing the gui is fine then)
 #
 
 options:
@@ -30,7 +31,7 @@ options:
 
 # ---------- layout ----------
 # 6 rows. your offer is columns 0-3 of rows 0-4, theirs is columns 5-8, column 4 divides them.
-# bottom row: 45 ready, 46 your money, 49 cancel, 52 their money, 53 their status
+# bottom row: 45 ready, 46 your money, 47 your beacons, 49 cancel, 51 their beacons, 52 their money, 53 their status
 
 function tradeSlot(index: integer, own: boolean) :: integer:
     set {_slot} to floor(({_index} - 1) / 4) * 9 + mod({_index} - 1, 4)
@@ -54,8 +55,14 @@ function tradeOther(id: text, player: player) :: player:
         if {_member} isn't {_player}:
             return {_member}
 
-function tradeMoney(id: text, player: player) :: number:
-    return {-trades::%{_id}%::money::%{_player}%} ? 0
+# {_currency} is "money" or "beacons"
+function tradeOffer(id: text, player: player, currency: text) :: number:
+    return {-trades::%{_id}%::%{_currency}%::%{_player}%} ? 0
+
+function tradeBalance(player: player, currency: text) :: number:
+    if {_currency} is "beacons":
+        return {beacons::%{_player}%} ? 0
+    return {money::%{_player}%} ? 0
 
 local function tradeSound(player: player, sound: text, pitch: number):
     play sound {_sound} at volume 1 and pitch {_pitch} to {_player}
@@ -140,6 +147,10 @@ function tradeCombatTagged(player: player) :: boolean:
 function tradeCanStart(player: player, target: player) :: boolean:
     if {_target} is {_player}:
         send "&cYou can't trade with yourself." to {_player}
+    else if {level::%{_player}%} < 25:
+        send "&cYou can't trade until level 25." to {_player}
+    else if {level::%{_target}%} < 25:
+        send "&c%{_target}'s name% can't trade until level 25." to {_player}
     else if {-trade::%{_player}%} is set:
         send "&cYou're already trading. &7(/trade)" to {_player}
     else if {-trade::%{_target}%} is set:
@@ -180,10 +191,12 @@ function tradeStart(first: player, second: player):
         tradeSound({_player}, "block.chest.open", 1.2)
 
 function tradeOpen(player: player, id: text):
-    delete {-trade dialog::%{_player}%}
     if {-trade::%{_player}%} is {_id}:
         tradeRender({_id}, {_player})
         open {-trades::%{_id}%::gui::%{_player}%} to {_player}
+    # after opening: reopening fires a close for the view the dialog left open, and that
+    # close mustn't count as leaving the trade
+    delete {-trade dialog::%{_player}%}
 
 function tradeRender(id: text, player: player):
     set {_other} to tradeOther({_id}, {_player})
@@ -195,7 +208,7 @@ function tradeRender(id: text, player: player):
         set slot tradeSlot({_index}, false) of {_inv} to {trade escrow::%{_other}%::%{_index}%} ? air
 
     set {_divider} to tradeItem(gray stained glass pane, " ", (""))
-    for {_slot} in 4, 13, 22, 31, 40, 47, 48, 50 and 51:
+    for {_slot} in 4, 13, 22, 31, 40, 48 and 50:
         set slot {_slot} of {_inv} to {_divider}
 
     set {_countdown} to {-trades::%{_id}%::countdown}
@@ -209,10 +222,14 @@ function tradeRender(id: text, player: player):
     else:
         set slot 45 of {_inv} to tradeItem(red concrete, "&c&lNOT READY", ("&7Check both offers, then click", "&7to accept them as they are."))
 
-    set {_my money} to tradeMoney({_id}, {_player})
-    set {_their money} to tradeMoney({_id}, {_other})
-    set slot 46 of {_inv} to tradeItem(gold ingot, "&6Your money&8: &f$%kNumber({_my money})%", ("&7Balance&8: &f$%kNumber({money::%{_player}%} ? 0)%", "", "&eClick &7to set an amount", "&eRight click &7to clear"))
+    set {_my money} to tradeOffer({_id}, {_player}, "money")
+    set {_their money} to tradeOffer({_id}, {_other}, "money")
+    set {_my beacons} to tradeOffer({_id}, {_player}, "beacons")
+    set {_their beacons} to tradeOffer({_id}, {_other}, "beacons")
+    set slot 46 of {_inv} to tradeItem(gold ingot, "&6Your money&8: &f$%kNumber({_my money})%", ("&7Balance&8: &f$%kNumber(tradeBalance({_player}, "money"))%", "", "&eClick &7to set an amount", "&eRight click &7to clear"))
+    set slot 47 of {_inv} to tradeItem(beacon, "&bYour beacons&8: &f%formatNumber({_my beacons})%", ("&7Balance &8(/beacons)&8: &f%formatNumber(tradeBalance({_player}, "beacons"))%", "", "&eClick &7to set an amount", "&eRight click &7to clear"))
     set slot 49 of {_inv} to tradeItem(barrier, "&c&lCANCEL", ("&7Everything you offered comes back.", "", "&7Click an item on your side to take it back,", "&7click an item in your inventory to offer it."))
+    set slot 51 of {_inv} to tradeItem(beacon, "&b%{_other}'s name%'s beacons&8: &f%formatNumber({_their beacons})%", (""))
     set slot 52 of {_inv} to tradeItem(gold ingot, "&6%{_other}'s name%'s money&8: &f$%kNumber({_their money})%", (""))
     if {_theirs} is true:
         set slot 53 of {_inv} to tradeItem(lime dye, "&a%{_other}'s name% is ready", (""))
@@ -281,13 +298,19 @@ function tradeComplete(id: text):
         {_second} isn't online
     then:
         tradeCancel({_id}, "Someone left.")
-    else if ({money::%{_first}%} ? 0) < tradeMoney({_id}, {_first}):
+    else if tradeBalance({_first}, "money") < tradeOffer({_id}, {_first}, "money"):
         tradeCancel({_id}, "%{_first}'s name% doesn't have the money they offered anymore.")
-    else if ({money::%{_second}%} ? 0) < tradeMoney({_id}, {_second}):
+    else if tradeBalance({_second}, "money") < tradeOffer({_id}, {_second}, "money"):
         tradeCancel({_id}, "%{_second}'s name% doesn't have the money they offered anymore.")
+    else if tradeBalance({_first}, "beacons") < tradeOffer({_id}, {_first}, "beacons"):
+        tradeCancel({_id}, "%{_first}'s name% doesn't have the beacons they offered anymore.")
+    else if tradeBalance({_second}, "beacons") < tradeOffer({_id}, {_second}, "beacons"):
+        tradeCancel({_id}, "%{_second}'s name% doesn't have the beacons they offered anymore.")
     else:
-        set {_first money} to tradeMoney({_id}, {_first})
-        set {_second money} to tradeMoney({_id}, {_second})
+        set {_first money} to tradeOffer({_id}, {_first}, "money")
+        set {_second money} to tradeOffer({_id}, {_second}, "money")
+        set {_first beacons} to tradeOffer({_id}, {_first}, "beacons")
+        set {_second beacons} to tradeOffer({_id}, {_second}, "beacons")
         set {_first items::*} to {trade escrow::%{_first}%::*}
         set {_second items::*} to {trade escrow::%{_second}%::*}
 
@@ -300,16 +323,53 @@ function tradeComplete(id: text):
         add {_first money} to {money::%{_second}%}
         remove {_second money} from {money::%{_second}%}
         add {_second money} to {money::%{_first}%}
+        if {_first beacons} > 0:
+            remove {_first beacons} from {beacons::%{_first}%}
+            add {_first beacons} to {beacons::%{_second}%}
+        if {_second beacons} > 0:
+            remove {_second beacons} from {beacons::%{_second}%}
+            add {_second beacons} to {beacons::%{_first}%}
         for {_item} in {_first items::*}:
             giveORvaultORdrop({_second}, {_item})
         for {_item} in {_second items::*}:
             giveORvaultORdrop({_first}, {_item})
 
-        send "[trade] %{_first}'s name% gave $%{_first money}% and %size of {_first items::*}% stacks (%{_first items::*}%) to %{_second}'s name% for $%{_second money}% and %size of {_second items::*}% stacks (%{_second items::*}%)" to console
+        send "[trade] %{_first}'s name% gave $%{_first money}%, %{_first beacons}% beacons and %size of {_first items::*}% stacks (%{_first items::*}%) to %{_second}'s name% for $%{_second money}%, %{_second beacons}% beacons and %size of {_second items::*}% stacks (%{_second items::*}%)" to console
+        set {_first gave::*} to tradeSummary({_first money}, {_first beacons}, {_first items::*})
+        set {_second gave::*} to tradeSummary({_second money}, {_second beacons}, {_second items::*})
         for {_player} in {_first} and {_second}:
             close {_player}'s inventory
             tradeSound({_player}, "entity.player.levelup", 1.2)
             send formatted "&a&lTRADE COMPLETE &8» &7with &f%tradeOther2({_first}, {_second}, {_player})'s name%" to {_player}
+            if {_player} is {_first}:
+                tradeSummarySend({_player}, "&c&lYou gave", {_first gave::*})
+                tradeSummarySend({_player}, "&a&lYou got", {_second gave::*})
+            else:
+                tradeSummarySend({_player}, "&c&lYou gave", {_second gave::*})
+                tradeSummarySend({_player}, "&a&lYou got", {_first gave::*})
+
+# one side's offer as lines: money, beacons, then each stack ("2x Diamond"). nothing = no lines
+function tradeSummary(money: number, beacons: number, items: items) :: texts:
+    if {_money} > 0:
+        add "&6$%formatNumber({_money})%" to {_lines::*}
+    if {_beacons} > 0:
+        if {_beacons} is 1:
+            add "&b1 beacon" to {_lines::*}
+        else:
+            add "&b%formatNumber({_beacons})% beacons" to {_lines::*}
+    for {_item} in {_items::*}:
+        set {_name} to name of {_item}
+        if {_name} isn't set:
+            set {_name} to "&f%type of {_item}%"
+        add "&7%item amount of {_item}%x &f%{_name}%" to {_lines::*}
+    return {_lines::*}
+
+function tradeSummarySend(player: player, title: text, lines: texts):
+    send formatted " %{_title}%" to {_player}
+    if {_lines::*} isn't set:
+        send formatted "   &8• &7nothing" to {_player}
+    for {_line} in {_lines::*}:
+        send formatted "   &8• %{_line}%" to {_player}
 
 # tradeOther, for after the trade's variables are gone
 function tradeOther2(first: player, second: player, player: player) :: player:
@@ -317,9 +377,11 @@ function tradeOther2(first: player, second: player, player: player) :: player:
         return {_second}
     return {_first}
 
-# forgets the trade. escrow is left alone (the caller decides where it goes)
+# forgets the trade. escrow is left alone (the caller decides where it goes). the guis only ever
+# show copies of the escrow, so they're emptied too: one still open must never have anything to take
 function tradeEnd(id: text):
     for {_player} in {-trades::%{_id}%::players::*}:
+        clear {-trades::%{_id}%::gui::%{_player}%}
         delete {-trade::%{_player}%}
         delete {-trade dialog::%{_player}%}
     delete {-trades::%{_id}%::*}
@@ -384,13 +446,17 @@ on inventory click:
                     send action bar "&cNo room in your inventory." to player
         else if {_slot} is 45:
             tradeToggleReady(player, {_id})
-        else if {_slot} is 46:
+        else if {_slot} is 46 or 47:
+            if {_slot} is 46:
+                set {_currency} to "money"
+            else:
+                set {_currency} to "beacons"
             if click type is right mouse button or right mouse button with shift:
-                if tradeMoney({_id}, player) > 0:
-                    delete {-trades::%{_id}%::money::%player%}
+                if tradeOffer({_id}, player, {_currency}) > 0:
+                    delete {-trades::%{_id}%::%{_currency}%::%player%}
                     tradeChanged({_id}, player)
             else:
-                tradeMoneyDialog(player, {_id})
+                tradeAmountDialog(player, {_id}, {_currency})
         else if {_slot} is 49:
             tradeCancel({_id}, "%player's name% cancelled the trade.")
 
@@ -405,21 +471,27 @@ on inventory close:
     {_id} is set
     event-inventory is {-trades::%{_id}%::gui::%player%}
     {-trade dialog::%player%} isn't set
+    # reopening the gui (or anything else opening over it) isn't leaving the trade
+    "%event.getReason()%" isn't "OPEN_NEW"
     tradeCancel({_id}, "%player's name% closed the trade.")
 
-# ---------- money ----------
+# ---------- money and beacons ----------
 
-function tradeMoneyDialog(player: player, id: text, message: text = ""):
+function tradeAmountDialog(player: player, id: text, currency: text, message: text = ""):
     set {-trade dialog::%{_player}%} to now
     set {_token} to {-trade dialog::%{_player}%}
-    set {_current} to "%tradeMoney({_id}, {_player})%"
-    set {_balance} to kNumber({money::%{_player}%} ? 0)
-    set {_body} to "&fHow much money do you want to offer?%nl%%nl%&7Balance&8: &f$%{_balance}%%nl%&7Like &f50000&7, &f250k &7or &f1.5m"
+    set {_current} to "%tradeOffer({_id}, {_player}, {_currency})%"
+    if {_currency} is "beacons":
+        set {_title} to "Trade Beacons"
+        set {_body} to "&fHow many beacons from &b/beacons &fdo you want to offer?%nl%%nl%&7Balance&8: &f%formatNumber(tradeBalance({_player}, "beacons"))%"
+    else:
+        set {_title} to "Trade Money"
+        set {_body} to "&fHow much money do you want to offer?%nl%%nl%&7Balance&8: &f$%kNumber(tradeBalance({_player}, "money"))%%nl%&7Like &f50000&7, &f250k &7or &f1.5m"
     if {_message} isn't "":
         set {_body} to "%{_body}%%nl%%nl%%{_message}%"
 
     open multi action dialog to {_player}:
-        title: "Trade Money"
+        title: {_title}
         columns: 2
         after_action: "close"
         body:
@@ -438,14 +510,16 @@ function tradeMoneyDialog(player: player, id: text, message: text = ""):
                 label: "&aSet"
                 width: 100
                 trigger:
-                    tradeSetMoney({_player}, {_id}, string tag "amount" of event-nbt)
+                    tradeSetAmount({_player}, {_id}, {_currency}, string tag "amount" of event-nbt)
             add callback action button:
                 label: "&7Back"
                 width: 100
                 trigger:
                     tradeBack({_player}, {_id})
 
-    send formatted "&7Closed it by mistake? &f/trade &7brings the trade back." to {_player}
+    if {-trades::%{_id}%::hinted::%{_player}%} isn't set:
+        set {-trades::%{_id}%::hinted::%{_player}%} to true
+        send formatted "&7Closed it by mistake? &f/trade &7brings the trade back." to {_player}
     # never came back: don't leave the other player waiting
     wait 60 seconds
     if all:
@@ -458,19 +532,19 @@ function tradeBack(player: player, id: text):
     wait 1 tick
     tradeOpen({_player}, {_id})
 
-function tradeSetMoney(player: player, id: text, input: text):
+function tradeSetAmount(player: player, id: text, currency: text, input: text):
     if {-trade::%{_player}%} is {_id}:
         set {_amount} to unformatted number {_input}
         if {_amount} isn't set:
-            tradeMoneyDialog({_player}, {_id}, "&cThat isn't an amount.")
+            tradeAmountDialog({_player}, {_id}, {_currency}, "&cThat isn't an amount.")
         else if {_amount} < 0:
-            tradeMoneyDialog({_player}, {_id}, "&cThat isn't an amount.")
-        else if floor({_amount}) > ({money::%{_player}%} ? 0):
-            tradeMoneyDialog({_player}, {_id}, "&cYou don't have that much.")
+            tradeAmountDialog({_player}, {_id}, {_currency}, "&cThat isn't an amount.")
+        else if floor({_amount}) > tradeBalance({_player}, {_currency}):
+            tradeAmountDialog({_player}, {_id}, {_currency}, "&cYou don't have that much.")
         else:
             set {_amount} to floor({_amount})
-            if {_amount} isn't tradeMoney({_id}, {_player}):
-                set {-trades::%{_id}%::money::%{_player}%} to {_amount}
+            if {_amount} isn't tradeOffer({_id}, {_player}, {_currency}):
+                set {-trades::%{_id}%::%{_currency}%::%{_player}%} to {_amount}
                 tradeChanged({_id}, {_player})
             tradeBack({_player}, {_id})
 
