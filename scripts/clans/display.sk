@@ -4,76 +4,13 @@
 # {clans::%id%::display} = sanitized display text (unset = the clan name, in white)
 # {clans::%id%::shadow enabled} = true if the owner turned the text shadow on (advanced styling)
 #
-# security: user input is tokenized into text and <tags>. every tag must match a strict
-# allowlist (colors, hex, gradient, transition, rainbow, shadow, decorations), so click/hover/insert/font/etc.
-# can never get through. backslashes (minimessage escapes) and &r / &x codes are rejected.
-# obfuscation (<obfuscated>, <obf>, &k) is never allowed, it makes the whole line shake.
+# user input goes through the minimessage allowlist in _utilities/minimessage.sk. backslashes
+# (minimessage escapes) and &r / &x codes are rejected.
 #
-
-import:
-    java.util.regex.Pattern as JavaPattern
 
 options:
     max-visible: 12
     shadow: <shadow:black:1>
-
-on load:
-    # a token is a <tag>, a run of plain text, or a stray <
-    set {-clan display tokens} to JavaPattern.compile("<[^<>]*>|[^<]+|<")
-
-    # in legacy order, so &0..&f map onto them
-    set {-clan display colors::*} to "black", "dark_blue", "dark_green", "dark_aqua", "dark_red", "dark_purple", "gold", "gray", "dark_gray", "blue", "green", "aqua", "red", "light_purple", "yellow" and "white"
-    set {-clan display legacy::*} to "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "a", "b", "c", "d", "e" and "f"
-    set {-clan display decoration codes::l} to "bold"
-    set {-clan display decoration codes::m} to "strikethrough"
-    set {-clan display decoration codes::n} to "underlined"
-    set {-clan display decoration codes::o} to "italic"
-    set {-clan display decoration regex} to "(bold|b|italic|i|em|underlined|u|strikethrough|st)"
-
-    set {_names} to join {-clan display colors::*} with "|"
-    set {-clan display color regex} to "(%{_names}%|grey|dark_grey)"
-
-# returns "colors" or "advanced" (advanced styling) for an allowed tag, nothing for a tag that's never allowed
-# opening tags must have valid arguments, otherwise minimessage would print them as
-# literal text, which would dodge the visible character limit
-function clanDisplayTagTier(tag: text) :: text:
-    set {_tag} to lower case {_tag}
-    set {_inner} to {_tag}.replaceAll("^</?|>$", "")
-    set {_color} to {-clan display color regex}
-    set {_hex} to "#[0-9a-f]{6}"
-    set {_any} to "(%{_color}%|%{_hex}%)"
-    set {_phase} to "(:-?(0(\.[0-9]+)?|1(\.0+)?))?"
-
-    if {_tag} starts with "</":
-        if {_inner} matches {_color}:
-            return "colors"
-        else if {_inner} matches "color|colour|c":
-            return "colors"
-        else if {_inner} matches {_hex}:
-            return "advanced"
-        else if {_inner} matches "gradient|transition|rainbow|shadow":
-            return "advanced"
-        else if {_inner} matches {-clan display decoration regex}:
-            return "advanced"
-    else if {_inner} matches {_color}:
-        return "colors"
-    else if {_inner} matches "(color|colour|c):%{_color}%":
-        return "colors"
-    else if {_inner} matches {_hex}:
-        return "advanced"
-    else if {_inner} matches "(color|colour|c):%{_hex}%":
-        return "advanced"
-    else if {_inner} matches "gradient":
-        return "advanced"
-    else if {_inner} matches "(gradient|transition)(:%{_any}%){2,}%{_phase}%":
-        return "advanced"
-    else if {_inner} matches "rainbow(:!?[0-9]+|:!)?":
-        return "advanced"
-    # <shadow:color>, <shadow:color:opacity> or <shadow:#rrggbbaa>
-    else if {_inner} matches "shadow:(%{_any}%(:(0(\.[0-9]+)?|1(\.0+)?))?|#[0-9a-f]{8})":
-        return "advanced"
-    else if {_inner} matches {-clan display decoration regex}:
-        return "advanced"
 
 # validates a display the player typed.
 # returns "ok", <sanitized display>   or   "error", <message>
@@ -87,11 +24,7 @@ function clanParseDisplay(id: number, input: text) :: texts:
 
     set {_input} to {_input}.trim()
     # legacy &#hex / &0-&f become tags so they go through the same checks
-    set {_input} to {_input}.replaceAll("(?i)[&§]#([0-9a-f]{6})", "<#$1>")
-    for {_i}, {_digit} in {-clan display legacy::*}:
-        set {_input} to {_input}.replaceAll("(?i)[&§]%{_digit}%", "<%{-clan display colors::%{_i}%}%>")
-    for {_code}, {_decoration} in {-clan display decoration codes::*}:
-        set {_input} to {_input}.replaceAll("(?i)[&§]%{_code}%", "<%{_decoration}%>")
+    set {_input} to styleLegacyToTags({_input})
 
     if {_input} is "":
         return "error" and "Your display can't be empty."
@@ -102,7 +35,7 @@ function clanParseDisplay(id: number, input: text) :: texts:
 
     set {_plain} to ""
     set {_visible} to 0
-    set {_matcher} to {-clan display tokens}.matcher({_input})
+    set {_matcher} to {-style tokens}.matcher({_input})
     while {_matcher}.find() is true:
         set {_token} to {_matcher}.group()
         set {_shown} to {_token}.replace("<", "\<")
@@ -110,7 +43,7 @@ function clanParseDisplay(id: number, input: text) :: texts:
         if {_token} is "<":
             return "error" and "Every \< needs a closing >."
         else if {_token} starts with "<":
-            set {_tier} to clanDisplayTagTier({_token})
+            set {_tier} to styleTagTier({_token})
             if {_tier} isn't set:
                 return "error" and "%{_shown}% isn't allowed in clan displays."
             else if {_tier} is "colors":

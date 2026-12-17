@@ -1,0 +1,77 @@
+#
+# minimessage typed by players (clan displays, /rename)
+#
+# input is tokenized into text and <tags>. every tag must match a strict allowlist (colors, hex,
+# gradient, transition, rainbow, shadow, decorations), so click/hover/insert/font/etc. can never
+# get through. obfuscation (<obfuscated>, <obf>, &k) is never allowed, it makes the whole line shake.
+#
+
+import:
+    java.util.regex.Pattern as JavaPattern
+
+on load:
+    # a token is a <tag>, a run of plain text, or a stray <
+    set {-style tokens} to JavaPattern.compile("<[^<>]*>|[^<]+|<")
+
+    # in legacy order, so &0..&f map onto them
+    set {-style colors::*} to "black", "dark_blue", "dark_green", "dark_aqua", "dark_red", "dark_purple", "gold", "gray", "dark_gray", "blue", "green", "aqua", "red", "light_purple", "yellow" and "white"
+    set {-style legacy::*} to "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "a", "b", "c", "d", "e" and "f"
+    set {-style decoration codes::l} to "bold"
+    set {-style decoration codes::m} to "strikethrough"
+    set {-style decoration codes::n} to "underlined"
+    set {-style decoration codes::o} to "italic"
+    set {-style decoration regex} to "!?(bold|b|italic|i|em|underlined|u|strikethrough|st)"
+
+    set {_names} to join {-style colors::*} with "|"
+    set {-style color regex} to "(%{_names}%|grey|dark_grey)"
+
+# returns "colors" or "advanced" for an allowed tag, nothing for a tag that's never allowed.
+# opening tags must have valid arguments, otherwise minimessage would print them as
+# literal text, which would dodge a visible character limit
+function styleTagTier(tag: text) :: text:
+    set {_tag} to lower case {_tag}
+    set {_inner} to {_tag}.replaceAll("^</?|>$", "")
+    set {_color} to {-style color regex}
+    set {_hex} to "#[0-9a-f]{6}"
+    set {_any} to "(%{_color}%|%{_hex}%)"
+    set {_phase} to "(:-?(0(\.[0-9]+)?|1(\.0+)?))?"
+
+    if {_tag} starts with "</":
+        if {_inner} matches {_color}:
+            return "colors"
+        else if {_inner} matches "color|colour|c":
+            return "colors"
+        else if {_inner} matches {_hex}:
+            return "advanced"
+        else if {_inner} matches "gradient|transition|rainbow|shadow":
+            return "advanced"
+        else if {_inner} matches {-style decoration regex}:
+            return "advanced"
+    else if {_inner} matches {_color}:
+        return "colors"
+    else if {_inner} matches "(color|colour|c):%{_color}%":
+        return "colors"
+    else if {_inner} matches {_hex}:
+        return "advanced"
+    else if {_inner} matches "(color|colour|c):%{_hex}%":
+        return "advanced"
+    else if {_inner} matches "gradient":
+        return "advanced"
+    else if {_inner} matches "(gradient|transition)(:%{_any}%){2,}%{_phase}%":
+        return "advanced"
+    else if {_inner} matches "rainbow(:!?[0-9]+|:!)?":
+        return "advanced"
+    # <shadow:color>, <shadow:color:opacity> or <shadow:#rrggbbaa>
+    else if {_inner} matches "shadow:(%{_any}%(:(0(\.[0-9]+)?|1(\.0+)?))?|#[0-9a-f]{8})":
+        return "advanced"
+    else if {_inner} matches {-style decoration regex}:
+        return "advanced"
+
+# legacy &#hex / &0-&f / &l&m&n&o become tags, so they go through the same checks
+function styleLegacyToTags(input: text) :: text:
+    set {_input} to {_input}.replaceAll("(?i)[&§]#([0-9a-f]{6})", "<#$1>")
+    for {_index}, {_digit} in {-style legacy::*}:
+        set {_input} to {_input}.replaceAll("(?i)[&§]%{_digit}%", "<%{-style colors::%{_index}%}%>")
+    for {_code}, {_decoration} in {-style decoration codes::*}:
+        set {_input} to {_input}.replaceAll("(?i)[&§]%{_code}%", "<%{_decoration}%>")
+    return {_input}

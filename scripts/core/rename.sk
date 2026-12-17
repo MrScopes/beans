@@ -1,0 +1,70 @@
+#
+# /rename: VIP or level 100 players name their tools with colors. minimessage tags or & codes, checked against
+# the allowlist in _utilities/minimessage.sk (colors, hex, gradients, rainbow, shadow, bold,
+# italic, underlined, strikethrough). no obfuscation, click, hover or anything else.
+#
+
+options:
+    max-visible: 32
+    # or VIP (and every rank above it)
+    required-level: 100
+
+command /rename [<text>]:
+    trigger:
+        set {_tool} to player's tool
+        if all:
+            player doesn't have permission "group.vip"
+            ({level::%player%} ? 0) < {@required-level}
+        then:
+            send "&c/rename unlocks at level {@required-level}, or with &a&lVIP&c and up (/buy)."
+        else if arg 1 isn't set:
+            send formatted "&7Usage: &f/rename (name) &8- &7colors like &f\<aqua>Frost&7, &f\<#ff00aa>Pink &7or &f\<gradient:red:blue>Fade &7work, and so do & codes."
+            send "&7Use &f/rename reset &7to remove the name."
+        else if {_tool} isn't a diamond pickaxe, a diamond sword, a leather helmet or a bow:
+            send "&cHold the pickaxe, sword, helmet or bow you want to rename."
+        else if arg 1 is "reset":
+            reset name of player's tool
+            send "&7Your tool's name was reset."
+        else:
+            set {_result::*} to renameParse(arg 1)
+            if {_result::1} isn't "ok":
+                send formatted "&c%{_result::2}%"
+            else:
+                set name of player's tool to formatted "<!italic><white>%{_result::2}%"
+                send formatted "&7Your tool is now named <!italic><white>%{_result::2}%</white>&7."
+
+# returns "ok", <sanitized name>   or   "error", <message>
+function renameParse(input: text) :: texts:
+    set {_input} to styleLegacyToTags({_input}.trim())
+
+    if {_input} is "":
+        return "error" and "The name can't be empty."
+    else if {_input} contains "\":
+        return "error" and "Backslashes aren't allowed."
+    else if {_input} matches "(?is).*[&§][krx].*":
+        return "error" and "Obfuscated, reset and hex codes like that aren't allowed. Use \<#ff00aa> for hex colors."
+
+    set {_visible} to 0
+    set {_matcher} to {-style tokens}.matcher({_input})
+    while {_matcher}.find() is true:
+        set {_token} to {_matcher}.group()
+
+        if {_token} is "<":
+            return "error" and "Every \< needs a closing >."
+        else if {_token} starts with "<":
+            if styleTagTier({_token}) isn't set:
+                set {_shown} to {_token}.replace("<", "\<")
+                return "error" and "%{_shown}% isn't allowed in names. Only colors and bold, italic, underlined or strikethrough."
+            add lower case {_token} to {_parts::*}
+        else if {_token} matches "(?s).*[<>§\p{Cc}\p{Cf}\p{Co}\p{Cn}\p{Cs}].*":
+            return "error" and "The name contains a character that isn't allowed."
+        else:
+            add {_token}.codePointCount(0, {_token}.length()) to {_visible}
+            add {_token} to {_parts::*}
+
+    if {_visible} is 0:
+        return "error" and "The name needs some text, not just colors."
+    else if {_visible} > {@max-visible}:
+        return "error" and "Names can only have {@max-visible} visible characters (yours has %{_visible}%)."
+
+    return "ok" and (join {_parts::*} with "")
