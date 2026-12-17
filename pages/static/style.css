@@ -6,7 +6,7 @@
   --text: #e7e9ec;
   --muted: #959cab;
   --accent: #7cc4ff;
-  --ultimate: #f2c14e;
+  --gold: #ffd54f;
   --rainbow: linear-gradient(90deg, #ff5f6d, #ffc371, #f9f871, #6ee7b7, #60a5fa, #a78bfa, #f472b6, #ff5f6d);
   --pickaxe: #6fd3c1;
   --sword: #7cc4ff;
@@ -61,6 +61,11 @@ h1 { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: .2px; }
 #sort:focus { outline: none; border-color: var(--accent); }
 .toggle { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); cursor: pointer; user-select: none; }
 .toggle input { accent-color: #a78bfa; }
+.rarities { display: inline-flex; gap: 12px; border: 0; margin: 0; padding: 0; }
+.toggle.legendary input { accent-color: var(--gold); }
+.toggle.ultimate input { accent-color: #ff3b3b; }
+.toggle.legendary { color: var(--gold); }
+.toggle.ultimate { color: #ff8a80; }
 
 #grid {
   max-width: 1280px; margin: 0 auto; padding: 20px;
@@ -85,48 +90,52 @@ h1 { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: .2px; }
 .card.armor { --type-color: var(--armor); }
 .card.bow { --type-color: var(--bow); }
 
-/* ultimates: animated rainbow frame, glow, title and badge */
+/* legendaries: their own color on the top bar, title and badge */
 .card { position: relative; overflow: hidden; }
+.card.legendary { --type-color: var(--ench, var(--gold)); box-shadow: 0 10px 28px -16px var(--ench, var(--gold)); }
+.card.legendary h2 { color: var(--ench, var(--gold)); }
+
+/* ultimates (one of each on the server): animated frame in their color and gold, glow, wielder */
 .card.ultimate {
-  --type-color: #c4b5fd;
-  border: 0; padding: 17px; /* the rainbow frame (::after) replaces the border */
+  --type-color: var(--ench, #ff3b3b);
+  --frame: linear-gradient(90deg, var(--ench, #ff3b3b), var(--gold), var(--ench, #ff3b3b), var(--gold), var(--ench, #ff3b3b));
+  border: 0; padding: 17px; /* the frame (::after) replaces the border */
   background:
-    radial-gradient(90% 55% at 0% 0%, rgba(255, 95, 109, .10), transparent 60%),
-    radial-gradient(90% 55% at 100% 100%, rgba(96, 165, 250, .10), transparent 60%),
+    radial-gradient(90% 55% at 0% 0%, color-mix(in srgb, var(--ench, #ff3b3b) 16%, transparent), transparent 60%),
+    radial-gradient(90% 55% at 100% 100%, rgba(255, 213, 79, .10), transparent 60%),
     var(--panel);
-  box-shadow:
-    -8px 0 28px -14px rgba(255, 95, 109, .55),
-    8px 0 28px -14px rgba(96, 165, 250, .55),
-    0 10px 30px -12px rgba(167, 139, 250, .55);
+  box-shadow: 0 10px 34px -12px var(--ench, #ff3b3b), 0 0 0 1px rgba(255, 213, 79, .06);
   transition: box-shadow .2s, transform .2s;
 }
-.card.ultimate:hover {
-  box-shadow:
-    -10px 0 36px -12px rgba(255, 95, 109, .75),
-    10px 0 36px -12px rgba(96, 165, 250, .75),
-    0 14px 40px -10px rgba(167, 139, 250, .75);
-  transform: translateY(-2px);
-}
+.card.ultimate:hover { box-shadow: 0 14px 44px -10px var(--ench, #ff3b3b); transform: translateY(-2px); }
 /* thick bar on top */
 .card.ultimate::before {
   content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
-  background: var(--rainbow); background-size: 200% 100%;
+  background: var(--frame); background-size: 200% 100%;
   animation: rainbow 4s linear infinite;
 }
-/* 1px rainbow border all the way round */
+/* 1px frame all the way round */
 .card.ultimate::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px;
-  background: var(--rainbow); background-size: 200% 100%;
+  background: var(--frame); background-size: 200% 100%;
   animation: rainbow 4s linear infinite;
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor; mask-composite: exclude;
   pointer-events: none;
 }
 .card.ultimate h2 {
-  background: var(--rainbow); background-size: 200% 100%;
+  background: var(--frame); background-size: 200% 100%;
   -webkit-background-clip: text; background-clip: text; color: transparent;
   animation: rainbow 6s linear infinite;
 }
+.wielder {
+  display: flex; align-items: center; gap: 8px; font-size: 13px;
+  padding: 6px 10px; border-radius: 8px; background: var(--panel-2);
+}
+.wielder .label { color: var(--muted); }
+.wielder b { color: var(--text); }
+.wielder.free b { color: #6ee7b7; }
+.wielder .rule { margin-left: auto; color: var(--muted); font-size: 12px; }
 @keyframes rainbow { from { background-position: 200% 0; } to { background-position: 0 0; } }
 @media (prefers-reduced-motion: reduce) {
   .card.ultimate::before, .card.ultimate::after, .card.ultimate h2, .badge.ult, .lvl.asc, .ascended .desc .num, .ascended .desc sup { animation: none; }
@@ -141,11 +150,12 @@ h1 { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: .2px; }
   font-size: 12px; padding: 2px 8px; border-radius: 999px;
   background: var(--panel-2); color: var(--type-color, var(--muted));
 }
+.badge.leg { color: #1a1424; font-weight: 700; background: var(--ench, var(--gold)); }
 .badge.ult {
   color: #1a1424; font-weight: 700;
-  background: var(--rainbow); background-size: 200% 100%;
+  background: var(--frame); background-size: 200% 100%;
   animation: rainbow 4s linear infinite;
-  box-shadow: 0 0 12px -3px rgba(167, 139, 250, .8);
+  box-shadow: 0 0 12px -3px var(--ench, #ff3b3b);
 }
 
 .levels { display: flex; flex-wrap: wrap; gap: 4px; }

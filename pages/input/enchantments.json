@@ -2,7 +2,8 @@
   {
     "enchantment": "absolute_defense",
     "type": "armor",
-    "ultimate": true,
+    "rarity": "legendary",
+    "color": "#6EC6FF",
     "max level": 5,
     "levels": [
       {
@@ -47,6 +48,7 @@
   {
     "enchantment": "acrobat",
     "type": "armor",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -85,6 +87,7 @@
   {
     "enchantment": "adrenaline",
     "type": "bow",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -135,7 +138,8 @@
   {
     "enchantment": "amatarasu",
     "type": "sword",
-    "ultimate": true,
+    "rarity": "legendary",
+    "color": "#FF6E40",
     "max level": 5,
     "levels": [
       {
@@ -180,6 +184,7 @@
   {
     "enchantment": "ambush",
     "type": "bow",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -218,7 +223,8 @@
   {
     "enchantment": "anti_skill",
     "type": "sword",
-    "ultimate": true,
+    "rarity": "legendary",
+    "color": "#90A4AE",
     "max level": 5,
     "levels": [
       {
@@ -263,6 +269,7 @@
   {
     "enchantment": "armor",
     "type": "armor",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -301,6 +308,7 @@
   {
     "enchantment": "arrow_rain",
     "type": "bow",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -351,7 +359,8 @@
   {
     "enchantment": "atomic",
     "type": "sword",
-    "ultimate": true,
+    "rarity": "legendary",
+    "color": "#76FF03",
     "max level": 5,
     "levels": [
       {
@@ -390,6 +399,7 @@
   {
     "enchantment": "barrier",
     "type": "armor",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -428,6 +438,7 @@
   {
     "enchantment": "bats",
     "type": "sword",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -472,6 +483,7 @@
   {
     "enchantment": "beacon_finder",
     "type": "pickaxe",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -516,6 +528,7 @@
   {
     "enchantment": "beam",
     "type": "pickaxe",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -560,7 +573,8 @@
   {
     "enchantment": "black_hole",
     "type": "bow",
-    "ultimate": true,
+    "rarity": "legendary",
+    "color": "#9575CD",
     "max level": 5,
     "levels": [
       {
@@ -611,6 +625,7 @@
   {
     "enchantment": "blast",
     "type": "pickaxe",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -655,7 +670,8 @@
   {
     "enchantment": "blood_moon",
     "type": "sword",
-    "ultimate": true,
+    "rarity": "legendary",
+    "color": "#D32F2F",
     "max level": 5,
     "levels": [
       {
@@ -700,6 +716,7 @@
   {
     "enchantment": "bore",
     "type": "pickaxe",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -744,6 +761,7 @@
   {
     "enchantment": "bullseye",
     "type": "bow",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -788,6 +806,7 @@
   {
     "enchantment": "chain_lightning",
     "type": "sword",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -832,6 +851,7 @@
   {
     "enchantment": "chaos",
     "type": "pickaxe",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -876,6 +896,7 @@
   {
     "enchantment": "cleanse",
     "type": "armor",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -914,77 +935,79 @@
   {
     "enchantment": "cleave",
     "type": "sword",
-    "ultimate": true,
+    "rarity": "legendary",
+    "color": "#E64A19",
     "max level": 5,
     "levels": [
       {
-        "description": "5 hit combo cleaves ahead, getting hit takes a hit off (1{heart}, 0.5{heart} bleed over 3s, 5m range, 2m radius)",
+        "description": "5 hit combo cleaves 5m ahead (1{heart}, 0.5{heart} bleed over 3s, 2m wide)",
         "level": 1
       },
       {
-        "description": "4 hit combo cleaves ahead, getting hit takes a hit off (1.15{heart}, 0.6{heart} bleed over 3s, 6m range, 2.5m radius)",
+        "description": "4 hit combo cleaves 6m ahead (1.15{heart}, 0.6{heart} bleed over 3s, 2.5m wide)",
         "level": 2,
         "money cost": 500000,
         "dust cost": 500
       },
       {
-        "description": "3 hit combo cleaves ahead, getting hit takes a hit off (1.35{heart}, 0.7{heart} bleed over 3s, 7m range, 3m radius)",
+        "description": "3 hit combo cleaves 7m ahead (1.35{heart}, 0.7{heart} bleed over 3s, 3m wide)",
         "level": 3,
         "money cost": 2000000,
         "dust cost": 2500
       },
       {
-        "description": "2 hit combo cleaves ahead, getting hit takes a hit off (1.45{heart}, 0.8{heart} bleed over 3s, 8m range, 3.5m radius)",
+        "description": "2 hit combo cleaves 8m ahead (1.45{heart}, 0.8{heart} bleed over 3s, 3.5m wide)",
         "level": 4,
         "money cost": 6000000,
         "dust cost": 12500
       },
       {
-        "description": "2 hit combo cleaves ahead, getting hit takes a hit off (1.75{heart}, 1{heart} bleed over 3s, 9m range, 4m radius)",
+        "description": "2 hit combo cleaves 9m ahead (1.75{heart}, 1{heart} bleed over 3s, 4m wide)",
         "level": 5,
         "money cost": 12500000,
         "dust cost": 40000
       }
     ],
     "ascended": {
-      "description": "2 hit combo cleaves ahead, getting hit takes a hit off (2.25{heart}, 1.3{heart} bleed over 3.5s, 11m range, 5m radius)"
+      "description": "2 hit combo cleaves 11m ahead (2.25{heart}, 1.3{heart} bleed over 3.5s, 5m wide)"
     }
   },
   {
     "enchantment": "compound",
     "type": "pickaxe",
-    "ultimate": true,
+    "rarity": "legendary",
+    "color": "#F48FB1",
     "max level": 5,
     "levels": [
       {
         "chance": 5.0E-4,
-        "description": "a piggy bank saves 10% of mining at +1%/s, break it within 30s",
+        "description": "a piggy bank saves 10% of mining at +1%/s, and pops open after 30s",
         "level": 1
       },
       {
         "chance": 6.0E-4,
-        "description": "a piggy bank saves 12% of mining at +1.25%/s, break it within 32s",
+        "description": "a piggy bank saves 12% of mining at +1.25%/s, and pops open after 32s",
         "level": 2,
         "money cost": 500000,
         "dust cost": 500
       },
       {
         "chance": 8.0E-4,
-        "description": "a piggy bank saves 14% of mining at +1.5%/s, break it within 35s",
+        "description": "a piggy bank saves 14% of mining at +1.5%/s, and pops open after 35s",
         "level": 3,
         "money cost": 2000000,
         "dust cost": 2500
       },
       {
         "chance": 0.001,
-        "description": "a piggy bank saves 17% of mining at +1.75%/s, break it within 38s",
+        "description": "a piggy bank saves 17% of mining at +1.75%/s, and pops open after 38s",
         "level": 4,
         "money cost": 6000000,
         "dust cost": 12500
       },
       {
         "chance": 0.0012,
-        "description": "a piggy bank saves 20% of mining at +2%/s, break it within 40s",
+        "description": "a piggy bank saves 20% of mining at +2%/s, and pops open after 40s",
         "level": 5,
         "money cost": 12500000,
         "dust cost": 40000
@@ -992,12 +1015,13 @@
     ],
     "ascended": {
       "chance": 0.0015,
-      "description": "a piggy bank saves 25% of mining at +2.5%/s, break it within 45s"
+      "description": "a piggy bank saves 25% of mining at +2.5%/s, and pops open after 45s"
     }
   },
   {
     "enchantment": "concuss",
     "type": "bow",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -1042,6 +1066,7 @@
   {
     "enchantment": "corrode",
     "type": "pickaxe",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -1086,6 +1111,7 @@
   {
     "enchantment": "creeper",
     "type": "bow",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -1142,6 +1168,7 @@
   {
     "enchantment": "crit",
     "type": "sword",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -1186,6 +1213,7 @@
   {
     "enchantment": "dash",
     "type": "bow",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -1230,7 +1258,8 @@
   {
     "enchantment": "dead_end_rainbow",
     "type": "sword",
-    "ultimate": true,
+    "rarity": "legendary",
+    "color": "#FF80AB",
     "max level": 5,
     "levels": [
       {
@@ -1269,6 +1298,7 @@
   {
     "enchantment": "dodge",
     "type": "armor",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -1313,7 +1343,8 @@
   {
     "enchantment": "domain",
     "type": "bow",
-    "ultimate": true,
+    "rarity": "legendary",
+    "color": "#26A69A",
     "max level": 5,
     "levels": [
       {
@@ -1358,6 +1389,7 @@
   {
     "enchantment": "dust_boost",
     "type": "pickaxe",
+    "rarity": "common",
     "max level": 10,
     "levels": [
       {
@@ -1437,38 +1469,39 @@
   {
     "enchantment": "echo",
     "type": "pickaxe",
-    "ultimate": true,
+    "rarity": "legendary",
+    "color": "#80CBC4",
     "max level": 5,
     "levels": [
       {
         "chance": 0.08,
-        "description": "8% chance some enchants repeat 5m away",
+        "description": "procs repeat 5m away",
         "level": 1
       },
       {
         "chance": 0.1,
-        "description": "10% chance some enchants repeat 5m away",
+        "description": "procs repeat 5m away",
         "level": 2,
         "money cost": 500000,
         "dust cost": 500
       },
       {
         "chance": 0.12,
-        "description": "12% chance some enchants repeat 5m away",
+        "description": "procs repeat 5m away",
         "level": 3,
         "money cost": 2000000,
         "dust cost": 2500
       },
       {
         "chance": 0.14,
-        "description": "14% chance some enchants repeat 6m away",
+        "description": "procs repeat 6m away",
         "level": 4,
         "money cost": 6000000,
         "dust cost": 12500
       },
       {
         "chance": 0.17,
-        "description": "17% chance some enchants repeat 6m away",
+        "description": "procs repeat 6m away",
         "level": 5,
         "money cost": 12500000,
         "dust cost": 40000
@@ -1476,12 +1509,13 @@
     ],
     "ascended": {
       "chance": 0.22,
-      "description": "22% chance some enchants repeat 7m away"
+      "description": "procs repeat 7m away"
     }
   },
   {
     "enchantment": "excavator",
     "type": "pickaxe",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -1526,7 +1560,8 @@
   {
     "enchantment": "execution_sentence",
     "type": "bow",
-    "ultimate": true,
+    "rarity": "legendary",
+    "color": "#EF5350",
     "max level": 5,
     "levels": [
       {
@@ -1571,6 +1606,7 @@
   {
     "enchantment": "executioner",
     "type": "sword",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -1615,6 +1651,7 @@
   {
     "enchantment": "fatality",
     "type": "bow",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -1653,6 +1690,7 @@
   {
     "enchantment": "feeding",
     "type": "pickaxe",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -1697,7 +1735,8 @@
   {
     "enchantment": "fervor",
     "type": "pickaxe",
-    "ultimate": true,
+    "rarity": "legendary",
+    "color": "#FF8A65",
     "max level": 5,
     "levels": [
       {
@@ -1736,6 +1775,7 @@
   {
     "enchantment": "flamethrower",
     "type": "sword",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -1780,6 +1820,7 @@
   {
     "enchantment": "flight",
     "type": "pickaxe",
+    "rarity": "common",
     "max level": 1,
     "levels": [
       {
@@ -1791,6 +1832,7 @@
   {
     "enchantment": "frostbite",
     "type": "bow",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -1841,7 +1883,8 @@
   {
     "enchantment": "genesis",
     "type": "pickaxe",
-    "ultimate": true,
+    "rarity": "legendary",
+    "color": "#AED581",
     "max level": 5,
     "levels": [
       {
@@ -1886,45 +1929,74 @@
   {
     "enchantment": "gluttony",
     "type": "armor",
-    "ultimate": true,
-    "max level": 5,
+    "rarity": "ultimate",
+    "color": "#B04AFF",
+    "max level": 10,
     "levels": [
       {
-        "description": "on kill, 25% chance to steal their effects and passives for 20s",
+        "description": "on kill, devour their effects and passives\n25% chance for each, kept for 20s",
         "level": 1
       },
       {
-        "description": "on kill, 34% chance to steal their effects and passives for 26s",
+        "description": "on kill, devour their effects and passives\n30% chance for each, kept for 24s",
         "level": 2,
         "money cost": 750000,
-        "dust cost": 1000
+        "dust cost": 3000
       },
       {
-        "description": "on kill, 43% chance to steal their effects and passives for 32s",
+        "description": "on kill, devour their effects and passives\n34% chance for each, kept for 28s",
         "level": 3,
-        "money cost": 3000000,
-        "dust cost": 5000
+        "money cost": 2000000,
+        "dust cost": 7500
       },
       {
-        "description": "on kill, 51% chance to steal their effects and passives for 38s",
+        "description": "on kill, devour their effects and passives\n39% chance for each, kept for 32s",
         "level": 4,
-        "money cost": 8000000,
-        "dust cost": 20000
+        "money cost": 4500000,
+        "dust cost": 15000
       },
       {
-        "description": "on kill, 60% chance to steal their effects and passives for 45s",
+        "description": "on kill, devour their effects and passives\n43% chance for each, kept for 36s",
         "level": 5,
-        "money cost": 17500000,
+        "money cost": 9000000,
+        "dust cost": 30000
+      },
+      {
+        "description": "on kill, devour their effects and passives\n48% chance for each, kept for 40s",
+        "level": 6,
+        "money cost": 18000000,
         "dust cost": 60000
+      },
+      {
+        "description": "on kill, devour their effects and passives\n52% chance for each, kept for 45s",
+        "level": 7,
+        "money cost": 30000000,
+        "dust cost": 100000
+      },
+      {
+        "description": "on kill, devour their effects and passives\n57% chance for each, kept for 50s",
+        "level": 8,
+        "money cost": 50000000,
+        "dust cost": 175000
+      },
+      {
+        "description": "on kill, devour their effects and passives\n63% chance for each, kept for 55s",
+        "level": 9,
+        "money cost": 80000000,
+        "dust cost": 275000
+      },
+      {
+        "description": "on kill, devour their effects and passives\n70% chance for each, kept for 1m",
+        "level": 10,
+        "money cost": 120000000,
+        "dust cost": 400000
       }
-    ],
-    "ascended": {
-      "description": "on kill, 72% chance to steal their effects and passives for 1m"
-    }
+    ]
   },
   {
     "enchantment": "grinder",
     "type": "pickaxe",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -1963,6 +2035,7 @@
   {
     "enchantment": "grounding",
     "type": "bow",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -2013,6 +2086,7 @@
   {
     "enchantment": "haste",
     "type": "pickaxe",
+    "rarity": "common",
     "max level": 4,
     "levels": [
       {
@@ -2050,7 +2124,8 @@
   {
     "enchantment": "hex",
     "type": "bow",
-    "ultimate": true,
+    "rarity": "legendary",
+    "color": "#BA68C8",
     "max level": 5,
     "levels": [
       {
@@ -2095,6 +2170,7 @@
   {
     "enchantment": "ice",
     "type": "pickaxe",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -2139,6 +2215,7 @@
   {
     "enchantment": "jackhammer",
     "type": "pickaxe",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -2183,6 +2260,7 @@
   {
     "enchantment": "jackpot",
     "type": "pickaxe",
+    "rarity": "common",
     "max level": 3,
     "levels": [
       {
@@ -2213,6 +2291,7 @@
   {
     "enchantment": "last_stand",
     "type": "armor",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -2251,6 +2330,7 @@
   {
     "enchantment": "leech",
     "type": "bow",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -2295,7 +2375,8 @@
   {
     "enchantment": "life_reaver",
     "type": "armor",
-    "ultimate": true,
+    "rarity": "legendary",
+    "color": "#E0245E",
     "max level": 5,
     "levels": [
       {
@@ -2334,6 +2415,7 @@
   {
     "enchantment": "lucky",
     "type": "pickaxe",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -2378,6 +2460,7 @@
   {
     "enchantment": "mark",
     "type": "bow",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -2422,45 +2505,74 @@
   {
     "enchantment": "merciless",
     "type": "sword",
-    "ultimate": true,
-    "max level": 5,
+    "rarity": "ultimate",
+    "color": "#FF3B3B",
+    "max level": 10,
     "levels": [
       {
-        "description": "devour targets you hit who run away below 10% hp (10s)",
+        "description": "consume targets you hit who turn and run\nbelow 10% hp, up to 10s after your hit",
         "level": 1
       },
       {
-        "description": "devour targets you hit who run away below 13% hp (10s)",
+        "description": "consume targets you hit who turn and run\nbelow 12% hp, up to 10s after your hit",
         "level": 2,
-        "money cost": 500000,
-        "dust cost": 500
+        "money cost": 750000,
+        "dust cost": 3000
       },
       {
-        "description": "devour targets you hit who run away below 17% hp (10s)",
+        "description": "consume targets you hit who turn and run\nbelow 13% hp, up to 10s after your hit",
         "level": 3,
         "money cost": 2000000,
-        "dust cost": 2500
+        "dust cost": 7500
       },
       {
-        "description": "devour targets you hit who run away below 20% hp (10s)",
+        "description": "consume targets you hit who turn and run\nbelow 15% hp, up to 10s after your hit",
         "level": 4,
-        "money cost": 6000000,
-        "dust cost": 12500
+        "money cost": 4500000,
+        "dust cost": 15000
       },
       {
-        "description": "devour targets you hit who run away below 25% hp (10s)",
+        "description": "consume targets you hit who turn and run\nbelow 17% hp, up to 10s after your hit",
         "level": 5,
-        "money cost": 12500000,
-        "dust cost": 40000
+        "money cost": 9000000,
+        "dust cost": 30000
+      },
+      {
+        "description": "consume targets you hit who turn and run\nbelow 19% hp, up to 10s after your hit",
+        "level": 6,
+        "money cost": 18000000,
+        "dust cost": 60000
+      },
+      {
+        "description": "consume targets you hit who turn and run\nbelow 21% hp, up to 10s after your hit",
+        "level": 7,
+        "money cost": 30000000,
+        "dust cost": 100000
+      },
+      {
+        "description": "consume targets you hit who turn and run\nbelow 24% hp, up to 10s after your hit",
+        "level": 8,
+        "money cost": 50000000,
+        "dust cost": 175000
+      },
+      {
+        "description": "consume targets you hit who turn and run\nbelow 27% hp, up to 10s after your hit",
+        "level": 9,
+        "money cost": 80000000,
+        "dust cost": 275000
+      },
+      {
+        "description": "consume targets you hit who turn and run\nbelow 32% hp, up to 10s after your hit",
+        "level": 10,
+        "money cost": 120000000,
+        "dust cost": 400000
       }
-    ],
-    "ascended": {
-      "description": "devour targets you hit who run away below 32% hp (10s)"
-    }
+    ]
   },
   {
     "enchantment": "meteor",
     "type": "bow",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -2511,7 +2623,8 @@
   {
     "enchantment": "miracle",
     "type": "pickaxe",
-    "ultimate": true,
+    "rarity": "legendary",
+    "color": "#FFF59D",
     "max level": 5,
     "levels": [
       {
@@ -2556,6 +2669,7 @@
   {
     "enchantment": "momentum",
     "type": "sword",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -2594,6 +2708,7 @@
   {
     "enchantment": "money_boost",
     "type": "pickaxe",
+    "rarity": "common",
     "max level": 10,
     "levels": [
       {
@@ -2673,6 +2788,7 @@
   {
     "enchantment": "nuke",
     "type": "pickaxe",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -2717,7 +2833,8 @@
   {
     "enchantment": "overdraw",
     "type": "bow",
-    "ultimate": true,
+    "rarity": "legendary",
+    "color": "#FFCA28",
     "max level": 5,
     "levels": [
       {
@@ -2756,7 +2873,8 @@
   {
     "enchantment": "overdrive",
     "type": "pickaxe",
-    "ultimate": true,
+    "rarity": "legendary",
+    "color": "#FF5252",
     "max level": 3,
     "levels": [
       {
@@ -2787,7 +2905,8 @@
   {
     "enchantment": "overload",
     "type": "armor",
-    "ultimate": true,
+    "rarity": "legendary",
+    "color": "#FFB300",
     "max level": 5,
     "levels": [
       {
@@ -2826,7 +2945,8 @@
   {
     "enchantment": "phantom_blades",
     "type": "sword",
-    "ultimate": true,
+    "rarity": "legendary",
+    "color": "#B39DDB",
     "max level": 5,
     "levels": [
       {
@@ -2871,6 +2991,7 @@
   {
     "enchantment": "precision",
     "type": "bow",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -2909,6 +3030,7 @@
   {
     "enchantment": "quagmire",
     "type": "sword",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -2953,7 +3075,8 @@
   {
     "enchantment": "reaper",
     "type": "sword",
-    "ultimate": true,
+    "rarity": "legendary",
+    "color": "#8FA3AD",
     "max level": 5,
     "levels": [
       {
@@ -2992,6 +3115,7 @@
   {
     "enchantment": "reroll",
     "type": "pickaxe",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -3036,6 +3160,7 @@
   {
     "enchantment": "resolve",
     "type": "armor",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -3074,6 +3199,7 @@
   {
     "enchantment": "retaliate",
     "type": "armor",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -3112,7 +3238,8 @@
   {
     "enchantment": "retribution",
     "type": "armor",
-    "ultimate": true,
+    "rarity": "legendary",
+    "color": "#FF7043",
     "max level": 5,
     "levels": [
       {
@@ -3151,7 +3278,8 @@
   {
     "enchantment": "ricochet",
     "type": "bow",
-    "ultimate": true,
+    "rarity": "legendary",
+    "color": "#29B6F6",
     "max level": 5,
     "levels": [
       {
@@ -3196,38 +3324,39 @@
   {
     "enchantment": "rift",
     "type": "pickaxe",
-    "ultimate": true,
+    "rarity": "legendary",
+    "color": "#B388FF",
     "max level": 5,
     "levels": [
       {
         "chance": 5.0E-4,
-        "description": "open a rift, hit it with your sword to grow it (max 9m)",
+        "description": "open a rift that follows you and mines, hit it with your sword to grow it (max 9m)",
         "level": 1
       },
       {
         "chance": 7.0E-4,
-        "description": "open a rift, hit it with your sword to grow it (max 10m)",
+        "description": "open a rift that follows you and mines, hit it with your sword to grow it (max 10m)",
         "level": 2,
         "money cost": 500000,
         "dust cost": 500
       },
       {
         "chance": 9.0E-4,
-        "description": "open a rift, hit it with your sword to grow it (max 11m)",
+        "description": "open a rift that follows you and mines, hit it with your sword to grow it (max 11m)",
         "level": 3,
         "money cost": 2000000,
         "dust cost": 2500
       },
       {
         "chance": 0.0011,
-        "description": "open a rift, hit it with your sword to grow it (max 12m)",
+        "description": "open a rift that follows you and mines, hit it with your sword to grow it (max 12m)",
         "level": 4,
         "money cost": 6000000,
         "dust cost": 12500
       },
       {
         "chance": 0.0014,
-        "description": "open a rift, hit it with your sword to grow it (max 13m)",
+        "description": "open a rift that follows you and mines, hit it with your sword to grow it (max 13m)",
         "level": 5,
         "money cost": 12500000,
         "dust cost": 40000
@@ -3235,12 +3364,13 @@
     ],
     "ascended": {
       "chance": 0.0018,
-      "description": "open a rift, hit it with your sword to grow it (max 15m)"
+      "description": "open a rift that follows you and mines, hit it with your sword to grow it (max 15m)"
     }
   },
   {
     "enchantment": "second_wind",
     "type": "armor",
+    "rarity": "common",
     "max level": 3,
     "levels": [
       {
@@ -3267,6 +3397,7 @@
   {
     "enchantment": "shockwave",
     "type": "sword",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -3311,7 +3442,8 @@
   {
     "enchantment": "skybreaker",
     "type": "bow",
-    "ultimate": true,
+    "rarity": "legendary",
+    "color": "#81D4FA",
     "max level": 5,
     "levels": [
       {
@@ -3350,6 +3482,7 @@
   {
     "enchantment": "snatch",
     "type": "sword",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -3394,6 +3527,7 @@
   {
     "enchantment": "sniper",
     "type": "bow",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -3432,7 +3566,8 @@
   {
     "enchantment": "speed_blitz",
     "type": "sword",
-    "ultimate": true,
+    "rarity": "legendary",
+    "color": "#FFEA00",
     "max level": 5,
     "levels": [
       {
@@ -3477,7 +3612,8 @@
   {
     "enchantment": "stagger",
     "type": "armor",
-    "ultimate": true,
+    "rarity": "legendary",
+    "color": "#BCAAA4",
     "max level": 5,
     "levels": [
       {
@@ -3516,6 +3652,7 @@
   {
     "enchantment": "starve",
     "type": "bow",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -3560,6 +3697,7 @@
   {
     "enchantment": "substitution",
     "type": "sword",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -3604,6 +3742,7 @@
   {
     "enchantment": "super_fortune",
     "type": "pickaxe",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -3648,7 +3787,8 @@
   {
     "enchantment": "tree_of_life",
     "type": "sword",
-    "ultimate": true,
+    "rarity": "legendary",
+    "color": "#66BB6A",
     "max level": 5,
     "levels": [
       {
@@ -3693,7 +3833,8 @@
   {
     "enchantment": "unbreakable_will",
     "type": "armor",
-    "ultimate": true,
+    "rarity": "legendary",
+    "color": "#CFD8DC",
     "max level": 5,
     "levels": [
       {
@@ -3732,7 +3873,8 @@
   {
     "enchantment": "universal_pull",
     "type": "sword",
-    "ultimate": true,
+    "rarity": "legendary",
+    "color": "#7986CB",
     "max level": 5,
     "levels": [
       {
@@ -3777,7 +3919,8 @@
   {
     "enchantment": "usurper",
     "type": "armor",
-    "ultimate": true,
+    "rarity": "legendary",
+    "color": "#FFD54F",
     "max level": 5,
     "levels": [
       {
@@ -3816,7 +3959,8 @@
   {
     "enchantment": "vengeful_spirit",
     "type": "armor",
-    "ultimate": true,
+    "rarity": "legendary",
+    "color": "#4DD0E1",
     "max level": 5,
     "levels": [
       {
@@ -3855,6 +3999,7 @@
   {
     "enchantment": "venom_edge",
     "type": "sword",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {
@@ -3899,6 +4044,7 @@
   {
     "enchantment": "wither",
     "type": "bow",
+    "rarity": "common",
     "max level": 5,
     "levels": [
       {

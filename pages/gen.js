@@ -202,7 +202,11 @@ const HTML = `<!DOCTYPE html>
     <div class="controls">
       <input id="search" type="search" placeholder="Search name or effect…" autocomplete="off">
       <nav id="types" aria-label="Item type"></nav>
-      <label class="toggle"><input type="checkbox" id="ultimate"> Ultimates only</label>
+      <fieldset id="rarities" class="rarities" aria-label="Rarity">
+        <label class="toggle common"><input type="checkbox" value="common" checked> Common</label>
+        <label class="toggle legendary"><input type="checkbox" value="legendary" checked> Legendary</label>
+        <label class="toggle ultimate"><input type="checkbox" value="ultimate" checked> Ultimate</label>
+      </fieldset>
       <label class="sort">Sort
         <select id="sort">
           <option value="name-asc">Name (A–Z)</option>
@@ -210,7 +214,7 @@ const HTML = `<!DOCTYPE html>
           <option value="cost-asc">Total cost (low → high)</option>
           <option value="cost-desc">Total cost (high → low)</option>
           <option value="rarity-asc">Rarity (common first)</option>
-          <option value="rarity-desc">Rarity (ultimates first)</option>
+          <option value="rarity-desc">Rarity (rarest first)</option>
           <option value="type">Item type</option>
           <option value="cooldown-asc">Cooldown (shortest first)</option>
           <option value="chance-desc">Chance (highest first)</option>
@@ -236,7 +240,7 @@ const CSS = `:root {
   --text: #e7e9ec;
   --muted: #959cab;
   --accent: #7cc4ff;
-  --ultimate: #f2c14e;
+  --gold: #ffd54f;
   --rainbow: linear-gradient(90deg, #ff5f6d, #ffc371, #f9f871, #6ee7b7, #60a5fa, #a78bfa, #f472b6, #ff5f6d);
   --pickaxe: #6fd3c1;
   --sword: #7cc4ff;
@@ -291,6 +295,11 @@ h1 { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: .2px; }
 #sort:focus { outline: none; border-color: var(--accent); }
 .toggle { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); cursor: pointer; user-select: none; }
 .toggle input { accent-color: #a78bfa; }
+.rarities { display: inline-flex; gap: 12px; border: 0; margin: 0; padding: 0; }
+.toggle.legendary input { accent-color: var(--gold); }
+.toggle.ultimate input { accent-color: #ff3b3b; }
+.toggle.legendary { color: var(--gold); }
+.toggle.ultimate { color: #ff8a80; }
 
 #grid {
   max-width: 1280px; margin: 0 auto; padding: 20px;
@@ -315,48 +324,52 @@ h1 { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: .2px; }
 .card.armor { --type-color: var(--armor); }
 .card.bow { --type-color: var(--bow); }
 
-/* ultimates: animated rainbow frame, glow, title and badge */
+/* legendaries: their own color on the top bar, title and badge */
 .card { position: relative; overflow: hidden; }
+.card.legendary { --type-color: var(--ench, var(--gold)); box-shadow: 0 10px 28px -16px var(--ench, var(--gold)); }
+.card.legendary h2 { color: var(--ench, var(--gold)); }
+
+/* ultimates (one of each on the server): animated frame in their color and gold, glow, wielder */
 .card.ultimate {
-  --type-color: #c4b5fd;
-  border: 0; padding: 17px; /* the rainbow frame (::after) replaces the border */
+  --type-color: var(--ench, #ff3b3b);
+  --frame: linear-gradient(90deg, var(--ench, #ff3b3b), var(--gold), var(--ench, #ff3b3b), var(--gold), var(--ench, #ff3b3b));
+  border: 0; padding: 17px; /* the frame (::after) replaces the border */
   background:
-    radial-gradient(90% 55% at 0% 0%, rgba(255, 95, 109, .10), transparent 60%),
-    radial-gradient(90% 55% at 100% 100%, rgba(96, 165, 250, .10), transparent 60%),
+    radial-gradient(90% 55% at 0% 0%, color-mix(in srgb, var(--ench, #ff3b3b) 16%, transparent), transparent 60%),
+    radial-gradient(90% 55% at 100% 100%, rgba(255, 213, 79, .10), transparent 60%),
     var(--panel);
-  box-shadow:
-    -8px 0 28px -14px rgba(255, 95, 109, .55),
-    8px 0 28px -14px rgba(96, 165, 250, .55),
-    0 10px 30px -12px rgba(167, 139, 250, .55);
+  box-shadow: 0 10px 34px -12px var(--ench, #ff3b3b), 0 0 0 1px rgba(255, 213, 79, .06);
   transition: box-shadow .2s, transform .2s;
 }
-.card.ultimate:hover {
-  box-shadow:
-    -10px 0 36px -12px rgba(255, 95, 109, .75),
-    10px 0 36px -12px rgba(96, 165, 250, .75),
-    0 14px 40px -10px rgba(167, 139, 250, .75);
-  transform: translateY(-2px);
-}
+.card.ultimate:hover { box-shadow: 0 14px 44px -10px var(--ench, #ff3b3b); transform: translateY(-2px); }
 /* thick bar on top */
 .card.ultimate::before {
   content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
-  background: var(--rainbow); background-size: 200% 100%;
+  background: var(--frame); background-size: 200% 100%;
   animation: rainbow 4s linear infinite;
 }
-/* 1px rainbow border all the way round */
+/* 1px frame all the way round */
 .card.ultimate::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px;
-  background: var(--rainbow); background-size: 200% 100%;
+  background: var(--frame); background-size: 200% 100%;
   animation: rainbow 4s linear infinite;
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor; mask-composite: exclude;
   pointer-events: none;
 }
 .card.ultimate h2 {
-  background: var(--rainbow); background-size: 200% 100%;
+  background: var(--frame); background-size: 200% 100%;
   -webkit-background-clip: text; background-clip: text; color: transparent;
   animation: rainbow 6s linear infinite;
 }
+.wielder {
+  display: flex; align-items: center; gap: 8px; font-size: 13px;
+  padding: 6px 10px; border-radius: 8px; background: var(--panel-2);
+}
+.wielder .label { color: var(--muted); }
+.wielder b { color: var(--text); }
+.wielder.free b { color: #6ee7b7; }
+.wielder .rule { margin-left: auto; color: var(--muted); font-size: 12px; }
 @keyframes rainbow { from { background-position: 200% 0; } to { background-position: 0 0; } }
 @media (prefers-reduced-motion: reduce) {
   .card.ultimate::before, .card.ultimate::after, .card.ultimate h2, .badge.ult, .lvl.asc, .ascended .desc .num, .ascended .desc sup { animation: none; }
@@ -371,11 +384,12 @@ h1 { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: .2px; }
   font-size: 12px; padding: 2px 8px; border-radius: 999px;
   background: var(--panel-2); color: var(--type-color, var(--muted));
 }
+.badge.leg { color: #1a1424; font-weight: 700; background: var(--ench, var(--gold)); }
 .badge.ult {
   color: #1a1424; font-weight: 700;
-  background: var(--rainbow); background-size: 200% 100%;
+  background: var(--frame); background-size: 200% 100%;
   animation: rainbow 4s linear infinite;
-  box-shadow: 0 0 12px -3px rgba(167, 139, 250, .8);
+  box-shadow: 0 0 12px -3px var(--ench, #ff3b3b);
 }
 
 .levels { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -441,8 +455,12 @@ function app(DATA) {
         set: (k, v) => { try { localStorage.setItem(k, v); } catch {} },
     };
     const state = {
-        type: 'all', query: '', ultimate: false, level: {}, sort: store.get('sort') || 'name-asc',
+        type: 'all', query: '', rarities: new Set(['common', 'legendary', 'ultimate']), level: {}, sort: store.get('sort') || 'name-asc',
     };
+    // older exports only had "ultimate": true (what legendary used to be called)
+    const rarityOf = (e) => e.rarity || (e.ultimate ? 'legendary' : 'common');
+    const RARITY_RANK = { common: 0, legendary: 1, ultimate: 2 };
+    const rank = (e) => RARITY_RANK[rarityOf(e)];
 
     // --- sorting ---
     const TYPE_ORDER = ['pickaxe', 'sword', 'armor', 'bow'];
@@ -463,9 +481,9 @@ function app(DATA) {
         'name-desc': (a, b) => -byName(a, b),
         'cost-asc': (a, b) => totalCost(a) - totalCost(b),
         'cost-desc': (a, b) => totalCost(b) - totalCost(a),
-        'rarity-asc': (a, b) => !!a.ultimate - !!b.ultimate || totalCost(a) - totalCost(b),
-        'rarity-desc': (a, b) => !!b.ultimate - !!a.ultimate || totalCost(b) - totalCost(a),
-        type: (a, b) => TYPE_ORDER.indexOf(a.type) - TYPE_ORDER.indexOf(b.type) || !!b.ultimate - !!a.ultimate,
+        'rarity-asc': (a, b) => rank(a) - rank(b) || totalCost(a) - totalCost(b),
+        'rarity-desc': (a, b) => rank(b) - rank(a) || totalCost(b) - totalCost(a),
+        type: (a, b) => TYPE_ORDER.indexOf(a.type) - TYPE_ORDER.indexOf(b.type) || rank(b) - rank(a),
         'cooldown-asc': byOptional((e) => maxEntry(e).cooldown, 1),
         'chance-desc': byOptional((e) => maxEntry(e).chance, -1),
         'maxlevel-desc': (a, b) => b['max level'] - a['max level'],
@@ -517,7 +535,9 @@ function app(DATA) {
     const describe = (text) =>
         esc(text)
             .replace(/\{([a-z0-9_]+)(?::(\d+))?\}/g, (_, name, amp) => token(name, amp))
-            .replace(/(^|[\s(\-$])(\d+(?:\.\d+)?(?:%|m|s|x|k|M)?)(?=[\s,.)/<]|$)/g, '$1<span class="num">$2</span>');
+            .replace(/(^|[\s(\-$])(\d+(?:\.\d+)?(?:%|m|s|x|k|M)?)(?=[\s,.)/<]|$)/gm, '$1<span class="num">$2</span>')
+            // ultimates can have more than one line
+            .replace(/\n/g, '<br>');
 
     const dust = (n) => `${DATA.effects.dust ? sprites(DATA.effects.dust.sprites, 'dust') : 'dust '}${n.toLocaleString()}`;
 
@@ -556,14 +576,23 @@ function app(DATA) {
             cost = `<div class="cost muted">Base level</div>`;
         }
 
-        return `<article class="card ${e.type}${e.ultimate ? ' ultimate' : ''}${isAscended ? ' ascended' : ''}" data-id="${esc(e.enchantment)}">
+        const rarity = rarityOf(e);
+        const color = /^#[0-9a-f]{6}$/i.test(e.color || '') ? ` style="--ench:${e.color}"` : '';
+        const badge = { legendary: '<span class="badge leg">Legendary</span>', ultimate: '<span class="badge ult">✦ Ultimate</span>' }[rarity] || '';
+        const wielder = rarity !== 'ultimate' ? ''
+            : e.wielder
+                ? `<div class="wielder"><span class="label">Wielder</span><b>${esc(e.wielder)}</b><span class="rule">1 of 1</span></div>`
+                : `<div class="wielder free"><span class="label">Wielder</span><b>Unclaimed: still in the pool</b><span class="rule">1 of 1</span></div>`;
+
+        return `<article class="card ${e.type} ${rarity}${isAscended ? ' ascended' : ''}" data-id="${esc(e.enchantment)}"${color}>
             <div class="card-head">
                 <h2>${esc(titleCase(e.enchantment))}</h2>
                 <div class="badges">
-                    ${e.ultimate ? '<span class="badge ult">★ Ultimate</span>' : ''}
+                    ${badge}
                     <span class="badge">${ui(e.type, '')}${esc(titleCase(e.type))}</span>
                 </div>
             </div>
+            ${wielder}
             <div class="levels">${buttons}</div>
             <p class="desc">${describe(entry.description)}</p>
             ${stats.length ? `<div class="stats">${stats.map(([k, label, v]) => `<span class="stat">${ui(k, '')}<span class="label">${label}</span><b>${v}</b></span>`).join('')}</div>` : ''}
@@ -574,7 +603,7 @@ function app(DATA) {
     const searchText = (e) => (titleCase(e.enchantment) + ' ' + [...e.levels, e.ascended].filter(Boolean).map((l) => l.description).join(' ')).toLowerCase().replace(/_/g, ' ');
     const matches = (e, ignoreType) =>
         (ignoreType || state.type === 'all' || e.type === state.type) &&
-        (!state.ultimate || e.ultimate) &&
+        state.rarities.has(rarityOf(e)) &&
         (!state.query || searchText(e).includes(state.query));
 
     function render() {
@@ -592,8 +621,9 @@ function app(DATA) {
         state.query = ev.target.value.trim().toLowerCase();
         render();
     });
-    $('#ultimate').addEventListener('change', (ev) => {
-        state.ultimate = ev.target.checked;
+    $('#rarities').addEventListener('change', (ev) => {
+        if (ev.target.checked) state.rarities.add(ev.target.value);
+        else state.rarities.delete(ev.target.value);
         render();
     });
     $('#sort').value = SORTS[state.sort] ? state.sort : 'name-asc';
