@@ -73,7 +73,6 @@ function usurperCopy(owner: entity, target: entity, enchantment: text, level: in
         then:
             gluttonySteal({_target}, {_type}, {_enchantment}, {_level}, "copy duration" of "usurper" at {_usurper}, "&6&lUSURPER")
             gluttonyRefresh({_target})
-            metricAddAt({_target}, "usurper", {_usurper}, "procs")
             playEnchantmentSound("combat", "minecraft:block.enchantment_table.use", 1, 1.4, location of {_target}, all players)
             set {_gold} to rgb(240, 190, 40)
             draw ((12 {_gold} dust particles of size 1.2) with a distribution of vector(0.4, 0.6, 0.4)) at ((location of {_target}) ~ vector(0, 1, 0))
@@ -101,7 +100,6 @@ on damage of player with priority high:
     random number between 0 and 1 < "usurp chance" of "usurper" at {_level}
 
     cancel event
-    metricAddAt(victim, "usurper", {_level}, "procs")
     usurpSummon(victim, {_summon}, {_owner}, "usurp duration" of "usurper" at {_level})
 
 local function usurpSummon(thief: player, summon: entity, owner: entity, duration: timespan):

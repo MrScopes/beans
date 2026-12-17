@@ -125,7 +125,6 @@ local function absoluteDefenseMiss(entity: entity):
 local function absoluteDefenseStart(entity: entity, level: integer):
     set {_duration} to "duration" of "absolute_defense" at {_level}
     customEffect({_entity}, "absolute defense", {_duration})
-    metricAddAt({_entity}, "absolute_defense", {_level}, "procs")
     playEnchantmentSound("combat", "minecraft:block.beacon.activate", 1, 1.4, location of {_entity}, all players)
     playEnchantmentSound("combat", "minecraft:item.armor.equip_netherite", 1, 0.8, location of {_entity}, all players)
     if {_entity} is a player:

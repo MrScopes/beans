@@ -14,6 +14,20 @@
       <input id="search" type="search" placeholder="Search name or effect…" autocomplete="off">
       <nav id="types" aria-label="Item type"></nav>
       <label class="toggle"><input type="checkbox" id="ultimate"> Ultimates only</label>
+      <label class="sort">Sort
+        <select id="sort">
+          <option value="name-asc">Name (A–Z)</option>
+          <option value="name-desc">Name (Z–A)</option>
+          <option value="cost-asc">Total cost (low → high)</option>
+          <option value="cost-desc">Total cost (high → low)</option>
+          <option value="rarity-asc">Rarity (common first)</option>
+          <option value="rarity-desc">Rarity (ultimates first)</option>
+          <option value="type">Item type</option>
+          <option value="cooldown-asc">Cooldown (shortest first)</option>
+          <option value="chance-desc">Chance (highest first)</option>
+          <option value="maxlevel-desc">Max level (highest first)</option>
+        </select>
+      </label>
     </div>
   </div>
 </header>
