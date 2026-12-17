@@ -3,11 +3,20 @@ command /ce <text> <integer> [<text>] [<text>]:
         if {-ce::%arg 1%::max level} isn't set:
             send "Unknown enchantment." to player
         else:
+            # an ultimate is one of a kind: giving one makes you its wielder (and fades any other copy)
+            if all:
+                isUltimate(arg 1) is true
+                arg 2 > 0
+            then:
+                ultimateClaim(player, arg 1)
+                send "&7You're now the wielder of %arg 1% (any other copy faded)."
             if arg 3 is "item":
                 give createStoredCustomBook(arg 1, arg 2, arg 4) to player
             else:
                 if arg 4 is set:
                     set data tag "special_%arg 1%" of (player's tool) to arg 4
+                if isUltimate(arg 1) is true:
+                    set data tag "ultimate_token_%arg 1%" of (player's tool) to {ultimate::%arg 1%::token}
                 set player's tool to enchantItem(player's tool, arg 1, arg 2, player)
 
 import:
@@ -19,14 +28,9 @@ import:
 function cacheEnchantmentFileNames():
     delete {-cached enchantment file::*}
 
-    add filesAndCloseStream("plugins/Skript/scripts/enchantments/custom/sword/") to {_enchantment files::*}
-    add filesAndCloseStream("plugins/Skript/scripts/enchantments/custom/sword/ultimate/") to {_enchantment files::*}
-    add filesAndCloseStream("plugins/Skript/scripts/enchantments/custom/armor/") to {_enchantment files::*}
-    add filesAndCloseStream("plugins/Skript/scripts/enchantments/custom/armor/ultimate/") to {_enchantment files::*}
-    add filesAndCloseStream("plugins/Skript/scripts/enchantments/custom/bow/") to {_enchantment files::*}
-    add filesAndCloseStream("plugins/Skript/scripts/enchantments/custom/bow/ultimate/") to {_enchantment files::*}
-    add filesAndCloseStream("plugins/Skript/scripts/enchantments/custom/pickaxe/") to {_enchantment files::*}
-    add filesAndCloseStream("plugins/Skript/scripts/enchantments/custom/pickaxe/ultimate/") to {_enchantment files::*}
+    for {_type} in "sword", "armor", "bow" and "pickaxe":
+        for {_folder} in "", "legendary/" and "ultimate/":
+            add filesAndCloseStream("plugins/Skript/scripts/enchantments/custom/%{_type}%/%{_folder}%") to {_enchantment files::*}
 
     for {_file} in {_enchantment files::*}:
         set {_name} to {_file}.getFileName().toString()
@@ -96,7 +100,7 @@ command /ascended [<text>]:
             if arg 1 is set:
                 if arg 1 isn't {_enchantment}:
                     continue
-            if {-ce::%{_enchantment}%::max level} <= 1:
+            if isAscended({_enchantment}, ascendedLevel()) is false:
                 continue
             if {-ce::%{_enchantment}%::disabled} is true:
                 continue
@@ -125,7 +129,7 @@ on tab complete of "/ce":
     if {-ce::%tab arg 1%::max level} is set:
         set {_levels::*} to all integers between 0 and {-ce::%tab arg 1%::max level}
         # 100 = ascended
-        if {-ce::%tab arg 1%::max level} > 1:
+        if isAscended(tab arg 1, ascendedLevel()) is true:
             add ascendedLevel() to {_levels::*}
         set tab completions for position 2 to {_levels::*}
     set tab completions for position 3 to "item"
@@ -144,36 +148,186 @@ on load:
     set slot 6 of {-all enchantments gui} to diamond chestplate named "&7Armor Enchantments" with lore "&7Armor enchantments."
     set slot 8 of {-all enchantments gui} to bow named "&eBow Enchantments" with lore "&7Bow enchantments."
     set slot 4 of {-all enchantments gui} to allay spawn egg named "&5Website" with lore "&7Click to visit our website for a better experience."
+    # the type menus used to be 3 rows: make them again at 6
+    delete {-enchantments gui::*}, {-voucher enchantments gui::*}, {-legendary voucher enchantments gui::*} and {-enchantments gui list::*}
+    refreshEnchantmentGui()
 
+# The type menus are tabbed: one 6 row page per tier (ultimate, legendary, common), switched with
+# the tabs along the top. A black frame holds a 7x4 grid (28 per tier), centered, with the bottom
+# row in the tier's color. /enchantments <type> opens the ultimate page if that type has one.
+#   {-enchantments gui::tab::%type%::%tier%}   each page
+#   {-enchantments gui::%type%}                the page a type opens on
+#   {-voucher enchantments gui::%type%}        what a voucher opens: commons only, no tabs
+#   {-enchantments gui list::*}                every page, for the click and close handlers
 function refreshEnchantmentGui():
     for {_enchantment type} in "pickaxe", "sword", "armor", "bow":
-        set {-enchantments gui::%{_enchantment type}%} to chest inventory named "%capitalizeFirst({_enchantment type})% Enchantments"
-        # what a voucher opens: the same without ultimates, since a voucher can't pick one
-        set {-voucher enchantments gui::%{_enchantment type}%} to chest inventory named "Choose %capitalizeFirst({_enchantment type})% Enchantment"
-
+        delete {_tiers::*} and {_counts::*}
         for {_enchantment} in indexes of {-ce::*}:
             {-ce::%{_enchantment}%::type} is {_enchantment type}
             {-ce::%{_enchantment}%::disabled} isn't true
+            add {_enchantment} to {_tiers::%enchantmentTier({_enchantment})%::*}
+        for {_tier} in "ultimate", "legendary" and "common":
+            set {_counts::%{_tier}%} to size of {_tiers::%{_tier}%::*}
 
-            if {-ce::%{_enchantment}%::ultimate} is true:
-                add {_enchantment} to {_ultimates::*}
-            else:
-                add {_enchantment} to {_enchantments::*}
+        set {_name} to capitalizeFirst({_enchantment type})
+        for {_tier} in "ultimate", "legendary" and "common":
+            set {_gui} to enchantmentGuiInventory("tab::%{_enchantment type}%::%{_tier}%", "%{_name}% · %capitalizeFirst({_tier})%")
+            enchantmentGuiPage({_gui}, {_enchantment type}, {_tier}, {_tiers::%{_tier}%::*}, {_counts::ultimate}, {_counts::legendary}, {_counts::common})
+        set {_start} to ("ultimate" if {_counts::ultimate} > 0, else "legendary")
+        set {-enchantments gui::%{_enchantment type}%} to {-enchantments gui::tab::%{_enchantment type}%::%{_start}%}
 
-        for {_enchantment} in {_ultimates::*} and {_enchantments::*}:
-            {-ce::%{_enchantment}%::type} is {_enchantment type}
-            set {_item} to {-ce::%{_enchantment}%::item} with all item flags
-            enchant {_item} with unbreaking 10
-            set name of {_item} to formatted "&f%{-ce::%{_enchantment}%::display}%"
-            set data tag "custom_enchantment" of {_item} to {_enchantment}
-            for {_level} in integers between 1 and {-ce::%{_enchantment}%::max level}:
-                set {_lore::*} to getDescription({_enchantment}, {_level})
-                if {_level} > 1:
-                    add " &b(Cost: &a%{-money sprite}%%kNumber({-ce::%{_enchantment}%::money cost::%{_level}%})%&b, &f%{-dust sprite}%%kNumber({-ce::%{_enchantment}%::dust cost::%{_level}%})%)" to {_lore::*}
-                add formatted (join {_lore::*}) to lore of {_item}
-            add {_item} to {-enchantments gui::%{_enchantment type}%}
-            if {-ce::%{_enchantment}%::ultimate} isn't true:
-                add {_item} to {-voucher enchantments gui::%{_enchantment type}%}
+        set {_gui} to enchantmentGuiInventory("voucher::%{_enchantment type}%", "Choose %{_name}% Enchantment")
+        enchantmentGuiPage({_gui}, {_enchantment type}, "common", {_tiers::common::*}, {_counts::ultimate}, {_counts::legendary}, {_counts::common}, true)
+        set {-voucher enchantments gui::%{_enchantment type}%} to {_gui}
+        # what a legendary voucher opens
+        set {_gui} to enchantmentGuiInventory("legendary voucher::%{_enchantment type}%", "Choose %{_name}% Legendary")
+        enchantmentGuiPage({_gui}, {_enchantment type}, "legendary", {_tiers::legendary::*}, {_counts::ultimate}, {_counts::legendary}, {_counts::common}, true)
+        set {-legendary voucher enchantments gui::%{_enchantment type}%} to {_gui}
+
+function enchantmentTier(enchantment: text) :: text:
+    if {-ce::%{_enchantment}%::ultimate} is true:
+        return "ultimate"
+    else if {-ce::%{_enchantment}%::legendary} is true:
+        return "legendary"
+    return "common"
+
+# made once, then emptied in place on a rebuild (it's rebuilt whenever an ultimate changes hands), so
+# anyone looking at it keeps the same, still protected, inventory. not "clear": on a variable that
+# deletes it
+function enchantmentGuiInventory(key: text, title: text) :: inventory:
+    if {-enchantments gui::%{_key}%} is set:
+        set slots (integers between 0 and 53) of {-enchantments gui::%{_key}%} to air
+    else:
+        set {-enchantments gui::%{_key}%} to chest inventory with 6 rows named {_title}
+        # flat index ("::" in it would nest, and the list would look empty)
+        set {_flat} to {_key}
+        replace all "::" with "." in {_flat}
+        set {-enchantments gui list::%{_flat}%} to {-enchantments gui::%{_key}%}
+    return {-enchantments gui::%{_key}%}
+
+function isEnchantmentGui(inventory: inventory) :: boolean:
+    for {_gui} in {-enchantments gui list::*}:
+        if {_gui} is {_inventory}:
+            return true
+    return false
+
+function enchantmentGuiGlow(item: item) :: item:
+    enchant {_item} with unbreaking 1
+    return {_item} with all item flags
+
+function enchantmentGuiPane(pane: item) :: item:
+    return {_pane} named " "
+
+function enchantmentGuiAccent(tier: text) :: item:
+    if {_tier} is "ultimate":
+        return red stained glass pane
+    else if {_tier} is "legendary":
+        return orange stained glass pane
+    return white stained glass pane
+
+# a tier's tab. page: the tier of the page it's on (its own tab glows). voucher pages have no tabs to click
+function enchantmentGuiTab(type: text, tier: text, count: number, page: text, voucher: boolean = false) :: item:
+    set {_selected} to false
+    if {_tier} is {_page}:
+        set {_selected} to true
+    if {_tier} is "ultimate":
+        set {_item} to nether star named formatted "<gradient:#ff3b3b:#ffd54f><bold>✦ Ultimate"
+        add formatted "&7Only &fone &7of each exists." and formatted "&7Pull a free one, or trade for it." to lore of {_item}
+        add "" and formatted "&f%size of ultimateFree({_type})%&8/&f%{_count}% &7still in the pool" to lore of {_item}
+    else if {_tier} is "legendary":
+        set {_item} to gold ingot named formatted "<gold><bold>Legendary"
+        add formatted "&7Rare pulls from beacons and" and formatted "&7the wheel, each in its own color." to lore of {_item}
+        add "" and formatted "&f%{_count}% &7enchantment%("s" if {_count} isn't 1, else "")%" to lore of {_item}
+    else:
+        set {_item} to book named formatted "&f&lCommon"
+        add formatted "&7From beacons, vouchers" and formatted "&7and the wheel." to lore of {_item}
+        add "" and formatted "&f%{_count}% &7enchantment%("s" if {_count} isn't 1, else "")%" to lore of {_item}
+
+    if {_voucher} is true:
+        set name of {_item} to formatted "&f&lChoose a %capitalizeFirst({_tier})% Enchantment"
+        set lore of {_item} to formatted "&7Click one to get its book."
+    else if {_selected} is true:
+        add formatted "&a▶ Viewing" to lore of {_item}
+    else:
+        add formatted "&eClick to view" to lore of {_item}
+        set data tag "enchantments_tab" of {_item} to {_tier}
+        set data tag "enchantments_type" of {_item} to {_type}
+
+    if {_selected} is true:
+        return enchantmentGuiGlow({_item})
+    return {_item} with all item flags
+
+# one page: frame, tabs, the type, and the tier's enchantments centered in the 7x4 grid
+# the counts come in one by one: a list passed to a function is renumbered 1, 2, 3
+function enchantmentGuiPage(inventory: inventory, type: text, tier: text, enchantments: texts, ultimates: number, legendaries: number, commons: number, voucher: boolean = false):
+    set {_counts::ultimate} to {_ultimates}
+    set {_counts::legendary} to {_legendaries}
+    set {_counts::common} to {_commons}
+    set slots (integers between 0 and 53) of {_inventory} to enchantmentGuiPane(black stained glass pane)
+    for {_row} in 1, 2, 3 and 4:
+        set slots (integers between ({_row} * 9 + 1) and ({_row} * 9 + 7)) of {_inventory} to air
+    set slots (integers between 45 and 53) of {_inventory} to enchantmentGuiPane(enchantmentGuiAccent({_tier}))
+
+    set {_back} to arrow named "&7« Back" with lore "&8Every type"
+    set data tag "enchantments_back" of {_back} to 1
+    set slot 0 of {_inventory} to {_back}
+
+    if {_voucher} is true:
+        set slot 4 of {_inventory} to enchantmentGuiTab({_type}, {_tier}, {_counts::%{_tier}%}, {_tier}, true)
+    else:
+        set slot 2 of {_inventory} to enchantmentGuiTab({_type}, "ultimate", {_counts::ultimate}, {_tier})
+        set slot 4 of {_inventory} to enchantmentGuiTab({_type}, "legendary", {_counts::legendary}, {_tier})
+        set slot 6 of {_inventory} to enchantmentGuiTab({_type}, "common", {_counts::common}, {_tier})
+
+    if {_type} is "pickaxe":
+        set {_icon} to diamond pickaxe
+    else if {_type} is "sword":
+        set {_icon} to diamond sword
+    else if {_type} is "armor":
+        set {_icon} to diamond chestplate
+    else:
+        set {_icon} to bow
+    set {_icon} to {_icon} named formatted "&f&l%capitalizeFirst({_type})% Enchantments" with lore formatted "<gradient:#ff3b3b:#ffd54f>✦ %{_counts::ultimate}% ultimate</gradient>", "<gold>%{_counts::legendary}% legendary", "&f%{_counts::common}% common", "", "&7Hover one to see every level", "&7and what it costs."
+    set slot 8 of {_inventory} to {_icon} with all item flags
+
+    set {_count} to size of {_enchantments::*}
+    if {_count} is 0:
+        if {_tier} is "ultimate":
+            set {_empty} to "&7No %{_type}% ultimate yet"
+        else:
+            set {_empty} to "&7No %{_type}% %{_tier}% enchantments yet"
+        set slot 22 of {_inventory} to paper named formatted {_empty}
+    else if {_count} > 28:
+        send "[enchantments] %{_type}% has %{_count}% %{_tier}% enchantments: only 28 fit on its page" to console
+
+    # centered both ways: rows in the middle of the grid, and the last row in the middle of its row
+    set {_rows} to min(4, ceil({_count} / 7))
+    set {_top} to 1 + floor((4 - {_rows}) / 2)
+    set {_index} to 0
+    for {_enchantment} in {_enchantments::*}:
+        set {_line} to floor({_index} / 7)
+        if {_line} < 4:
+            set {_on row} to min(7, {_count} - ({_line} * 7))
+            set {_column} to 1 + floor((7 - {_on row}) / 2) + mod({_index}, 7)
+            set slot ((({_top} + {_line}) * 9) + {_column}) of {_inventory} to enchantmentGuiItem({_enchantment})
+        add 1 to {_index}
+
+# an enchantment as shown in the menus: every level and what it costs
+function enchantmentGuiItem(enchantment: text) :: item:
+    set {_item} to {-ce::%{_enchantment}%::item} with all item flags
+    enchant {_item} with unbreaking 10
+    set name of {_item} to formatted "&f%{-ce::%{_enchantment}%::display}%"
+    set data tag "custom_enchantment" of {_item} to {_enchantment}
+    if {-ce::%{_enchantment}%::ultimate} is true:
+        for {_line} in ultimateInfoLines({_enchantment}):
+            add formatted {_line} to lore of {_item}
+    else:
+        for {_level} in integers between 1 and {-ce::%{_enchantment}%::max level}:
+            set {_lore::*} to getDescription({_enchantment}, {_level})
+            if {_level} > 1:
+                add " &b(Cost: &a%{-money sprite}%%kNumber({-ce::%{_enchantment}%::money cost::%{_level}%})%&b, &f%{-dust sprite}%%kNumber({-ce::%{_enchantment}%::dust cost::%{_level}%})%)" to {_lore::*}
+            add formatted (join {_lore::*}) to lore of {_item}
+    return {_item}
 
 command /enchantments [<text>]:
     trigger:
@@ -181,7 +335,9 @@ command /enchantments [<text>]:
             open {-all enchantments gui} to player
         else if arg 1 is "pickaxe", "sword", "armor", or "bow":
             set {_type} to arg 1
-            if {choosing custom enchantment::%player%} is set:
+            if {choosing custom enchantment::%player%} starts with "legendary":
+                open {-legendary voucher enchantments gui::%{_type}%} to player
+            else if {choosing custom enchantment::%player%} is set:
                 open {-voucher enchantments gui::%{_type}%} to player
             else:
                 open {-enchantments gui::%{_type}%} to player
@@ -210,12 +366,34 @@ on inventory click:
     {_type} is set
     make player execute command "/enchantments %{_type}%"
 
+# back arrow: closing reopens the main menu (the close handler below)
 on inventory click:
-    player's current inventory is {-all enchantments gui}, {-enchantments gui::pickaxe}, {-enchantments gui::sword}, {-enchantments gui::armor}, {-enchantments gui::bow}, {-voucher enchantments gui::pickaxe}, {-voucher enchantments gui::sword}, {-voucher enchantments gui::armor}, or {-voucher enchantments gui::bow}
+    data tag "enchantments_back" of event-item is set
+    isEnchantmentGui(player's current inventory) is true
+    close player's inventory
+
+# a tier tab: the close handler is told to leave it, then the other page opens
+on inventory click:
+    set {_tier} to data tag "enchantments_tab" of event-item
+    {_tier} is set
+    isEnchantmentGui(player's current inventory) is true
+    set {_page} to {-enchantments gui::tab::%data tag "enchantments_type" of event-item%::%{_tier}%}
+    {_page} is set
+    set {-enchantments gui exit::%player%} to true
+    play sound "minecraft:ui.button.click" with volume 0.5 and pitch 1.2 to player
+    wait 1 tick
+    open {_page} to player
+
+on inventory click:
+    player's current inventory is {-all enchantments gui}
+    cancel event
+
+on inventory click:
+    isEnchantmentGui(player's current inventory) is true
     cancel event
 
 on inventory close:
-    event-inventory is {-enchantments gui::pickaxe}, {-enchantments gui::sword}, {-enchantments gui::armor}, {-enchantments gui::bow}, {-voucher enchantments gui::pickaxe}, {-voucher enchantments gui::sword}, {-voucher enchantments gui::armor}, or {-voucher enchantments gui::bow}
+    isEnchantmentGui(event-inventory) is true
     wait 1 tick
     # set when the gui was closed on purpose (e.g. a voucher pick): leave it closed
     if {-enchantments gui exit::%player%} is set:
@@ -357,8 +535,17 @@ function enchantmentsJson() :: object:
         set {_enchantment json} to new JsonObject()
         {_enchantment json}.addProperty("enchantment", "%{_enchantment}%")
         {_enchantment json}.addProperty("type", "%{-ce::%{_enchantment}%::type}%")
+        # rarity: common, legendary or ultimate. ultimates also say who wields them right now
         if {-ce::%{_enchantment}%::ultimate} is true:
-            {_enchantment json}.addProperty("ultimate", true)
+            {_enchantment json}.addProperty("rarity", "ultimate")
+            if {ultimate::%{_enchantment}%::name} is set:
+                {_enchantment json}.addProperty("wielder", "%{ultimate::%{_enchantment}%::name}%")
+        else if {-ce::%{_enchantment}%::legendary} is true:
+            {_enchantment json}.addProperty("rarity", "legendary")
+        else:
+            {_enchantment json}.addProperty("rarity", "common")
+        if {-ce::%{_enchantment}%::color} is set:
+            {_enchantment json}.addProperty("color", "%{-ce::%{_enchantment}%::color}%")
         {_enchantment json}.addProperty("max level", {_max level})
 
         set {_levels json} to new JsonArray()
