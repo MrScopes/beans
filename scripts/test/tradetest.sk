@@ -1,0 +1,65 @@
+#
+# /tradetest        a fake player (TradeDummy, see FakePlayers in the beans plugin) joins next to you
+#                   and opens a trade. it offers $100, a diamond and 3 beacons, and accepts whatever
+#                   is on the table once nothing has changed for 8 seconds (again after every change).
+#                   it leaves a few seconds after the trade ends.
+# /tradetest clear  takes every fake player off
+#
+
+import:
+    me.mrscopes.beans.test.FakePlayers
+
+options:
+    name: TradeDummy
+    accept-after: 8 seconds
+    # gives up and cancels if the trade is still going after this
+    max-time: 3 minutes
+
+command /tradetest [<text>]:
+    permission: beans.admin
+    trigger:
+        if arg 1 is "clear":
+            FakePlayers.removeAll()
+            send "&7Removed every fake player."
+        else if {-trade::%player%} is set:
+            send "&cFinish or cancel your trade first. &7(/trade)"
+        else:
+            tradeTestRun(player)
+
+function tradeTestRun(player: player):
+    set {_dummy} to FakePlayers.spawn("{@name}", location of {_player})
+    # let the join scripts run first
+    wait 1 second
+    if {_player} isn't online:
+        tradeTestLeave({_dummy})
+        stop
+
+    # exactly what it offers, so the balance checks at the end pass
+    set {money::%{_dummy}%} to 100
+    set {beacons::%{_dummy}%} to 3
+    tradeStart({_dummy}, {_player})
+    set {_id} to {-trade::%{_dummy}%}
+
+    set {trade escrow::%{_dummy}%::1} to diamond
+    set {-trades::%{_id}%::money::%{_dummy}%} to 100
+    set {-trades::%{_id}%::beacons::%{_dummy}%} to 3
+    tradeChanged({_id}, {_dummy})
+    send "&7%{_dummy}'s name% offered &f$100&7, &fa diamond &7and &f3 beacons&7. It accepts once nothing changes for {@accept-after}." to {_player}
+
+    set {_started} to now
+    while {-trade::%{_dummy}%} is {_id}:
+        if difference between {_started} and now > {@max-time}:
+            tradeCancel({_id}, "The trade test timed out.")
+        else if {-trades::%{_id}%::ready::%{_dummy}%} isn't true:
+            if difference between {-trades::%{_id}%::changed at} and now >= {@accept-after}:
+                tradeToggleReady({_dummy}, {_id})
+        wait 10 ticks
+
+    wait 3 seconds
+    tradeTestLeave({_dummy})
+
+function tradeTestLeave(dummy: player):
+    # whatever it got in the trade goes with it, and its balances don't stick around
+    clear {_dummy}'s inventory
+    delete {money::%{_dummy}%}, {beacons::%{_dummy}%} and {trade escrow::%{_dummy}%::*}
+    FakePlayers.remove({_dummy})
