@@ -94,18 +94,18 @@ function canBeApplied(enchantment: string, item: item) :: boolean:
         set {_type} to {-ce::%{_enchantment}%::type}
 
         if {_type} is "pickaxe":
-            if {_item} isn't tagged with minecraft tag "pickaxes":
+            if {_item} isn't a diamond pickaxe:
                 return false
 
         else if {_type} is "sword":
-            if {_item} isn't tagged with minecraft tag "swords":
+            if {_item} isn't a diamond sword:
                 return false
         else if {_type} is "armor":
-            if {_item} isn't tagged with paper tag "helmets":
+            if {_item} isn't a leather helmet:
                 return false
 
         else if {_type} is "bow":
-            if {_item} isn't tagged with paper tag "bows":
+            if {_item} isn't a bow:
                 return false
 
         return true
@@ -198,7 +198,7 @@ function updateLore(tool: item, showDescriptions: boolean = true, player: player
     return {_tool}
 
 on inventory slot change:
-    if event-item is tagged with paper tag "pickaxes", paper tag "helmets", paper tag "swords", or paper tag "bows":
+    if event-item is a diamond pickaxe, a leather helmet, a diamond sword or a bow:
         set {_item} to event-slot
         if {_item} doesn't have data tag "original_owner":
             set data tag "original_owner" of {_item} to player's uuid
@@ -207,6 +207,7 @@ on inventory slot change:
 
 function cacheEnchantments(player: player):
     delete {-cached enchantments::%{_player}%::*}
+    delete {-enchant hud order::%{_player}%::*}
 
     if {_player}'s helmet is a leather helmet:
         set {-cached enchantments::%{_player}%::armor::*} to custom enchantments of {_player}'s helmet
@@ -249,7 +250,7 @@ function cacheEnchantments(player: player):
 function cacheMobEnchantments(entity: entity):
     delete {-cached enchantments::%{_entity}%::*}
     set {_helmet} to {_entity}'s helmet
-    if {_helmet} is tagged with paper tag "helmets":
+    if {_helmet} is a leather helmet:
         set {-cached enchantments::%{_entity}%::armor::*} to custom enchantments of {_helmet}
         set {-cached enchantments::%{_entity}%::armor::vanilla::*} to keyed keyedVanillaEnchantments({_helmet})
     for {_item} in {_entity}'s tool and {_entity}'s offhand tool:

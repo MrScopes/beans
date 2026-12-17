@@ -210,13 +210,13 @@ function tryApplyStoredVanillaBook(player: player, book: item, target: item):
 # ============================================================
 
 function enchantmentTypeFromItem(item: item type) :: string:
-    if {_item} is tagged with minecraft tag "pickaxes":
+    if {_item} is a diamond pickaxe:
         return "pickaxe"
-    if {_item} is tagged with minecraft tag "swords":
+    if {_item} is a diamond sword:
         return "sword"
-    if {_item} is tagged with paper tag "helmets":
+    if {_item} is a leather helmet:
         return "armor"
-    if {_item} is tagged with paper tag "bows":
+    if {_item} is a bow:
         return "bow"
 
 function enchantmentTypeSprite(type: string) :: text:

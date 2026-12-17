@@ -56,13 +56,13 @@ on inventory close:
 
     # sort what was put in, and give everything back
     for {_item} in {_items::*}:
-        if {_item} is tagged with paper tag "helmets":
+        if {_item} is a leather helmet:
             set {_helmet} to {_item}
-        else if {_item} is tagged with paper tag "swords":
+        else if {_item} is a diamond sword:
             set {_sword} to {_item}
-        else if {_item} is tagged with paper tag "bows":
+        else if {_item} is a bow:
             set {_bow} to {_item}
-        else if {_item} is tagged with paper tag "pickaxes":
+        else if {_item} is a diamond pickaxe:
             set {_pickaxe} to {_item}
         giveORvaultORdrop(player, {_item})
 

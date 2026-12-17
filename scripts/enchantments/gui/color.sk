@@ -1,5 +1,5 @@
 function openColorGui(player: player):
-    if {_player}'s tool isn't tagged with paper tag "helmets":
+    if {_player}'s tool isn't a leather helmet:
         send "&cYou can only change the color of helmets!" to {_player}
 
     set {-color gui::%{_player}%} to chest inventory with 3 rows named ""
@@ -22,7 +22,7 @@ on inventory click:
 
     set {_color} to data tag "color" of event-item
     if {_color} is set:
-        if player's tool isn't tagged with paper tag "helmets":
+        if player's tool isn't a leather helmet:
             send "&cYou can only change the color of helmets!"
         else:
             set {_parsed} to {_color} parsed as color

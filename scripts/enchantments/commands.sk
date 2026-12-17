@@ -79,12 +79,10 @@ command /upgrade:
             send "&cYou can only upgrade items in spawn."
         else:
             if any:
-                player's tool is tagged with minecraft tag "pickaxes"
-                player's tool is tagged with minecraft tag "swords"
-                #player's tool is tagged with paper tag "chest_equippable"
-                #player's tool is tagged with paper tag "armor"
-                player's tool is tagged with paper tag "helmets"
-                player's tool is tagged with paper tag "bows"
+                player's tool is a diamond pickaxe
+                player's tool is a diamond sword
+                player's tool is a leather helmet
+                player's tool is a bow
             then:
                 data tag "stored_custom_enchantment" of (player's tool) isn't set
                 openUpgradeGui(player)
@@ -134,7 +132,7 @@ on tab complete of "/ce":
 
 on right click:
     player is within bound with id "spawn"
-    player's tool is tagged with paper tag "pickaxes", paper tag "swords", paper tag "helmets", or paper tag "bows"
+    player's tool is a diamond pickaxe, a diamond sword, a leather helmet or a bow
     player is sneaking
     cancel event
     make player execute command "/upgrade"
@@ -396,5 +394,4 @@ command /enchantmentjson:
         async:
             writeJson("plugins/Skript/pages/input/enchantments.json", enchantmentsJson())
             writeJson("plugins/Skript/pages/input/effects.json", effectsJson())
-            writeJson("plugins/Skript/pages/input/metrics.json", metricsJson())
-            send "Wrote enchantments.json, effects.json and metrics.json to plugins/Skript/pages/input/"
+            send "Wrote enchantments.json and effects.json to plugins/Skript/pages/input/"

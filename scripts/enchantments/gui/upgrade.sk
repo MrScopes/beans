@@ -14,7 +14,7 @@ function openUpgradeGui(player: player):
     set slot {_row} * 9 + 1 of {-upgrade gui::%{_player}%} to createTierUpgradeItem({_player}, {_player}'s tool)
     add 1 to {_row}
 
-    if {_player}'s tool is tagged with paper tag "helmets":
+    if {_player}'s tool is a leather helmet:
         set {_colorItem} to purple wool named "&fChoose Color" with lore "&7Click to change color."
         set data tag "choose_color" of {_colorItem} to true
         set slot {_row} * 9 + 1 of {-upgrade gui::%{_player}%} to {_colorItem}
@@ -28,13 +28,13 @@ function openUpgradeGui(player: player):
     # --- Column 3: Vanilla enchantments ---
     set {_row} to 1
 
-    if {_player}'s tool is tagged with minecraft tag "pickaxes":
+    if {_player}'s tool is a diamond pickaxe:
         set {_vanilla::*} to efficiency, fortune
-    else if {_player}'s tool is tagged with minecraft tag "swords":
+    else if {_player}'s tool is a diamond sword:
         set {_vanilla::*} to sharpness, knockback #fire aspect,
-    else if {_player}'s tool is tagged with paper tag "helmets":
+    else if {_player}'s tool is a leather helmet:
         set {_vanilla::*} to protection
-    else if {_player}'s tool is tagged with paper tag "bows":
+    else if {_player}'s tool is a bow:
         set {_vanilla::*} to power, punch, flame
 
     loop {_vanilla::*}:
@@ -69,7 +69,7 @@ function openUpgradeGui(player: player):
         set slot {_custom slots::%{_slot index}%} of {-upgrade gui::%{_player}%} to {_guiItem}
         add 1 to {_slot index}
 
-    if {_tool} is tagged with paper tag "helmets":
+    if {_tool} is a leather helmet:
         if customEnchantLevel({_tool}, "armor") isn't set:
             set {_guiItem} to createCustomEnchantGuiItem({_player}, {_tool}, "armor", 0)
             set slot {_custom slots::%{_slot index}%} of {-upgrade gui::%{_player}%} to {_guiItem}

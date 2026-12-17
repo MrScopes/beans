@@ -6,10 +6,10 @@ function canBeAuctioned(item: item) :: boolean:
         return true
     
     if any:
-        {_item} is tagged with paper tag "swords"
-        {_item} is tagged with paper tag "bows"
-        {_item} is tagged with paper tag "pickaxes"
-        {_item} is tagged with paper tag "helmets"
+        {_item} is a diamond sword
+        {_item} is a bow
+        {_item} is a diamond pickaxe
+        {_item} is a leather helmet
     then:
         return true
 
@@ -52,20 +52,15 @@ function auctionType(item: item) :: text:
         return "beacon"
     
     if any:
-        {_item} is tagged with paper tag "swords"
-        {_item} is tagged with paper tag "bows"
+        {_item} is a diamond sword
+        {_item} is a bow
     then:
         return "weapon"
 
-    if {_item} is tagged with paper tag "pickaxes":
+    if {_item} is a diamond pickaxe:
         return "tool"
 
-    if any:
-        {_item} is tagged with paper tag "helmets"
-        {_item} is tagged with paper tag "chestplates"
-        {_item} is tagged with paper tag "leggings"
-        {_item} is tagged with paper tag "boots"
-    then:
+    if {_item} is a leather helmet:
         return "armor"
 
     if data tag "stored_level" of {_item} is set:

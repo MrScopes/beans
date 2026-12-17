@@ -340,10 +340,10 @@ command /rules:
 on drop:
     player's gamemode isn't creative
     if any:
-        event-item is tagged with paper tag "swords"
-        event-item is tagged with paper tag "bows"
-        event-item is tagged with paper tag "pickaxes"
-        event-item is tagged with paper tag "helmets"
+        event-item is a diamond sword
+        event-item is a bow
+        event-item is a diamond pickaxe
+        event-item is a leather helmet
         data tag "stored_level" of event-item is set
     then:
         if bound at player doesn't contain bound with id "spawn":
