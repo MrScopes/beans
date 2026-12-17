@@ -12,24 +12,30 @@ options:
 
 ultimate sword enchantment:
     id: "merciless"
-    display: "&f<sprite:items:item/echo_shard> <rainbow><bold>Merciless"
-    max level: 5
+    display: "&f<sprite:items:item/echo_shard> <gradient:#7A0000:#FF4040:#7A0000><bold>Merciless"
+    color: "#FF3B3B"
+    max level: 10
     priority: 0
     item: echo shard
     cost: "normal"
 
-    # devours targets at or below this much of their max health
+    # consumes targets at or below this much of their max health
     > "health":
         lvl. 1: 10%
-        lvl. 2: 13%
-        lvl. 3: 17%
-        lvl. 4: 20%
-        lvl. 5: 25%
-        ascended: 32%
+        lvl. 2: 12%
+        lvl. 3: 13%
+        lvl. 4: 15%
+        lvl. 5: 17%
+        lvl. 6: 19%
+        lvl. 7: 21%
+        lvl. 8: 24%
+        lvl. 9: 27%
+        lvl. 10: 32%
 
 local function getDescription(level: integer) :: string:
     set {_health} to "health" of "merciless" at {_level}
-    return "&cdevour &7targets you hit who run away below &f%{_health} * 100%%% &7hp &8(&f10s&8)"
+    # one lore line per line (ultimates.sk splits it at nl)
+    return "&cconsume &7targets you hit who turn and run%nl%&7below &f%{_health} * 100%%% &7hp&8, &7up to &f10s &7after your hit"
 
 # A passive devour: hitting a target puts it under watch for 10 seconds. If, while watched,
 # it's low enough, has its back to you and is getting further away (running), it dies on the

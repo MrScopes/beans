@@ -1,0 +1,519 @@
+using reflection
+
+# Ultimate enchantments: there's only ONE of each on the whole server.
+#
+# Only an unclaimed one can be pulled (beacon or wheel, at odds below ascended); whoever pulls it
+# becomes its wielder. It starts at level 1, goes to 10 with /upgrade, and never ascends. The copy
+# can be traded, auctioned and sold like any item: whoever ends up with it becomes the wielder
+# (ultimateHandOver). Quick selling it puts it back in the pool. If the wielder doesn't log in for
+# 7 days it goes back into the pool for someone else to find, and their copy fades away.
+#
+#   {ultimate::%id%::owner}         the wielder's uuid (not set = still in the pool)
+#   {ultimate::%id%::name}          their name, for /ultimates, lore and /enchantments
+#   {ultimate::%id%::token}         marks the real copy. books carry it as data tag "ultimate_token",
+#                                   items as "ultimate_token_%id%". a copy whose token doesn't match
+#                                   has faded (or is from before the enchantment became an ultimate)
+#                                   and is removed when it's next looked at
+#   {ultimate::%id%::since}         when they got it
+#   {ultimate::%id%::seen}          when the wielder was last online
+#   {ultimate::%id%::history::*}    everyone who has wielded it, oldest first
+#   {ultimate faded::%uuid%::*}     ultimates someone lost while away (told on their next join)
+#   {ultimate last check}           the last inactivity check (server downtime doesn't count)
+
+options:
+    inactive: 7 days
+    # how often wielders' last-seen times are saved and away ones are checked
+    check-rate: 5 minutes
+    # how long someone has to repeat a sale or auction of an ultimate to confirm it
+    confirm-time: 15 seconds
+
+# ---------------------------------------------------------------
+# lookups
+# ---------------------------------------------------------------
+
+function isUltimate(enchantment: text) :: boolean:
+    if {-ce::%{_enchantment}%::ultimate} is true:
+        return true
+    return false
+
+# every ultimate that's loaded and enabled
+function ultimateList() :: texts:
+    for {_enchantment} in indexes of {-ce::*}:
+        if all:
+            {-ce::%{_enchantment}%::ultimate} is true
+            beaconCanRoll({_enchantment}) is true
+        then:
+            add {_enchantment} to {_list::*}
+    return {_list::*}
+
+# the ones still in the pool. type: "random" = any type
+function ultimateFree(type: text = "random") :: texts:
+    for {_enchantment} in ultimateList():
+        if {ultimate::%{_enchantment}%::owner} isn't set:
+            if any:
+                {_type} is "random"
+                {-ce::%{_enchantment}%::type} is {_type}
+            then:
+                add {_enchantment} to {_free::*}
+    return {_free::*}
+
+function ultimateIsOwner(player: player, enchantment: text) :: boolean:
+    if {ultimate::%{_enchantment}%::owner} is "%uuid of {_player}%":
+        return true
+    return false
+
+# the ultimates a player wields
+function ultimatesOf(player: player) :: texts:
+    for {_enchantment} in ultimateList():
+        if ultimateIsOwner({_player}, {_enchantment}) is true:
+            add {_enchantment} to {_held::*}
+    return {_held::*}
+
+# true for the real copy: it's claimed and the token on the item matches
+function ultimateCurrent(enchantment: text, token: text) :: boolean:
+    if all:
+        {ultimate::%{_enchantment}%::owner} is set
+        {_token} is {ultimate::%{_enchantment}%::token}
+    then:
+        return true
+    return false
+
+# whether an ultimate on an item works: only the real copy does. a player using it becomes its wielder
+function ultimateActive(entity: entity, item: item, enchantment: text) :: boolean:
+    if ultimateCurrent({_enchantment}, data tag "ultimate_token_%{_enchantment}%" of {_item}) is false:
+        return false
+    if {_entity} is a player:
+        ultimateTake({_entity}, {_enchantment})
+    return true
+
+# a book or an enchanted item that holds an ultimate
+function hasUltimate(item: item) :: boolean:
+    set {_stored} to data tag "stored_custom_enchantment" of {_item}
+    if {_stored} is set:
+        return isUltimate({_stored})
+    if enchantmentTypeFromItem(type of {_item}) is set:
+        for {_enchantment} in indexes of custom enchantments of {_item}:
+            if isUltimate({_enchantment}) is true:
+                return true
+    return false
+
+# the ultimate an item already has, if any (an item can only hold one)
+function ultimateOn(item: item) :: text:
+    for {_enchantment} in indexes of custom enchantments of {_item}:
+        if isUltimate({_enchantment}) is true:
+            return {_enchantment}
+
+# ---------------------------------------------------------------
+# claiming and releasing
+# ---------------------------------------------------------------
+
+function ultimateClaim(player: player, enchantment: text):
+    set {ultimate::%{_enchantment}%::owner} to "%uuid of {_player}%"
+    set {ultimate::%{_enchantment}%::name} to name of {_player}
+    # a new token, so any older copy of it (an admin's test book, a faded one) is dead
+    set {ultimate::%{_enchantment}%::token} to "%random uuid%"
+    set {ultimate::%{_enchantment}%::since} to now
+    set {ultimate::%{_enchantment}%::seen} to now
+    add name of {_player} to {ultimate::%{_enchantment}%::history::*}
+    send "[ultimates] %{_player}% (%uuid of {_player}%) now wields %{_enchantment}%" to console
+    refreshEnchantmentGui()
+
+# the real copy changed hands (trade, auction, pickup, ...): whoever has it now is the wielder.
+# keeps the token, so the copy itself carries on. nothing happens for their own or a faded one
+function ultimateTake(player: offline player, enchantment: text):
+    set {_uuid} to "%uuid of {_player}%"
+    set {_owner} to {ultimate::%{_enchantment}%::owner}
+    if all:
+        {_owner} is set
+        {_owner} isn't {_uuid}
+    then:
+        set {_from} to {ultimate::%{_enchantment}%::name}
+        set {ultimate::%{_enchantment}%::owner} to {_uuid}
+        set {ultimate::%{_enchantment}%::name} to name of {_player}
+        set {ultimate::%{_enchantment}%::since} to now
+        set {ultimate::%{_enchantment}%::seen} to now
+        add name of {_player} to {ultimate::%{_enchantment}%::history::*}
+        send "[ultimates] %{_enchantment}% went from %{_from}% (%{_owner}%) to %{_player}% (%{_uuid}%)" to console
+        broadcast formatted "%ultimateName({_enchantment})% &7changed hands&8: &f%{_from}% &8→ &f%name of {_player}%"
+        set {_online} to {_player}.getPlayer()
+        if {_online} is set:
+            ultimateRules({_online}, {_enchantment})
+        refreshEnchantmentGui()
+
+# the ultimate whose real copy this item is (a book or an enchanted item). cheap for anything else
+function ultimateIn(item: item) :: text:
+    set {_stored} to data tag "stored_custom_enchantment" of {_item}
+    if {_stored} is set:
+        if isUltimate({_stored}) is true:
+            if ultimateCurrent({_stored}, data tag "ultimate_token" of {_item}) is true:
+                return {_stored}
+    else if enchantmentTypeFromItem(type of {_item}) is set:
+        set {_enchantment} to ultimateOn({_item})
+        if {_enchantment} is set:
+            if ultimateCurrent({_enchantment}, data tag "ultimate_token_%{_enchantment}%" of {_item}) is true:
+                return {_enchantment}
+
+# checks an item someone just got for the real copy of an ultimate
+function ultimateHandOver(player: offline player, item: item):
+    set {_enchantment} to ultimateIn({_item})
+    if {_enchantment} is set:
+        ultimateTake({_player}, {_enchantment})
+
+# selling or auctioning an ultimate has to be done twice within {@confirm-time}. true = go ahead.
+# action: what's being confirmed, so confirming one thing doesn't count for another
+function ultimateConfirm(player: player, action: text) :: boolean:
+    set {_uuid} to "%uuid of {_player}%"
+    if all:
+        {-ultimate confirm::%{_uuid}%::action} is {_action}
+        difference between {-ultimate confirm::%{_uuid}%::at} and now < {@confirm-time}
+    then:
+        delete {-ultimate confirm::%{_uuid}%::*}
+        return true
+    set {-ultimate confirm::%{_uuid}%::action} to {_action}
+    set {-ultimate confirm::%{_uuid}%::at} to now
+    return false
+
+# whether they're on the second step of confirming that action
+function ultimateConfirming(player: player, action: text) :: boolean:
+    set {_uuid} to "%uuid of {_player}%"
+    if all:
+        {-ultimate confirm::%{_uuid}%::action} is {_action}
+        difference between {-ultimate confirm::%{_uuid}%::at} and now < {@confirm-time}
+    then:
+        return true
+    return false
+
+# picking a dropped one up
+on pickup:
+    player is set
+    ultimateHandOver(player, event-item)
+
+# back into the pool. the wielder's copy fades: right away if they're online, else on their next join
+function ultimateRelease(enchantment: text, reason: text):
+    set {_owner} to {ultimate::%{_enchantment}%::owner}
+    if {_owner} is set:
+        set {_name} to {ultimate::%{_enchantment}%::name}
+        delete {ultimate::%{_enchantment}%::owner}
+        delete {ultimate::%{_enchantment}%::name}
+        delete {ultimate::%{_enchantment}%::since}
+        delete {ultimate::%{_enchantment}%::seen}
+        set {ultimate::%{_enchantment}%::token} to "%random uuid%"
+        send "[ultimates] %{_enchantment}% returned to the pool from %{_name}% (%{_owner}%): %{_reason}%" to console
+        refreshEnchantmentGui()
+
+        broadcast formatted ultimateFrame({_enchantment}, "<%ultimateColor({_enchantment})%><bold>✦ RETURNED ✦")
+        broadcast formatted "  %ultimateName({_enchantment})% &7is back in the pool!"
+        broadcast formatted "  &8%{_reason}%"
+        broadcast formatted ultimateFrame({_enchantment})
+
+        set {_player} to ultimateOnlinePlayer({_owner})
+        if {_player} is set:
+            ultimateFadeNow({_player})
+        else:
+            add {_enchantment} to {ultimate faded::%{_owner}%::*}
+
+function ultimateOnlinePlayer(uuid: text) :: player:
+    for {_player} in all players:
+        if "%uuid of {_player}%" is {_uuid}:
+            return {_player}
+
+# strips faded copies from their inventory now, and stops them working
+function ultimateFadeNow(player: player):
+    updateInventory({_player}'s inventory, {_player})
+    cacheEnchantments({_player})
+
+# an old copy is gone. ones from before the enchantment became an ultimate (no token at all)
+# are paid back with a legendary voucher: max if it was max level or ascended
+function ultimateFadeNotice(player: player, enchantment: text, level: integer, token: text):
+    if {_token} is set:
+        send formatted "%enchantmentDisplay({_enchantment}, {_level})% &7faded from your items: it went back to the pool." to {_player}
+    else:
+        # wait so the item being remade is set back before the voucher goes in
+        wait 1 tick
+        if {_level} >= 5:
+            set {_voucher} to legendaryVoucherItem(true)
+        else:
+            set {_voucher} to legendaryVoucherItem(false)
+        giveORvaultORdrop({_player}, {_voucher})
+        send formatted "%ultimateName({_enchantment})% &7is now an &lultimate&7: only one exists. Your old copy was swapped for a %name of {_voucher}%&7." to {_player}
+        send "[ultimates] swapped %{_player}%'s pre-ultimate %{_enchantment}% %{_level}% for a voucher" to console
+
+# ---------------------------------------------------------------
+# pulling (beacon + wheel voucher)
+# ---------------------------------------------------------------
+
+# a random free ultimate of that type, claimed for them, as a level 1 book. nothing if all are taken
+function ultimatePull(player: player, type: text = "random") :: item:
+    set {_enchantment} to random element out of ultimateFree({_type})
+    if {_enchantment} is set:
+        ultimateClaim({_player}, {_enchantment})
+        return createStoredCustomBook({_enchantment}, 1)
+
+function ultimateVoucherItem() :: item:
+    set {_item} to 1 nether star named formatted "<gradient:#ff3b3b:#ffd54f:#ff3b3b><bold>✦ Ultimate Enchantment ✦"
+    set lore of {_item} to formatted "&7Use this to pull a random &lultimate&7.", "&7There's only &fone &7of each on the server.", "", "&8If every ultimate is taken, you get a", "&8max legendary voucher instead."
+    enchant {_item} with unbreaking 10
+    set {_item} to {_item} with all item flags
+    set data tag "ultimate_voucher" of {_item} to 1
+    return {_item}
+
+on right click:
+    data tag "ultimate_voucher" of event-item is set
+    cancel event
+    remove 1 from item amount of event-item
+    set {_book} to ultimatePull(player)
+    wait 1 tick
+    if {_book} is set:
+        giveORvaultORdrop(player, {_book})
+        ultimateAnnounce(player, data tag "stored_custom_enchantment" of {_book})
+    else:
+        # a max legendary of their choice
+        set {_voucher} to legendaryVoucherItem(true)
+        giveORvaultORdrop(player, {_voucher})
+        send formatted "&7Every ultimate is taken right now, so you got a %name of {_voucher}% &7instead." to player
+
+# everyone hears about it (it's one of a kind), and the wielder is told how it works
+function ultimateAnnounce(player: player, enchantment: text):
+    set {_display} to enchantmentDisplay({_enchantment}, 1)
+    set {_color} to ultimateColor({_enchantment})
+
+    broadcast formatted ultimateFrame({_enchantment}, "<%{_color}%><bold>✦ ULTIMATE ✦")
+    broadcast formatted "  &f%{_player}% &7pulled %{_display}%&7!"
+    broadcast formatted "  &7There's only one on the server, and it's theirs."
+    broadcast formatted ultimateFrame({_enchantment})
+    for {_other} in all players:
+        play sound "minecraft:entity.ender_dragon.growl" with volume 0.35 and pitch 0.8 to {_other}
+
+    send title formatted "<%{_color}%><bold>✦ ULTIMATE ✦" with subtitle formatted {_display} to {_player} for 4 seconds
+    play sound "minecraft:ui.toast.challenge_complete" with volume 1 and pitch 0.8 to {_player}
+    play sound "minecraft:block.end_portal.spawn" with volume 0.6 and pitch 1.2 to {_player}
+    play ((80 totem of undying particles) with particle speed of 0.6) at location of {_player}'s head
+
+    ultimateRules({_player}, {_enchantment})
+
+# what a new wielder is told
+function ultimateRules(player: player, enchantment: text):
+    send " " to {_player}
+    send formatted "&fYou are the &lonly &fwielder of %ultimateName({_enchantment})%&f." to {_player}
+    send formatted "&8▸ &7You can trade or sell it. Whoever has it becomes the wielder." to {_player}
+    send formatted "&8▸ &7An item can hold one ultimate. Quick selling it puts it back in the pool." to {_player}
+    send formatted "&c⚠ &fIf you don't log in for {@inactive}, it returns to the pool &7and your copy fades away." to {_player}
+    send formatted "&8/ultimates to see every ultimate and who wields it." to {_player}
+    send " " to {_player}
+
+# ---------------------------------------------------------------
+# lore
+# ---------------------------------------------------------------
+
+# its name without a level: a copy can be at any level, and a pull always starts at I
+function ultimateName(enchantment: text) :: text:
+    return "&f%{-ce::%{_enchantment}%::display}%"
+
+function ultimateColor(enchantment: text) :: text:
+    return {-ce::%{_enchantment}%::color} ? "#FFFFFF"
+
+# a line in the ultimate's color with a gold shine, optionally with a label in the middle. no dark
+# ends: those vanish against chat and tooltips and look cut off. the plain line is as wide as a
+# labelled one (16 + 16 spaces at 4px, plus about 22 more for the bold label)
+function ultimateFrame(enchantment: text, label: text = "") :: text:
+    set {_color} to ultimateColor({_enchantment})
+    if {_label} is "":
+        return "<gradient:%{_color}%:#ffd54f:%{_color}%><st>                                                      </st></gradient>"
+    return "<gradient:%{_color}%:#ffd54f><st>                </st></gradient> %{_label}% <gradient:#ffd54f:%{_color}%><st>                </st></gradient>"
+
+# the description, one lore line per line of getDescription (split by %nl%), plus stats if it has any
+function ultimateDescriptionLines(enchantment: text, level: integer, player: player = {_}) :: texts:
+    set {_description} to result of {-ce::%{_enchantment}%::getDescription} with arguments ({_level})
+    for {_ability} in {-ce::%{_enchantment}%::abilities::*}:
+        if {_player} is set:
+            set {_bind} to ability bind of {_ability} for {_player}
+        else:
+            set {_bind} to ability bind of {_ability}
+        replace all "<%{_ability}%>" with bindText({_bind}) in {_description}
+    for {_line} in split {_description} at nl:
+        add "&8▸ &7%{_line}%" to {_lines::*}
+
+    set {_stats} to ""
+    set {_cooldown} to "cooldown" of {_enchantment} at {_level}
+    set {_chance} to ("chance" of {_enchantment} at {_level}) * 100
+    if all:
+        {_cooldown} is set
+        {_cooldown} > 0 seconds
+    then:
+        set {_stats} to "&f<sprite:items:item/clock_63><#E8C1BA>%timeFormat({_cooldown})% "
+    if all:
+        {_chance} is set
+        {_chance} > 0
+        {_chance} <= 100
+    then:
+        set {_stats} to "%{_stats}%&f<sprite:items:item/enchanted_book><#D8DEE9>%{_chance}%%%"
+    if {_stats} isn't "":
+        add "&8▸ %{_stats}%" to {_lines::*}
+    return {_lines::*}
+
+# who has it, as one line
+function ultimateWielderLine(enchantment: text) :: text:
+    set {_name} to {ultimate::%{_enchantment}%::name}
+    if {_name} isn't set:
+        return "&8Wielder: &aunclaimed, still in the pool"
+    return "&8Wielder: &f%{_name}% &8· &71 of 1"
+
+# how long the wielder has had it, in whole seconds: "7m 21s", "2d 4h"
+function ultimateHeldFor(enchantment: text) :: text:
+    return eventTimeLeft((unix timestamp of now) - (unix timestamp of {ultimate::%{_enchantment}%::since}))
+
+# the /enchantments tooltip (also the /ultimates hover): who has it, then each level on its own
+# line with its upgrade cost, and its description lines under it. raw text, run through formatted
+function ultimateInfoLines(enchantment: text) :: texts:
+    set {_color} to ultimateColor({_enchantment})
+    add ultimateFrame({_enchantment}, "<%{_color}%><bold>✦ ULTIMATE ✦") to {_lines::*}
+    add " %ultimateWielderLine({_enchantment})%" to {_lines::*}
+    if {ultimate::%{_enchantment}%::since} is set:
+        add " &8Held for &7%ultimateHeldFor({_enchantment})%" to {_lines::*}
+    add " &8Only one exists" to {_lines::*}
+    add ultimateFrame({_enchantment}) to {_lines::*}
+    for {_level} in integers between 1 and {-ce::%{_enchantment}%::max level}:
+        set {_heading} to "<%{_color}%><bold>%romanNumeral({_level})%</bold>"
+        if {_level} > 1:
+            set {_heading} to "%{_heading}% &8· &a%{-money sprite}%%kNumber({-ce::%{_enchantment}%::money cost::%{_level}%})% &8· &f%{-dust sprite}%%kNumber({-ce::%{_enchantment}%::dust cost::%{_level}%})%"
+        add {_heading} to {_lines::*}
+        for {_line} in ultimateDescriptionLines({_enchantment}, {_level}):
+            add "  %{_line}%" to {_lines::*}
+    return {_lines::*}
+
+# the same as a minimessage hover: <hover:show_text:'...'>text</hover>. each line starts fresh
+function ultimateHover(enchantment: text, text: text) :: text:
+    set {_lines::*} to ultimateInfoLines({_enchantment})
+    set {_tooltip} to "%ultimateName({_enchantment})%<reset><newline>%join {_lines::*} with "<reset><newline>"%"
+    replace all "'" with "\'" in {_tooltip}
+    return "<hover:show_text:'%{_tooltip}%'>%{_text}%</hover>"
+
+# the block an item's lore starts with
+function ultimateLore(enchantment: text, level: integer, player: player = {_}) :: texts:
+    add ultimateFrame({_enchantment}, "<%ultimateColor({_enchantment})%><bold>✦ ULTIMATE ✦") to {_lines::*}
+    add " %enchantmentDisplay({_enchantment}, {_level})%" to {_lines::*}
+    for {_line} in ultimateDescriptionLines({_enchantment}, {_level}, {_player}):
+        add "  %{_line}%" to {_lines::*}
+    add " %ultimateWielderLine({_enchantment})%" to {_lines::*}
+    add ultimateFrame({_enchantment}) to {_lines::*}
+    return {_lines::*}
+
+# ---------------------------------------------------------------
+# staying active
+# ---------------------------------------------------------------
+
+on load:
+    # time the server was down doesn't count towards anyone's 7 days
+    if {ultimate last check} is set:
+        set {_gap} to difference between {ultimate last check} and now
+        if {_gap} > ({@check-rate}) * 2:
+            for {_enchantment} in indexes of {ultimate::*}:
+                if {ultimate::%{_enchantment}%::seen} is set:
+                    set {ultimate::%{_enchantment}%::seen} to {ultimate::%{_enchantment}%::seen} + {_gap}
+            send "[ultimates] the server was down for %{_gap}%: wielders' away time was paused" to console
+    set {ultimate last check} to now
+
+every {@check-rate}:
+    ultimateCheckAll()
+
+function ultimateCheckAll():
+    set {ultimate last check} to now
+    for {_enchantment} in indexes of {ultimate::*}:
+        set {_owner} to {ultimate::%{_enchantment}%::owner}
+        if {_owner} is set:
+            set {_player} to ultimateOnlinePlayer({_owner})
+            if {_player} is set:
+                set {ultimate::%{_enchantment}%::seen} to now
+                set {ultimate::%{_enchantment}%::name} to name of {_player}
+            else if difference between ({ultimate::%{_enchantment}%::seen} ? now) and now >= {@inactive}:
+                ultimateRelease({_enchantment}, "%{ultimate::%{_enchantment}%::name}% was away for {@inactive}")
+            delete {_player}
+    # keeps "held for" in /enchantments current
+    refreshEnchantmentGui()
+
+on join:
+    # the "Ultimate" announcement option is called "Legendary" now
+    for {_setting} in "beacon announcements" and "others beacon announcements":
+        if {setting::%player%::%{_setting}%} is "Ultimate":
+            set {setting::%player%::%{_setting}%} to "Legendary"
+
+    set {_uuid} to "%uuid of player%"
+    for {_enchantment} in ultimatesOf(player):
+        set {ultimate::%{_enchantment}%::seen} to now
+        set {ultimate::%{_enchantment}%::name} to name of player
+        add ultimateName({_enchantment}) to {_held::*}
+    if {_held::*} is set:
+        send formatted "&7You wield %join {_held::*} with "&7, "%&7. Ultimates return to the pool after &f{@inactive} &7offline." to player
+    for {_enchantment} in {ultimate faded::%{_uuid}%::*}:
+        send formatted "%ultimateName({_enchantment})% &creturned to the pool while you were away for {@inactive}." to player
+    delete {ultimate faded::%{_uuid}%::*}
+
+on quit:
+    for {_enchantment} in ultimatesOf(player):
+        set {ultimate::%{_enchantment}%::seen} to now
+
+# ---------------------------------------------------------------
+# /ultimates
+# ---------------------------------------------------------------
+
+# the list, with a hover on each one. viewer: the player asking (not set for the console)
+function ultimateListMessage(sender: command sender, viewer: player = {_}):
+    send formatted "<gradient:#ff3b3b:#ffd54f:#ff3b3b><bold>✦ ULTIMATES ✦</bold></gradient> &8(one of each on the whole server)" to {_sender}
+    for {_enchantment} in ultimateList():
+        set {_display} to ultimateName({_enchantment})
+        set {_owner} to {ultimate::%{_enchantment}%::owner}
+        if {_owner} isn't set:
+            set {_text} to " %{_display}% &8» &ain the pool"
+        else:
+            set {_held for} to ultimateHeldFor({_enchantment})
+            if all:
+                {_viewer} is set
+                ultimateIsOwner({_viewer}, {_enchantment}) is true
+            then:
+                set {_text} to " %{_display}% &8» &fyou &8(&7held for &f%{_held for}%&8)"
+            else if ultimateOnlinePlayer({_owner}) is set:
+                set {_text} to " %{_display}% &8» &f%{ultimate::%{_enchantment}%::name}% &8(&7held for &f%{_held for}%&8)"
+            else:
+                set {_left} to eventTimeLeft((unix timestamp of {ultimate::%{_enchantment}%::seen}) + (unix timestamp of ({@inactive} from now)) - (2 * (unix timestamp of now)))
+                set {_text} to " %{_display}% &8» &f%{ultimate::%{_enchantment}%::name}% &8(&7offline, back in the pool in &f%{_left}%&8)"
+        # hovering shows the same tooltip as /enchantments: every level and its cost
+        send formatted ultimateHover({_enchantment}, {_text}) to {_sender}
+    send formatted "&8Pull a free one from beacons and the wheel, or trade for a taken one. A wielder who's away for {@inactive} loses theirs." to {_sender}
+    send formatted "&8Hover one to see what it does." to {_sender}
+    if {_sender} has permission "beans.admin":
+        send formatted "&8Admin: /ultimates reset <ultimate> puts one back in the pool." to {_sender}
+
+# Subcommands, not optional arguments: in 2.17 every optional argument becomes its own branch, so
+# [<a>] [<b>] [<c>] puts three string arguments side by side and the client loses track of which one
+# it's on (tab after a space jumped back to the first). Suggestions are skript's own
+command /ultimates:
+    aliases: /ultimate
+    trigger:
+        ultimateListMessage(sender, player)
+
+    subcommand release <ultimate: text> [<confirm: text>]:
+        suggestions:
+            set {_held::*} to ultimatesOf(player)
+            if {_held::*} is set:
+                set arg-1's suggestions to {_held::*}
+            set arg-2's suggestions to "confirm"
+        trigger:
+            if ultimateIsOwner(player, {_ultimate}) is false:
+                send "&cYou don't wield that ultimate."
+            else if {_confirm} isn't "confirm":
+                send formatted "&7This gives %ultimateName({_ultimate})% &7back to the pool &cfor good&7. Type &f/ultimates release %{_ultimate}% confirm &7to do it."
+            else:
+                ultimateRelease({_ultimate}, "%player% gave it up")
+
+    subcommand reset <ultimate: text>:
+        permission: beans.admin
+        suggestions:
+            set arg-1's suggestions to ultimateList()
+        trigger:
+            if isUltimate({_ultimate}) is false:
+                send "&cThat isn't an ultimate."
+            else if {ultimate::%{_ultimate}%::owner} isn't set:
+                send "&cNobody wields that ultimate."
+            else:
+                ultimateRelease({_ultimate}, "reset by an admin")
+                send "&aReset %{_ultimate}%."

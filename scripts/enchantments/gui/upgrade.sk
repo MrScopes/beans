@@ -132,17 +132,29 @@ function createCustomEnchantGuiItem(player: player, tool: item, enchantment: str
         if {_special} is set:
             set {_label} to "&7%{_label}%%{_specialDisplay}%"
         enchant {_item} with unbreaking 10
-        set {_item} to {_item} named formatted {_label} with lore formatted getDescription({_enchantment}, {_level})
+        for {_line} in descriptionLore({_enchantment}, {_level}, {_player}):
+            add formatted {_line} to {_desc::*}
+        set {_item} to {_item} named formatted {_label} with lore {_desc::*}
     else:
         set {_dust cost} to {-ce::%{_enchantment}%::dust cost::%{_level} + 1%}
         set {_money cost} to {-ce::%{_enchantment}%::money cost::%{_level} + 1%}
         set {_lore1} to formatted "%{-dust sprite}% &fCost&8: &f%formatNumber({_dust cost})% &o(%formatNumber({dust::%{_player}%})%)"
         set {_lore2} to formatted "%{-money sprite}% &fCost&8: &f$%formatNumber({_money cost})% &o($%formatNumber({money::%{_player}%})%)"
         set {_lore3} to "&fMax: %{-ce::%{_enchantment}%::max level}%"
+        add {_lore1}, {_lore2}, {_lore3} and "" to {_lore::*}
         if {_level} is 0:
-            set {_item} to {_item} named formatted "&a%{_display}%%{_specialDisplay}%" with lore {_lore1}, {_lore2}, {_lore3}, "", formatted getDescription({_enchantment}, 1), ""
+            for {_line} in descriptionLore({_enchantment}, 1, {_player}):
+                add formatted {_line} to {_lore::*}
+            add "" to {_lore::*}
+            set {_item} to {_item} named formatted "&a%{_display}%%{_specialDisplay}%" with lore {_lore::*}
         else:
-            set {_item} to {_item} named formatted "&a%{_display}% %romanNumeral({_level})% > %romanNumeral({_level} + 1)%%{_specialDisplay}%" with lore {_lore1}, {_lore2}, {_lore3}, "", formatted inlineDiff(getDescription({_enchantment}, {_level}), getDescription({_enchantment}, {_level} + 1)), ""
+            # line by line (ultimates have more than one)
+            set {_now::*} to descriptionLore({_enchantment}, {_level}, {_player})
+            set {_next::*} to descriptionLore({_enchantment}, {_level} + 1, {_player})
+            for {_i}, {_line} in keyed {_next::*}:
+                add formatted inlineDiff({_now::%{_i}%} ? {_line}, {_line}) to {_lore::*}
+            add "" to {_lore::*}
+            set {_item} to {_item} named formatted "&a%{_display}% %romanNumeral({_level})% > %romanNumeral({_level} + 1)%%{_specialDisplay}%" with lore {_lore::*}
 
     return {_item}
 
@@ -243,6 +255,11 @@ function handleCustomEnchantClick(player: player, guiItem: item, click: click ty
 
     else if {_click} is right mouse button:
         {_level} > 0
+        # only the wielder's real copy comes off as a book
+        if isUltimate({_enchantment}) is true:
+            if ultimateActive({_player}, {_player}'s tool, {_enchantment}) is false:
+                send "&cThat ultimate isn't yours to take off." to {_player}
+                stop
         set {_special} to data tag "special_%{_enchantment}%" of ({_player}'s tool)
         set {_serial} to (data tag "serial_%{_enchantment}%" of ({_player}'s tool)) ? 0
         give createStoredCustomBook({_enchantment}, {_level}, {_special}, {_serial}) to {_player}

@@ -21,6 +21,7 @@ function enchantItem(item: item, enchantment: string, level: integer, player: pl
         set level of custom enchantment {_enchantment} of {_item} to 0
         delete data tag "special_%{_enchantment}%" of {_item}
         delete data tag "serial_%{_enchantment}%" of {_item}
+        delete data tag "ultimate_token_%{_enchantment}%" of {_item}
     else:
         set level of custom enchantment {_enchantment} of {_item} to {_level}
         if {-ce::%{_enchantment}%::onApply} is set:
@@ -83,6 +84,12 @@ function getDescription(enchantment: string, level: integer, player: player = {_
     add text component of "&7%{_description}%" to {_line::*}
 
     return merge components {_line::*}
+
+# a level's description as lore lines: one line, or one per line for an ultimate
+function descriptionLore(enchantment: string, level: integer, player: player = {_}) :: texts:
+    if isUltimate({_enchantment}) is true:
+        return ultimateDescriptionLines({_enchantment}, {_level}, {_player})
+    return getDescription({_enchantment}, {_level}, {_player})
 
 function canBeApplied(enchantment: string, item: item) :: boolean:
     if data tag "stored_custom_enchantment" of {_item} is set:
@@ -161,6 +168,28 @@ function updateLore(tool: item, showDescriptions: boolean = true, player: player
         add loop-value to {_cleanOld::*}
 
     set {_enchantments::*} to custom enchantments of {_tool}
+
+    # ultimates: a faded copy (or one from before it was an ultimate) is removed, the real one
+    # goes at the very top as its own block
+    for {_enchantment}, {_level} in keyed {_enchantments::*}:
+        if isUltimate({_enchantment}) is true:
+            set {_token} to data tag "ultimate_token_%{_enchantment}%" of {_tool}
+            if ultimateCurrent({_enchantment}, {_token}) is false:
+                set level of custom enchantment {_enchantment} of {_tool} to 0
+                delete data tag "ultimate_token_%{_enchantment}%" of {_tool}
+                delete data tag "special_%{_enchantment}%" of {_tool}
+                delete data tag "serial_%{_enchantment}%" of {_tool}
+                add {_enchantment} to {_handled::*}
+                if {_player} is set:
+                    ultimateFadeNotice({_player}, {_enchantment}, {_level}, {_token})
+            else:
+                for {_line} in ultimateLore({_enchantment}, {_level}, {_player}):
+                    add formatted "%{_line}%§" to {_ultimateLore::*}
+                add formatted "§" to {_ultimateLore::*}
+                add {_enchantment} to {_handled::*}
+    for {_enchantment} in {_handled::*}:
+        delete {_enchantments::%{_enchantment}%}
+
     if {_player} is set:
         set {_setting} to setting "enchantment lore length" for {_player}
         if size of {_enchantments::*} >= {_setting}:
@@ -191,6 +220,7 @@ function updateLore(tool: item, showDescriptions: boolean = true, player: player
             for {_enchantment}, {_level} in keyed {-stolen enchantments::%{_player}%::%{_type}%::*}:
                 add formatted "%enchantmentDisplay({_enchantment}, {_level})% &8- &5Stolen§" to {_enchLore::*}
 
+    add {_ultimateLore::*} to {_newLore::*}
     add {_enchLore::*} to {_newLore::*}
     add {_cleanOld::*} to {_newLore::*}
 
@@ -210,8 +240,7 @@ function cacheEnchantments(player: player):
     delete {-enchant hud order::%{_player}%::*}
 
     if {_player}'s helmet is a leather helmet:
-        set {-cached enchantments::%{_player}%::armor::*} to custom enchantments of {_player}'s helmet
-        set {-cached enchantments::%{_player}%::armor::vanilla::*} to keyed keyedVanillaEnchantments({_player}'s helmet)
+        cacheItemEnchantments({_player}, "armor", {_player}'s helmet)
 
     # the first of each type found is the one that counts: the held item, then the inventory
     add {_player}'s tool to {_items::*}
@@ -219,23 +248,19 @@ function cacheEnchantments(player: player):
     for {_item} in {_items::*}:
         if type of {_item} is diamond sword:
             if {-cached enchantments::%{_player}%::sword::*} isn't set:
-                set {-cached enchantments::%{_player}%::sword::*} to custom enchantments of {_item}
-                set {-cached enchantments::%{_player}%::sword::vanilla::*} to keyed keyedVanillaEnchantments({_item})
+                cacheItemEnchantments({_player}, "sword", {_item})
 
         else if type of {_item} is diamond pickaxe:
             if {-cached enchantments::%{_player}%::pickaxe::*} isn't set:
-                set {-cached enchantments::%{_player}%::pickaxe::*} to custom enchantments of {_item}
-                set {-cached enchantments::%{_player}%::pickaxe::vanilla::*} to keyed keyedVanillaEnchantments({_item})
+                cacheItemEnchantments({_player}, "pickaxe", {_item})
 
         else if type of {_item} is leather helmet:
             if {-cached enchantments::%{_player}%::armor::*} isn't set:
-                set {-cached enchantments::%{_player}%::armor::*} to custom enchantments of {_item}
-                set {-cached enchantments::%{_player}%::armor::vanilla::*} to keyed keyedVanillaEnchantments({_item})
+                cacheItemEnchantments({_player}, "armor", {_item})
 
         else if type of {_item} is bow:
             if {-cached enchantments::%{_player}%::bow::*} isn't set:
-                set {-cached enchantments::%{_player}%::bow::*} to custom enchantments of {_item}
-                set {-cached enchantments::%{_player}%::bow::vanilla::*} to keyed keyedVanillaEnchantments({_item})
+                cacheItemEnchantments({_player}, "bow", {_item})
 
     # borrowed enchantments (gluttony) sit on top of your own while they last.
     # only ever in this cache and the lore, never on the item itself
@@ -251,14 +276,21 @@ function cacheMobEnchantments(entity: entity):
     delete {-cached enchantments::%{_entity}%::*}
     set {_helmet} to {_entity}'s helmet
     if {_helmet} is a leather helmet:
-        set {-cached enchantments::%{_entity}%::armor::*} to custom enchantments of {_helmet}
-        set {-cached enchantments::%{_entity}%::armor::vanilla::*} to keyed keyedVanillaEnchantments({_helmet})
+        cacheItemEnchantments({_entity}, "armor", {_helmet})
     for {_item} in {_entity}'s tool and {_entity}'s offhand tool:
         set {_type} to enchantmentTypeFromItem(type of {_item})
         if {_type} is set:
             if {-cached enchantments::%{_entity}%::%{_type}%::*} isn't set:
-                set {-cached enchantments::%{_entity}%::%{_type}%::*} to custom enchantments of {_item}
-                set {-cached enchantments::%{_entity}%::%{_type}%::vanilla::*} to keyed keyedVanillaEnchantments({_item})
+                cacheItemEnchantments({_entity}, {_type}, {_item})
+
+# one item's enchantments into the cache. an ultimate only counts for its wielder (ultimateActive)
+function cacheItemEnchantments(entity: entity, type: text, item: item):
+    set {-cached enchantments::%{_entity}%::%{_type}%::*} to custom enchantments of {_item}
+    set {-cached enchantments::%{_entity}%::%{_type}%::vanilla::*} to keyed keyedVanillaEnchantments({_item})
+    for {_enchantment} in indexes of {-cached enchantments::%{_entity}%::%{_type}%::*}:
+        if {-ce::%{_enchantment}%::ultimate} is true:
+            if ultimateActive({_entity}, {_item}, {_enchantment}) is false:
+                delete {-cached enchantments::%{_entity}%::%{_type}%::%{_enchantment}%}
 
 # a tick later: onDeath/onKill (and gluttony) read it at monitor priority in the same event
 on death:

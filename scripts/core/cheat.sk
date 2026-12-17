@@ -45,6 +45,8 @@ command /max:
         {_type} is set
         loop indexes of {-ce::*}:
             {-ce::%loop-value%::disabled} isn't true
+            # ultimates are one of a kind: /max never hands one out
+            {-ce::%loop-value%::ultimate} isn't true
             if {-ce::%loop-value%::type} is {_type}:
                 set player's tool to enchantItem(player's tool, loop-value, {-ce::%loop-value%::max level}, player)
         loop {_vanilla enchantments::*}:

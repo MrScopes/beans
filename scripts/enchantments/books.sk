@@ -24,6 +24,19 @@ function createStoredCustomBook(enchantment: string, level: integer, special: st
 
     set name of {_item} to formatted enchantmentDisplay({_enchantment}, {_level}, {_special}, {_serial})
 
+    # an ultimate book is the real copy of the current wielder (see ultimates.sk)
+    if isUltimate({_enchantment}) is true:
+        set data tag "ultimate_token" of {_item} to {ultimate::%{_enchantment}%::token}
+        for {_line} in ultimateLore({_enchantment}, {_level}):
+            add formatted {_line} to {_lore::*}
+        add "" to {_lore::*}
+        add formatted "&7Drag onto &f%enchantmentTypeSprite({-ce::%{_enchantment}%::type})% &7to enchant." to {_lore::*}
+        add formatted "&8Whoever has it is its wielder. Returns to the" to {_lore::*}
+        add formatted "&8pool if they're offline for 7 days." to {_lore::*}
+        add formatted "&8Quick Sell: &f%{-money sprite}%%formatNumber(moneySaleValue({_enchantment}, {_level}))%&8, &f%{-dust sprite}%%formatNumber(dustSaleValue({_enchantment}, {_level}))% &8(back to the pool)" to {_lore::*}
+        set lore of {_item} to {_lore::*}
+        return {_item}
+
     set {_money sell value} to moneySaleValue({_enchantment}, {_level})
     set {_dust sell value} to dustSaleValue({_enchantment}, {_level})
     set lore of {_item} to formatted getDescription({_enchantment}, {_level}), "", "&7Drag onto &f%enchantmentTypeSprite({-ce::%{_enchantment}%::type})% &7to enchant.", "&8Quick Sell: &f%{-money sprite}%%formatNumber({_money sell value})%&7, &f%{-dust sprite}%%formatNumber({_dust sell value})% &8(/quicksell)" 
@@ -100,6 +113,24 @@ function tryApplyStoredCustomBook(player: player, book: item, target: item):
         send "&cYou can't apply this enchantment to that item." to {_player}
         setApplyResult({_player}, "none", {_target})
         stop
+
+    # ultimates: only the real copy, and one per item. applying it makes you the wielder
+    if isUltimate({_stored enchantment}) is true:
+        set {_token} to data tag "ultimate_token" of {_book}
+        set {_other ultimate} to ultimateOn({_target})
+        if ultimateCurrent({_stored enchantment}, {_token}) is false:
+            send "&cThis copy has faded: that ultimate went back to the pool." to {_player}
+            setApplyResult({_player}, "none", {_target})
+            stop
+        else if all:
+            {_other ultimate} is set
+            {_other ultimate} isn't {_stored enchantment}
+        then:
+            send "&cAn item can only hold one ultimate." to {_player}
+            setApplyResult({_player}, "none", {_target})
+            stop
+        set data tag "ultimate_token_%{_stored enchantment}%" of {_target} to {_token}
+        ultimateTake({_player}, {_stored enchantment})
 
     set {_enchantments::*} to custom enchantments of {_target}
 
@@ -294,9 +325,28 @@ on inventory click:
         index of loop-item > 8
         set {_level} to data tag "stored_level" of loop-item
         {_level} is set
+        # a faded ultimate is worth nothing (it's removed when sold)
+        ultimateSellable(loop-item) is true
         add moneySaleValue(data tag "stored_custom_enchantment" of loop-item, {_level}) to {_money sell value}
         add dustSaleValue(data tag "stored_custom_enchantment" of loop-item, {_level}) to {_dust sell value}
-    set slot 4 of {-enchantment sell gui::%player%} to emerald named "&a&lCLICK TO SELL!" with lore formatted "&7Money Value: &b$%formatNumber({_money sell value})%", "&7Dust: &f%{-dust sprite}%%formatNumber({_dust sell value})%"
+    set {_button} to emerald named "&a&lCLICK TO SELL!" with lore formatted "&7Money Value: &b$%formatNumber({_money sell value})%", "&7Dust: &f%{-dust sprite}%%formatNumber({_dust sell value})%"
+    # selling an ultimate puts it back in the pool, so it takes a second click
+    set {_ultimates::*} to quicksellUltimates(player)
+    if {_ultimates::*} is set:
+        if ultimateConfirming(player, "quicksell") is true:
+            set {_button} to red stained glass pane named "&c&lCLICK AGAIN TO CONFIRM" with lore (lore of {_button})
+        for {_enchantment} in {_ultimates::*}:
+            add formatted "&c⚠ %enchantmentDisplay({_enchantment}, 1)% &cgoes back to the pool!" to lore of {_button}
+    set slot 4 of {-enchantment sell gui::%player%} to {_button}
+
+# the ultimates (real copies) in their sell gui
+function quicksellUltimates(player: player) :: texts:
+    loop items in {-enchantment sell gui::%{_player}%}:
+        if index of loop-item > 8:
+            set {_enchantment} to ultimateIn(loop-item)
+            if {_enchantment} is set:
+                add {_enchantment} to {_ultimates::*}
+    return {_ultimates::*}
 
 # Handle clicking the sell button
 on inventory click:
@@ -305,6 +355,10 @@ on inventory click:
     index of event-slot <= 8
     cancel event
     index of event-slot is 4
+    if quicksellUltimates(player) is set:
+        if ultimateConfirm(player, "quicksell") is false:
+            play sound "minecraft:block.note_block.bass" with volume 1 and pitch 0.8 to player
+            stop
 
     set {_money sell value} to 0
     set {_dust sell value} to 0
@@ -312,14 +366,28 @@ on inventory click:
         index of loop-item > 8
         set {_level} to data tag "stored_level" of loop-item
         {_level} is set
-        add moneySaleValue(data tag "stored_custom_enchantment" of loop-item, {_level}) to {_money sell value}
-        add dustSaleValue(data tag "stored_custom_enchantment" of loop-item, {_level}) to {_dust sell value}
+        set {_stored} to data tag "stored_custom_enchantment" of loop-item
+        if ultimateSellable(loop-item) is true:
+            add moneySaleValue({_stored}, {_level}) to {_money sell value}
+            add dustSaleValue({_stored}, {_level}) to {_dust sell value}
+            # selling the real copy of an ultimate puts it back in the pool
+            if isUltimate({_stored}) is true:
+                add {_stored} to {_sold ultimates::*}
         set loop-item to air
 
     add {_money sell value} to {money::%player%}
     add {_dust sell value} to {dust::%player%}
     send formatted "You sold your enchantments for &f$%formatNumber({_money sell value})% &7and &f%{-dust sprite}%%formatNumber({_dust sell value})%&7." to player
     close player's inventory
+    for {_enchantment} in {_sold ultimates::*}:
+        ultimateRelease({_enchantment}, "%player% sold it")
+
+# false for a faded ultimate book (anything else sells as usual)
+function ultimateSellable(item: item) :: boolean:
+    set {_stored} to data tag "stored_custom_enchantment" of {_item}
+    if isUltimate({_stored}) is true:
+        return ultimateCurrent({_stored}, data tag "ultimate_token" of {_item})
+    return true
 
 on inventory close:
     if event-inventory is {-enchantment sell gui::%player%}:

@@ -10,6 +10,11 @@ command /update:
 function updateInventory(inventory: inventory, player: player = {_}):
     if {_player} isn't set:
         set {_player} to (holder of {_inventory}).getPlayer()
+    # the real copy of an ultimate in their own inventory makes them its wielder
+    set {_own} to false
+    if {_player} is set:
+        if {_inventory} is {_player}'s inventory:
+            set {_own} to true
     loop items in {_inventory}:
         if mod(loop-iteration, 10) is 0:
             wait 1 tick
@@ -20,9 +25,21 @@ function updateInventory(inventory: inventory, player: player = {_}):
         set {_custom enchantment} to data tag "stored_custom_enchantment" of loop-item
 
         if {_custom enchantment} is set:
-            # keeps its special text and ascended number (an old ascended book gets one here)
-            set {_serial} to (data tag "serial" of loop-item) ? 0
-            set loop-item to {_amount} of createStoredCustomBook({_custom enchantment}, {_level}, data tag "special" of loop-item, {_serial})
+            set {_token} to data tag "ultimate_token" of loop-item
+            # a faded ultimate book (or one from before it was an ultimate) goes away
+            if all:
+                isUltimate({_custom enchantment}) is true
+                ultimateCurrent({_custom enchantment}, {_token}) is false
+            then:
+                set loop-item to air
+                if {_player} is set:
+                    ultimateFadeNotice({_player}, {_custom enchantment}, {_level}, {_token})
+            else:
+                # keeps its special text and ascended number (an old ascended book gets one here)
+                set {_serial} to (data tag "serial" of loop-item) ? 0
+                set loop-item to {_amount} of createStoredCustomBook({_custom enchantment}, {_level}, data tag "special" of loop-item, {_serial})
+                if {_own} is true:
+                    ultimateHandOver({_player}, loop-item)
 
         else if {_vanilla enchantment} is set:
             set loop-item to {_amount} of createStoredVanillaBook({_vanilla enchantment}, {_level})
@@ -30,6 +47,8 @@ function updateInventory(inventory: inventory, player: player = {_}):
         # same type check the enchant system uses (minecraft tags for swords/pickaxes)
         else if enchantmentTypeFromItem(type of loop-item) is set:
             set loop-item to {_amount} of updateLore(ascendedSerialsFill(loop-item), true, {_player})
+            if {_own} is true:
+                ultimateHandOver({_player}, loop-item)
 
     # "items in" a player's inventory skips the armor slots and the offhand
     if {_player} is set:

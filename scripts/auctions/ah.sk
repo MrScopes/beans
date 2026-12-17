@@ -108,6 +108,12 @@ command /list <text>:
         else:
             if canBeAuctioned(player's tool) is false:
                 send "&cThat item can't be auctioned."
+            else if all:
+                ultimateIn(player's tool) is set
+                ultimateConfirm(player, "list %ultimateIn(player's tool)% %{_number}%") is false
+            then:
+                send formatted "&c⚠ &7You're about to list %enchantmentDisplay(ultimateIn(player's tool), 1)% &7on the auction house. Whoever buys it becomes its wielder."
+                send formatted "&7Run &f/list %arg 1% &7again within 15 seconds to confirm."
             else:
                 async:
                     for {_entry} in indexes of {auction::*}:

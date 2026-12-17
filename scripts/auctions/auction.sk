@@ -121,6 +121,12 @@ command /auction [<text>] [<text>]:
                         send "&cPlease specify a starting bid amount."
                     else if canBeAuctioned(player's tool) is false:
                         send "&cThat item can't be auctioned."
+                    else if all:
+                        ultimateIn(player's tool) is set
+                        ultimateConfirm(player, "auction %ultimateIn(player's tool)% %{_amount}%") is false
+                    then:
+                        send formatted "&c⚠ &7You're about to auction %enchantmentDisplay(ultimateIn(player's tool), 1)%&7. Whoever wins it becomes its wielder."
+                        send formatted "&7Run &f/auction list %arg 2% &7again within 15 seconds to confirm."
                     else:
                         set {auction::player} to player
                         set {auction::item} to player's tool

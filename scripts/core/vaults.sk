@@ -64,6 +64,8 @@ on tab complete of "/vault":
     set tab completions for position 2 to all players
 
 function giveORvaultORdrop(player: offline player, item: item):
+    # trades, auctions and refunds: whoever gets the real copy of an ultimate is its wielder
+    ultimateHandOver({_player}, {_item})
     set {_remaining} to amount of {_item}
     set {_base} to {_item}
     set amount of {_base} to 1
