@@ -267,6 +267,84 @@
     }
   },
   {
+    "enchantment": "arise",
+    "type": "sword",
+    "rarity": "ultimate",
+    "wielder": "MrScopes",
+    "color": "#9D4EDD",
+    "max level": 10,
+    "levels": [
+      {
+        "cooldown": 50.0,
+        "description": "a player you kill leaves their shadow (10s)\nraise it to fight for you (25s, 16{heart})\nit wears their sword and armor, keeping 1 enchants on each",
+        "level": 1
+      },
+      {
+        "cooldown": 48.0,
+        "description": "a player you kill leaves their shadow (10s)\nraise it to fight for you (28s, 18{heart})\nit wears their sword and armor, keeping 1 enchants on each",
+        "level": 2,
+        "money cost": 750000,
+        "dust cost": 3000
+      },
+      {
+        "cooldown": 46.0,
+        "description": "a player you kill leaves their shadow (11s)\nraise it to fight for you (31s, 20{heart})\nit wears their sword and armor, keeping 1 enchants on each",
+        "level": 3,
+        "money cost": 2000000,
+        "dust cost": 7500
+      },
+      {
+        "cooldown": 44.0,
+        "description": "a player you kill leaves their shadow (12s)\nraise it to fight for you (34s, 22{heart})\nit wears their sword and armor, keeping 2 enchants on each",
+        "level": 4,
+        "money cost": 4500000,
+        "dust cost": 15000
+      },
+      {
+        "cooldown": 42.0,
+        "description": "a player you kill leaves their shadow (13s)\nraise it to fight for you (38s, 24{heart})\nit wears their sword and armor, keeping 2 enchants on each",
+        "level": 5,
+        "money cost": 9000000,
+        "dust cost": 30000
+      },
+      {
+        "cooldown": 40.0,
+        "description": "a player you kill leaves their shadow (14s)\nraise it to fight for you (42s, 26{heart})\nit wears their sword and armor, keeping 2 enchants on each",
+        "level": 6,
+        "money cost": 18000000,
+        "dust cost": 60000
+      },
+      {
+        "cooldown": 37.0,
+        "description": "a player you kill leaves their shadow (15s)\nraise it to fight for you (46s, 29{heart})\nit wears their sword and armor, keeping 3 enchants on each",
+        "level": 7,
+        "money cost": 30000000,
+        "dust cost": 100000
+      },
+      {
+        "cooldown": 34.0,
+        "description": "a player you kill leaves their shadow (16s)\nraise it to fight for you (50s, 32{heart})\nit wears their sword and armor, keeping 3 enchants on each",
+        "level": 8,
+        "money cost": 50000000,
+        "dust cost": 175000
+      },
+      {
+        "cooldown": 31.0,
+        "description": "a player you kill leaves their shadow (18s)\nraise it to fight for you (55s, 35{heart})\nit wears their sword and armor, keeping 3 enchants on each",
+        "level": 9,
+        "money cost": 80000000,
+        "dust cost": 275000
+      },
+      {
+        "cooldown": 28.0,
+        "description": "a player you kill leaves their shadow (20s)\nraise it to fight for you (1m, 40{heart})\nit wears their sword and armor, keeping 4 enchants on each",
+        "level": 10,
+        "money cost": 120000000,
+        "dust cost": 400000
+      }
+    ]
+  },
+  {
     "enchantment": "armor",
     "type": "armor",
     "rarity": "common",
@@ -1830,6 +1908,73 @@
     ]
   },
   {
+    "enchantment": "flying_raijin",
+    "type": "sword",
+    "rarity": "ultimate",
+    "color": "#FFD23F",
+    "max level": 10,
+    "levels": [
+      {
+        "description": "throw a marked kunai (1 out, 15s, 1{heart})\nflash to the kunai you look at (30m)\nflash to one in a target: +15% on your next hit",
+        "level": 1
+      },
+      {
+        "description": "throw a marked kunai (1 out, 16s, 1.2{heart})\nflash to the kunai you look at (32m)\nflash to one in a target: +17% on your next hit",
+        "level": 2,
+        "money cost": 750000,
+        "dust cost": 3000
+      },
+      {
+        "description": "throw a marked kunai (1 out, 18s, 1.4{heart})\nflash to the kunai you look at (34m)\nflash to one in a target: +19% on your next hit",
+        "level": 3,
+        "money cost": 2000000,
+        "dust cost": 7500
+      },
+      {
+        "description": "throw a marked kunai (2 out, 20s, 1.6{heart})\nflash to the kunai you look at (36m)\nflash to one in a target: +21% on your next hit",
+        "level": 4,
+        "money cost": 4500000,
+        "dust cost": 15000
+      },
+      {
+        "description": "throw a marked kunai (2 out, 22s, 1.8{heart})\nflash to the kunai you look at (38m)\nflash to one in a target: +24% on your next hit",
+        "level": 5,
+        "money cost": 9000000,
+        "dust cost": 30000
+      },
+      {
+        "description": "throw a marked kunai (2 out, 24s, 2{heart})\nflash to the kunai you look at (40m)\nflash to one in a target: +27% on your next hit",
+        "level": 6,
+        "money cost": 18000000,
+        "dust cost": 60000
+      },
+      {
+        "description": "throw a marked kunai (2 out, 26s, 2.2{heart})\nflash to the kunai you look at (42m)\nflash to one in a target: +30% on your next hit",
+        "level": 7,
+        "money cost": 30000000,
+        "dust cost": 100000
+      },
+      {
+        "description": "throw a marked kunai (3 out, 28s, 2.4{heart})\nflash to the kunai you look at (44m)\nflash to one in a target: +34% on your next hit",
+        "level": 8,
+        "money cost": 50000000,
+        "dust cost": 175000
+      },
+      {
+        "description": "throw a marked kunai (3 out, 30s, 2.7{heart})\nflash to the kunai you look at (46m)\nflash to one in a target: +38% on your next hit",
+        "level": 9,
+        "money cost": 80000000,
+        "dust cost": 275000
+      },
+      {
+        "description": "throw a marked kunai (3 out, 35s, 3{heart})\nflash to the kunai you look at (50m)\nflash to one in a target: +45% on your next hit",
+        "level": 10,
+        "money cost": 120000000,
+        "dust cost": 400000
+      }
+    ]
+  },
+  {
     "enchantment": "frostbite",
     "type": "bow",
     "rarity": "common",
@@ -3030,7 +3175,8 @@
   {
     "enchantment": "quagmire",
     "type": "sword",
-    "rarity": "common",
+    "rarity": "legendary",
+    "color": "#8D6E63",
     "max level": 5,
     "levels": [
       {
@@ -3042,29 +3188,29 @@
         "cooldown": 40.0,
         "description": "lay mud within 4m for 8s ({slowness:4}, {jump_disable})",
         "level": 2,
-        "money cost": 50000,
-        "dust cost": 200
+        "money cost": 500000,
+        "dust cost": 500
       },
       {
         "cooldown": 40.0,
         "description": "lay mud within 5m for 9s ({slowness:4}, {jump_disable})",
         "level": 3,
-        "money cost": 250000,
-        "dust cost": 1000
+        "money cost": 2000000,
+        "dust cost": 2500
       },
       {
         "cooldown": 40.0,
         "description": "lay mud within 5m for 10s ({slowness:5}, {jump_disable})",
         "level": 4,
-        "money cost": 750000,
-        "dust cost": 3500
+        "money cost": 6000000,
+        "dust cost": 12500
       },
       {
         "cooldown": 40.0,
         "description": "lay mud within 6m for 12s ({slowness:5}, {jump_disable})",
         "level": 5,
-        "money cost": 2000000,
-        "dust cost": 7500
+        "money cost": 12500000,
+        "dust cost": 40000
       }
     ],
     "ascended": {

@@ -158,9 +158,11 @@ h1 { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: .2px; }
   box-shadow: 0 0 12px -3px var(--ench, #ff3b3b);
 }
 
-.levels { display: flex; flex-wrap: wrap; gap: 4px; }
+.levels { display: flex; gap: 4px; }
+/* every level shares one row, so 10+ levels shrink instead of wrapping */
 .lvl {
-  min-width: 36px; padding: 3px 8px; border-radius: 6px;
+  flex: 1 1 0; min-width: 0; max-width: 44px; padding: 3px 0; border-radius: 6px;
+  white-space: nowrap; overflow: hidden;
   background: var(--panel-2); border: 1px solid var(--border);
   cursor: pointer; font-size: 13px; font-variant-numeric: tabular-nums;
 }
