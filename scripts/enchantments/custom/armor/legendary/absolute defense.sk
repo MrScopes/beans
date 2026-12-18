@@ -61,12 +61,12 @@ legendary armor enchantment:
         ascended: 45%
 
 local function getDescription(level: integer) :: string:
-    set {_chance} to "chance" of "absolute_defense" at {_level}
+    # the chance has its own line (in the lore and the site), so it isn't repeated here
     set {_duration} to "duration" of "absolute_defense" at {_level}
     set {_reduction} to "reduction" of "absolute_defense" at {_level}
     set {_dodge} to "dodge" of "absolute_defense" at {_level}
     set {_miss} to "effect miss" of "absolute_defense" at {_level}
-    return "&f%{_chance} * 100%%% &7when hit for a &f%timeFormat({_duration})% &7aura&8: &f-%{_reduction} * 100%%% &7damage&8, &f%{_dodge} * 100%%% &7dodge&8, &f%{_miss} * 100%%% &7for debuffs to miss"
+    return "&7when hit, a &f%timeFormat({_duration})% &7aura&8: &f-%{_reduction} * 100%%% &7damage&8, &f%{_dodge} * 100%%% &7dodge&8, &f%{_miss} * 100%%% &7for debuffs to miss"
 
 # the aura is the custom effect "absolute defense" (healthbar/effects.sk), so it shows on the
 # effects bar and hasCustomEffect tells if it's up. a token loop per player draws it while it lasts.
