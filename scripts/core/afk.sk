@@ -30,9 +30,9 @@ async every second:
 
                 send title "&b&lBEACON" with subtitle "You received %{_whole}% beacon(s) for being AFK for 2 hours!" to loop-player
 
-        # every 12 hours, give a wheel spin. scaled like the beacons: part spins
+        # every 8 hours, give a wheel spin. scaled like the beacons: part spins
         # are saved up until they add up to a whole one
-        if mod(seconds of {-afk timer::%loop-player%}, 43200) is 0:
+        if mod(seconds of {-afk timer::%loop-player%}, 28800) is 0:
             add 1 to {-afk spins::%loop-player%}
 
             set {_spins} to floor({-afk spins::%loop-player%})
@@ -40,6 +40,6 @@ async every second:
             if {_spins} > 0:
                 remove {_spins} from {-afk spins::%loop-player%}
                 add {_spins} to {wheel spins::%loop-player%}
-                send title "" with subtitle "&6&lWHEEL SPIN &8» &e+%{_spins}% &7for being AFK for 12 hours!" to loop-player
-                send "&6&lAFK &8» &7You got &e%{_spins}% wheel spin(s) &7for being AFK for 12 hours! &8(&f/wheel&8)" to loop-player
+                send title "" with subtitle "&6&lWHEEL SPIN &8» &e+%{_spins}% &7for being AFK for 8 hours!" to loop-player
+                send "&6&lAFK &8» &7You got &e%{_spins}% wheel spin(s) &7for being AFK for 8 hours! &8(&f/wheel&8)" to loop-player
                 play sound "minecraft:entity.player.levelup" with volume 1 and pitch 1.2 to loop-player
