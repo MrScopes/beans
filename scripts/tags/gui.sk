@@ -26,40 +26,36 @@ function tagsGui(player: player):
 
     open {-tag gui::%{_player}%} to {_player}
 
-command /tags [<text>] [<text>] [<text>]:
+command /tags:
     trigger:
-        if any:
-            arg 1 isn't set
-            player doesn't have permission "{@admin-permission}"
-        then:
-            tagsGui(player)
-        else if arg 3 isn't set:
-            send "&c/tags <add/remove> <player> <tag>"
-        else if tagExists(arg 3) is false:
-            send "&cThat tag doesn't exist!"
-        else:
-            set {_target} to offlineplayer(arg 2)
-            if arg 1 is "add":
-                addTag({_target}, arg 3)
-                send formatted "&7Added tag %{-tag::%arg 3%::display}% &7to %arg 2%."
-            else if arg 1 is "remove":
-                if hasTag({_target}, arg 3) is false:
-                    send "&c%arg 2% doesn't have that tag!"
-                else:
-                    removeTag({_target}, arg 3)
-                    send formatted "&7Removed tag %{-tag::%arg 3%::display}% &7from %arg 2%."
-            else:
-                send "&c/tags <add/remove> <player> <tag>"
+        tagsGui(player)
+    subcommand add <target: text> <tag: text>:
+        permission: {@admin-permission}
+        suggestions:
+            set arg-1's suggestions to names of all players
+            set arg-2's suggestions to {-tag order::*}
+        trigger:
+            tagsAdmin(sender, "add", {_target}, {_tag})
+    subcommand remove <target: text> <tag: text>:
+        permission: {@admin-permission}
+        suggestions:
+            set arg-1's suggestions to names of all players
+            set arg-2's suggestions to {-tag order::*}
+        trigger:
+            tagsAdmin(sender, "remove", {_target}, {_tag})
 
-on tab complete of "/tags":
-    player has permission "{@admin-permission}"
-    set tab completions for position 1 to "add" and "remove"
-    set tab completions for position 2 to all players
-    if tab arg 1 is "add":
-        set tab completions for position 3 to {-tag order::*}
-    else if tab arg 1 is "remove":
-        set {_target} to offlineplayer(tab arg 2, true)
-        set tab completions for position 3 to {unlocked tags::%{_target}%::*}
+function tagsAdmin(sender: command sender, action: text, name: text, tag: text):
+    set {_target} to offlineplayer({_name})
+    if tagExists({_tag}) is false:
+        send "&cThat tag doesn't exist!" to {_sender}
+    else if {_action} is "add":
+        addTag({_target}, {_tag})
+        send formatted "&7Added tag %{-tag::%{_tag}%::display}% &7to %{_name}%." to {_sender}
+    else if hasTag({_target}, {_tag}) is false:
+        send "&c%{_name}% doesn't have that tag!" to {_sender}
+    else:
+        removeTag({_target}, {_tag})
+        send formatted "&7Removed tag %{-tag::%{_tag}%::display}% &7from %{_name}%." to {_sender}
 
 on inventory click:
     player's current inventory is {-tag gui::%player%}

@@ -75,7 +75,12 @@ function tradeItem(base: item, name: text, lore: texts) :: item:
 
 # ---------- requests ----------
 
-command /trade [<text>] [<text>]:
+command /trade [<target name: text>]:
+    suggestions:
+        for {_online} in all players:
+            if {_online} isn't player:
+                add {_online}'s name to {_names::*}
+        set arg-1's suggestions to {_names::*}
     trigger:
         set {_id} to {-trade::%player%}
         if arg 1 isn't set:
@@ -83,26 +88,6 @@ command /trade [<text>] [<text>]:
                 tradeOpen(player, {_id})
             else:
                 send "&c/trade <player> &7| &c/trade accept|deny <player> &7| &c/trade cancel"
-
-        else if arg 1 is "cancel":
-            if {_id} is set:
-                tradeCancel({_id}, "%player's name% cancelled the trade.")
-            else:
-                send "&cYou aren't trading."
-
-        else if arg 1 is "accept" or "deny":
-            set {_sender} to arg 2 parsed as player
-            if {_sender} isn't set:
-                send "&c/trade %arg 1% <player>"
-            else if tradeRequested({_sender}, player) is false:
-                send "&c%{_sender}'s name% hasn't asked to trade with you."
-            else if arg 1 is "deny":
-                delete {-trade requests::%player%::%{_sender}%}
-                send "&7You denied &f%{_sender}'s name%&7's trade."
-                send "&f%player's name% &7denied your trade." to {_sender}
-            else:
-                tradeTryStart({_sender}, player)
-
         else:
             set {_target} to arg 1 parsed as player
             if {_target} isn't set:
@@ -114,19 +99,49 @@ command /trade [<text>] [<text>]:
                 set {-trade requests::%{_target}%::%player%} to now
                 send "&7Trade request sent to &f%{_target}'s name%&7. It expires in {@request-time}."
                 send formatted "&f%player's name% &7wants to trade. <click:run_command:'/trade accept %player's name%'>&a&l[ACCEPT]</click> <click:run_command:'/trade deny %player's name%'>&c&l[DENY]</click>" to {_target}
+    subcommand cancel:
+        trigger:
+            set {_id} to {-trade::%player%}
+            if {_id} is set:
+                tradeCancel({_id}, "%player's name% cancelled the trade.")
+            else:
+                send "&cYou aren't trading."
+    # the root's [<target name>] counts as arg-1, so a subcommand's own args start at arg-2
+    subcommand accept <requester: text>:
+        suggestions:
+            set arg-2's suggestions to tradeRequesters(player)
+        trigger:
+            tradeAnswer(player, {_requester}, true)
+    subcommand deny <requester: text>:
+        suggestions:
+            set arg-2's suggestions to tradeRequesters(player)
+        trigger:
+            tradeAnswer(player, {_requester}, false)
 
-on tab complete of "/trade":
-    set {_names::*} to "accept", "deny" and "cancel"
-    for {_player} in all players:
-        if {_player} isn't player:
-            add {_player}'s name to {_names::*}
-    set tab completions for position 1 to {_names::*}
-    if tab arg 1 is "accept" or "deny":
-        for {_sender} in indexes of {-trade requests::%player%::*}:
-            set {_offline} to offlineplayer({_sender}, false)
-            if {_offline} is set:
-                add {_offline}'s name to {_requests::*}
-        set tab completions for position 2 to {_requests::*}
+# names of whoever asked to trade with you
+function tradeRequesters(player: player) :: texts:
+    for {_sender} in indexes of {-trade requests::%{_player}%::*}:
+        set {_offline} to offlineplayer({_sender}, false)
+        if {_offline} is set:
+            add {_offline}'s name to {_names::*}
+    return {_names::*}
+
+function tradeAnswer(player: player, name: text, accept: boolean):
+    set {_sender} to {_name} parsed as player
+    if {_accept} is true:
+        set {_word} to "accept"
+    else:
+        set {_word} to "deny"
+    if {_sender} isn't set:
+        send "&c/trade %{_word}% <player>" to {_player}
+    else if tradeRequested({_sender}, {_player}) is false:
+        send "&c%{_sender}'s name% hasn't asked to trade with you." to {_player}
+    else if {_accept} is false:
+        delete {-trade requests::%{_player}%::%{_sender}%}
+        send "&7You denied &f%{_sender}'s name%&7's trade." to {_player}
+        send "&f%{_player}'s name% &7denied your trade." to {_sender}
+    else:
+        tradeTryStart({_sender}, {_player})
 
 function tradeRequested(sender: player, target: player) :: boolean:
     set {_at} to {-trade requests::%{_target}%::%{_sender}%}

@@ -1,6 +1,9 @@
 command /chat <text> [<text>]:
 	permission: beans.mod
 	usage: &c/chat <clear | mute | unmute> [reason]
+	suggestions:
+		set arg-1's suggestions to "clear", "mute" and "unmute"
+		set arg-2's suggestions to "<reason>"
 	trigger:
 		if arg 1 is "clear":
 			broadcast ""
@@ -19,9 +22,4 @@ command /chat <text> [<text>]:
 		else if arg 1 is "unmute":
 			delete {-chat muted}
 			broadcast formatted " &8&l| &fChat has been unmuted by %playerDisplay(player, "[prefix][player]")%.&7"
-
-on tab complete of "/chat":
-	set tab completions for position 1 to "clear", "mute", "unmute"
-	if tab arg 1 is "clear" or "mute":
-		set tab completions for position 2 to "<reason>"
 		

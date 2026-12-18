@@ -1,6 +1,9 @@
-command /bounty [<text=%player's name%>] [<text>]:
+command /bounty [<target: text> [<amount: text>]]:
+    suggestions:
+        set arg-1's suggestions to names of all players
+        set arg-2's suggestions to "<amount>"
     trigger:
-        set {_player} to offlineplayer(arg 1, false)
+        set {_player} to offlineplayer(arg 1 ? player's name, false)
         set {_money} to unformatted number arg 2
 
         if {_player} isn't set:
@@ -26,7 +29,3 @@ on death of player:
     delete {bounty::%victim%}
     add {_bounty} to {money::%{_attacker}%}
     broadcast formatted "%playerDisplay({_attacker})% &7claimed a bounty of &b$%kNumber({_bounty})%&7 for killing %playerDisplay(victim)%&7!"
-
-on tab complete of "/bounty":
-    set tab completions for position 1 to all players
-    set tab completions for position 2 to "<amount>"

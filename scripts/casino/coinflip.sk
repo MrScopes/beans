@@ -28,6 +28,8 @@ on load:
 command /coinflip [<text>]:
     aliases: /cf
     executable by: players
+    suggestions:
+        set arg-1's suggestions to "cancel", "help", "1k", "10k" and "100k"
     trigger:
         if arg-1 isn't set:
             cfOpen(player)
@@ -54,9 +56,6 @@ command /coinflip [<text>]:
             if {_bet} >= {-coinflip announce}:
                 broadcast "&8[&eCoinflip&8] &b%player% &7posted a &f%casinoMoney({_bet})% &7coinflip! &e/cf"
             cfRefreshAll()
-
-on tab complete of "/coinflip" or "/cf":
-    set tab completions for position 1 to "cancel", "help", "1k", "10k", "100k"
 
 function cfCancel(player: player):
     if {coinflips::%{_player}%::amount} isn't set:

@@ -1,4 +1,7 @@
 command /bind <ability: text> <bind: text>:
+    suggestions:
+        set arg-1's suggestions to currentAbilities(player)
+        set arg-2's suggestions to {-ability binds::*}
     trigger:
         set {_abilities::*} to currentAbilities(player)
         if {_abilities::*} doesn't contain {_ability}:

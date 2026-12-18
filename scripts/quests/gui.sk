@@ -16,6 +16,8 @@ function repeatableQuestItem(player: player, n: number) :: item:
     return {_item}
 
 command /quests [<text>]:
+    suggestions:
+        set arg-1's suggestions to "blocks", "levels" and "playtime"
     trigger:
         if arg 1 is "blocks":
             set {-blocks quest gui::%player%} to chest inventory with 5 rows named formatNumber({blocks::%player%})
@@ -191,9 +193,6 @@ command /quests [<text>]:
             set slot 2 of {-quest gui::%player%} to emerald block named "&d&lLevel Quests" with lore "&7Gain levels to earn rewards!" and "&7Click to view progress!"
             set slot 3 of {-quest gui::%player%} to clock named "&c&lPlaytime Quests" with lore "&7Earn rewards based on how long you've played!" and "&7Click to view progress!"
             open {-quest gui::%player%} to player
-
-on tab complete of "/quests":
-    set tab completions for position 1 to "blocks", "levels", and "playtime"
 
 on inventory click:
     if player's current inventory is {-quest gui::%player%}:

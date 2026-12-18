@@ -174,6 +174,9 @@ command /kick <player> <text>:
 command /ban <offline player> <text> <text>:
 	permission: beans.mod
 	usage: &c/ban <player> <duration> <reason>
+	suggestions:
+		set arg-2's suggestions to "forever", "1d", "1h", "1m", "1mo" and "1y"
+		set arg-3's suggestions to "<reason>"
 	trigger:
 		send applyPunishment(arg 1, "Ban", arg 2, arg 3, false, player) to player
 
@@ -186,6 +189,9 @@ command /unban <offline player>:
 command /mute <offline player> <text> <text>:
 	permission: beans.mod
 	usage: &c/mute <player> <duration> <reason>
+	suggestions:
+		set arg-2's suggestions to "forever", "1d", "1h", "1m", "1mo" and "1y"
+		set arg-3's suggestions to "<reason>"
 	trigger:
 		send applyPunishment(arg 1, "Mute", arg 2, arg 3, false, player) to player
 
@@ -286,10 +292,6 @@ on chat:
 		send punishmentMessage("&6You are Muted", player, {mute::%player%::reason}, {_remaining}, {mute::%player%::punished at}, {mute::%player%::punished by}) to player
 	else:
 		delete {mute::%player%::*}
-
-on tab complete of "/ban" and "/mute":
-	set tab completions for position 2 to "forever", "1d", "1h", "1m", "1mo", "1y"
-	set tab completions for position 3 to "<reason>"
 
 on connect:
 	{ban::%player%::reason} is set

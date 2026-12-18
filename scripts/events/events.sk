@@ -227,8 +227,12 @@ function eventApply(player: player, nbt: nbt compound):
 # /event                                 the dialog
 # /event <event> <duration> [multiplier]  start one (2x unless given, no upper limit)
 # /event <event|all> end                  stop one, or every event
-command /event [<text>] [<text>] [<text>]:
+command /event [<event name: text> [<duration: text> [<multiplier: text>]]]:
     permission: {@admin-permission}
+    suggestions:
+        set arg-1's suggestions to {-event types::*} and "all"
+        set arg-2's suggestions to "30m", "1h", "2h", "6h", "1d" and "end"
+        set arg-3's suggestions to "1.5", "2", "3", "5", "10" and "100"
     usage: &c/event <event> <duration> [multiplier] &7or &c/event <event|all> end
     trigger:
         if arg-1 isn't set:
@@ -274,15 +278,6 @@ command /event [<text>] [<text>] [<text>]:
                 send "&cThe multiplier has to be above 1."
             else:
                 eventStart({_key}, {_mult}, {_seconds}, "%sender%")
-
-on tab complete of "/event":
-    set tab completions for position 1 to {-event types::*} and "all"
-    if tab arg 1 is "all":
-        set tab completions for position 2 to "end"
-    else:
-        set tab completions for position 2 to "30m", "1h", "2h", "6h", "1d" and "end"
-        if tab arg 2 isn't "end":
-            set tab completions for position 3 to "1.5", "2", "3", "5", "10" and "100"
 
 on join:
     eventUpdateBars()

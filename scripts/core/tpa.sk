@@ -55,6 +55,8 @@ command /tpahere <target: player>:
         send formatted "<click:run_command:'/tpaccept %player%'>&a&l[ACCEPT] <click:run_command:'/tpdeny %player%'>&c&l[DENY]" to {_target}
 
 command /tpaccept [<target: player>]:
+    suggestions:
+        set arg-1's suggestions to tpaRequesters(player)
     trigger:
         set {_target} to {_target} ? {-latest tpa request::%player%}
 
@@ -82,6 +84,8 @@ command /tpaccept [<target: player>]:
             timedTP(player, {_target})
 
 command /tpdeny [<target: player>]:
+    suggestions:
+        set arg-1's suggestions to tpaRequesters(player)
     trigger:
         set {_target} to {_target} ? {-latest tpa request::%player%}
 
@@ -99,5 +103,8 @@ command /tpdeny [<target: player>]:
         send "&cTeleport request from %{_target}% denied."
         send "&c%player% has denied your teleport request." to {_target}
 
-on tab complete of "/tpaccept" or "/tpdeny":
-    set tab completions for position 1 to {-tpa requests::%player%::*}
+# names of whoever has a request open with you
+function tpaRequesters(player: player) :: texts:
+    for {_requester} in {-tpa requests::%{_player}%::*}:
+        add "%{_requester}%" to {_names::*}
+    return {_names::*}

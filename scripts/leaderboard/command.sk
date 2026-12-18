@@ -1,4 +1,6 @@
 command /top [<text>]:
+    suggestions:
+        set arg-1's suggestions to indexes of {-leaderboard::*}
     trigger:
         async:
             set {_variable} to {-leaderboard::%arg 1%::variable}
@@ -21,6 +23,3 @@ command /top [<text>]:
                 send ""
             else:
                 send "&c/top <%join (indexes of {-leaderboard::*}) with " | "%>"
-
-on tab complete of "/top":
-    set tab completions for position 1 to indexes of {-leaderboard::*}

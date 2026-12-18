@@ -1,4 +1,8 @@
-command /ce <text> <integer> [<text>] [<text>]:
+command /ce <enchantment: text> <level: integer> [<mode: text> [<special: text>]]:
+    suggestions:
+        set arg-1's suggestions to indexes of {-ce::*}
+        set arg-2's suggestions to (integers between 0 and 10) and ascendedLevel()
+        set arg-3's suggestions to "item"
     trigger:
         if {-ce::%arg 1%::max level} isn't set:
             send "Unknown enchantment." to player
@@ -20,10 +24,8 @@ command /ce <text> <integer> [<text>] [<text>]:
                 set player's tool to enchantItem(player's tool, arg 1, arg 2, player)
 
 import:
-    java.util.List
     java.nio.file.Files
     java.nio.file.Paths
-    com.destroystokyo.paper.event.server.AsyncTabCompleteEvent
 
 function cacheEnchantmentFileNames():
     delete {-cached enchantment file::*}
@@ -46,6 +48,9 @@ function filesAndCloseStream(path: string) :: objects:
 
 command /reloadenchantment [<text>]:
     permission: beans.admin
+    suggestions:
+        cacheEnchantmentFileNames()
+        set arg-1's suggestions to indexes of {-cached enchantment file::*}
     trigger:
         cacheEnchantmentFileNames()
 
@@ -55,6 +60,8 @@ command /reloadenchantment [<text>]:
                 send "&cEnchantment not found."
             else:
                 set {_name} to {-cached enchantment file::%arg 1%}.toString()
+                # windows paths use backslashes
+                replace all "\" with "/" in {_name}
                 replace all "plugins/Skript/scripts" with "" in {_name}
                 make sender execute command "/sk reload %{_name}%"
                 wait 1 tick
@@ -63,19 +70,6 @@ command /reloadenchantment [<text>]:
         else:
             make sender execute command "/sk reload enchantments/custom/"
             make sender execute command "/sk reload enchantments/zcache.sk"
-
-on AsyncTabCompleteEvent:
-    if event.getBuffer() starts with "/reloadenchantment ":
-        cacheEnchantmentFileNames()
-
-        set {_input} to event.getBuffer()
-        replace first "/reloadenchantment " with "" in {_input}
-
-        loop indexes of {-cached enchantment file::*}:
-            if loop-value starts with {_input}:
-                add loop-value to {_completions::*}
-
-        event.setCompletions(List.of({_completions::*}))
 
 command /upgrade:
     trigger:
@@ -124,15 +118,6 @@ command /ascended [<text>]:
         else:
             send "&e%{_total}% enchantment(s) have untuned ascended stats (using the old overlevel)."
 
-on tab complete of "/ce":
-    set tab completions for position 1 to indexes of {-ce::*}
-    if {-ce::%tab arg 1%::max level} is set:
-        set {_levels::*} to all integers between 0 and {-ce::%tab arg 1%::max level}
-        # 100 = ascended
-        if isAscended(tab arg 1, ascendedLevel()) is true:
-            add ascendedLevel() to {_levels::*}
-        set tab completions for position 2 to {_levels::*}
-    set tab completions for position 3 to "item"
 
 on right click:
     player is within bound with id "spawn"
@@ -330,6 +315,8 @@ function enchantmentGuiItem(enchantment: text) :: item:
     return {_item}
 
 command /enchantments [<text>]:
+    suggestions:
+        set arg-1's suggestions to "pickaxe", "sword", "armor" and "bow"
     trigger:
         if arg 1 isn't set:
             open {-all enchantments gui} to player
@@ -343,9 +330,6 @@ command /enchantments [<text>]:
                 open {-enchantments gui::%{_type}%} to player
         else:
             make player execute command "/enchantments"
-
-on tab complete of "/enchantments":
-    set tab completions for position 1 to "pickaxe", "sword", "armor", and "bow"
 
 on inventory click:
     player's current inventory is {-all enchantments gui}

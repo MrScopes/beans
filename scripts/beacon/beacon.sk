@@ -304,114 +304,99 @@ on right click with beacon:
     else:
         bsumOpen(player)
 
-command /beacons [<text>] [<text>] [<integer>]:
+command /beacons:
     trigger:
-        if arg 1 isn't set:
-            if player is op:
-                send "&c/beacons <summon | balance | pay | withdraw | deposit | &4admin&c>"
-            else:
-                send "&c/beacons <summon | balance | pay | withdraw | deposit>"
+        if sender has permission "beans.admin":
+            send "&c/beacons <summon | balance | pay | withdraw | deposit | &4admin&c>"
         else:
-            if arg 1 is "summon":
-                # for beacons in the balance: the item opens it with a right click
-                bsumOpen(player)
-
-            else if arg 1 is "balance":
-                send "&7You have &b&l%formatNumber({beacons::%player%} ? 0)% BEACONS&7."
-
-            else if arg 1 is "pay":
-                if {level::%player%} < 25:
-                    send "&cYou can't pay beacons until you reach level 25." to player
-                else:
-                    if arg 2 isn't set:
-                        send "&c/beacons pay <player> <amount>"
-                    else:
-                        set {_player} to offlineplayer(arg 2, false)
-                        if {level::%{_player}%} < 25:
-                            send "&cThat player can't receive beacons until they reach level 25." to player
-                        else:
-                            if arg 3 isn't set:
-                                send "&c/beacons pay <player> <amount>"
-                            else:
-                                if {beacons::%player%} >= arg 3:
-                                    remove arg 3 from {beacons::%player%}
-                                    add arg 3 to {beacons::%{_player}%}
-                                    send "&7Paid &b&l%arg 3% BEACONS &7to %{_player}%."
-                                    send "&7Received &b&l%arg 3% BEACONS &7from %player%." to {_player}
-                                else:
-                                    send "&cYou don't have that many beacons."
-
-            else if arg 1 is "withdraw":
-                if arg 2 isn't set:
-                    send "&c/beacons withdraw <amount | all>"
-                else:
-                    set {_amount} to arg 2 parsed as integer
-                    if arg 2 is "all":
-                        set {_amount} to {beacons::%player%} ? 0
-                    if {_amount} isn't greater than 0:
-                        send "&c/beacons withdraw <amount | all>"
-                    else:
-                        if {beacons::%player%} >= {_amount}:
-                            if player has space for {_amount} of beaconItem():
-                                remove {_amount} from {beacons::%player%}
-                                giveORvaultORdrop(player, {_amount} of beaconItem())
-                                send "&7Withdrew &b&l%{_amount}% BEACONS &7for &b%{_amount}% &7items."
-                            else:
-                                send "&cYou don't have enough inventory space."
-                        else:
-                            make player execute command "/beacons"
-
-            else if arg 1 is "deposit":
-                # no amount (or "all") deposits every beacon in their inventory
-                if any:
-                    arg 2 isn't set
-                    arg 2 is "all"
-                then:
-                    set {_amount} to amount of beaconItem() in player's inventory
-                    if {_amount} is 0:
-                        send "&cYou don't have any beacon items."
-                        stop
-                else:
-                    set {_amount} to arg 2 parsed as integer
-                if {_amount} isn't greater than 0:
-                    send "&c/beacons deposit [amount | all]"
-                else if player has {_amount} of beaconItem():
-                    remove {_amount} of beaconItem() from player's inventory
-                    add {_amount} to {beacons::%player%}
-                    send "&7Deposited &b&l%{_amount}% BEACONS &7from your inventory."
-                else:
-                    send "&cYou don't have that many beacon items."
-
-            else if arg 1 is "admin":
-                player is op
-                set {_target} to offlineplayer(arg 2, false)
-                if arg 3 isn't set:
-                    send "&7%{_target}% has &b&l%formatNumber({beacons::%{_target}%})% BEACONS&7."
-                else:
-                    if arg 3 isn't greater than 0:
-                        send "&c/beacons admin <player> <amount>"
-                    else:
-                        set {beacons::%{_target}%} to arg 3
-                        send "&7%{_target}% now has &b&l%arg 3% BEACONS&7."
-
+            send "&c/beacons <summon | balance | pay | withdraw | deposit>"
+    subcommand summon:
+        trigger:
+            # for beacons in the balance: the item opens it with a right click
+            bsumOpen(player)
+    subcommand balance:
+        trigger:
+            send "&7You have &b&l%formatNumber({beacons::%player%} ? 0)% BEACONS&7."
+    subcommand pay [<target: text> [<amount: integer>]]:
+        suggestions:
+            set arg-1's suggestions to names of all players
+            set arg-2's suggestions to "%{beacons::%player%} ? 0%"
+        trigger:
+            set {_receiver} to offlineplayer({_target}, false) if {_target} is set
+            if {level::%player%} < 25:
+                send "&cYou can't pay beacons until you reach level 25."
+            else if any:
+                {_receiver} isn't set
+                {_amount} isn't set
+            then:
+                send "&c/beacons pay <player> <amount>"
+            else if {level::%{_receiver}%} < 25:
+                send "&cThat player can't receive beacons until they reach level 25."
+            else if {_amount} < 1:
+                send "&cYou have to pay at least 1 beacon."
+            else if ({beacons::%player%} ? 0) < {_amount}:
+                send "&cYou don't have that many beacons."
             else:
-                make player execute command "/beacons"
-
-on tab complete of "/beacons":
-    if player is op:
-        set tab completions of position 1 to "summon", "balance", "pay", "withdraw", "deposit", "admin"
-    else:
-        set tab completions of position 1 to "summon", "balance", "pay", "withdraw", "deposit"
-
-    if tab arg 1 is "pay":
-        set tab completions of position 2 to all players
-        set tab completions of position 3 to {beacons::%player%} ? 0
-    else if tab arg 1 is "admin":
-        set tab completions of position 2 to all players
-    else if tab arg 1 is "withdraw":
-        set tab completions of position 2 to "all" and ("%{beacons::%player%} ? 0%")
-    else if tab arg 1 is "deposit":
-        set tab completions of position 2 to "all"
+                remove {_amount} from {beacons::%player%}
+                add {_amount} to {beacons::%{_receiver}%}
+                send "&7Paid &b&l%{_amount}% BEACONS &7to %{_receiver}%."
+                send "&7Received &b&l%{_amount}% BEACONS &7from %player%." to {_receiver}
+    subcommand withdraw [<amount: text>]:
+        suggestions:
+            set arg-1's suggestions to "all" and "%{beacons::%player%} ? 0%"
+        trigger:
+            if {_amount} is "all":
+                set {_count} to {beacons::%player%} ? 0
+            else:
+                set {_count} to ({_amount} ? "") parsed as integer
+            if {_count} isn't greater than 0:
+                send "&c/beacons withdraw <amount | all>"
+            else if ({beacons::%player%} ? 0) < {_count}:
+                send "&cYou don't have that many beacons."
+            else if player doesn't have space for {_count} of beaconItem():
+                send "&cYou don't have enough inventory space."
+            else:
+                remove {_count} from {beacons::%player%}
+                giveORvaultORdrop(player, {_count} of beaconItem())
+                send "&7Withdrew &b&l%{_count}% BEACONS &7for &b%{_count}% &7items."
+    subcommand deposit [<amount: text>]:
+        suggestions:
+            set arg-1's suggestions to "all"
+        trigger:
+            # no amount (or "all") deposits every beacon in their inventory
+            if any:
+                {_amount} isn't set
+                {_amount} is "all"
+            then:
+                set {_count} to amount of beaconItem() in player's inventory
+                if {_count} is 0:
+                    send "&cYou don't have any beacon items."
+                    stop
+            else:
+                set {_count} to {_amount} parsed as integer
+            if {_count} isn't greater than 0:
+                send "&c/beacons deposit [amount | all]"
+            else if player has {_count} of beaconItem():
+                remove {_count} of beaconItem() from player's inventory
+                add {_count} to {beacons::%player%}
+                send "&7Deposited &b&l%{_count}% BEACONS &7from your inventory."
+            else:
+                send "&cYou don't have that many beacon items."
+    subcommand admin <target: text> [<amount: integer>]:
+        permission: beans.admin
+        suggestions:
+            set arg-1's suggestions to names of all players
+        trigger:
+            set {_receiver} to offlineplayer({_target}, false)
+            if {_receiver} isn't set:
+                send "&cThat player has never played."
+            else if {_amount} isn't set:
+                send "&7%{_receiver}% has &b&l%formatNumber({beacons::%{_receiver}%} ? 0)% BEACONS&7."
+            else if {_amount} < 0:
+                send "&c/beacons admin <player> [amount]"
+            else:
+                set {beacons::%{_receiver}%} to {_amount}
+                send "&7%{_receiver}% now has &b&l%{_amount}% BEACONS&7."
 
 # {_reason} finishes "You got 2 beacons for ...", like "reaching level 25"
 function giveBeacons(player: player, amount: integer, reason: text = ""):
