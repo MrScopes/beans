@@ -32,7 +32,7 @@ function createStoredCustomBook(enchantment: string, level: integer, special: st
         add "" to {_lore::*}
         add formatted "&7Drag onto &f%enchantmentTypeSprite({-ce::%{_enchantment}%::type})% &7to enchant." to {_lore::*}
         add formatted "&8Whoever has it is its wielder. Returns to the" to {_lore::*}
-        add formatted "&8pool if they're offline for 7 days." to {_lore::*}
+        add formatted "&8pool if they're offline for 3 days." to {_lore::*}
         add formatted "&8Quick Sell: &f%{-money sprite}%%formatNumber(moneySaleValue({_enchantment}, {_level}))%&8, &f%{-dust sprite}%%formatNumber(dustSaleValue({_enchantment}, {_level}))% &8(back to the pool)" to {_lore::*}
         set lore of {_item} to {_lore::*}
         return {_item}

@@ -422,7 +422,40 @@ every second:
 
 command /trash:
     trigger:
-        open chest inventory with 6 rows named "&8Facto" to player
+        set {-trash::%player%} to chest inventory with 6 rows named "&8Facto"
+        open {-trash::%player%} to player
+
+# ultimates can't be trashed (ultimateRelated in ultimates.sk): moving one in is cancelled, and
+# anything that still gets in (a drag) is handed back when it closes
+on inventory click:
+    {-trash::%player%} is set
+    player's current inventory is {-trash::%player%}
+    if event-inventory is {-trash::%player%}:
+        # placing what's on the cursor, or a hotbar / offhand swap into the trash
+        add player's cursor slot to {_moving::*}
+        if click type is number key:
+            add slot hotbar button of player's inventory to {_moving::*}
+        else if click type is swap offhand:
+            add player's offhand tool to {_moving::*}
+    else if click type is left mouse button with shift or right mouse button with shift:
+        add event-item to {_moving::*}
+    for {_item} in {_moving::*}:
+        if ultimateRelated({_item}) is true:
+            cancel event
+            send "&cUltimates can't be thrown away." to player
+            stop
+
+on inventory close:
+    event-inventory is {-trash::%player%}
+    for {_slot} in integers between 0 and 53:
+        set {_item} to slot {_slot} of event-inventory
+        if ultimateRelated({_item}) is true:
+            set slot {_slot} of event-inventory to air
+            giveORvaultORdrop(player, {_item})
+            set {_returned} to true
+    if {_returned} is true:
+        send "&cUltimates can't be thrown away, so yours went back to you."
+    delete {-trash::%player%}
 
 command /kit:
     cooldown: 1 minute

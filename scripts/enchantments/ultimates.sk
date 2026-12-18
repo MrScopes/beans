@@ -1,12 +1,18 @@
 using reflection
 
+import:
+    org.bukkit.Bukkit
+    java.util.UUID
+
 # Ultimate enchantments: there's only ONE of each on the whole server.
 #
 # Only an unclaimed one can be pulled (beacon or wheel, at odds below ascended); whoever pulls it
 # becomes its wielder. It starts at level 1, goes to 10 with /upgrade, and never ascends. The copy
 # can be traded, auctioned and sold like any item: whoever ends up with it becomes the wielder
 # (ultimateHandOver). Quick selling it puts it back in the pool. If the wielder doesn't log in for
-# 7 days it goes back into the pool for someone else to find, and their copy fades away.
+# 3 days it goes back into the pool for someone else to find, and their copy fades away. Linked
+# wielders get a Discord DM 24h, 12h, 8h, 1h and 10m before, and when it goes. If they come back
+# while it's still in the pool, it's theirs again (only after going for being away, not otherwise).
 #
 #   {ultimate::%id%::owner}         the wielder's uuid (not set = still in the pool)
 #   {ultimate::%id%::name}          their name, for /ultimates, lore and /enchantments
@@ -17,13 +23,19 @@ using reflection
 #   {ultimate::%id%::since}         when they got it
 #   {ultimate::%id%::seen}          when the wielder was last online
 #   {ultimate::%id%::history::*}    everyone who has wielded it, oldest first
+#   {ultimate::%id%::warned}        the last "returns in" DM sent (24 hours, ..., 10 minutes)
+#   {ultimate::%id%::reclaim::*}    owner / name / token / since of whoever lost it for being away,
+#                                   so it's theirs again if they rejoin before anyone pulls it
+#   {ultimate compensation::%token%}  uuid of whoever lost that copy for being away. if it fades
+#                                   (someone else got the ultimate first) they're paid back once:
+#                                   a max legendary voucher and half of what its levels cost
 #   {ultimate faded::%uuid%::*}     ultimates someone lost while away (told on their next join)
 #   {ultimate last check}           the last inactivity check (server downtime doesn't count)
 
 options:
-    inactive: 7 days
+    inactive: 3 days
     # how often wielders' last-seen times are saved and away ones are checked
-    check-rate: 5 minutes
+    check-rate: 1 minute
     # how long someone has to repeat a sale or auction of an ultimate to confirm it
     confirm-time: 15 seconds
 
@@ -97,6 +109,14 @@ function hasUltimate(item: item) :: boolean:
                 return true
     return false
 
+# anything to do with ultimates: a book or item with one (even a faded copy), or a voucher
+function ultimateRelated(item: item) :: boolean:
+    if {_item} isn't set:
+        return false
+    if data tag "ultimate_voucher" of {_item} is set:
+        return true
+    return hasUltimate({_item})
+
 # the ultimate an item already has, if any (an item can only hold one)
 function ultimateOn(item: item) :: text:
     for {_enchantment} in indexes of custom enchantments of {_item}:
@@ -114,6 +134,9 @@ function ultimateClaim(player: player, enchantment: text):
     set {ultimate::%{_enchantment}%::token} to "%random uuid%"
     set {ultimate::%{_enchantment}%::since} to now
     set {ultimate::%{_enchantment}%::seen} to now
+    delete {ultimate::%{_enchantment}%::warned}
+    # someone else has it now: whoever lost it for being away can't get it back
+    delete {ultimate::%{_enchantment}%::reclaim::*}
     add name of {_player} to {ultimate::%{_enchantment}%::history::*}
     send "[ultimates] %{_player}% (%uuid of {_player}%) now wields %{_enchantment}%" to console
     refreshEnchantmentGui()
@@ -188,11 +211,20 @@ on pickup:
     player is set
     ultimateHandOver(player, event-item)
 
-# back into the pool. the wielder's copy fades: right away if they're online, else on their next join
-function ultimateRelease(enchantment: text, reason: text):
+# back into the pool. the wielder's copy fades: right away if they're online, else on their next join.
+# reclaimable: they lost it for being away, so it's theirs again if they rejoin while it's in the pool
+function ultimateRelease(enchantment: text, reason: text, reclaimable: boolean = false):
     set {_owner} to {ultimate::%{_enchantment}%::owner}
+    delete {ultimate::%{_enchantment}%::reclaim::*}
+    delete {ultimate::%{_enchantment}%::warned}
     if {_owner} is set:
         set {_name} to {ultimate::%{_enchantment}%::name}
+        if {_reclaimable} is true:
+            set {ultimate::%{_enchantment}%::reclaim::owner} to {_owner}
+            set {ultimate::%{_enchantment}%::reclaim::name} to {_name}
+            set {ultimate::%{_enchantment}%::reclaim::token} to {ultimate::%{_enchantment}%::token}
+            set {ultimate::%{_enchantment}%::reclaim::since} to {ultimate::%{_enchantment}%::since}
+            set {ultimate compensation::%{ultimate::%{_enchantment}%::token}%} to {_owner}
         delete {ultimate::%{_enchantment}%::owner}
         delete {ultimate::%{_enchantment}%::name}
         delete {ultimate::%{_enchantment}%::since}
@@ -227,6 +259,7 @@ function ultimateFadeNow(player: player):
 function ultimateFadeNotice(player: player, enchantment: text, level: integer, token: text):
     if {_token} is set:
         send formatted "%enchantmentDisplay({_enchantment}, {_level})% &7faded from your items: it went back to the pool." to {_player}
+        ultimateCompensate({_player}, {_enchantment}, {_level}, {_token})
     else:
         # wait so the item being remade is set back before the voucher goes in
         wait 1 tick
@@ -237,6 +270,29 @@ function ultimateFadeNotice(player: player, enchantment: text, level: integer, t
         giveORvaultORdrop({_player}, {_voucher})
         send formatted "%ultimateName({_enchantment})% &7is now an &lultimate&7: only one exists. Your old copy was swapped for a %name of {_voucher}%&7." to {_player}
         send "[ultimates] swapped %{_player}%'s pre-ultimate %{_enchantment}% %{_level}% for a voucher" to console
+
+# their copy faded after they lost it for being away and someone else got it before they came
+# back: a max legendary voucher and half the money and dust its levels cost. once per copy
+function ultimateCompensate(player: player, enchantment: text, level: integer, token: text):
+    if {ultimate compensation::%{_token}%} isn't "%uuid of {_player}%":
+        stop
+    delete {ultimate compensation::%{_token}%}
+    set {_money} to 0
+    set {_dust} to 0
+    # level 1 is free (it's pulled at 1), every level after it was paid for
+    if {_level} >= 2:
+        for {_each} in integers between 2 and {_level}:
+            add ({-ce::%{_enchantment}%::money cost::%{_each}%} ? 0) to {_money}
+            add ({-ce::%{_enchantment}%::dust cost::%{_each}%} ? 0) to {_dust}
+    set {_money} to floor({_money} / 2)
+    set {_dust} to floor({_dust} / 2)
+    add {_money} to {money::%{_player}%}
+    add {_dust} to {dust::%{_player}%}
+    # wait so the item being remade is set back before the voucher goes in
+    wait 1 tick
+    giveORvaultORdrop({_player}, legendaryVoucherItem(true))
+    send formatted "&7Someone else found %ultimateName({_enchantment})% &7before you came back. You got a %name of legendaryVoucherItem(true)%&7, plus &f%{-money sprite}%%kNumber({_money})% &7and &f%{-dust sprite}%%kNumber({_dust})% &7(half of what its levels cost)." to {_player}
+    send "[ultimates] paid %{_player}% for losing %{_enchantment}% %{_level}% while away: max legendary voucher, $%{_money}%, %{_dust}% dust" to console
 
 # ---------------------------------------------------------------
 # pulling (beacon + wheel voucher)
@@ -403,7 +459,9 @@ function ultimateLore(enchantment: text, level: integer, player: player = {_}) :
 # ---------------------------------------------------------------
 
 on load:
-    # time the server was down doesn't count towards anyone's 7 days
+    # the "returns in" DMs, longest first
+    set {-ultimate warnings::*} to 24 hours, 12 hours, 8 hours, 1 hour and 10 minutes
+    # time the server was down doesn't count towards anyone's 3 days
     if {ultimate last check} is set:
         set {_gap} to difference between {ultimate last check} and now
         if {_gap} > ({@check-rate}) * 2:
@@ -416,6 +474,10 @@ on load:
 every {@check-rate}:
     ultimateCheckAll()
 
+# keeps "held for" in /enchantments current
+every 5 minutes:
+    refreshEnchantmentGui()
+
 function ultimateCheckAll():
     set {ultimate last check} to now
     for {_enchantment} in indexes of {ultimate::*}:
@@ -425,11 +487,66 @@ function ultimateCheckAll():
             if {_player} is set:
                 set {ultimate::%{_enchantment}%::seen} to now
                 set {ultimate::%{_enchantment}%::name} to name of {_player}
-            else if difference between ({ultimate::%{_enchantment}%::seen} ? now) and now >= {@inactive}:
-                ultimateRelease({_enchantment}, "%{ultimate::%{_enchantment}%::name}% was away for {@inactive}")
+                delete {ultimate::%{_enchantment}%::warned}
+            else:
+                set {_away} to difference between ({ultimate::%{_enchantment}%::seen} ? now) and now
+                if {_away} >= {@inactive}:
+                    set {_name} to {ultimate::%{_enchantment}%::name}
+                    ultimateRelease({_enchantment}, "%{_name}% was away for {@inactive}", true)
+                    ultimateDiscord({_owner}, "Your **%uncolored ultimateName({_enchantment})%** ultimate went back to the pool: you were away for {@inactive}. Log in before anyone else pulls it and it's yours again.")
+                else:
+                    ultimateWarn({_enchantment}, {@inactive} - {_away})
             delete {_player}
-    # keeps "held for" in /enchantments current
-    refreshEnchantmentGui()
+
+# DMs the wielder the first time it gets within 24h, 12h, 8h, 1h and 10m of going back to the pool
+function ultimateWarn(enchantment: text, left: timespan):
+    for {_at} in {-ultimate warnings::*}:
+        if {_left} <= {_at}:
+            set {_due} to {_at}
+    if {_due} isn't set:
+        stop
+    if {ultimate::%{_enchantment}%::warned} is set:
+        if {ultimate::%{_enchantment}%::warned} <= {_due}:
+            stop
+    set {ultimate::%{_enchantment}%::warned} to {_due}
+    ultimateDiscord({ultimate::%{_enchantment}%::owner}, "Your **%uncolored ultimateName({_enchantment})%** ultimate goes back to the pool in **%timeFormat({_left})%**. Log in to keep it!")
+
+# a DM to the player's linked Discord account, if they have one
+function ultimateDiscord(uuid: text, message: text):
+    set {_offline} to Bukkit.getOfflinePlayer(UUID.fromString({_uuid}))
+    set {_id} to {discord linked account.%{_offline}%}
+    if {_id} isn't set:
+        stop
+    retrieve user with id {_id} and store it in {_user}
+    if {_user} is set:
+        post "<@%{_id}%> %{_message}%" to {_user}
+    send "[ultimates] DM to %{_offline}% (%{_id}%): %{_message}%" to console
+
+# came back before anyone pulled what they lost for being away: it's theirs again, same copy and all.
+# runs before anything else on join, so their copy is valid again before it's looked at
+on join with priority lowest:
+    set {_uuid} to "%uuid of player%"
+    for {_enchantment} in {ultimate faded::%{_uuid}%::*}:
+        if all:
+            {ultimate::%{_enchantment}%::owner} isn't set
+            {ultimate::%{_enchantment}%::reclaim::owner} is {_uuid}
+        then:
+            add {_enchantment} to {_back::*}
+    for {_enchantment} in {_back::*}:
+        set {ultimate::%{_enchantment}%::owner} to {_uuid}
+        set {ultimate::%{_enchantment}%::name} to name of player
+        set {ultimate::%{_enchantment}%::token} to {ultimate::%{_enchantment}%::reclaim::token}
+        set {ultimate::%{_enchantment}%::since} to {ultimate::%{_enchantment}%::reclaim::since} ? now
+        set {ultimate::%{_enchantment}%::seen} to now
+        delete {ultimate::%{_enchantment}%::reclaim::*}
+        # the same copy works again, so there's nothing to pay back
+        delete {ultimate compensation::%{ultimate::%{_enchantment}%::token}%}
+        remove {_enchantment} from {ultimate faded::%{_uuid}%::*}
+        send "[ultimates] %{_enchantment}% went back to %player% (%{_uuid}%): they came back before anyone pulled it" to console
+        broadcast formatted "%ultimateName({_enchantment})% &7went back to &f%name of player%&7: they came back before anyone found it."
+        send formatted "&aWelcome back! &7%ultimateName({_enchantment})% &7was still in the pool, so it's yours again." to player
+    if {_back::*} is set:
+        refreshEnchantmentGui()
 
 on join:
     # the "Ultimate" announcement option is called "Legendary" now
@@ -445,7 +562,7 @@ on join:
     if {_held::*} is set:
         send formatted "&7You wield %join {_held::*} with "&7, "%&7. Ultimates return to the pool after &f{@inactive} &7offline." to player
     for {_enchantment} in {ultimate faded::%{_uuid}%::*}:
-        send formatted "%ultimateName({_enchantment})% &creturned to the pool while you were away for {@inactive}." to player
+        send formatted "%ultimateName({_enchantment})% &creturned to the pool while you were away for {@inactive}, and someone else has it now." to player
     delete {ultimate faded::%{_uuid}%::*}
 
 on quit:
@@ -512,6 +629,10 @@ command /ultimates:
         trigger:
             if isUltimate({_ultimate}) is false:
                 send "&cThat isn't an ultimate."
+            else if {ultimate::%{_ultimate}%::reclaim::owner} is set:
+                # in the pool but waiting for whoever lost it for being away: an admin reset ends that
+                send "&aCleared %{_ultimate}%'s return to %{ultimate::%{_ultimate}%::reclaim::name}%: it's free for anyone now."
+                delete {ultimate::%{_ultimate}%::reclaim::*}
             else if {ultimate::%{_ultimate}%::owner} isn't set:
                 send "&cNobody wields that ultimate."
             else:
