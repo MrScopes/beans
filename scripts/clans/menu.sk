@@ -1,0 +1,485 @@
+#
+# /clan - one menu for everything the /clan subcommands do. Completions can only be hidden
+# by permission, so owner-only buttons show for every member and say why they're locked.
+#
+# {-clan menu::%player%} = the open menu inventory
+# {-clan menu page::%player%} = which page it shows: main, join, members or admin
+# {-clan menu rows::%player%} = its rows
+# {-clan menu action::%player%::%slot%} = what clicking that slot does
+# {-clan menu pending::%player%::key/time} = an action waiting for its confirm click
+# {-clan menu admin page::%player%} = the page of the admin clan list
+#
+
+options:
+    admin-permission: beans.admin
+    confirm-time: 5 seconds
+
+# ---------- opening and drawing ----------
+
+function clanMenu(player: player):
+    if clanCurrent({_player}) is set:
+        clanMenuOpen({_player}, "main", 5, "&8Your Clan")
+    else:
+        clanMenuOpen({_player}, "join", 4, "&8Clans")
+
+# from a dialog the menu has to wait a tick to open
+function clanMenuLater(player: player):
+    wait 1 tick
+    clanMenu({_player})
+
+function clanMenuOpen(player: player, page: text, rows: integer, title: text):
+    delete {-clan menu pending::%{_player}%::*}
+    set {_inv} to chest inventory with {_rows} rows named {_title}
+    set {-clan menu page::%{_player}%} to {_page}
+    set {-clan menu rows::%{_player}%} to {_rows}
+    # set before opening, so closing the old menu doesn't clear the new one
+    set {-clan menu::%{_player}%} to {_inv}
+    clanMenuRender({_player})
+    open {_inv} to {_player}
+
+function clanMenuRender(player: player):
+    set {_inv} to {-clan menu::%{_player}%}
+    if {_inv} isn't set:
+        stop
+    delete {-clan menu action::%{_player}%::*}
+    set slot (integers between 0 and ({-clan menu rows::%{_player}%} * 9 - 1)) of {_inv} to clanFiller()
+    set {_page} to {-clan menu page::%{_player}%}
+    if {_page} is "join":
+        clanMenuJoinPage({_player}, {_inv})
+    else if {_page} is "admin":
+        clanMenuAdminPage({_player}, {_inv})
+    # the clan could be gone (disbanded, kicked) since the menu opened
+    else if clanCurrent({_player}) isn't set:
+        close {_player}'s inventory
+    else if {_page} is "members":
+        clanMenuMembersPage({_player}, {_inv})
+    else:
+        clanMenuMainPage({_player}, {_inv})
+
+function clanMenuButton(player: player, inv: inventory, slot: integer, item: item, action: text):
+    set slot {_slot} of {_inv} to {_item} with all item flags
+    set {-clan menu action::%{_player}%::%{_slot}%} to {_action}
+
+# an owner-only button: locked for everyone else
+function clanMenuOwnerButton(player: player, inv: inventory, slot: integer, owner: boolean, base: item, name: text, lore: texts, action: text):
+    if {_owner} is true:
+        if {_action} is "display":
+            add "" and "&eClick to edit it." to {_lore::*}
+        else:
+            add "" and "&eClick to %{_action}%." to {_lore::*}
+        clanMenuButton({_player}, {_inv}, {_slot}, clanItem({_base}, {_name}, {_lore::*}), {_action})
+    else:
+        add "" and "&cOnly the clan owner can do this." to {_lore::*}
+        clanMenuButton({_player}, {_inv}, {_slot}, clanItem({_base}, "&8&l%uncolored {_name}%", {_lore::*}), "locked")
+
+function clanMenuMainPage(player: player, inv: inventory):
+    set {_id} to clanCurrent({_player})
+    set {_owner} to false
+    if {clans::%{_id}%::owner} is {_player}:
+        set {_owner} to true
+    set {_size} to size of {clans::%{_id}%::members::*}
+
+    set {_lore::*} to clanInfoLines({_id})
+    add "" and "&eClick to show this in chat." to {_lore::*}
+    clanMenuButton({_player}, {_inv}, 4, clanItem(book, "&8[%clanDisplay({_id}, true)%&8]", {_lore::*}), "info")
+
+    clanMenuButton({_player}, {_inv}, 10, clanItem(skull of {clans::%{_id}%::owner}, "&b&lMembers", ("&7%{_size}%/%clanMaxMembers({_id})% members", "&7Owner&8: &f%{clans::%{_id}%::owner}'s name%", "", "&eClick to see everyone.")), "members")
+    clanMenuButton({_player}, {_inv}, 12, clanItem(emerald, "&b&lClan Shop", ("&7Upgrades for the whole clan,", "&7bought with your own money.", "", "&eClick to open.")), "shop")
+    clanMenuButton({_player}, {_inv}, 14, clanItem(gold ingot, "&b&lClan Points", ("&7Points&8: &f%formatNumber({clan points::%{_id}%} ? 0)%", "&7Where the clan ranks and", "&7who earned what.", "", "&eClick to show in chat.")), "points")
+    clanMenuButton({_player}, {_inv}, 16, clanItem(clock, "&b&lName History", ("&7Every name the clan has had.", "", "&eClick to show in chat.")), "history")
+
+    clanMenuOwnerButton({_player}, {_inv}, 19, {_owner}, writable book, "&a&lInvite a Player", ("&7Invite someone to the clan.", "&7They join from their own &f/clan&7."), "invite")
+    clanMenuOwnerButton({_player}, {_inv}, 21, {_owner}, name tag, "&e&lRename", ("&7Current name&8: &f%{clans::%{_id}%::name}%", "&7Renaming resets the display."), "rename")
+    clanMenuOwnerButton({_player}, {_inv}, 23, {_owner}, oak sign, "&b&lEdit Display", ("&7How the clan shows next", "&7to members' names."), "display")
+    clanMenuOwnerButton({_player}, {_inv}, 25, {_owner}, tnt, "&c&lDisband", ("&7Delete the clan and every", "&7upgrade it bought."), "disband")
+
+    clanMenuButton({_player}, {_inv}, 28, clanItem(gold block, "&6&lTop Clans", ("&7The best clans on the server.", "", "&eClick to show in chat.")), "top")
+    if {-clan chat::%{_player}%} is true:
+        clanMenuButton({_player}, {_inv}, 32, clanItem(lime dye, "&a&lClan Chat: On", ("&7Your messages only go to", "&7your clan.", "&7&f/cc <message> &7sends one either way.", "", "&eClick to turn off.")), "chat")
+    else:
+        clanMenuButton({_player}, {_inv}, 32, clanItem(gray dye, "&7&lClan Chat: Off", ("&7Your messages go to everyone.", "&7&f/cc <message> &7sends one to the clan.", "", "&eClick to turn on.")), "chat")
+    clanMenuButton({_player}, {_inv}, 30, clanItem(spyglass, "&b&lLook Up a Clan", ("&7By clan name, player name", "&7or clan id.", "", "&eClick to search.")), "lookup")
+    if {_owner} is true:
+        clanMenuButton({_player}, {_inv}, 34, clanItem(oak door, "&8&lLeave", ("&7Owners can't leave.", "", "&cTransfer ownership or", "&cdisband the clan first.")), "owner leave")
+    else if clanMenuIsPending({_player}, "leave") is true:
+        clanMenuButton({_player}, {_inv}, 34, clanItem(oak door, "&c&lLeave", ("&7Leave &f%{clans::%{_id}%::name}%&7.", "", "&c&lClick again to confirm!")), "leave")
+    else:
+        clanMenuButton({_player}, {_inv}, 34, clanItem(oak door, "&c&lLeave", ("&7Leave &f%{clans::%{_id}%::name}%&7.", "", "&eClick to leave.")), "leave")
+
+    if {_player} has permission "{@admin-permission}":
+        clanMenuButton({_player}, {_inv}, 40, clanItem(command block, "&4&lAll Clans", ("&7Manage any clan.", "", "&eClick to open.")), "admin")
+
+function clanMenuJoinPage(player: player, inv: inventory):
+    clanMenuButton({_player}, {_inv}, 4, clanItem(book, "&b&lClans", ("&7You aren't in a clan yet.", "&7Make one, or join one that", "&7invited you below.")), "none")
+    clanMenuButton({_player}, {_inv}, 11, clanItem(name tag, "&a&lCreate a Clan", ("&7Start your own clan.", "&7Names are 3-10 letters/numbers.", "", "&eClick to pick a name.")), "create")
+    clanMenuButton({_player}, {_inv}, 13, clanItem(spyglass, "&b&lLook Up a Clan", ("&7By clan name, player name", "&7or clan id.", "", "&eClick to search.")), "lookup")
+    clanMenuButton({_player}, {_inv}, 15, clanItem(gold block, "&6&lTop Clans", ("&7The best clans on the server.", "", "&eClick to show in chat.")), "top")
+
+    set {_slot} to 19
+    for {_id} in indexes of {-clan invites::%{_player}%::*}:
+        if {_slot} > 25:
+            stop loop
+        if {clans::%{_id}%::name} isn't set:
+            delete {-clan invites::%{_player}%::%{_id}%}
+            continue
+        set {_lore::*} to "&7Invited you to join.", "&7Owner&8: &f%{clans::%{_id}%::owner}'s name%", "&7Members&8: &f%size of {clans::%{_id}%::members::*}%/%clanMaxMembers({_id} parsed as integer)%", "", "&eClick to join."
+        clanMenuButton({_player}, {_inv}, {_slot}, clanItem(paper, "&8[%clanDisplay({_id} parsed as integer, true)%&8]", {_lore::*}), "join:%{_id}%")
+        add 1 to {_slot}
+    if {_slot} is 19:
+        clanMenuButton({_player}, {_inv}, 22, clanItem(gray dye, "&7No Invites", ("&7When a clan owner invites", "&7you, it shows up here.")), "none")
+
+    if {_player} has permission "{@admin-permission}":
+        clanMenuButton({_player}, {_inv}, 31, clanItem(command block, "&4&lAll Clans", ("&7Manage any clan.", "", "&eClick to open.")), "admin")
+
+function clanMenuMembersPage(player: player, inv: inventory):
+    set {_id} to clanCurrent({_player})
+    set {_owner} to {clans::%{_id}%::owner}
+    clanMenuButton({_player}, {_inv}, 4, clanItem(book, "&b&lMembers", ("&7%size of {clans::%{_id}%::members::*}%/%clanMaxMembers({_id})% members")), "none")
+
+    # the owner first, then everyone else
+    add {_owner} to {_members::*}
+    for {_member} in {clans::%{_id}%::members::*}:
+        if {_member} isn't {_owner}:
+            add {_member} to {_members::*}
+
+    set {_index} to 0
+    for {_member} in {_members::*}:
+        # rows 1-4, columns 1-7
+        if {_index} >= 28:
+            stop loop
+        set {_slot} to 10 + (floor({_index} / 7) * 9) + mod({_index}, 7)
+        add 1 to {_index}
+        set {_name} to {_member}'s name
+        if {_member} is {_owner}:
+            set {_lore::*} to "&6Owner"
+        else:
+            set {_lore::*} to "&7Member"
+        if {_member} is online:
+            add "&aOnline" to {_lore::*}
+        else:
+            add "&8Offline" to {_lore::*}
+        if all:
+            {_owner} is {_player}
+            {_member} isn't {_player}
+        then:
+            add "" to {_lore::*}
+            if clanMenuIsPending({_player}, "kick:%{_name}%") is true:
+                add "&c&lLeft-click again to kick!" to {_lore::*}
+            else:
+                add "&eLeft-click to kick." to {_lore::*}
+            if clanMenuIsPending({_player}, "transfer:%{_name}%") is true:
+                add "&c&lRight-click again to make them owner!" to {_lore::*}
+            else:
+                add "&eRight-click to make them owner." to {_lore::*}
+        clanMenuButton({_player}, {_inv}, {_slot}, clanItem(skull of {_member}, "&f%{_name}%", {_lore::*}), "member:%{_name}%")
+
+    if {_owner} is {_player}:
+        clanMenuButton({_player}, {_inv}, 51, clanItem(writable book, "&a&lInvite a Player", ("&7Invite someone to the clan.", "", "&eClick to invite.")), "invite")
+    clanMenuButton({_player}, {_inv}, 49, clanItem(arrow, "&7Back", ("&7To the clan menu.")), "main")
+
+# every clan, 45 a page
+function clanMenuAdminPage(player: player, inv: inventory):
+    if {_player} doesn't have permission "{@admin-permission}":
+        close {_player}'s inventory
+        stop
+    for {_id} in indexes of {clans::*}:
+        if {clans::%{_id}%::name} is set:
+            add {_id} parsed as integer to {_ids::*}
+    sort {_ids::*}
+
+    set {_pages} to max(1, ceil(size of {_ids::*} / 45))
+    set {_page} to clamp({-clan menu admin page::%{_player}%} ? 1, 1, {_pages})
+    set {-clan menu admin page::%{_player}%} to {_page}
+    set {_skip} to ({_page} - 1) * 45
+    set slot (integers between 0 and 44) of {_inv} to air
+
+    set {_slot} to 0
+    for {_id} in {_ids::*}:
+        if {_skip} > 0:
+            remove 1 from {_skip}
+            continue
+        if {_slot} > 44:
+            stop loop
+        set {_lore::*} to "&7ID&8: &f%{_id}%", "&7Owner&8: &f%{clans::%{_id}%::owner}'s name%", "&7Members&8: &f%size of {clans::%{_id}%::members::*}%/%clanMaxMembers({_id})%", "", "&eClick to manage."
+        clanMenuButton({_player}, {_inv}, {_slot}, clanItem(book, "&8[%clanDisplay({_id}, true)%&8]", {_lore::*}), "manage:%{_id}%")
+        add 1 to {_slot}
+
+    if {_page} > 1:
+        clanMenuButton({_player}, {_inv}, 45, clanItem(arrow, "&7Previous Page", ("&7Page %{_page} - 1%/%{_pages}%")), "admin page:%{_page} - 1%")
+    if {_page} < {_pages}:
+        clanMenuButton({_player}, {_inv}, 53, clanItem(arrow, "&7Next Page", ("&7Page %{_page} + 1%/%{_pages}%")), "admin page:%{_page} + 1%")
+    clanMenuButton({_player}, {_inv}, 49, clanItem(barrier, "&7Back", ("&7To the clan menu.")), "main")
+
+# ---------- confirm clicks ----------
+
+function clanMenuIsPending(player: player, key: text) :: boolean:
+    if {-clan menu pending::%{_player}%::key} is {_key}:
+        if difference between {-clan menu pending::%{_player}%::time} and now < {@confirm-time}:
+            return true
+    return false
+
+# true on the second click within the confirm time, otherwise starts the wait
+function clanMenuConfirm(player: player, key: text) :: boolean:
+    if clanMenuIsPending({_player}, {_key}) is true:
+        delete {-clan menu pending::%{_player}%::*}
+        return true
+    set {-clan menu pending::%{_player}%::key} to {_key}
+    set {-clan menu pending::%{_player}%::time} to now
+    return false
+
+# ---------- clicks ----------
+
+on inventory click:
+    {-clan menu::%player%} is set
+    player's current inventory is {-clan menu::%player%}
+    cancel event
+    event-inventory is {-clan menu::%player%}
+    set {_action} to {-clan menu action::%player%::%index of event-slot%}
+    {_action} is set
+    if click type is right mouse button or right mouse button with shift:
+        clanMenuClick(player, {_action}, true)
+    else:
+        clanMenuClick(player, {_action}, false)
+
+function clanMenuClick(player: player, action: text, right: boolean):
+    if {_action} is "none":
+        stop
+    else if {_action} is "info", "history" or "points":
+        close {_player}'s inventory
+        clanLookup({_player}, {_action})
+    else if {_action} is "top":
+        close {_player}'s inventory
+        make {_player} execute command "/top clans"
+    else if {_action} is "main":
+        clanMenu({_player})
+    else if {_action} is "members":
+        clanMenuOpen({_player}, "members", 6, "&8Clan Members")
+    else if {_action} is "admin":
+        clanMenuOpen({_player}, "admin", 6, "&8All Clans")
+    else if {_action} starts with "admin page:":
+        set {-clan menu admin page::%{_player}%} to (last (length of {_action} - 11) characters of {_action}) parsed as integer
+        clanMenuRender({_player})
+    else if {_action} is "shop":
+        clanShop({_player})
+    else if {_action} is "chat":
+        clanChatCommand({_player})
+        clanMenuRender({_player})
+    else if {_action} is "locked":
+        send "&cOnly the owner of the clan can do that." to {_player}
+    else if {_action} is "owner leave":
+        send "&cYou must disband your clan or transfer ownership before leaving." to {_player}
+    else if {_action} is "leave":
+        if clanMenuConfirm({_player}, "leave") is true:
+            close {_player}'s inventory
+            clanDoLeave({_player})
+        else:
+            clanMenuRender({_player})
+    else if {_action} starts with "join:":
+        close {_player}'s inventory
+        clanDoJoin({_player}, last (length of {_action} - 5) characters of {_action})
+    else if {_action} starts with "member:":
+        clanMenuMemberClick({_player}, last (length of {_action} - 7) characters of {_action}, {_right})
+    else:
+        # the rest open a dialog, which needs the menu closed first
+        close {_player}'s inventory
+        wait 1 tick
+        if {_action} is "display":
+            clanDisplayDialog({_player})
+        else if {_action} is "disband":
+            set {_id} to clanOwned({_player})
+            if {_id} is set:
+                clanDisbandDialog({_player}, {_id})
+        else if {_action} starts with "manage:":
+            clanAdminDialog({_player}, (last (length of {_action} - 7) characters of {_action}) parsed as integer)
+        else:
+            # create, rename, invite and lookup
+            clanInputDialog({_player}, {_action})
+
+# left-click kicks, right-click hands over the clan, both after a second click
+function clanMenuMemberClick(player: player, name: text, right: boolean):
+    set {_id} to clanCurrent({_player})
+    if {clans::%{_id}%::owner} isn't {_player}:
+        stop
+    if {_name} is {_player}'s name:
+        stop
+    if {_right} is true:
+        if clanMenuConfirm({_player}, "transfer:%{_name}%") is true:
+            clanDoTransfer({_player}, {_name}, true)
+    else if clanMenuConfirm({_player}, "kick:%{_name}%") is true:
+        clanDoKick({_player}, {_name})
+    clanMenuRender({_player})
+
+on inventory close:
+    event-inventory is {-clan menu::%player%}
+    delete {-clan menu::%player%}
+    delete {-clan menu page::%player%}
+    delete {-clan menu rows::%player%}
+    delete {-clan menu action::%player%::*}
+    delete {-clan menu pending::%player%::*}
+
+# ---------- dialogs ----------
+
+# one text box: a clan name to create or rename to, a player to invite, or a clan to look up
+function clanInputDialog(player: player, kind: text, message: text = ""):
+    set {_initial} to ""
+    if {_kind} is "create":
+        set {_title} to "Create a Clan"
+        set {_body} to "&fPick a name for your clan.%nl%&73-10 letters or numbers."
+        set {_label} to "Clan name"
+        set {_button} to "&aCreate"
+    else if {_kind} is "lookup":
+        set {_title} to "Look Up a Clan"
+        set {_body} to "&fSearch by clan name, a member's name or the clan id."
+        set {_label} to "Search"
+        set {_button} to "&aLook Up"
+    else:
+        set {_id} to clanOwned({_player})
+        if {_id} isn't set:
+            stop
+        if {_kind} is "rename":
+            set {_title} to "Rename Clan"
+            set {_body} to "&fPick a new name for &b%{clans::%{_id}%::name}%&f.%nl%&73-10 letters or numbers. It resets the clan display."
+            set {_label} to "New name"
+            set {_initial} to {clans::%{_id}%::name}
+            set {_button} to "&eRename"
+        else:
+            set {_title} to "Invite a Player"
+            set {_body} to "&fWho do you want to invite?%nl%&7They accept from their own &f/clan&7."
+            set {_label} to "Player name"
+            set {_button} to "&aInvite"
+
+    open multi action dialog to {_player}:
+        title: {_title}
+        columns: 2
+        after_action: "close"
+        body:
+            add text body:
+                contents: formatted {_body}
+                width: 300
+        inputs:
+            add text input:
+                key: "value"
+                label: "&f%{_label}%"
+                initial: {_initial}
+                max_length: 32
+                width: 200
+        actions:
+            add callback action button:
+                label: {_button}
+                width: 100
+                trigger:
+                    set {_typed} to string tag "value" of event-nbt
+                    if {_kind} is "create":
+                        clanDoCreate({_player}, {_typed})
+                        if clanCurrent({_player}) is set:
+                            clanMenuLater({_player})
+                    else if {_kind} is "rename":
+                        clanDoRename({_player}, {_typed})
+                    else if {_kind} is "invite":
+                        clanDoInvite({_player}, {_typed})
+                    else:
+                        clanLookup({_player}, "info", {_typed})
+            add callback action button:
+                label: "&7Back"
+                width: 100
+                trigger:
+                    clanMenuLater({_player})
+
+# everything /clan admin does to a clan, on one screen
+function clanAdminDialog(player: player, id: number):
+    if {_player} doesn't have permission "{@admin-permission}":
+        stop
+    if {clans::%{_id}%::name} isn't set:
+        send "&cThat clan no longer exists." to {_player}
+        stop
+    set {_search} to "%{_id}%"
+    set {_body} to join clanInfoLines({_id}) with nl
+
+    open multi action dialog to {_player}:
+        title: "Manage %{clans::%{_id}%::name}%"
+        columns: 2
+        after_action: "close"
+        body:
+            add text body:
+                contents: formatted {_body}
+                width: 320
+        inputs:
+            add text input:
+                key: "name"
+                label: "&fNew name"
+                initial: {clans::%{_id}%::name}
+                max_length: 32
+                width: 250
+            add text input:
+                key: "player"
+                label: "&fPlayer &7(add, set owner, kick)"
+                initial: ""
+                max_length: 32
+                width: 250
+            add text input:
+                key: "max"
+                label: "&fMax members &7(number or reset)"
+                initial: "%{clans::%{_id}%::max members} ? "reset"%"
+                max_length: 8
+                width: 250
+            for {_key} in {-clan upgrades::*}:
+                add number range input:
+                    key: {_key}
+                    label: "%{-clan upgrade::%{_key}%::name}%"
+                    width: 250
+                    start: 0
+                    end: clanUpgradeMax({_key})
+                    step: 1
+                    initial: clanUpgradeLevel({_id}, {_key})
+        actions:
+            add callback action button:
+                label: "&eRename"
+                width: 150
+                trigger:
+                    clanAdmin({_player}, "rename", {_search}, string tag "name" of event-nbt)
+            add callback action button:
+                label: "&eSet Max Members"
+                width: 150
+                trigger:
+                    clanAdmin({_player}, "setmax", {_search}, string tag "max" of event-nbt)
+            add callback action button:
+                label: "&aAdd Player"
+                width: 150
+                trigger:
+                    clanAdmin({_player}, "add", {_search}, string tag "player" of event-nbt)
+            add callback action button:
+                label: "&6Set Owner"
+                width: 150
+                trigger:
+                    clanAdmin({_player}, "setowner", {_search}, string tag "player" of event-nbt)
+            add callback action button:
+                label: "&cKick Player"
+                width: 150
+                trigger:
+                    clanAdmin({_player}, "kick", string tag "player" of event-nbt)
+            add callback action button:
+                label: "&bSave Upgrades"
+                width: 150
+                trigger:
+                    set {_nbt} to event-nbt
+                    for {_key} in {-clan upgrades::*}:
+                        set {_level} to round(float tag {_key} of {_nbt})
+                        if {_level} isn't clanUpgradeLevel({_id}, {_key}):
+                            clanAdmin({_player}, "setupgrade", {_search}, {_key}, "%{_level}%")
+            add callback action button:
+                label: "&7Reset Display"
+                width: 150
+                trigger:
+                    clanAdmin({_player}, "display", {_search})
+            add callback action button:
+                label: "&4Disband"
+                width: 150
+                trigger:
+                    clanAdmin({_player}, "disband", {_search})
+        exit_action:
+            add callback action button:
+                label: "Back"
+                width: 150
+                trigger:
+                    wait 1 tick
+                    clanMenuOpen({_player}, "admin", 6, "&8All Clans")

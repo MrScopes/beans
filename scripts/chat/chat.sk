@@ -5,6 +5,14 @@ on async chat:
 		cancel event
 		stop
 
+	# clan chat mode (clans/clans.sk): left the clan since, so it goes to everyone again
+	if {-clan chat::%player%} is true:
+		if clanCurrent(player) is set:
+			cancel event
+			clanChat(player, message)
+			stop
+		delete {-clan chat::%player%}
+
 	if player doesn't have permission "beans.mod":
 		if {-chat muted} is set:
 			cancel event

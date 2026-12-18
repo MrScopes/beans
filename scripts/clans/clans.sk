@@ -121,6 +121,9 @@ function clanInfoLines(id: number) :: texts:
         # one pip per level: filled up to the clan's level, green once maxed
         if {_level} >= {_max}:
             set {_pips} to "&a%"■" repeated {_max} times%"
+        else if {_level} < 1:
+            # "repeated 0 times" is <none>, not ""
+            set {_pips} to "&8%"■" repeated {_max} times%"
         else:
             set {_pips} to "&b%"■" repeated {_level} times%&8%"■" repeated ({_max} - {_level}) times%"
         add "   &7%{-clan upgrade::%{_key}%::name}%&8: &f%clanUpgradeValue({_key}, {_level})% %{_pips}%" to {_lines::*}
@@ -187,353 +190,468 @@ function clanConfirm(player: player, action: text) :: boolean:
     send "&cRun the command again within {@confirm-time} to confirm." to {_player}
     return false
 
-function clanUsage(player: player):
-    if {_player} has permission "{@admin-permission}":
-        send "&c/clan <info | history | points | top | shop | manage | join | leave | &4admin&c> (...)" to {_player}
+# ---------- actions (shared by the subcommands and the /clan menu in menu.sk) ----------
+
+# the player's clan id, cleaning up a reference to a clan that no longer exists
+function clanCurrent(player: offline player) :: number:
+    set {_id} to {clan::%{_player}%}
+    if {_id} is set:
+        if {clans::%{_id}%::id} isn't set:
+            delete {clan::%{_player}%}
+            delete {_id}
+    return {_id}
+
+# the player's clan id if they own it, otherwise says why not
+function clanOwned(player: player) :: number:
+    set {_id} to clanCurrent({_player})
+    if {_id} isn't set:
+        send "&cYou aren't in a clan." to {_player}
+    else if {clans::%{_id}%::owner} isn't {_player}:
+        send "&cOnly the owner of the clan can do that." to {_player}
+        delete {_id}
+    return {_id}
+
+# info / history / points about a clan, their own when no search is given
+function clanLookup(player: player, kind: text, search: text = ""):
+    if {_search} is "":
+        set {_id} to clanCurrent({_player})
     else:
-        send "&c/clan <info | history | points | top | shop | manage | join | leave> (...)" to {_player}
+        set {_id} to searchClan({_search})
+    if {_id} is set:
+        if {_kind} is "history":
+            clanHistory({_player}, {_id})
+        else if {_kind} is "points":
+            clanPointsInfo({_player}, {_id})
+        else:
+            clanInfo({_player}, {_id})
+    else if {_search} isn't "":
+        send "&cClan not found." to {_player}
+    else:
+        send "&c/clan %{_kind}% (clan name | player name | clan id)" to {_player}
+
+function clanDoCreate(player: player, name: text = ""):
+    if clanCurrent({_player}) is set:
+        send "&cYou are already in a clan." to {_player}
+    else if {_name} is "":
+        send "&c/clan manage create (clan name)" to {_player}
+    else if clanNameValid({_name}) is false:
+        send "&cChoose another name. Names must be 3-10 letters/numbers and not taken." to {_player}
+    else:
+        clanInfo({_player}, clanCreate({_name}, {_player}))
+
+function clanDoRename(player: player, name: text = ""):
+    set {_id} to clanOwned({_player})
+    if {_id} isn't set:
+        stop
+    if {_name} is "":
+        send "&c/clan manage rename (new name)" to {_player}
+    else if {clans::%{_id}%::name}.equals({_name}) is true:
+        send "&cThat's already your clan's name." to {_player}
+    else if clanNameValid({_name}, {_id}) is false:
+        send "&cChoose another name. Names must be 3-10 letters/numbers and not taken." to {_player}
+    else:
+        set {_old} to {clans::%{_id}%::name}
+        set {_had display} to {clans::%{_id}%::display}
+        clanRename({_id}, {_name})
+        clanBroadcast({_id}, "%playerDisplay({_player})% &7renamed the clan from &f%{_old}% &7to &f%{_name}%&7.")
+        if {_had display} is set:
+            send "&7Your clan display was reset since it has to contain the new name. Set a new one with &f/clan manage display&7." to {_player}
+
+function clanDoInvite(player: player, name: text = ""):
+    set {_id} to clanOwned({_player})
+    if {_id} isn't set:
+        stop
+    set {_target} to offlineplayer({_name}, false) if {_name} isn't ""
+    if {_name} is "":
+        send "&c/clan manage invite (player)" to {_player}
+    else if {_target} isn't set:
+        send "&cPlayer not found." to {_player}
+    else if {clan::%{_target}%} is {_id}:
+        send "&cThat player is already in your clan." to {_player}
+    else if {-clan invites::%{_target}%::%{_id}%} is set:
+        send "&cThat player is already invited to your clan." to {_player}
+    else if size of {clans::%{_id}%::members::*} >= clanMaxMembers({_id}):
+        send "&cYour clan is full." to {_player}
+    else:
+        set {-clan invites::%{_target}%::%{_id}%} to {_id}
+        send formatted "&7You have invited %playerDisplay({_target})% &7to your clan." to {_player}
+        send formatted "%playerDisplay({_player})% &7has invited you to join their clan. <click:run_command:'/clan join %{clans::%{_id}%::name}%'>&b&l[JOIN]</click> &7or see it in &f/clan&7." to {_target}
+
+# kick or transfer: the target has to be someone else in the owner's clan
+function clanOwnedTarget(player: player, action: text, name: text) :: offline player:
+    set {_id} to clanOwned({_player})
+    if {_id} isn't set:
+        stop
+    set {_target} to offlineplayer({_name}, false) if {_name} isn't ""
+    if {_name} is "":
+        send "&c/clan manage %{_action}% (player)" to {_player}
+    else if {_target} isn't set:
+        send "&cPlayer not found." to {_player}
+    else if {_target} is {_player}:
+        send "&cYou can't do that to yourself." to {_player}
+    else if {clan::%{_target}%} isn't {_id}:
+        send "&cThat player isn't in your clan." to {_player}
+    else:
+        return {_target}
+
+function clanDoKick(player: player, name: text = ""):
+    set {_target} to clanOwnedTarget({_player}, "kick", {_name})
+    if {_target} is set:
+        set {_id} to {clan::%{_player}%}
+        clanBroadcast({_id}, "%playerDisplay({_player})% &7has kicked %playerDisplay({_target})% &7from the clan.")
+        clanRemoveMember({_id}, {_target})
+
+# the menu asks for its own confirm click, so it passes confirmed
+function clanDoTransfer(player: player, name: text = "", confirmed: boolean = false):
+    set {_target} to clanOwnedTarget({_player}, "transfer", {_name})
+    if {_target} isn't set:
+        stop
+    if {_confirmed} is false:
+        send formatted "&cAre you sure you want to transfer ownership of your clan to %playerDisplay({_target})%&c?" to {_player}
+        set {_confirmed} to clanConfirm({_player}, "transfer:%{_target}%")
+    if {_confirmed} is true:
+        set {_id} to {clan::%{_player}%}
+        set {clans::%{_id}%::owner} to {_target}
+        clanBroadcast({_id}, "%playerDisplay({_player})% &7has transferred ownership of the clan to %playerDisplay({_target})%&7.")
+
+function clanDoJoin(player: player, search: text = ""):
+    set {_id} to searchClan({_search}) if {_search} isn't ""
+    if {_search} is "":
+        send "&c/clan join (clan name | player name | clan id)" to {_player}
+    else if clanCurrent({_player}) is set:
+        send "&cYou are already in a clan. Leave it first." to {_player}
+    else if {_id} isn't set:
+        send "&cClan not found." to {_player}
+    else if {-clan invites::%{_player}%::%{_id}%} isn't set:
+        send "&cYou aren't invited to that clan." to {_player}
+    else if size of {clans::%{_id}%::members::*} >= clanMaxMembers({_id}):
+        send "&cThat clan is full." to {_player}
+    else:
+        clanAddMember({_id}, {_player})
+        clanBroadcast({_id}, "%playerDisplay({_player})% &7has joined the clan.")
+        clanInfo({_player}, {_id})
+
+function clanDoLeave(player: player):
+    set {_id} to clanCurrent({_player})
+    if {_id} isn't set:
+        send "&cYou aren't in a clan." to {_player}
+    else if {clans::%{_id}%::owner} is {_player}:
+        send "&cYou must disband your clan or transfer ownership before leaving." to {_player}
+    else:
+        clanBroadcast({_id}, "%playerDisplay({_player})% &7has left the clan.")
+        clanRemoveMember({_id}, {_player})
+
+# every /clan admin action. {_search} is the clan (or the player, for kick)
+function clanAdmin(player: player, action: text, search: text = "", value: text = "", extra: text = ""):
+    if {_player} doesn't have permission "{@admin-permission}":
+        stop
+    # resolve arguments up front so the checks below can be one else-if chain
+    if {_action} is "kick":
+        set {_target} to offlineplayer({_search}, false) if {_search} isn't ""
+        set {_id} to {clan::%{_target}%} if {_target} is set
+    else:
+        set {_id} to searchClan({_search}) if {_search} isn't ""
+        set {_target} to offlineplayer({_value}, false) if {_value} isn't ""
+    set {_name} to {clans::%{_id}%::name} if {_id} is set
+    set {_target clan} to {clan::%{_target}%} if {_target} is set
+
+    if {_action} is "list":
+        send "" to {_player}
+        send " &3&l| &bClans &7(%size of {-clan names::*}%)" to {_player}
+        for {_c} in indexes of {clans::*}:
+            if {clans::%{_c}%::name} is set:
+                send formatted "   &7#%{_c}% &8[%clanDisplay({_c} parsed as integer)%&8] &7owner: &f%{clans::%{_c}%::owner}% &8(%size of {clans::%{_c}%::members::*}%/%clanMaxMembers({_c} parsed as integer)%)" to {_player}
+        send "" to {_player}
+
+    else if {_action} is "kick":
+        if {_search} is "":
+            send "&c/clan admin kick (player)" to {_player}
+        else if {_target} isn't set:
+            send "&cPlayer not found." to {_player}
+        else if {_id} isn't set:
+            send "&cThat player isn't in a clan." to {_player}
+        else if {clans::%{_id}%::owner} is {_target}:
+            send "&cThat player owns their clan. Use &f/clan admin setowner &cor &f/clan admin disband &cfirst." to {_player}
+        else:
+            clanBroadcast({_id}, "%playerDisplay({_target})% &7was removed from the clan by an admin.")
+            clanRemoveMember({_id}, {_target})
+            send formatted "&7Removed %playerDisplay({_target})% &7from &f%{_name}%&7." to {_player}
+
+    else if {_search} is "":
+        send "&c/clan admin %{_action}% (clan name | player name | clan id) (...)" to {_player}
+    else if {_id} isn't set:
+        send "&cClan not found." to {_player}
+
+    else if {_action} is "disband":
+        clanDisbandDialog({_player}, {_id}, true)
+
+    else if {_action} is "display":
+        clanResetDisplay({_id})
+        send "&7Reset the display of &f%{_name}%&7." to {_player}
+
+    else if {_value} is "":
+        send "&c/clan admin %{_action}% %{_search}% (...)" to {_player}
+
+    else if {_action} is "rename":
+        if clanNameValid({_value}, {_id}) is false:
+            send "&cInvalid or taken name. Names must be 3-10 letters/numbers." to {_player}
+        else:
+            clanRename({_id}, {_value})
+            clanBroadcast({_id}, "&7Your clan has been renamed to &f%{_value}% &7by an admin.")
+            send "&7Renamed &f%{_name}% &7to &f%{_value}%&7." to {_player}
+
+    else if {_action} is "setupgrade":
+        set {_key} to lower case {_value}
+        set {_level} to {_extra} parsed as integer
+        if {-clan upgrade::%{_key}%::name} isn't set:
+            send "&cUnknown upgrade. Options: &f%join {-clan upgrades::*} with ", "%" to {_player}
+        else if {_level} isn't set:
+            send "&c/clan admin setupgrade %{_search}% %{_key}% (level 0-%clanUpgradeMax({_key})%)" to {_player}
+        else if any:
+            {_level} < 0
+            {_level} > clanUpgradeMax({_key})
+        then:
+            send "&cThe level must be between 0 and %clanUpgradeMax({_key})%." to {_player}
+        else:
+            set {clans::%{_id}%::upgrade::%{_key}%} to {_level}
+            send "&7Set &f%{-clan upgrade::%{_key}%::name}% &7of &f%{_name}% &7to level &f%{_level}% &7(%clanUpgradeValue({_key}, {_level})%&7)." to {_player}
+
+    else if {_action} is "setmax":
+        set {_max} to {_value} parsed as integer
+        if {_value} is "reset":
+            delete {clans::%{_id}%::max members}
+            send "&7Max members for &f%{_name}% &7reset to &f%clanMaxMembers({_id})%&7." to {_player}
+        else if {_max} isn't set:
+            send "&c/clan admin setmax %{_search}% (amount | reset)" to {_player}
+        else if {_max} < 1:
+            send "&cMax members must be at least 1." to {_player}
+        else:
+            set {clans::%{_id}%::max members} to {_max}
+            send "&7Max members for &f%{_name}% &7is now &f%{_max}%&7." to {_player}
+
+    # add / setowner
+    else if {_target} isn't set:
+        send "&cPlayer not found." to {_player}
+    else if ({_target clan} ? {_id}) isn't {_id}:
+        send "&cThat player is in another clan (&f%{clans::%{_target clan}%::name}%&c)." to {_player}
+
+    else if {_action} is "add":
+        if {_target clan} is set:
+            send "&cThat player is already in that clan." to {_player}
+        else:
+            # admins bypass invites and the member cap
+            clanAddMember({_id}, {_target})
+            clanBroadcast({_id}, "%playerDisplay({_target})% &7was added to the clan by an admin.")
+            send formatted "&7Added %playerDisplay({_target})% &7to &f%{_name}%&7." to {_player}
+
+    else if {_action} is "setowner":
+        if {_target clan} isn't set:
+            clanAddMember({_id}, {_target})
+        set {clans::%{_id}%::owner} to {_target}
+        clanBroadcast({_id}, "%playerDisplay({_target})% &7is now the clan owner (set by an admin).")
+        send formatted "&7Set the owner of &f%{_name}% &7to %playerDisplay({_target})%&7." to {_player}
+
+# ---------- clan chat ----------
+# {-clan chat::%player%} = true while their normal chat goes to the clan
+
+# sends a message to every online member. the message is plain text, never formatting
+function clanChat(player: player, message: text):
+    set {_id} to clanCurrent({_player})
+    set {_muted} to remainingPunishmentDuration("mute", {_player}) if {mute::%{_player}%::reason} is set
+    if {_id} isn't set:
+        delete {-clan chat::%{_player}%}
+        send "&cYou aren't in a clan." to {_player}
+    else if {_muted} is set:
+        send punishmentMessage("&6You are Muted", {_player}, {mute::%{_player}%::reason}, {_muted}, {mute::%{_player}%::punished at}, {mute::%{_player}%::punished by}) to {_player}
+    # a clean message gives nothing back, not false
+    else if badMessage({_player}, {_message}) isn't true:
+        set {_prefix} to formatted "&3&lCLAN &8» %playerDisplay({_player}, "[prefix][player]")%&8: &b"
+        for {_member} in {clans::%{_id}%::members::*}:
+            if {_member} is online:
+                send merge components ({_prefix}, text component of {_message}) to {_member}
+
+# /clan chat and /cc: a message sends it, nothing toggles clan chat mode
+function clanChatCommand(player: player, message: text = ""):
+    if {_message} isn't "":
+        clanChat({_player}, {_message})
+    else if {-clan chat::%{_player}%} is true:
+        delete {-clan chat::%{_player}%}
+        send "&7Clan chat &cdisabled&7. Your messages go to everyone again." to {_player}
+    else if clanCurrent({_player}) isn't set:
+        send "&cYou aren't in a clan." to {_player}
+    else:
+        set {-clan chat::%{_player}%} to true
+        send "&7Clan chat &aenabled&7. Your messages only go to your clan. &f/cc &7to switch back." to {_player}
+
+command /cc [<message: text>]:
+    suggestions:
+        set arg-1's suggestions to "<message>"
+    trigger:
+        clanChatCommand(player, {_message} ? "")
+
+# ---------- suggestions ----------
+
+function clanNames() :: texts:
+    for {_id} in indexes of {clans::*}:
+        if {clans::%{_id}%::name} is set:
+            add {clans::%{_id}%::name} to {_names::*}
+    return {_names::*}
+
+# names of the clans that invited the player
+function clanInviteNames(player: player) :: texts:
+    for {_id} in indexes of {-clan invites::%{_player}%::*}:
+        if {clans::%{_id}%::name} is set:
+            add {clans::%{_id}%::name} to {_names::*}
+    return {_names::*}
+
+# everyone else in the player's clan
+function clanMemberNames(player: player) :: texts:
+    set {_id} to {clan::%{_player}%}
+    for {_member} in {clans::%{_id}%::members::*}:
+        if {_member} isn't {_player}:
+            add {_member}'s name to {_names::*}
+    return {_names::*}
+
+# online players not in the player's clan
+function clanInvitableNames(player: player) :: texts:
+    set {_id} to {clan::%{_player}%}
+    for {_online} in all players:
+        if {clan::%{_online}%} isn't {_id}:
+            add {_online}'s name to {_names::*}
+    return {_names::*}
 
 # ---------- command ----------
+# /clan alone opens the menu (menu.sk), which can do everything below. completions can
+# only be hidden by permission, so owner-only subcommands show for everyone and explain
+# themselves when used.
 
-command /clan [<text>] [<text>] [<text>] [<text>] [<text>]:
+command /clan:
     trigger:
-        set {_clan} to {clan::%player%}
-        # self-heal references to clans that no longer exist
-        if {_clan} is set:
-            if {clans::%{_clan}%::id} isn't set:
-                delete {clan::%player%}
-                delete {_clan}
-
-        if arg 1 isn't set:
-            clanUsage(player)
-
-        # ----- info -----
-        else if arg 1 is "info":
-            if arg 2 is set:
-                set {_id} to searchClan(arg 2)
-            else:
-                set {_id} to {_clan}
-
-            if {_id} is set:
-                clanInfo(player, {_id})
-            else if arg 2 is set:
-                send "&cClan not found."
-            else:
-                send "&c/clan info (clan name | player name | clan id)"
-
-        # ----- history -----
-        else if arg 1 is "history":
-            if arg 2 is set:
-                set {_id} to searchClan(arg 2)
-            else:
-                set {_id} to {_clan}
-
-            if {_id} is set:
-                clanHistory(player, {_id})
-            else if arg 2 is set:
-                send "&cClan not found."
-            else:
-                send "&c/clan history (clan name | player name | clan id)"
-
-        # ----- points (clans/points.sk) -----
-        else if arg 1 is "points":
-            if arg 2 is set:
-                set {_id} to searchClan(arg 2)
-            else:
-                set {_id} to {_clan}
-
-            if {_id} is set:
-                clanPointsInfo(player, {_id})
-            else if arg 2 is set:
-                send "&cClan not found."
-            else:
-                send "&c/clan points (clan name | player name | clan id)"
-
-        else if arg 1 is "top":
+        clanMenu(player)
+    subcommand info [<clan: text>]:
+        suggestions:
+            set arg-1's suggestions to clanNames()
+        trigger:
+            clanLookup(player, "info", {_clan} ? "")
+    subcommand history [<clan: text>]:
+        suggestions:
+            set arg-1's suggestions to clanNames()
+        trigger:
+            clanLookup(player, "history", {_clan} ? "")
+    subcommand points [<clan: text>]:
+        suggestions:
+            set arg-1's suggestions to clanNames()
+        trigger:
+            clanLookup(player, "points", {_clan} ? "")
+    subcommand top:
+        trigger:
             make player execute command "/top clans"
-
-        # ----- shop -----
-        else if arg 1 is "shop":
+    subcommand shop:
+        trigger:
             clanShop(player)
+    subcommand join [<clan: text>]:
+        suggestions:
+            set arg-1's suggestions to clanInviteNames(player)
+        trigger:
+            clanDoJoin(player, {_clan} ? "")
+    subcommand leave:
+        trigger:
+            clanDoLeave(player)
+    subcommand chat [<message: text>]:
+        suggestions:
+            set arg-1's suggestions to "<message>"
+        trigger:
+            clanChatCommand(player, {_message} ? "")
 
-        # ----- manage -----
-        else if arg 1 is "manage":
-            if arg 3 is set:
-                set {_target} to offlineplayer(arg 3, false)
+    subcommand manage create [<name: text>]:
+        suggestions:
+            set arg-1's suggestions to "<name>"
+        trigger:
+            clanDoCreate(player, {_name} ? "")
+    subcommand manage rename [<name: text>]:
+        suggestions:
+            set arg-1's suggestions to "<name>"
+        trigger:
+            clanDoRename(player, {_name} ? "")
+    subcommand manage display:
+        trigger:
+            clanDisplayDialog(player)
+    subcommand manage disband:
+        trigger:
+            set {_id} to clanOwned(player)
+            if {_id} is set:
+                clanDisbandDialog(player, {_id})
+    subcommand manage invite [<target: text>]:
+        suggestions:
+            set arg-1's suggestions to clanInvitableNames(player)
+        trigger:
+            clanDoInvite(player, {_target} ? "")
+    subcommand manage kick [<target: text>]:
+        suggestions:
+            set arg-1's suggestions to clanMemberNames(player)
+        trigger:
+            clanDoKick(player, {_target} ? "")
+    subcommand manage transfer [<target: text>]:
+        suggestions:
+            set arg-1's suggestions to clanMemberNames(player)
+        trigger:
+            clanDoTransfer(player, {_target} ? "")
 
-            if arg 2 is "create":
-                if {_clan} is set:
-                    send "&cYou are already in a clan."
-                else if arg 3 isn't set:
-                    send "&c/clan manage create (clan name)"
-                else if clanNameValid(arg 3) is false:
-                    send "&cChoose another name. Names must be 3-10 letters/numbers and not taken."
-                else:
-                    clanInfo(player, clanCreate(arg 3, player))
-
-            else if arg 2 isn't "disband", "rename", "transfer", "invite", "kick" or "display":
-                send "&c/clan manage <create | disband | rename | transfer | invite | kick | display> (...)"
-            else if {_clan} isn't set:
-                send "&cYou aren't in a clan."
-            else if {clans::%{_clan}%::owner} isn't player:
-                send "&cOnly the owner of the clan can do that."
-
-            else if arg 2 is "disband":
-                clanDisbandDialog(player, {_clan})
-
-            else if arg 2 is "display":
-                clanDisplayDialog(player)
-
-            else if arg 2 is "rename":
-                if arg 3 isn't set:
-                    send "&c/clan manage rename (new name)"
-                else if {clans::%{_clan}%::name}.equals(arg 3) is true:
-                    send "&cThat's already your clan's name."
-                else if clanNameValid(arg 3, {_clan}) is false:
-                    send "&cChoose another name. Names must be 3-10 letters/numbers and not taken."
-                else:
-                    set {_old} to {clans::%{_clan}%::name}
-                    set {_had display} to {clans::%{_clan}%::display}
-                    clanRename({_clan}, arg 3)
-                    clanBroadcast({_clan}, "%playerDisplay(player)% &7renamed the clan from &f%{_old}% &7to &f%arg 3%&7.")
-                    if {_had display} is set:
-                        send "&7Your clan display was reset since it has to contain the new name. Set a new one with &f/clan manage display&7."
-
-            # invite / transfer / kick need a target player
-            else if arg 3 isn't set:
-                send "&c/clan manage %arg 2% (player)"
-            else if {_target} isn't set:
-                send "&cPlayer not found."
-
-            else if arg 2 is "invite":
-                if {clan::%{_target}%} is {_clan}:
-                    send "&cThat player is already in your clan."
-                else if {-clan invites::%{_target}%::%{_clan}%} is set:
-                    send "&cThat player is already invited to your clan."
-                else if size of {clans::%{_clan}%::members::*} >= clanMaxMembers({_clan}):
-                    send "&cYour clan is full."
-                else:
-                    set {-clan invites::%{_target}%::%{_clan}%} to {_clan}
-                    send formatted "&7You have invited %playerDisplay({_target})% &7to your clan."
-                    send formatted "%playerDisplay(player)% &7has invited you to join their clan. Type &b/clan join %{clans::%{_clan}%::name}% &7to accept." to {_target}
-
-            else if {_target} is player:
-                send "&cYou can't do that to yourself."
-            else if {clan::%{_target}%} isn't {_clan}:
-                send "&cThat player isn't in your clan."
-
-            else if arg 2 is "transfer":
-                send formatted "&cAre you sure you want to transfer ownership of your clan to %playerDisplay({_target})%&c?"
-                if clanConfirm(player, "transfer:%{_target}%") is true:
-                    set {clans::%{_clan}%::owner} to {_target}
-                    clanBroadcast({_clan}, "%playerDisplay(player)% &7has transferred ownership of the clan to %playerDisplay({_target})%&7.")
-
-            else:
-                # kick
-                clanBroadcast({_clan}, "%playerDisplay(player)% &7has kicked %playerDisplay({_target})% &7from the clan.")
-                clanRemoveMember({_clan}, {_target})
-
-        # ----- join -----
-        else if arg 1 is "join":
-            if arg 2 is set:
-                set {_id} to searchClan(arg 2)
-
-            if arg 2 isn't set:
-                send "&c/clan join (clan name | player name | clan id)"
-            else if {_clan} is set:
-                send "&cYou are already in a clan. Leave it first."
-            else if {_id} isn't set:
-                send "&cClan not found."
-            else if {-clan invites::%player%::%{_id}%} isn't set:
-                send "&cYou aren't invited to that clan."
-            else if size of {clans::%{_id}%::members::*} >= clanMaxMembers({_id}):
-                send "&cThat clan is full."
-            else:
-                clanAddMember({_id}, player)
-                clanBroadcast({_id}, "%playerDisplay(player)% &7has joined the clan.")
-                clanInfo(player, {_id})
-
-        # ----- leave -----
-        else if arg 1 is "leave":
-            if {_clan} isn't set:
-                send "&cYou aren't in a clan."
-            else if {clans::%{_clan}%::owner} is player:
-                send "&cYou must disband your clan or transfer ownership before leaving."
-            else:
-                clanBroadcast({_clan}, "%playerDisplay(player)% &7has left the clan.")
-                clanRemoveMember({_clan}, player)
-
-        # ----- admin -----
-        else if arg 1 is "admin":
-            if player doesn't have permission "{@admin-permission}":
-                clanUsage(player)
-            else:
-                # resolve arguments up front so the checks below can be one else-if chain
-                if arg 2 is "kick":
-                    # /clan admin kick (player)
-                    if arg 3 is set:
-                        set {_target} to offlineplayer(arg 3, false)
-                    if {_target} is set:
-                        set {_id} to {clan::%{_target}%}
-                else:
-                    # /clan admin (action) (clan) [value]
-                    if arg 3 is set:
-                        set {_id} to searchClan(arg 3)
-                    if arg 4 is set:
-                        set {_target} to offlineplayer(arg 4, false)
-                if {_id} is set:
-                    set {_name} to {clans::%{_id}%::name}
-                if {_target} is set:
-                    set {_target clan} to {clan::%{_target}%}
-
-                if arg 2 is "list":
-                    send ""
-                    send " &3&l| &bClans &7(%size of {-clan names::*}%)"
-                    for {_c} in indexes of {clans::*}:
-                        if {clans::%{_c}%::name} is set:
-                            send formatted "   &7#%{_c}% &8[%clanDisplay({_c} parsed as integer)%&8] &7owner: &f%{clans::%{_c}%::owner}% &8(%size of {clans::%{_c}%::members::*}%/%clanMaxMembers({_c} parsed as integer)%)"
-                    send ""
-
-                else if arg 2 is "kick":
-                    if arg 3 isn't set:
-                        send "&c/clan admin kick (player)"
-                    else if {_target} isn't set:
-                        send "&cPlayer not found."
-                    else if {_id} isn't set:
-                        send "&cThat player isn't in a clan."
-                    else if {clans::%{_id}%::owner} is {_target}:
-                        send "&cThat player owns their clan. Use &f/clan admin setowner &cor &f/clan admin disband &cfirst."
-                    else:
-                        clanBroadcast({_id}, "%playerDisplay({_target})% &7was removed from the clan by an admin.")
-                        clanRemoveMember({_id}, {_target})
-                        send formatted "&7Removed %playerDisplay({_target})% &7from &f%{_name}%&7."
-
-                else if arg 2 isn't "disband", "rename", "setowner", "add", "setmax", "display" or "setupgrade":
-                    send "&4/clan admin <list | disband | rename | setowner | add | kick | setmax | display | setupgrade> (...)"
-                else if arg 3 isn't set:
-                    send "&c/clan admin %arg 2% (clan name | player name | clan id) (...)"
-                else if {_id} isn't set:
-                    send "&cClan not found."
-
-                else if arg 2 is "disband":
-                    clanDisbandDialog(player, {_id}, true)
-
-                else if arg 4 isn't set:
-                    send "&c/clan admin %arg 2% %arg 3% (...)"
-
-                else if arg 2 is "rename":
-                    if clanNameValid(arg 4, {_id}) is false:
-                        send "&cInvalid or taken name. Names must be 3-10 letters/numbers."
-                    else:
-                        clanRename({_id}, arg 4)
-                        clanBroadcast({_id}, "&7Your clan has been renamed to &f%arg 4% &7by an admin.")
-                        send "&7Renamed &f%{_name}% &7to &f%arg 4%&7."
-
-                else if arg 2 is "display":
-                    if arg 4 isn't "reset":
-                        send "&c/clan admin display %arg 3% reset"
-                    else:
-                        clanResetDisplay({_id})
-                        send "&7Reset the display of &f%{_name}%&7."
-
-                else if arg 2 is "setupgrade":
-                    set {_level} to arg 5 parsed as integer
-                    if {-clan upgrade::%arg 4%::name} isn't set:
-                        send "&cUnknown upgrade. Options: &f%join {-clan upgrades::*} with ", "%"
-                    else if {_level} isn't set:
-                        send "&c/clan admin setupgrade %arg 3% %arg 4% (level 0-%clanUpgradeMax(arg 4)%)"
-                    else if {_level} < 0:
-                        send "&cThe level must be between 0 and %clanUpgradeMax(arg 4)%."
-                    else if {_level} > clanUpgradeMax(arg 4):
-                        send "&cThe level must be between 0 and %clanUpgradeMax(arg 4)%."
-                    else:
-                        set {clans::%{_id}%::upgrade::%lower case arg 4%} to {_level}
-                        send "&7Set &f%{-clan upgrade::%arg 4%::name}% &7of &f%{_name}% &7to level &f%{_level}% &7(%clanUpgradeValue(lower case arg 4, {_level})%&7)."
-
-                else if arg 2 is "setmax":
-                    set {_max} to arg 4 parsed as integer
-                    if arg 4 is "reset":
-                        delete {clans::%{_id}%::max members}
-                        send "&7Max members for &f%{_name}% &7reset to &f%clanMaxMembers({_id})%&7."
-                    else if {_max} isn't set:
-                        send "&c/clan admin setmax %arg 3% (amount | reset)"
-                    else if {_max} < 1:
-                        send "&cMax members must be at least 1."
-                    else:
-                        set {clans::%{_id}%::max members} to {_max}
-                        send "&7Max members for &f%{_name}% &7is now &f%{_max}%&7."
-
-                # add / setowner
-                else if {_target} isn't set:
-                    send "&cPlayer not found."
-                else if ({_target clan} ? {_id}) isn't {_id}:
-                    send "&cThat player is in another clan (&f%{clans::%{_target clan}%::name}%&c)."
-
-                else if arg 2 is "add":
-                    if {_target clan} is set:
-                        send "&cThat player is already in that clan."
-                    else:
-                        # admins bypass invites and the member cap
-                        clanAddMember({_id}, {_target})
-                        clanBroadcast({_id}, "%playerDisplay({_target})% &7was added to the clan by an admin.")
-                        send formatted "&7Added %playerDisplay({_target})% &7to &f%{_name}%&7."
-
-                else:
-                    # setowner
-                    if {_target clan} isn't set:
-                        clanAddMember({_id}, {_target})
-                    set {clans::%{_id}%::owner} to {_target}
-                    clanBroadcast({_id}, "%playerDisplay({_target})% &7is now the clan owner (set by an admin).")
-                    send formatted "&7Set the owner of &f%{_name}% &7to %playerDisplay({_target})%&7."
-
-        else:
-            clanUsage(player)
-
-on tab complete of "/clan":
-    set {_first::*} to "info", "history", "points", "top", "shop", "manage", "join" and "leave"
-    if player has permission "{@admin-permission}":
-        add "admin" to {_first::*}
-    set tab completions for position 1 to {_first::*}
-
-    if tab arg 1 is "info", "history" or "points":
-        set tab completions for position 2 to all players
-
-    else if tab arg 1 is "manage":
-        set tab completions for position 2 to "create", "disband", "rename", "transfer", "invite", "kick" and "display"
-        set {_clan} to {clan::%player%}
-        if tab arg 2 is "transfer" or "kick":
-            for {_member} in {clans::%{_clan}%::members::*}:
-                if {_member} isn't player:
-                    add {_member}'s name to {_names::*}
-            set tab completions for position 3 to {_names::*}
-        else if tab arg 2 is "invite":
-            for {_player} in all players:
-                if {clan::%{_player}%} isn't {_clan}:
-                    add {_player}'s name to {_names::*}
-            set tab completions for position 3 to {_names::*}
-
-    else if tab arg 1 is "join":
-        for {_id} in indexes of {-clan invites::%player%::*}:
-            if {clans::%{_id}%::name} is set:
-                add {clans::%{_id}%::name} to {_names::*}
-        set tab completions for position 2 to {_names::*}
-
-    else if tab arg 1 is "admin":
-        player has permission "{@admin-permission}"
-        set tab completions for position 2 to "list", "disband", "rename", "setowner", "add", "kick", "setmax", "display" and "setupgrade"
-        if tab arg 2 is "kick":
-            set tab completions for position 3 to all players
-        else if tab arg 2 isn't "list":
-            for {_id} in indexes of {clans::*}:
-                if {clans::%{_id}%::name} is set:
-                    add {clans::%{_id}%::name} to {_names::*}
-            set tab completions for position 3 to {_names::*}
-            if tab arg 2 is "add" or "setowner":
-                set tab completions for position 4 to all players
-            else if tab arg 2 is "display":
-                set tab completions for position 4 to "reset"
-            else if tab arg 2 is "setupgrade":
-                set tab completions for position 4 to {-clan upgrades::*}
-                set tab completions for position 5 to "0", "1", "2", "3", "4", "5", "6" and "7"
-            else if tab arg 2 is "setmax":
-                set tab completions for position 4 to "reset"
+    subcommand admin list:
+        permission: {@admin-permission}
+        trigger:
+            clanAdmin(player, "list")
+    subcommand admin kick <target: text>:
+        permission: {@admin-permission}
+        suggestions:
+            set arg-1's suggestions to names of all players
+        trigger:
+            clanAdmin(player, "kick", {_target})
+    subcommand admin disband <clan: text>:
+        permission: {@admin-permission}
+        suggestions:
+            set arg-1's suggestions to clanNames()
+        trigger:
+            clanAdmin(player, "disband", {_clan})
+    subcommand admin resetdisplay <clan: text>:
+        permission: {@admin-permission}
+        suggestions:
+            set arg-1's suggestions to clanNames()
+        trigger:
+            clanAdmin(player, "display", {_clan})
+    subcommand admin rename <clan: text> <name: text>:
+        permission: {@admin-permission}
+        suggestions:
+            set arg-1's suggestions to clanNames()
+            set arg-2's suggestions to "<name>"
+        trigger:
+            clanAdmin(player, "rename", {_clan}, {_name})
+    subcommand admin setupgrade <clan: text> <upgrade: text> <level: text>:
+        permission: {@admin-permission}
+        suggestions:
+            set arg-1's suggestions to clanNames()
+            set arg-2's suggestions to {-clan upgrades::*}
+            set arg-3's suggestions to "0", "1", "2", "3", "4", "5", "6" and "7"
+        trigger:
+            clanAdmin(player, "setupgrade", {_clan}, {_upgrade}, {_level})
+    subcommand admin setmax <clan: text> <amount: text>:
+        permission: {@admin-permission}
+        suggestions:
+            set arg-1's suggestions to clanNames()
+            set arg-2's suggestions to "reset"
+        trigger:
+            clanAdmin(player, "setmax", {_clan}, {_amount})
+    subcommand admin add <clan: text> <target: text>:
+        permission: {@admin-permission}
+        suggestions:
+            set arg-1's suggestions to clanNames()
+            set arg-2's suggestions to names of all players
+        trigger:
+            clanAdmin(player, "add", {_clan}, {_target})
+    subcommand admin setowner <clan: text> <target: text>:
+        permission: {@admin-permission}
+        suggestions:
+            set arg-1's suggestions to clanNames()
+            set arg-2's suggestions to names of all players
+        trigger:
+            clanAdmin(player, "setowner", {_clan}, {_target})
