@@ -8,6 +8,7 @@ import me.mrscopes.beans.mine.MiningEnchants;
 import me.mrscopes.beans.mine.MiningRewards;
 import me.mrscopes.beans.map.MapManager;
 import me.mrscopes.beans.mine.MineManager;
+import me.mrscopes.beans.puppet.Puppets;
 import me.mrscopes.beans.skript.BeansSkript;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Bukkit;
@@ -52,6 +53,7 @@ public final class Beans extends JavaPlugin {
         AsyncBlocks.enable(this);
         MiningEnchants.enable(this);
         MiningRewards.enable(this);
+        Puppets.enable(this);
 
         this.getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, commands -> {
             new Registry(commands.registrar());
@@ -69,6 +71,7 @@ public final class Beans extends JavaPlugin {
     @Override
     public void onDisable() {
         me.mrscopes.beans.test.FakePlayers.removeAll();
+        Puppets.disable();
         MiningEnchants.disable();
         AsyncBlocks.disable();
         if (mineManager != null) {

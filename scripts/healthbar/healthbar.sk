@@ -102,6 +102,8 @@ function barPartsRemove(entity: entity):
 function canBeBarred(entity: entity) :: boolean:
     {_entity} is a living entity
     {_entity} isn't an armor stand
+    # a body lying on the ground (arise's corpse) has no bar. once raised it gets one
+    {_entity} doesn't have scoreboard tag "beans.corpse"
     {-no bar::%{_entity}%} isn't set
     return true
 

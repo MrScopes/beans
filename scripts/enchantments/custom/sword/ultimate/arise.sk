@@ -1,0 +1,376 @@
+using reflection
+
+import:
+    org.bukkit.entity.Pose
+    me.mrscopes.beans.puppet.Puppets
+
+options:
+    # how close you have to be to a lingering shadow to raise it
+    reach: 16
+    # how often a lingering shadow smokes
+    linger-rate: 4 ticks
+    # mobs leave shadows too (with the default mannequin skin), for testing. false: players only
+    mob-shadows: false
+
+# kill a player and their shadow lingers where they fell. raise it (the ability) and it gets up as
+# yours: a mannequin with their skin that follows you and fights whoever you fight, in copies of
+# their sword and armor that keep only some of their enchants. its hits do what their sword does.
+# one shadow at a time, raising another lets the old one go.
+# the walking and fighting is the beans plugin's puppets (plugin/.../puppet), this file is the rest
+ultimate sword enchantment:
+    id: "arise"
+    display: "&f<sprite:items:item/ink_sac> <gradient:#3C096C:#B388FF:#3C096C><bold>Arise"
+    color: "#9D4EDD"
+    max level: 10
+    priority: 0
+    item: 1 of ink sac
+    cost: "normal"
+
+    # how long a shadow lingers where they died, waiting to be raised
+    > "linger":
+        lvl. 1: 10 seconds
+        lvl. 2: 10 seconds
+        lvl. 3: 11 seconds
+        lvl. 4: 12 seconds
+        lvl. 5: 13 seconds
+        lvl. 6: 14 seconds
+        lvl. 7: 15 seconds
+        lvl. 8: 16 seconds
+        lvl. 9: 18 seconds
+        lvl. 10: 20 seconds
+
+    # how long a raised shadow fights for you
+    > "lifespan":
+        lvl. 1: 25 seconds
+        lvl. 2: 28 seconds
+        lvl. 3: 31 seconds
+        lvl. 4: 34 seconds
+        lvl. 5: 38 seconds
+        lvl. 6: 42 seconds
+        lvl. 7: 46 seconds
+        lvl. 8: 50 seconds
+        lvl. 9: 55 seconds
+        lvl. 10: 60 seconds
+
+    # a raised shadow's health
+    > "health":
+        lvl. 1: 16
+        lvl. 2: 18
+        lvl. 3: 20
+        lvl. 4: 22
+        lvl. 5: 24
+        lvl. 6: 26
+        lvl. 7: 29
+        lvl. 8: 32
+        lvl. 9: 35
+        lvl. 10: 40
+
+    # how many custom enchants each copied item (sword, armor) keeps: legendaries first, never
+    # ultimates or abilities. vanilla enchants (sharpness, protection) all stay
+    > "copies":
+        lvl. 1: 1
+        lvl. 2: 1
+        lvl. 3: 1
+        lvl. 4: 2
+        lvl. 5: 2
+        lvl. 6: 2
+        lvl. 7: 3
+        lvl. 8: 3
+        lvl. 9: 3
+        lvl. 10: 4
+
+    ability:
+        id: "arise"
+        display: "Arise"
+        bind: "right click"
+
+        > "cooldown":
+            lvl. 1: 50 seconds
+            lvl. 2: 48 seconds
+            lvl. 3: 46 seconds
+            lvl. 4: 44 seconds
+            lvl. 5: 42 seconds
+            lvl. 6: 40 seconds
+            lvl. 7: 37 seconds
+            lvl. 8: 34 seconds
+            lvl. 9: 31 seconds
+            lvl. 10: 28 seconds
+
+local function getDescription(level: integer) :: string:
+    set {_linger} to "linger" of "arise" at {_level}
+    set {_lifespan} to "lifespan" of "arise" at {_level}
+    set {_health} to "health" of "arise" at {_level}
+    set {_copies} to "copies" of "arise" at {_level}
+    # one lore line per line (ultimates.sk splits it at nl)
+    return "&7a player you kill leaves their shadow &8(&f%timeFormat({_linger})%&8)%nl%&5[<arise>] &7raise it to fight for you &8(&f%timeFormat({_lifespan})%&8, &c%{_health}%&f<sprite:gui:hud/heart/full>&8)%nl%&7it wears their sword and armor, keeping &f%{_copies}% &7enchants on each"
+
+local function onKill(attacker: entity, item: item, level: integer, victim: entity):
+    if all:
+        {_attacker} is a player
+        {_attacker} isn't {_victim}
+        ariseLeavesShadow({_victim}) is true
+    then:
+        ariseLinger({_attacker}, {_victim}, {_level})
+
+# a kill by your shadow leaves a shadow too
+on death:
+    attacker is set
+    set {_level} to {-%attacker%::arise}
+    {_level} is set
+    set {_owner} to {-%attacker%::owner}
+    {_owner} is a player
+    {_owner} isn't victim
+    ariseLeavesShadow(victim) is true
+    ariseLinger({_owner}, victim, {_level})
+
+# players always. mobs only with mob-shadows, and never shadows, summons or armor stands
+function ariseLeavesShadow(victim: entity) :: boolean:
+    if {_victim} is a player:
+        return true
+    # through a variable: the option is a constant, and Skript warns about a condition on one
+    set {_mobs} to {@mob-shadows}
+    if any:
+        {_mobs} isn't true
+        {_victim} isn't a living entity
+        {_victim} is an armor stand
+        {_victim}.getType().name() is "MANNEQUIN"
+        {-%{_victim}%::owner} is set
+    then:
+        return false
+    return true
+
+# ---------- the lingering shadow ----------
+
+# their body lies where they fell, smoking, until it's raised or it fades. one per owner
+function ariseLinger(owner: player, victim: entity, level: integer):
+    set {_uuid} to "%uuid of {_owner}%"
+    ariseFade({_uuid}, false)
+
+    # lying in the air looks wrong: down onto the ground
+    set {_location} to location of {_victim}
+    loop 6 times:
+        if block below {_location} is solid:
+            exit loop
+        set {_location} to ({_location} ~ vector(0, -1, 0))
+    set y coordinate of {_location} to floor(y coordinate of {_location})
+
+    # a mob has no skin to copy: the default one
+    if {_victim} is a player:
+        set {_body} to Puppets.mannequin({_location}, {_victim})
+    else:
+        set {_body} to Puppets.mannequin({_location}, null)
+    # no health bar while it lies there (healthbar.sk), it gets one when raised
+    add "beans.corpse" to scoreboard tags of {_body}
+    # a mob without a custom name only has a translated name, which shows as a lang key here:
+    # its type instead ("CAVE_SPIDER" -> "Cave Spider")
+    set {_name} to name of {_victim}
+    if all:
+        {_victim} isn't a player
+        {_victim}.getCustomName() isn't set
+    then:
+        set {_name} to lowercase "%{_victim}.getType().name()%"
+        replace all "_" with " " in {_name}
+        set {_name} to proper case {_name}
+    # their name's colors (a red "Dummy") would clash with the label's
+    set {_name} to uncolored {_name}
+    {_body}.setPose(Pose.SLEEPING, true)
+    {_body}.setImmovable(true)
+    {_body}.setInvulnerable(true)
+
+    # lying down, its feet stay on its location and its head points (-cos yaw, sin yaw) away
+    # (how the client turns a sleeping body that has no bed). the middle of the body is 0.9 along
+    # its rotations are set to the same yaw so the client (which turns it by its head rotation
+    # when it spawns) lays it where the label is
+    set {_yaw} to yaw of {_location}
+    {_body}.setRotation({_yaw}, 0)
+    {_body}.setBodyYaw({_yaw})
+    set {_center} to ({_location} ~ vector((-0.9 * cos({_yaw})), 0, (0.9 * sin({_yaw}))))
+
+    set {_bind} to bindText(ability bind of "arise" for {_owner})
+    spawn text display at ({_center} ~ vector(0, 0.9, 0)):
+        set {_label} to display
+        make display not persistent
+        set billboard of display to center
+        set text of display to formatted "<#B388FF><bold>ARISE</bold> <dark_gray>[<#D7B8FF>%{_bind}%<dark_gray>]%nl%<#8C7AA6>%{_name}%'s shadow"
+        set color of display to rgb(0, 0, 0, 0)
+        apply drop shadow to display
+        set display scale of display to vector(0.7, 0.7, 0.7)
+
+    set {-arise corpse::%{_uuid}%} to {_body}
+    set {-arise corpse::%{_uuid}%::label} to {_label}
+    set {-arise corpse::%{_uuid}%::name} to {_name}
+    set {-arise corpse::%{_uuid}%::gear::tool} to {_victim}'s tool
+    set {-arise corpse::%{_uuid}%::gear::helmet} to {_victim}'s helmet
+    set {-arise corpse::%{_uuid}%::gear::chestplate} to {_victim}'s chestplate
+    set {-arise corpse::%{_uuid}%::gear::leggings} to {_victim}'s leggings
+    set {-arise corpse::%{_uuid}%::gear::boots} to {_victim}'s boots
+    add {_body} and {_label} to {-arise entities::*}
+
+    draw ((16 rgb(45, 15, 80) dust particles of size 1.3) with a distribution of vector(0.5, 0.15, 0.5)) at ({_center} ~ vector(0, 0.3, 0))
+    draw ((5 sculk soul particles) with a distribution of vector(0.4, 0.1, 0.4)) at ({_center} ~ vector(0, 0.2, 0))
+    playEnchantmentSound("combat", "minecraft:entity.warden.sonic_charge", 0.5, 0.5, {_location}, all players)
+    send action bar formatted "<#B388FF>%{_name}%'s shadow lingers... <dark_gray>[<#D7B8FF>%{_bind}%<dark_gray>]" to {_owner}
+
+    set {_until} to now + ("linger" of "arise" at {_level})
+    while {-arise corpse::%{_uuid}%} is {_body}:
+        if {_until} is in the past:
+            ariseFade({_uuid})
+            stop
+        set {_at} to {_center}
+        draw ((2 rgb(45, 15, 80) dust particles of size 1) with a distribution of vector(0.4, 0.05, 0.4)) at ({_at} ~ vector(0, 0.2, 0))
+        chance of 25%:
+            draw (1 sculk soul particle) at ({_at} ~ vector(0, 0.2, 0))
+        draw ((2 rgb(110, 40, 190) dust particles of size 1.2) with a distribution of vector(0.4, 0.3, 0.4)) at ({_at} ~ vector(0, 0.4, 0))
+        wait {@linger-rate}
+
+# the lingering shadow goes away (raised, replaced, or ran out). effect: smoke where it was
+function ariseFade(uuid: text, effect: boolean = true):
+    set {_body} to {-arise corpse::%{_uuid}%}
+    if {_body} is set:
+        if {_effect} is true:
+            draw ((10 smoke particles) with a distribution of vector(0.4, 0.2, 0.4)) at ((location of {_body}) ~ vector(0, 0.3, 0))
+        remove {_body} from {-arise entities::*}
+        kill {_body}
+    set {_label} to {-arise corpse::%{_uuid}%::label}
+    if {_label} is set:
+        remove {_label} from {-arise entities::*}
+        kill {_label}
+    delete {-arise corpse::%{_uuid}%}, {-arise corpse::%{_uuid}%::*}
+
+# ---------- raising it ----------
+
+local function arise(player: player, level: integer):
+    set {_uuid} to "%uuid of {_player}%"
+    set {_body} to {-arise corpse::%{_uuid}%}
+    set {_near} to false
+    if {_body} is set:
+        if world of {_body} is world of {_player}:
+            if distance between {_body} and {_player} <= {@reach}:
+                set {_near} to true
+    if {_near} is false:
+        # nothing to raise: no cooldown for trying
+        delete {-enchant cooldown::%{_player}%::arise}
+        send action bar "&cThere's no shadow close enough to raise." to {_player}
+        playEnchantmentSound("combat", "minecraft:block.note_block.bass", 0.6, 0.5, location of {_player}, {_player})
+        stop
+
+    # it's no longer lingering: take it off the list before the old shadow lets go
+    set {_name} to {-arise corpse::%{_uuid}%::name}
+    set {_copies} to "copies" of "arise" at {_level}
+    for {_slot}, {_item} in {-arise corpse::%{_uuid}%::gear::*}:
+        if {_item} isn't air:
+            set {_gear::%{_slot}%} to ariseCopy({_item}, {_copies})
+    kill {-arise corpse::%{_uuid}%::label}
+    remove {-arise corpse::%{_uuid}%::label} from {-arise entities::*}
+    delete {-arise corpse::%{_uuid}%}, {-arise corpse::%{_uuid}%::*}
+
+    set {_old} to {-arise shadow::%{_uuid}%}
+    if {_old} is set:
+        set {_puppet} to Puppets.of({_old})
+        if {_puppet} is set:
+            {_puppet}.release()
+
+    set {_location} to location of {_body}
+    send formatted "<dark_gray>[<#B388FF>Arise<dark_gray>] <#D7B8FF><italic>""Arise.""" to {_player}
+    playEnchantmentSound("combat", "minecraft:entity.wither.spawn", 0.45, 0.6, {_location}, all players)
+    playEnchantmentSound("combat", "minecraft:block.sculk_shrieker.shriek", 0.7, 0.7, {_location}, all players)
+
+    # it gets up: smoke pours up out of it, lying, kneeling, standing
+    set {_ring} to a circle with radius 1.3
+    set particle of {_ring} to reverse portal particle
+    set particle density of {_ring} to 5
+    draw shape {_ring} at ({_location} ~ vector(0, 0.1, 0))
+    loop 3 times:
+        draw ((10 rgb(45, 15, 80) dust particles of size 1.2) with a distribution of vector(0.3, 0.6, 0.3)) at ({_location} ~ vector(0, 0.8, 0))
+        draw ((6 reverse portal particles) with a distribution of vector(0.3, 0.5, 0.3)) at ({_location} ~ vector(0, 0.8, 0))
+        draw ((10 rgb(120, 50, 200) dust particles of size 1.4) with a distribution of vector(0.35, 0.7, 0.35)) at ({_location} ~ vector(0, 0.9, 0))
+        wait 3 ticks
+    {_body}.setPose(Pose.SNEAKING, true)
+    loop 3 times:
+        draw ((10 rgb(45, 15, 80) dust particles of size 1.2) with a distribution of vector(0.3, 0.6, 0.3)) at ({_location} ~ vector(0, 1, 0))
+        draw ((6 reverse portal particles) with a distribution of vector(0.3, 0.5, 0.3)) at ({_location} ~ vector(0, 1, 0))
+        draw ((10 rgb(120, 50, 200) dust particles of size 1.4) with a distribution of vector(0.35, 0.7, 0.35)) at ({_location} ~ vector(0, 1.1, 0))
+        wait 3 ticks
+    if {_body} isn't alive:
+        stop
+    {_body}.setPose(Pose.STANDING, false)
+    draw ((12 sculk soul particles) with a distribution of vector(0.35, 0.8, 0.35)) at ({_location} ~ vector(0, 1, 0))
+    draw ((12 smoke particles) with a distribution of vector(0.35, 0.8, 0.35)) at ({_location} ~ vector(0, 1, 0))
+    playEnchantmentSound("combat", "minecraft:entity.evoker.prepare_summon", 0.8, 0.6, {_location}, all players)
+
+    # their sword, and covered in black leather. the helmet is the one that matters: armor
+    # enchants live on it (and a mob's only count from a leather helmet, cacheMobEnchantments),
+    # so it keeps theirs and their helmet's protection. the rest is just for the look
+    set {_body}'s tool to {_gear::tool} if {_gear::tool} is set
+    set {_black} to 1315864
+    set {_body}'s helmet to Puppets.dyedArmor(({_gear::helmet} ? leather helmet), {_black}, true)
+    set {_body}'s chestplate to Puppets.dyedArmor(({_gear::chestplate} ? leather chestplate), {_black}, false)
+    set {_body}'s leggings to Puppets.dyedArmor(({_gear::leggings} ? leather leggings), {_black}, false)
+    set {_body}'s boots to Puppets.dyedArmor(({_gear::boots} ? leather boots), {_black}, false)
+    # whose it is, then who it was: "MrScopes • Dummy"
+    set display name of {_body} to "<##8C7AA6>%{_player}'s name% &8• <##D7B8FF>%{_name}%"
+    {_body}.setInvulnerable(false)
+
+    set {-%{_body}%::owner} to {_player}
+    set {-%{_body}%::arise} to {_level}
+    set {-arise shadow::%{_uuid}%} to {_body}
+    cacheMobEnchantments({_body})
+
+    set {_lifespan} to "lifespan" of "arise" at {_level}
+    set {_puppet} to Puppets.control({_body}, {_player})
+    {_puppet}.health("health" of "arise" at {_level}).damage(3).lifespan(ticks of {_lifespan}).filter("enchantEnemy").onEnd("ariseEnd").aura(50, 18, 90, 1.1)
+
+    # standing now: a health bar and nametag like any fighter (made after its health is set)
+    remove "beans.corpse" from scoreboard tags of {_body}
+    bar({_body})
+
+# a copy of one of their items keeping only {_count} of its custom enchants: legendaries first,
+# then the rest. ultimates (one of a kind) and abilities (a shadow can't use binds) never stay.
+# vanilla enchants (sharpness, protection) all stay
+function ariseCopy(source: item, count: integer) :: item:
+    set {_copy} to {_source}
+    set {_enchantments::*} to custom enchantments of {_copy}
+    set {_kept} to 0
+    # each pass handles its own rarity, so every enchant is looked at once
+    for {_pass} in "legendary" and "common":
+        for {_enchantment}, {_level} in {_enchantments::*}:
+            if {-ce::%{_enchantment}%::legendary} is true:
+                if {_pass} isn't "legendary":
+                    continue
+            else if {_pass} is "legendary":
+                continue
+            if all:
+                {_kept} < {_count}
+                {-ce::%{_enchantment}%::display} is set
+                {-ce::%{_enchantment}%::ultimate} isn't true
+                {-ce::%{_enchantment}%::disabled} isn't true
+                {-ce::%{_enchantment}%::abilities::*} isn't set
+            then:
+                add 1 to {_kept}
+                continue
+            set {_copy} to enchantItem({_copy}, {_enchantment}, 0)
+    return {_copy}
+
+# the puppet ended (Puppets calls this): expired, died, its owner left, or another one replaced it
+function ariseEnd(body: entity, reason: text):
+    set {_owner} to {-%{_body}%::owner}
+    if {_owner} is set:
+        if {-arise shadow::%uuid of {_owner}%} is {_body}:
+            delete {-arise shadow::%uuid of {_owner}%}
+    set {_location} to (location of {_body}) ~ vector(0, 1, 0)
+    draw ((20 rgb(45, 15, 80) dust particles of size 1.3) with a distribution of vector(0.3, 0.8, 0.3)) at {_location}
+    draw ((8 sculk soul particles) with a distribution of vector(0.3, 0.7, 0.3)) at {_location}
+    draw ((8 smoke particles) with a distribution of vector(0.3, 0.7, 0.3)) at {_location}
+    playEnchantmentSound("combat", "minecraft:entity.wither_skeleton.death", 0.6, 0.5, {_location}, all players)
+    if all:
+        {_owner} is a player
+        {_reason} is "expired"
+    then:
+        send action bar "&5Your shadow sinks back into the dark." to {_owner}
+
+on quit:
+    ariseFade("%uuid of player%", false)
+
+on load:
+    kill {-arise entities::*}
+    delete {-arise entities::*}, {-arise corpse::*}

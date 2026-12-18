@@ -1,0 +1,461 @@
+using reflection
+
+import:
+    org.bukkit.Color
+
+options:
+    # blocks a tick the kunai flies, and how much it drops each tick
+    speed: 2.4
+    gravity: 0.025
+    # ticks it flies before it stops and hangs in the air
+    flight: 22
+    # how close to the crosshair a kunai has to be to flash to it, in degrees
+    aim: 12
+    # after flashing to a kunai stuck in a target, a hit within this gets the strike bonus
+    strike-window: 2 seconds
+
+ultimate sword enchantment:
+    id: "flying_raijin"
+    display: "&f<sprite:items:item/trident> <gradient:#FFB300:#FFF4B0:#FFB300><bold>Flying Raijin"
+    color: "#FFD23F"
+    max level: 10
+    priority: 0
+    # "1 of": a bare trident is read as the trident damage type, not the item
+    item: 1 of trident
+    cost: "normal"
+
+    # how many kunai can be out at once. throwing one more takes back the oldest
+    > "kunai":
+        lvl. 1: 1
+        lvl. 2: 1
+        lvl. 3: 1
+        lvl. 4: 2
+        lvl. 5: 2
+        lvl. 6: 2
+        lvl. 7: 2
+        lvl. 8: 3
+        lvl. 9: 3
+        lvl. 10: 3
+
+    # how long a kunai stays out
+    > "duration":
+        lvl. 1: 15 seconds
+        lvl. 2: 16 seconds
+        lvl. 3: 18 seconds
+        lvl. 4: 20 seconds
+        lvl. 5: 22 seconds
+        lvl. 6: 24 seconds
+        lvl. 7: 26 seconds
+        lvl. 8: 28 seconds
+        lvl. 9: 30 seconds
+        lvl. 10: 35 seconds
+
+    # how far away a kunai can be flashed to
+    > "range":
+        lvl. 1: 30
+        lvl. 2: 32
+        lvl. 3: 34
+        lvl. 4: 36
+        lvl. 5: 38
+        lvl. 6: 40
+        lvl. 7: 42
+        lvl. 8: 44
+        lvl. 9: 46
+        lvl. 10: 50
+
+    # damage of a kunai that hits someone (and sticks in them)
+    > "kunai damage":
+        lvl. 1: 1
+        lvl. 2: 1.2
+        lvl. 3: 1.4
+        lvl. 4: 1.6
+        lvl. 5: 1.8
+        lvl. 6: 2
+        lvl. 7: 2.2
+        lvl. 8: 2.4
+        lvl. 9: 2.7
+        lvl. 10: 3
+
+    # extra damage on the first hit after flashing to a kunai stuck in a target
+    > "strike":
+        lvl. 1: 15%
+        lvl. 2: 17%
+        lvl. 3: 19%
+        lvl. 4: 21%
+        lvl. 5: 24%
+        lvl. 6: 27%
+        lvl. 7: 30%
+        lvl. 8: 34%
+        lvl. 9: 38%
+        lvl. 10: 45%
+
+    ability:
+        id: "raijin_kunai"
+        display: "Throw Kunai"
+        bind: "right click"
+
+        > "cooldown":
+            lvl. 1: 12 seconds
+            lvl. 2: 11.5 seconds
+            lvl. 3: 11 seconds
+            lvl. 4: 10.5 seconds
+            lvl. 5: 10 seconds
+            lvl. 6: 9 seconds
+            lvl. 7: 8.5 seconds
+            lvl. 8: 8 seconds
+            lvl. 9: 7 seconds
+            lvl. 10: 6 seconds
+
+    ability:
+        id: "raijin_flash"
+        display: "Flash"
+        bind: "offhand"
+
+        > "cooldown":
+            lvl. 1: 8 seconds
+            lvl. 2: 7.5 seconds
+            lvl. 3: 7 seconds
+            lvl. 4: 6.5 seconds
+            lvl. 5: 6 seconds
+            lvl. 6: 5.5 seconds
+            lvl. 7: 5 seconds
+            lvl. 8: 4.5 seconds
+            lvl. 9: 4 seconds
+            lvl. 10: 3 seconds
+
+local function getDescription(level: integer) :: string:
+    set {_kunai} to "kunai" of "flying_raijin" at {_level}
+    set {_duration} to "duration" of "flying_raijin" at {_level}
+    set {_range} to "range" of "flying_raijin" at {_level}
+    set {_damage} to "kunai damage" of "flying_raijin" at {_level}
+    set {_strike} to "strike" of "flying_raijin" at {_level}
+    # one lore line per line (ultimates.sk splits it at nl)
+    return "&e[<raijin_kunai>] &7throw a marked kunai &8(&f%{_kunai}% &7out&8, &f%timeFormat({_duration})%&8, &c%{_damage}%&f<sprite:gui:hud/heart/full>&8)%nl%&e[<raijin_flash>] &7flash to the kunai you look at &8(&f%{_range}%m&8)%nl%&7flash to one in a target&8: &f+%{_strike} * 100%%% &7on your next hit"
+
+# Throw Kunai: a kunai flies where you look. It sticks in the first block or enemy it hits (and
+# follows them), or hangs in the air where its flight ends. Flash: teleport to the kunai closest to
+# your crosshair, taking it back. Flashing to one in a target puts you behind them, and your next
+# hit within 2s strikes harder.
+#
+# {-raijin kunai::%owner uuid%::%id%} = id, every kunai they have out (oldest first)
+# {-raijin::%id%::owner / item / seal} = whose it is and its displays
+# {-raijin::%id%::point} = where it is, facing the way it flew
+# {-raijin::%id%::target / offset} = who it's stuck in, and where on them
+# {-raijin strike::%player%} = when they last flashed to a kunai in a target
+# {-raijin displays::*} = every display, cleaned up on reload
+
+local function raijin_kunai(player: player, level: integer):
+    set {_uuid} to "%uuid of {_player}%"
+    set {_max} to "kunai" of "flying_raijin" at {_level}
+    # over the limit: the oldest comes back
+    while size of {-raijin kunai::%{_uuid}%::*} >= {_max}:
+        raijinRemove(first element out of {-raijin kunai::%{_uuid}%::*})
+
+    add 1 to {-raijin next}
+    set {_id} to {-raijin next}
+    set {_direction} to vector from yaw (yaw of {_player}) and pitch (pitch of {_player})
+    set {_start} to raijinFacing(((eye location of {_player}) ~ ({_direction} * 0.6)), {_direction})
+
+    set {-raijin kunai::%{_uuid}%::%{_id}%} to {_id}
+    set {-raijin::%{_id}%::owner} to {_uuid}
+    set {-raijin::%{_id}%::point} to {_start}
+    set {-raijin::%{_id}%::item} to raijinKunaiDisplay({_start})
+    set {-raijin::%{_id}%::seal} to raijinSealDisplay({_start})
+    add {-raijin::%{_id}%::item} and {-raijin::%{_id}%::seal} to {-raijin displays::*}
+
+    playEnchantmentSound("combat", "minecraft:item.trident.throw", 1, 1.5, {_start}, all players)
+    playEnchantmentSound("combat", "minecraft:entity.breeze.shoot", 0.5, 1.8, {_start}, all players)
+    raijinFly({_player}, {_id}, ({_direction} * {@speed}), {_level})
+
+# flies a tick at a time, in 6 small steps so it can't pass through thin walls or players
+local function raijinFly(player: player, id: number, velocity: vector, level: integer):
+    set {_point} to {-raijin::%{_id}%::point}
+    loop {@flight} times:
+        wait 1 tick
+        if {-raijin::%{_id}%::owner} isn't set:
+            stop
+        set {_step} to ({_velocity} * (1 / 6))
+        loop 6 times:
+            set {_next} to ({_point} ~ {_step})
+            if {_next} is within bound with id "spawn":
+                raijinRemove({_id})
+                stop
+            if block at {_next} is solid:
+                raijinLand({_id}, {_point})
+                raijinIdle({_player}, {_id}, {_level})
+                stop
+            # anyone whose hitbox (a little bigger) it's inside. the radius only finds who's near:
+            # it's measured to their feet, so it can't tell a hit on its own
+            for {_entity} in all living entities in radius 3 around {_next}:
+                if all:
+                    {_entity}.getBoundingBox().expand(0.25).contains(x coordinate of {_next}, y coordinate of {_next}, z coordinate of {_next}) is true
+                    enchantEnemy({_player}, {_entity}) is true
+                then:
+                    damage({_entity}, {_player}, ("kunai damage" of "flying_raijin" at {_level}), "flying raijin")
+                    set {-raijin::%{_id}%::target} to {_entity}
+                    set {-raijin::%{_id}%::offset} to vector from (location of {_entity}) to {_next}
+                    raijinLand({_id}, {_next})
+                    playEnchantmentSound("combat", "minecraft:item.trident.hit", 1, 1.3, {_next}, all players)
+                    raijinIdle({_player}, {_id}, {_level})
+                    stop
+            set {_point} to {_next}
+        set {_velocity} to ({_velocity} + vector(0, (0 - {@gravity}), 0))
+        set {_point} to raijinFacing({_point}, {_velocity})
+        raijinPlace({_id}, {_point})
+        draw (1 electric spark particle) at {_point}
+        draw (1 rgb(255, 214, 64) dust particle of size 0.7) at {_point}
+    # flew out: it hangs where it stopped
+    raijinIdle({_player}, {_id}, {_level})
+
+local function raijinLand(id: number, point: location):
+    raijinPlace({_id}, {_point})
+    if {-raijin::%{_id}%::target} isn't set:
+        playEnchantmentSound("combat", "minecraft:item.trident.hit_ground", 1, 1.4, {_point}, all players)
+    draw ((6 crit particles) with a distribution of vector(0.1, 0.1, 0.1)) at {_point}
+
+# while it's out: follows whoever it's stuck in, and glows while its owner aims at it
+local function raijinIdle(player: player, id: number, level: integer):
+    set {_ends} to ("duration" of "flying_raijin" at {_level}) from now
+    set {_range} to "range" of "flying_raijin" at {_level}
+    set {_glowing} to false
+    set {_tick} to 0
+    while {-raijin::%{_id}%::owner} is set:
+        if {_ends} is in the past:
+            raijinRemove({_id})
+            stop
+        set {_target} to {-raijin::%{_id}%::target}
+        if {_target} is set:
+            # it falls out of anyone who dies and stays where they were
+            if {_target} isn't alive:
+                delete {-raijin::%{_id}%::target}
+            else:
+                set {_point} to {-raijin::%{_id}%::point}
+                set {_moved} to ((location of {_target}) ~ {-raijin::%{_id}%::offset})
+                set yaw of {_moved} to yaw of {_point}
+                set pitch of {_moved} to pitch of {_point}
+                if {_moved} is within bound with id "spawn":
+                    raijinRemove({_id})
+                    stop
+                raijinPlace({_id}, {_moved})
+
+        set {_aimed} to false
+        if {_player} is online:
+            if raijinAimed({_player}, {-raijin::%{_id}%::point}, {_range}) is true:
+                set {_aimed} to true
+        if {_aimed} isn't {_glowing}:
+            set {_glowing} to {_aimed}
+            {-raijin::%{_id}%::item}.setGlowing({_aimed})
+
+        add 1 to {_tick}
+        if mod({_tick}, 5) is 0:
+            draw (1 rgb(255, 214, 64) dust particle of size 0.8) at (({-raijin::%{_id}%::point}) ~ vector(0, 0.35, 0))
+        wait 2 ticks
+
+local function raijin_flash(player: player, level: integer):
+    set {_range} to "range" of "flying_raijin" at {_level}
+    set {_uuid} to "%uuid of {_player}%"
+    # the kunai closest to the crosshair
+    for {_id} in {-raijin kunai::%{_uuid}%::*}:
+        set {_point} to {-raijin::%{_id}%::point}
+        if raijinAimed({_player}, {_point}, {_range}) is true:
+            set {_angle} to raijinAngle({_player}, {_point})
+            if any:
+                {_best} isn't set
+                {_angle} < {_best angle}
+            then:
+                set {_best} to {_id}
+                set {_best angle} to {_angle}
+
+    if {_best} isn't set:
+        resetEnchantCooldown({_player}, "raijin_flash")
+        send action bar "&eLook at one of your kunai to flash to it." to {_player}
+        stop
+
+    set {_target} to {-raijin::%{_best}%::target}
+    if {_target} is set:
+        # behind them, facing their back
+        set {_facing} to vector from yaw (yaw of {_target}) and pitch 0
+        set {_to} to ((location of {_target}) ~ ({_facing} * -1.3))
+        set yaw of {_to} to yaw of {_target}
+        set pitch of {_to} to 10
+        if raijinRoom({_to}) is false:
+            set {_to} to location of {_target}
+            set yaw of {_to} to yaw of {_player}
+            set pitch of {_to} to pitch of {_player}
+    else:
+        set {_to} to raijinLanding({-raijin::%{_best}%::point})
+        if {_to} isn't set:
+            resetEnchantCooldown({_player}, "raijin_flash")
+            send action bar "&cThere's no room to land there." to {_player}
+            stop
+        set yaw of {_to} to yaw of {_player}
+        set pitch of {_to} to pitch of {_player}
+
+    set {_from} to location of {_player}
+    raijinRemove({_best})
+    teleport {_player} to {_to}
+    set fall distance of {_player} to 0
+    if {_target} is set:
+        set {-raijin strike::%{_player}%} to now
+
+    raijinFlashEffect({_from})
+    raijinFlashEffect(location of {_player})
+    playEnchantmentSound("combat", "minecraft:entity.illusioner.mirror_move", 1, 1.6, {_from}, all players)
+    playEnchantmentSound("combat", "minecraft:entity.illusioner.mirror_move", 1, 1.6, location of {_player}, all players)
+    playEnchantmentSound("combat", "minecraft:item.trident.thunder", 0.25, 2, location of {_player}, all players)
+
+# the strike: the first hit after flashing to a kunai in a target
+local function onAttack(attacker: entity, sword: item, level: integer, victim: entity, damage: number) :: number:
+    set {_at} to {-raijin strike::%{_attacker}%}
+    if {_at} is set:
+        delete {-raijin strike::%{_attacker}%}
+        if difference between {_at} and now <= {@strike-window}:
+            playEnchantmentSound("combat", "minecraft:entity.lightning_bolt.impact", 0.6, 1.8, location of {_victim}, all players)
+            draw ((12 electric spark particles) with a distribution of vector(0.3, 0.6, 0.3)) at ((location of {_victim}) ~ vector(0, 1, 0))
+            return {_damage} * ("strike" of "flying_raijin" at {_level})
+    return 0
+
+# ---------- aiming ----------
+
+# degrees between where they look and the point
+local function raijinAngle(player: player, point: location) :: number:
+    set {_look} to vector from yaw (yaw of {_player}) and pitch (pitch of {_player})
+    set {_to} to vector from (eye location of {_player}) to {_point}
+    set {_length} to vector length of {_to}
+    if {_length} < 0.5:
+        return 0
+    set {_dot} to ((x component of {_look}) * (x component of {_to})) + ((y component of {_look}) * (y component of {_to})) + ((z component of {_look}) * (z component of {_to}))
+    return acos(clamp(({_dot} / ({_length} * (vector length of {_look}))), -1, 1))
+
+local function raijinAimed(player: player, point: location, range: number) :: boolean:
+    if {_point} isn't set:
+        return false
+    if world of {_point} isn't world of {_player}:
+        return false
+    if distance between {_player} and {_point} > {_range}:
+        return false
+    if raijinAngle({_player}, {_point}) > {@aim}:
+        return false
+    return true
+
+# ---------- landing ----------
+
+# room for a player standing there
+local function raijinRoom(feet: location) :: boolean:
+    if block at {_feet} is solid:
+        return false
+    if block at ({_feet} ~ vector(0, 1, 0)) is solid:
+        return false
+    return true
+
+# where to stand for a kunai in a block or the air: backed off the way it came, eyes near it
+local function raijinLanding(point: location) :: location:
+    set {_back} to (vector from yaw (yaw of {_point}) and pitch (pitch of {_point})) * -0.6
+    set {_base} to ({_point} ~ {_back})
+    for {_dy} in -1.5, -1, -0.5, 0 and 0.5:
+        set {_feet} to ({_base} ~ vector(0, {_dy}, 0))
+        if raijinRoom({_feet}) is true:
+            return {_feet}
+
+# ---------- displays ----------
+
+# a location at that point facing along the direction
+local function raijinFacing(point: location, direction: vector) :: location:
+    set {_x} to x component of {_direction}
+    set {_y} to y component of {_direction}
+    set {_z} to z component of {_direction}
+    set {_flat} to sqrt(({_x} ^ 2) + ({_z} ^ 2))
+    set {_location} to {_point}
+    if ({_flat} + abs({_y})) > 0:
+        # the game's yaw and pitch: yaw 0 is south, positive pitch looks down
+        set yaw of {_location} to atan2({_z}, (0 - {_x}))
+        set pitch of {_location} to 0 - atan2({_flat}, {_y})
+    return {_location}
+
+local function raijinPlace(id: number, point: location):
+    set {-raijin::%{_id}%::point} to {_point}
+    teleport {-raijin::%{_id}%::item} to {_point}
+    teleport {-raijin::%{_id}%::seal} to ({_point} ~ vector(0, 0.3, 0))
+
+# the kunai: a trident's icon (three prongs), turned so its tip points the way the display faces
+local function raijinKunaiDisplay(location: location) :: entity:
+    spawn item display at {_location}:
+        set {_kunai} to display
+        make display not persistent
+        set item of display to 1 of trident
+        set item display transform of display to gui
+        set display scale of display to vector(0.55, 0.55, 0.55)
+        # the icon's tip points up and right: 45 degrees around z puts it straight up, then 90
+        # around x points it forward
+        set left transformation rotation of display to quaternion(0.653281, 0.653281, -0.270598, 0.270598)
+        set teleport duration of display to 1 ticks
+        set brightness override of display to 13
+    {_kunai}.setGlowColorOverride(Color.fromRGB(255, 210, 63))
+    return {_kunai}
+
+# the space-time formula mark floating over it
+local function raijinSealDisplay(location: location) :: entity:
+    spawn text display at ({_location} ~ vector(0, 0.3, 0)):
+        set {_seal} to display
+        make display not persistent
+        set billboard of display to center
+        set text of display to formatted "<#FFD23F><bold>雷"
+        set color of display to rgb(0, 0, 0, 0)
+        apply drop shadow to display
+        set display scale of display to vector(0.5, 0.5, 0.5)
+        set teleport duration of display to 1 ticks
+        set brightness override of display to 15
+    return {_seal}
+
+# a yellow flash where they left and where they arrive
+local function raijinFlashEffect(location: location):
+    set {_center} to ({_location} ~ vector(0, 1, 0))
+    draw ((24 rgb(255, 214, 64) dust particles of size 1.6) with a distribution of vector(0.3, 0.8, 0.3)) at {_center}
+    draw ((18 electric spark particles) with a distribution of vector(0.4, 0.9, 0.4)) at {_center}
+    draw ((8 end rod particles) with a distribution of vector(0.3, 0.7, 0.3)) at {_center}
+    set {_ring} to a circle with radius 1.2
+    set particle of {_ring} to electric spark particle
+    set particle density of {_ring} to 4
+    draw shape {_ring} at ({_location} ~ vector(0, 0.1, 0))
+
+    # a player-sized glow that fades out: one stretched text display (see bsumRect)
+    set {_sx} to 0.8 / 0.119
+    set {_sy} to 1.9 / 0.2385
+    spawn text display at {_location}:
+        set {_glow} to display
+        make display not persistent
+        set billboard of display to vertical
+        set text of display to " "
+        set color of display to rgb(255, 220, 80, 180)
+        set display scale of display to vector({_sx}, {_sy}, 1)
+        set display translation of display to vector((0 - (0.0121 * {_sx})), 0, 0)
+        set brightness override of display to 15
+    add {_glow} to {-raijin displays::*}
+    for {_alpha} in 140, 100, 65, 35 and 15:
+        wait 1 tick
+        set color of {_glow} to rgb(255, 220, 80, {_alpha})
+    kill {_glow}
+    remove {_glow} from {-raijin displays::*}
+
+# ---------- cleanup ----------
+
+function raijinRemove(id: number):
+    set {_owner} to {-raijin::%{_id}%::owner}
+    set {_point} to {-raijin::%{_id}%::point}
+    if {_owner} is set:
+        delete {-raijin kunai::%{_owner}%::%{_id}%}
+    for {_display} in {-raijin::%{_id}%::item} and {-raijin::%{_id}%::seal}:
+        remove {_display} from {-raijin displays::*}
+        kill {_display}
+    delete {-raijin::%{_id}%::*}
+    if {_point} is set:
+        draw ((4 smoke particles) with a distribution of vector(0.1, 0.1, 0.1)) at {_point}
+
+on quit:
+    for {_id} in {-raijin kunai::%uuid of player%::*}:
+        raijinRemove({_id})
+    delete {-raijin strike::%player%}
+
+on load:
+    kill {-raijin displays::*}
+    delete {-raijin displays::*}, {-raijin::*}, {-raijin kunai::*}, {-raijin strike::*}

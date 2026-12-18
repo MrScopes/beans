@@ -169,8 +169,11 @@ function sortedEnchantments(item: item, player: entity = {_}) :: objects:
     return {_sorted::*}
 
 # true if an enchant from {_player} should hit {_entity}: a living thing that
-# isn't them, their clanmate, their own summon, an armor stand, or in spawn
+# isn't them, their clanmate, their own summon, an armor stand, or in spawn.
+# a summon fights for its owner: it spares them, their clan and their other summons
 function enchantEnemy(player: entity, entity: entity) :: boolean:
+    if {-%{_player}%::owner} is set:
+        set {_player} to {-%{_player}%::owner}
     if any:
         {_entity} isn't alive
         {_entity} isn't a living entity
