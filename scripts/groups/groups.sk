@@ -7,50 +7,41 @@ on load:
         set group chat color to light gray
         set group permissions to ("bukkit.command.tps" and "-minecraft.command.me")
 
-    create group named "vip":
-        set group prefix to "&a&lVIP &a"
-        set group weight to 100
+    # the monthly subscriptions (core/ranks.sk). their names are styled there, past the prefix
+    create group named "supporter":
+        set group prefix to "&b❤ &b"
+        set group weight to 510
         set group chat color to white
+        set group permissions to "beans.donor"
         set group parent to "default"
 
-    create group named "premium":
-        set group prefix to "&b&lPremium &b"
-        set group weight to 200
+    create group named "elite":
+        set group prefix to "<#FFC83D>✦</#FFC83D> "
+        set group weight to 520
         set group chat color to white
-        set group parent to "vip"
+        set group parent to "supporter"
 
-    create group named "legend":
-        set group prefix to "&5&lLegend &5"
-        set group weight to 300
+    create group named "mythic":
+        set group prefix to "❖ "
+        set group weight to 530
         set group chat color to white
-        set group parent to "premium"
-    
-    create group named "gamer":
-        set group prefix to "&3&lGamer &3"
-        set group weight to 400
-        set group chat color to white
-        set group parent to "legend"
-
-    create group named "patron":
-        set group prefix to "&9&lPatron &9"
-        set group weight to 500
-        set group chat color to white
-        set group parent to "gamer"
+        # gets beans.mythic (/gradient) like every group gets beans.<its name>
+        set group parent to "elite"
 
     create group named "mod":
-        set group prefix to "<shadow:black:1>&e&lMod &f"
+        set group prefix to "<#E0B000>⚔</#E0B000> <shadow:#5C4500:1><bold><gradient:#FFF27A:#FFC31F>Mod</gradient></bold></shadow> "
         set group weight to 600
         set group chat color to white
         set group parent to "default"
 
     create group named "sr-mod":
-        set group prefix to "<shadow:black:1>&6&lSr. Mod &f"
+        set group prefix to "<#FF8A1F>✪</#FF8A1F> <shadow:#5A2400:1><bold><gradient:#FFC46B:#FF6A00>Sr. Mod</gradient></bold></shadow> "
         set group weight to 700
         set group chat color to white
         set group parent to "mod"
 
     create group named "admin":
-        set group prefix to "<shadow:black:1>&4&lAdmin &f"
+        set group prefix to "<#FF3B3B>★</#FF3B3B> <shadow:#4A0000:1><bold><gradient:#FF7A7A:#D10000>Admin</gradient></bold></shadow> "
         set group weight to 800
         set group chat color to white
         set group parent to "sr-mod"

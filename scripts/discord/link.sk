@@ -29,6 +29,7 @@ command /link [<text>]:
                         retrieve member with id {_id} from {-discord::beans} and store it in {_member}
                         add {-discord::linked role} to roles of {_member}
                         send "You're now linked to %{_member}%."
+                        donorDiscordSync(player)
                         addTag(player, "verified")
                         delete {-link token::%arg 1%}
                         if {discord link reward::%player%} isn't set:

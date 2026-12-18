@@ -1,36 +1,324 @@
+#
+# donator ranks: three monthly subscriptions, all cosmetic. nothing that helps you play is for
+# sale: no beacons, spins, vaults or boosts. every rank gets the same perks: white chat, no chat
+# cooldown, /rename and unlimited auction listings (permission beans.donor). what the tiers differ
+# in is the name:
+#   supporter: an aqua name
+#   elite:     a decorated gold name
+#   mythic:    a bold gradient name, in a gradient they pick (/gradient)
+#
+# the store (CraftingStore) runs /purchase when someone subscribes and when a month runs out
+# unpaid:  purchase {player} rank <tier>   and   purchase {player} expire <tier>
+#
+
+options:
+    store: https://beans2026.craftingstore.net/package/
+    # CraftingStore package ids of the subscriptions (0: not on the store yet)
+    supporter-package: 0
+    elite-package: 0
+    mythic-package: 0
+    # Discord role ids given to linked members while they're subscribed ("": no role yet)
+    supporter-role: ""
+    elite-role: ""
+    mythic-role: ""
+
 on load:
-    set {-vault amount::patron} to 10
-    set {-daily wheel spins::patron} to 9
-    set {-onetime beacons::patron} to 20
-    set {-afk rewards multi::patron} to 2
+    set {-donor tiers::*} to "supporter", "elite" and "mythic"
+    set {-donor tier::supporter::price} to "$7.99"
+    set {-donor tier::elite::price} to "$19.99"
+    set {-donor tier::mythic::price} to "$39.99"
+    set {-donor tier::supporter::package} to {@supporter-package}
+    set {-donor tier::elite::package} to {@elite-package}
+    set {-donor tier::mythic::package} to {@mythic-package}
+    set {-donor tier::supporter::role} to {@supporter-role}
+    set {-donor tier::elite::role} to {@elite-role}
+    set {-donor tier::mythic::role} to {@mythic-role}
+    # the Discord role's color (and how it's shown in /buy)
+    set {-donor tier::supporter::color} to "#55FFFF"
+    set {-donor tier::elite::color} to "#FFC83D"
+    set {-donor tier::mythic::color} to "#B26BFF"
+    set {-donor tier::supporter::icon} to 1 of light blue dye
+    set {-donor tier::elite::icon} to 1 of gold ingot
+    set {-donor tier::mythic::icon} to 1 of nether star
 
-    set {-vault amount::gamer} to 8
-    set {-daily wheel spins::gamer} to 8
-    set {-onetime beacons::gamer} to 10
-    set {-afk rewards multi::gamer} to 1.75
-
-    set {-vault amount::legend} to 6
-    set {-daily wheel spins::legend} to 7
-    set {-onetime beacons::legend} to 7
-    set {-afk rewards multi::legend} to 1.5
-
-    set {-vault amount::premium} to 4
-    set {-daily wheel spins::premium} to 6
-    set {-onetime beacons::premium} to 5
-    set {-afk rewards multi::premium} to 1.25
-    
-    set {-vault amount::vip} to 2
-    set {-daily wheel spins::vip} to 5
-    set {-onetime beacons::vip} to 4
-    set {-afk rewards multi::vip} to 1.15
-
-    set {-vault amount::default} to 1
-    set {-daily wheel spins::default} to 4
+    # mythic name gradients: id -> the opening tag (and a display name)
+    # one row of the /gradient menu: nine at most
+    set {-name gradients::*} to "aurora", "sunset", "ocean", "blossom", "inferno", "venom", "royal", "frost" and "ember"
+    set {-name gradient::aurora} to "<gradient:#00F5A0:#00D9F5>"
+    set {-name gradient::sunset} to "<gradient:#FF512F:#F09819>"
+    set {-name gradient::ocean} to "<gradient:#2E3192:#1BFFFF>"
+    set {-name gradient::blossom} to "<gradient:#FF6FD8:#9B5CFF>"
+    set {-name gradient::inferno} to "<gradient:#F83600:#F9D423>"
+    set {-name gradient::venom} to "<gradient:#A8FF78:#1DB954>"
+    set {-name gradient::royal} to "<gradient:#B06AB3:#4568DC>"
+    set {-name gradient::frost} to "<gradient:#E0EAFC:#7FB3FF>"
+    set {-name gradient::ember} to "<gradient:#FF0844:#FFB199>"
+    # its icon in /gradient
+    set {-name gradient::aurora::icon} to 1 of cyan dye
+    set {-name gradient::sunset::icon} to 1 of orange dye
+    set {-name gradient::ocean::icon} to 1 of light blue dye
+    set {-name gradient::blossom::icon} to 1 of pink dye
+    set {-name gradient::inferno::icon} to 1 of blaze powder
+    set {-name gradient::venom::icon} to 1 of lime dye
+    set {-name gradient::royal::icon} to 1 of purple dye
+    set {-name gradient::frost::icon} to 1 of snowball
+    set {-name gradient::ember::icon} to 1 of red dye
 
 command /prefixes:
     trigger:
-        loop "admin", "sr-mod", "mod", "patron", "gamer", "legend", "premium", "vip", "default":
-            send formatted "%group prefix of loop-value%%player%&8: <%group chat color of loop-value%>%player%" to player
+        loop "admin", "sr-mod", "mod", "mythic", "elite", "supporter" and "default":
+            send formatted "%donorPrefix(player, loop-value)%%donorName(player, loop-value, player's name)%&8: <%group chat color of loop-value%>%player%" to player
+
+# ---------- names ----------
+
+# the prefix shown for this group: its own (the subscriptions' are just an icon: ❤ ✦ ❖), except
+# mythic's ❖ is in the gradient they picked
+function donorPrefix(player: offline player, group: text) :: text:
+    if {_group} is "mythic":
+        set {_open} to donorGradient({_player})
+        return "%{_open}%❖%donorGradientClose({_open})% "
+    return group prefix of {_group}
+
+# the tier's name as a title (broadcasts, /buy): its icon and its name
+function donorTitle(player: offline player, tier: text) :: text:
+    if {_tier} is "supporter":
+        return "&b❤ &b&lSupporter"
+    else if {_tier} is "elite":
+        return "<#FFC83D>✦ <bold><gradient:#FFE27A:#FF9F1C>Elite</gradient></bold></#FFC83D>"
+    else if {_tier} is "mythic":
+        set {_open} to donorGradient({_player})
+        return "%{_open}%❖ <bold>Mythic</bold>%donorGradientClose({_open})%"
+    # anything else (staff): its prefix without the space it ends with
+    set {_prefix} to donorPrefix({_player}, {_tier})
+    return first (length of {_prefix} - 1) characters of {_prefix}
+
+# their name as this group shows it. groups without a style get the plain name (the prefix's
+# last color carries onto it: supporter's aqua)
+function donorName(player: offline player, group: text, name: text) :: text:
+    if {_group} is "elite":
+        return "<#FFD56B><shadow:#7A4300:1>%{_name}%</shadow></#FFD56B>"
+    else if {_group} is "mythic":
+        set {_open} to donorGradient({_player})
+        return "%{_open}%<bold>%{_name}%</bold>%donorGradientClose({_open})%"
+    # staff: a light tint of their rank's color, with its shadow
+    else if {_group} is "mod":
+        return "<#FFF6C9><shadow:#5C4500:1>%{_name}%</shadow></#FFF6C9>"
+    else if {_group} is "sr-mod":
+        return "<#FFE2C2><shadow:#5A2400:1>%{_name}%</shadow></#FFE2C2>"
+    else if {_group} is "admin":
+        return "<#FFD6D6><shadow:#4A0000:1>%{_name}%</shadow></#FFD6D6>"
+    return {_name}
+
+# the opening tag of their mythic gradient (aurora if they never picked one)
+function donorGradient(player: offline player) :: text:
+    set {_picked} to {name gradient::%uuid of {_player}%} ? "aurora"
+    return {-name gradient::%{_picked}%} ? {-name gradient::aurora}
+
+function donorGradientClose(open: text) :: text:
+    return "</gradient>"
+
+# ---------- /gradient (mythic) ----------
+
+command /gradient:
+    aliases: /namegradient
+    trigger:
+        if player doesn't have permission "beans.mythic":
+            send formatted "&cPicking your name's gradient comes with <bold>%{-name gradient::aurora}%Mythic</gradient></bold>&c. See /buy."
+        else:
+            donorGradientMenu(player)
+
+# 5 rows: their name up top, the gradients across the middle (a green pane under the one they
+# have), close at the bottom
+function donorGradientMenu(player: player):
+    set {_menu} to chest inventory with 5 rows named "&8Name gradient"
+    set {-gradient menu::%{_player}%} to {_menu}
+    donorGradientFill({_player}, {_menu})
+    open {_menu} to {_player}
+
+# (re)draws the menu in place, so picking one doesn't reopen it
+function donorGradientFill(player: player, menu: inventory):
+    set {_picked} to {name gradient::%uuid of {_player}%} ? "aurora"
+    if {-name gradient::%{_picked}%} isn't set:
+        set {_picked} to "aurora"
+    delete {-gradient menu::%{_player}%::*}
+
+    set {_filler} to 1 of black stained glass pane
+    set name of {_filler} to " "
+    loop integers between 0 and 44:
+        set slot loop-number of {_menu} to {_filler}
+
+    set {_head} to skull of {_player}
+    set name of {_head} to formatted "<!italic>%donorPrefix({_player}, "mythic")%%donorName({_player}, "mythic", {_player}'s name)%"
+    set lore of {_head} to formatted "<!italic>&7Your name, in &f%proper case {_picked}%&7.", formatted "<!italic>&7Pick a gradient below to change it."
+    set slot 4 of {_menu} to {_head}
+
+    set {_slot} to 18
+    for {_id} in {-name gradients::*}:
+        set {_open} to {-name gradient::%{_id}%}
+        set {_close} to donorGradientClose({_open})
+        set {_item} to {-name gradient::%{_id}%::icon}
+        set name of {_item} to formatted "<!italic>%{_open}%<bold>%proper case {_id}%</bold>%{_close}%"
+        set {_preview} to formatted "<!italic>%{_open}%❖ <bold>%{_player}'s name%</bold>%{_close}%"
+        if {_id} is {_picked}:
+            enchant {_item} with unbreaking 1
+            set item flags of {_item} to hide enchants
+            set lore of {_item} to {_preview}, "", formatted "<!italic>&aSelected"
+            set {_marker} to 1 of lime stained glass pane
+            set name of {_marker} to formatted "<!italic>&aSelected"
+            set slot ({_slot} + 9) of {_menu} to {_marker}
+        else:
+            set lore of {_item} to {_preview}, "", formatted "<!italic>&eClick to pick"
+        set slot {_slot} of {_menu} to {_item}
+        set {-gradient menu::%{_player}%::%{_slot}%} to {_id}
+        add 1 to {_slot}
+
+    set {_close button} to 1 of barrier
+    set name of {_close button} to formatted "<!italic>&cClose"
+    set slot 40 of {_menu} to {_close button}
+
+on inventory click:
+    {-gradient menu::%player%} is set
+    player's current inventory is {-gradient menu::%player%}
+    cancel event
+    event-inventory is {-gradient menu::%player%}
+    if index of event-slot is 40:
+        close player's inventory
+        stop
+    set {_id} to {-gradient menu::%player%::%index of event-slot%}
+    {_id} is set
+    {_id} isn't ({name gradient::%uuid of player%} ? "aurora")
+    set {name gradient::%uuid of player%} to {_id}
+    play sound "ui.button.click" with volume 0.6 to player
+    send formatted "&7Your name is now %donorPrefix(player, "mythic")%%donorName(player, "mythic", player's name)%&7." to player
+    donorGradientFill(player, {-gradient menu::%player%})
+
+on inventory close:
+    {-gradient menu::%player%} is set
+    event-inventory is {-gradient menu::%player%}
+    delete {-gradient menu::%player%}, {-gradient menu::%player%::*}
+
+# ---------- /buy ----------
+
+command /buy:
+    aliases: /store
+    trigger:
+        set {_menu} to chest inventory with 3 rows named "&8Beans Store"
+        set {_info} to 1 of book
+        set name of {_info} to formatted "<!italic>&b&lBeans Store"
+        set lore of {_info} to formatted "<!italic>&7Every rank is &fpurely cosmetic&7.", formatted "<!italic>&7Nothing that helps you play is for sale:", formatted "<!italic>&7no beacons, spins, vaults or boosts.", "", formatted "<!italic>&7Ranks are monthly subscriptions.", formatted "<!italic>&aCancel anytime&7, from the store.", "", formatted "<!italic>&7Thank you for keeping Beans running!"
+        set slot 4 of {_menu} to {_info}
+        set {_slot} to 11
+        for {_tier} in {-donor tiers::*}:
+            set slot {_slot} of {_menu} to donorTierItem(player, {_tier})
+            set {-buy menu::%player%::%{_slot}%} to {_tier}
+            add 2 to {_slot}
+        set {-buy menu::%player%} to {_menu}
+        open {_menu} to player
+
+function donorTierItem(player: player, tier: text) :: item:
+    set {_item} to {-donor tier::%{_tier}%::icon}
+    set {_color} to {-donor tier::%{_tier}%::color}
+    set name of {_item} to formatted "<!italic>%donorTitle({_player}, {_tier})%"
+    add formatted "<!italic>&f%{-donor tier::%{_tier}%::price}% &7/ month" to {_lore::*}
+    add formatted "<!italic>&aCancel anytime&8. &7Renews monthly until you do." to {_lore::*}
+    add "" to {_lore::*}
+    add formatted "<!italic>&7Your name&8: %donorPrefix({_player}, {_tier})%%donorName({_player}, {_tier}, {_player}'s name)%" to {_lore::*}
+    add "" to {_lore::*}
+    add formatted "<!italic>&7Includes&8:" to {_lore::*}
+    if {_tier} is "supporter":
+        add formatted "<!italic>&8• &7An <aqua>aqua</aqua> &7name" to {_lore::*}
+    else if {_tier} is "elite":
+        add formatted "<!italic>&8• &7A decorated <#FFD56B>gold</#FFD56B> &7name" to {_lore::*}
+    else:
+        add formatted "<!italic>&8• &7A bold %{-name gradient::aurora}%gradient</gradient> &7name" to {_lore::*}
+        add formatted "<!italic>&8• &7Pick its gradient from &f9 &7styles &8(&f/gradient&8)" to {_lore::*}
+    add formatted "<!italic>&8• &7Discord role&8: <%{_color}%>@%proper case {_tier}%</%{_color}%>" to {_lore::*}
+    add formatted "<!italic>&8• &fWhite chat" to {_lore::*}
+    add formatted "<!italic>&8• &7No chat cooldown" to {_lore::*}
+    add formatted "<!italic>&8• &f/rename &7your tools" to {_lore::*}
+    add formatted "<!italic>&8• &7Unlimited auction house listings" to {_lore::*}
+    add "" to {_lore::*}
+    add formatted "<!italic>&8Cosmetic only: no gameplay advantages." to {_lore::*}
+    if group of {_player} is {_tier}:
+        add formatted "<!italic>&aYou're subscribed. Thank you!" to {_lore::*}
+    else:
+        add formatted "<!italic>&eClick to subscribe!" to {_lore::*}
+    set lore of {_item} to {_lore::*}
+    return {_item}
+
+on inventory click:
+    {-buy menu::%player%} is set
+    player's current inventory is {-buy menu::%player%}
+    cancel event
+    set {_tier} to {-buy menu::%player%::%index of event-slot%}
+    {_tier} is set
+    close player's inventory
+    set {_package} to {-donor tier::%{_tier}%::package}
+    if {_package} is 0:
+        send "&cThat rank isn't on the store yet. Check back soon!" to player
+    else:
+        send formatted "<click:open_url:'{@store}%{_package}%'>&bClick here to subscribe to %donorTitle(player, {_tier})%&b!</click>" to player
+        send "&7It renews monthly, and you can cancel anytime from the store." to player
+
+on inventory close:
+    {-buy menu::%player%} is set
+    event-inventory is {-buy menu::%player%}
+    delete {-buy menu::%player%}, {-buy menu::%player%::*}
+
+# ---------- purchases (run by the store) ----------
+
+command /purchase <offline player> <text> <text>:
+    permission: beans.admin
+    trigger:
+        set {_player} to arg 1
+        if arg 2 is "rank":
+            set {_rank} to arg 3
+            if {-donor tiers::*} contains {_rank}:
+                add {_rank} to groups of {_player}
+                donorDiscordSync({_player})
+                broadcast "", formatted " &7%playerDisplay({_player})% &7subscribed to %donorTitle({_player}, {_rank})%&8!", " &7Ranks are cosmetic: see them with /buy&8.", ""
+                send "&bThank you for supporting Beans!" to {_player}
+                if {_rank} is "mythic":
+                    send "&7Pick your name's gradient with &f/gradient&7." to {_player}
+            else:
+                send "UNKNOWN RANK: %{_rank}%" to console
+                send "You purchased a rank but it's unknown. report this asap. '%{_rank}%'" to {_player}
+
+        # a month ran out unpaid (or was cancelled)
+        else if arg 2 is "expire":
+            set {_rank} to arg 3
+            if {-donor tiers::*} doesn't contain {_rank}:
+                send "UNKNOWN RANK TO EXPIRE: %{_rank}%" to console
+            else:
+                remove {_rank} from groups of {_player}
+                donorDiscordSync({_player})
+                send "&7Your %donorTitle({_player}, {_rank})% &7subscription ended. Thanks for supporting Beans!" to {_player}
+
+# ---------- Discord roles ----------
+
+# a linked member gets the role of each tier they're subscribed to, and loses the rest
+function donorDiscordSync(player: offline player):
+    set {_id} to {discord linked account.%{_player}%}
+    if {_id} is set:
+        if {-discord::beans} is set:
+            set {_groups::*} to groups of {_player}
+            async:
+                retrieve member with id {_id} from {-discord::beans} and store it in {_member}
+                if {_member} is set:
+                    for {_tier} in {-donor tiers::*}:
+                        set {_role id} to {-donor tier::%{_tier}%::role}
+                        if {_role id} isn't "":
+                            set {_role} to role with id {_role id}
+                            if {_role} is set:
+                                if {_groups::*} contains {_tier}:
+                                    add {_role} to roles of {_member}
+                                else:
+                                    remove {_role} from roles of {_member}
+
+on join:
+    donorDiscordSync(player)
+
+# ---------- tab list ----------
 
 function updatePlayerTabName(player: player):
     if {-vanish::%{_player}%} is set:
@@ -50,196 +338,5 @@ async every second:
         set {_level weight} to ({level::%loop-player%} ? 0) * 250
         set {_trophy weight} to ({trophies::%loop-player's uuid%} ? 0) * 1
         set {_order} to {_group weight} + {_level weight} + {_trophy weight}
-        
+
         loop-player.setPlayerListOrder({_order})
-
-function dailyBeaconsPlayer(player: player) :: integer:
-    if {_player} has permission "group.patron":
-        return {-daily beacons::patron}
-
-    if {_player} has permission "group.gamer":
-        return {-daily beacons::gamer}
-
-    if {_player} has permission "group.legend":
-        return {-daily beacons::legend}
-
-    if {_player} has permission "group.premium":
-        return {-daily beacons::premium}
-    
-    if {_player} has permission "group.vip":
-        return {-daily beacons::vip}
-    
-    return {-daily beacons::default}
-
-function dailyWheelSpinsPlayer(player: player) :: integer:
-    if {_player} has permission "group.patron":
-        return {-daily wheel spins::patron}
-
-    if {_player} has permission "group.gamer":
-        return {-daily wheel spins::gamer}
-
-    if {_player} has permission "group.legend":
-        return {-daily wheel spins::legend}
-
-    if {_player} has permission "group.premium":
-        return {-daily wheel spins::premium}
-    
-    if {_player} has permission "group.vip":
-        return {-daily wheel spins::vip}
-    
-    return {-daily wheel spins::default}
-
-function afkRewardsMultiPlayer(player: player) :: number:
-    if {_player} has permission "group.patron":
-        return {-afk rewards multi::patron}
-
-    if {_player} has permission "group.gamer":
-        return {-afk rewards multi::gamer}
-
-    if {_player} has permission "group.legend":
-        return {-afk rewards multi::legend}
-
-    if {_player} has permission "group.premium":
-        return {-afk rewards multi::premium}
-    
-    if {_player} has permission "group.vip":
-        return {-afk rewards multi::vip}
-    
-    return 1
-
-function vaultAmountPlayer(player: offline player) :: number:
-    if {_player} has permission "group.default":
-        set {_amount} to {-vault amount::default}
-
-    if {_player} has permission "group.vip":
-        set {_amount} to {-vault amount::vip}
-
-    if {_player} has permission "group.premium":
-        set {_amount} to {-vault amount::premium}
-
-    if {_player} has permission "group.legend":
-        set {_amount} to {-vault amount::legend}
-
-    if {_player} has permission "group.gamer":
-        set {_amount} to {-vault amount::gamer}
-
-    if {_player} has permission "group.patron":
-        set {_amount} to {-vault amount::patron}
-
-    return {_amount} + {unlocked vaults::%{_player}%}
-
-command /purchase <offline player> <text> <text>:
-    permission: beans.admin
-    trigger:
-        if arg 2 is "rank":
-            set {_rank} to arg 3
-            if {_rank} isn't "patron", "gamer", "legend", "premium", or "vip":
-                send "UNKNOWN RANK: %{_rank}%" to console
-                send "You purchased a rank but it's unknown. report this asap. '%{_rank}%'" to arg 1
-            else:
-                add arg 3 to groups of arg 1
-                set {_prefix::*} to split (group prefix of "%{_rank}%") at " "
-                delete {_prefix::%size of {_prefix::*}%}
-                set {_prefix} to join {_prefix::*} with " "
-                broadcast "", formatted " &7%playerDisplay(arg 1)% &7has purchased %{_prefix}%&8!", " &7Access the beans store with /buy&8.", ""
-                send "&bThank you for your purchase!" to arg 1
-                set {_onetime} to {-onetime beacons::%{_rank}%}
-                add {_onetime} to {beacons::%arg 1's uuid%}
-                send "&7You have received &b%{_onetime}% &lBEACONS&7!" to arg 1
-                send "&7You can access your beacons with &b/beacons&7." to arg 1
-        else if arg 2 is "beacons":
-            set {_beacons} to arg 3 parsed as integer
-            if {_beacons} isn't set:
-                send "unknown integer: %arg 3%" to console
-                send "You purchased beacons but the amount is unknown. report this asap. '%arg 3%'" to arg 1
-            else:
-                broadcast "", formatted " &7%playerDisplay(arg 1)% &7has purchased &b%arg 3% &lBEACONS&7!", " &7Access the beans store with /buy&8.", ""
-                add {_beacons} to {beacons::%arg 1's uuid%}
-                send "&bThank you for your purchase!" to arg 1
-                send "&7You can access your beacons with &b/beacons&7." to arg 1
-        else if arg 2 is "spins":
-            set {_spins} to arg 3 parsed as integer
-            if {_spins} isn't set:
-                send "unknown integer: %arg 3%" to console
-                send "You purchased spins but the amount is unknown. report this asap. '%arg 3%'" to arg 1
-            else:
-                broadcast "", formatted " &7%playerDisplay(arg 1)% &7has purchased &a%{_spins}% &lSPINS&7!", " &7Access the beans store with /buy&8.", ""
-                add {_spins} to {spins::%arg 1's uuid%}
-                send "&bThank you for your purchase!" to arg 1
-                send "&7You can access your spins with &b/spins&7." to arg 1
-
-command /buy [<text>]:
-    trigger:
-        if arg 1 isn't set:
-            set {-buy gui::%player%} to hopper inventory named "All purchases are appreciated!"
-
-            set slot 1 of {-buy gui::%player%} to name tag named "&bRanks" with lore "&7Click to purchase ranks."
-            set slot 3 of {-buy gui::%player%} to beacon named "&b&lBEACONS" with lore "&7Click to purchase beacons."
-            open {-buy gui::%player%} to player
-
-        else if arg 1 is "ranks":
-            set {-ranks gui::%player%} to hopper inventory named "All purchases are appreciated!"
-            set slot 0 of {-ranks gui::%player%} to coal named group prefix of "vip" with lore "&7Cost: &b$4.99", "&7Includes:", "&7- &b%{-onetime beacons::vip}% &lBEACONS&7 (one-time)", "&7- &a%{-daily wheel spins::vip}% &lSPINS&7 (/daily)", "&7- &fWhite &7chat. ", "&7- No anti-spam.", "&7- &f/rename &7your tools.", "&7- &a%{-vault amount::vip}% &7total vaults.", "&7- AFK rewards boosted by &d%{-afk rewards multi::vip}%x&7." 
-            set slot 1 of {-ranks gui::%player%} to iron ingot named group prefix of "premium" with lore "&7Cost: &b$11.99", "&7Includes:", "&7- &b%{-onetime beacons::premium}% &lBEACONS&7 (one-time)", "&7- &a%{-daily wheel spins::premium}% &lSPINS&7 (/daily)", "&7- &fWhite &7chat. ", "&7- No anti-spam.", "&7- &f/rename &7your tools.", "&7- &a%{-vault amount::premium}% &7total vaults.", "&7- AFK rewards boosted by &d%{-afk rewards multi::premium}%x&7."
-            set slot 2 of {-ranks gui::%player%} to diamond named group prefix of "legend" with lore "&7Cost: &b$24.99", "&7Includes:", "&7- &b%{-onetime beacons::legend}% &lBEACONS&7 (one-time)", "&7- &a%{-daily wheel spins::legend}% &lSPINS&7 (/daily)", "&7- &fWhite &7chat. ", "&7- No anti-spam.", "&7- &f/rename &7your tools.", "&7- &a%{-vault amount::legend}% &7total vaults.", "&7- AFK rewards boosted by &d%{-afk rewards multi::legend}%x&7."
-            set slot 3 of {-ranks gui::%player%} to emerald named group prefix of "gamer" with lore "&7Cost: &b$39.99", "&7Includes:", "&7- &b%{-onetime beacons::gamer}% &lBEACONS&7 (one-time)", "&7- &a%{-daily wheel spins::gamer}% &lSPINS&7 (/daily)", "&7- &fWhite &7chat. ", "&7- No anti-spam.", "&7- &f/rename &7your tools.", "&7- &a%{-vault amount::gamer}% &7total vaults.", "&7- AFK rewards boosted by &d%{-afk rewards multi::gamer}%x&7."
-            set slot 4 of {-ranks gui::%player%} to bedrock named group prefix of "patron" with lore "&7Cost: &b$59.99", "&7Includes:", "&7- &b%{-onetime beacons::patron}% &lBEACONS&7 (one-time)", "&7- &a%{-daily wheel spins::patron}% &lSPINS&7 (/daily)", "&7- &fWhite &7chat. ", "&7- No anti-spam.", "&7- &f/rename &7your tools.", "&7- &a%{-vault amount::patron}% &7total vaults.", "&7- AFK rewards boosted by &d%{-afk rewards multi::patron}%x&7."
-            open {-ranks gui::%player%} to player
-
-        else if arg 1 is "beacons":
-            set {-beacons gui::%player%} to hopper inventory named "All purchases are appreciated!"
-            set {_price::3} to 2.99
-            set {_price::10} to 9.99
-            set {_price::30} to 19.99
-            set {_price::60} to 34.99
-            set {_price::100} to 49.99
-
-            loop indexes of {_price::*}:
-                set slot (loop-iteration - 1) of {-beacons gui::%player%} to beacon named "&b%loop-value% &lBEACONS" with lore "&7Cost: &b$%{_price::%loop-value%}%"
-            
-            open {-beacons gui::%player%} to player
-
-on inventory click:
-    if player's current inventory is {-buy gui::%player%}:
-        cancel event
-        if index of event-slot is 1:
-            make player execute command "/buy ranks"
-        else if index of event-slot is 3:
-            make player execute command "/buy beacons"
-
-    else if player's current inventory is {-ranks gui::%player%}:
-        cancel event
-        if index of event-slot is 0:
-            set {_package} to 1551680
-        else if index of event-slot is 1:
-            set {_package} to 1551683
-        else if index of event-slot is 2:
-            set {_package} to 1551686
-        else if index of event-slot is 3:
-            set {_package} to 1551689
-        else if index of event-slot is 4:
-            set {_package} to 1551692
-
-    else if player's current inventory is {-beacons gui::%player%}:
-        cancel event
-        if index of event-slot is 0:
-            set {_package} to 1551695
-        else if index of event-slot is 1:
-            set {_package} to 1551698
-        else if index of event-slot is 2:
-            set {_package} to 1551704
-        else if index of event-slot is 3:
-            set {_package} to 1551707
-        else if index of event-slot is 4:
-            set {_package} to 1551710
-        
-    if {_package} is set:
-        set {-don't open buy gui again when closing ranks or beacons gui::%player%} to now
-        send formatted "<click:open_url:'https://beans2026.craftingstore.net/package/%{_package}%'>&bClick here to complete your purchase!"
-        close player's inventory
-
-on inventory close:
-    event-inventory is {-ranks gui::%player%} or {-beacons gui::%player%}
-    difference between {-don't open buy gui again when closing ranks or beacons gui::%player%} and now isn't less than 1 second
-    wait 1 tick
-    make player execute command "/buy"

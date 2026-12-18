@@ -14,13 +14,13 @@ function playerDisplay(player: offline player, show: text = "[level] [prefix][pl
         set {_updated} to {_profile}.update().get()
         set {_name} to {_updated}.getName()
 
+    # donator ranks style the prefix and the name past it (core/ranks.sk)
+    set {_group} to group of {_player}
     if {_show} contains "[prefix]":
-        set {_group} to group of {_player}
-        set {_prefix} to group prefix of {_group}
-        replace all "[prefix]" with {_prefix} in {_show}
+        replace all "[prefix]" with donorPrefix({_player}, {_group}) in {_show}
 
     if {_show} contains "[player]":
-        replace all "[player]" with {_name} ? {_player}'s name in {_show}
+        replace all "[player]" with donorName({_player}, {_group}, ({_name} ? {_player}'s name)) in {_show}
 
     if {_show} contains "[level]":
         set {_level} to clamp({level::%{_player}%} ? 1, 1, 100)
@@ -96,10 +96,9 @@ command /daily:
                 add 1 to {daily streak::%player%}
             set {_bonus} to min(3, {daily streak::%player%} - 1)
 
-            set {_spins} to dailyWheelSpinsPlayer(player)
+            # the same for everyone: ranks don't change rewards
+            set {_spins} to 4
             add {_spins} + {_bonus} to {wheel spins::%player%}
-            #set {_beacons} to dailyBeaconsPlayer(player) ? 1
-           # giveBeacons(player, {_beacons})
             send "&bYou received your daily reward."
             send "&a&l+%{_spins}% WHEEL SPINS!"
             if {_bonus} > 0:

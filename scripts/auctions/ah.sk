@@ -120,8 +120,12 @@ command /list <text>:
                         {auction::%{_entry}%::seller} is player
                         {auction::%{_entry}%::expired} isn't set
                         add 1 to {_total active auctions}
-                    if {_total active auctions} >= 5:
-                        send "&cYour max active auctions is 5."
+                    # donators (any rank) have no limit
+                    if all:
+                        {_total active auctions} >= 5
+                        player doesn't have permission "beans.donor"
+                    then:
+                        send "&cYour max active auctions is 5. Any rank (/buy) lists without a limit."
                     else:
                         set {_id} to random uuid
                         set {auction::%{_id}%::id} to {_id}

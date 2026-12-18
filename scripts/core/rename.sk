@@ -1,22 +1,22 @@
 #
-# /rename: VIP or level 100 players name their tools with colors. minimessage tags or & codes, checked against
+# /rename: donators (any rank, core/ranks.sk) or level 100 players name their tools with colors. minimessage tags or & codes, checked against
 # the allowlist in _utilities/minimessage.sk (colors, hex, gradients, rainbow, shadow, bold,
 # italic, underlined, strikethrough). no obfuscation, click, hover or anything else.
 #
 
 options:
     max-visible: 32
-    # or VIP (and every rank above it)
+    # or any donator rank
     required-level: 100
 
 command /rename [<text>]:
     trigger:
         set {_tool} to player's tool
         if all:
-            player doesn't have permission "group.vip"
+            player doesn't have permission "beans.donor"
             ({level::%player%} ? 0) < {@required-level}
         then:
-            send "&c/rename unlocks at level {@required-level}, or with &a&lVIP&c and up (/buy)."
+            send "&c/rename unlocks at level {@required-level}, or with any rank (/buy)."
         else if arg 1 isn't set:
             send formatted "&7Usage: &f/rename (name) &8- &7colors like &f\<aqua>Frost&7, &f\<#ff00aa>Pink &7or &f\<gradient:red:blue>Fade &7work, and so do & codes."
             send "&7Use &f/rename reset &7to remove the name."

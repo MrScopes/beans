@@ -13,14 +13,14 @@ async every second:
 
         # every 5 seconds, give basic rewards
         if mod(seconds of {-afk timer::%loop-player%}, 5) is 0:
-            add 1 * afkRewardsMultiPlayer(loop-player) to {total level progress::%loop-player%}
-            add 1 * afkRewardsMultiPlayer(loop-player) to {level progress::%loop-player%}
-            add 1 * afkRewardsMultiPlayer(loop-player) to {money::%loop-player%}
-            add 0.01 * afkRewardsMultiPlayer(loop-player) to {dust::%loop-player%}
+            add 1 to {total level progress::%loop-player%}
+            add 1 to {level progress::%loop-player%}
+            add 1 to {money::%loop-player%}
+            add 0.01 to {dust::%loop-player%}
 
-        # every 2 hours, give a beacon. the multi might make it a decimal, so wait until it's whole to count it.
+        # every 2 hours, give a beacon (the same for everyone: ranks don't boost afk rewards)
         if mod(seconds of {-afk timer::%loop-player%}, 7200) is 0:
-            add 1 * afkRewardsMultiPlayer(loop-player) to {-afk beacons::%loop-player%}
+            add 1 to {-afk beacons::%loop-player%}
 
             set {_whole} to floor({-afk beacons::%loop-player%})
 
@@ -33,7 +33,7 @@ async every second:
         # every 12 hours, give a wheel spin. scaled like the beacons: part spins
         # are saved up until they add up to a whole one
         if mod(seconds of {-afk timer::%loop-player%}, 43200) is 0:
-            add 1 * afkRewardsMultiPlayer(loop-player) to {-afk spins::%loop-player%}
+            add 1 to {-afk spins::%loop-player%}
 
             set {_spins} to floor({-afk spins::%loop-player%})
 
