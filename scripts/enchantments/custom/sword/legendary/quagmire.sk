@@ -1,6 +1,7 @@
-sword enchantment:
+legendary sword enchantment:
     id: "quagmire"
-    display: "&f<sprite:blocks:block/mud> &fQuagmire"
+    display: "&f<sprite:blocks:block/mud> <#8D6E63><bold>Quagmire"
+    color: "#8D6E63"
     max level: 5
     priority: 0
     item: mud block
