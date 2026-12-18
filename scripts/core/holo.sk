@@ -18,12 +18,40 @@ on load:
         set data tag "holo" of display to true
         set {-holo} to display
         set billboard of display to center
-        set text of display to "", "&bWelcome to &lBEANS&b!", "&f There are %size of players% players online. ", "", "&f/help", "&f/tutorial", "&f/discord", "&f/quests", ""
+        set color of display to rgb(8, 18, 36, 170)
+        set line width of display to 320
+        set text of display to formatted holoWelcomeText()
+
+    # the commands, left aligned over the gap in the board (like the afk rewards below).
+    # 2 board lines are under the gap: 2 * 0.25 blocks
+    spawn text display at location(95.5, 51.5, 95.5):
+        set data tag "holo" of display to true
+        set billboard of display to center
+        set color of display to rgb(0, 0, 0, 0)
+        set line width of display to 320
+        set text alignment of display to left aligned
+        set transformation translation of display to vector(0, (0.25 * 2), 0.01)
+        set text of display to formatted holoWelcomeCommandsText()
 
     spawn text display at location(96.5, 51.5, 80.5):
         set data tag "holo" of display to true
         set billboard of display to center
-        set text of display to "", formatted " &f5s: $1, %{-dust sprite}%0.01, 1XP ", " &f2h: 1 beacon ", " &f12h: 1 wheel spin ", ""
+        set color of display to rgb(8, 18, 36, 170)
+        set line width of display to 320
+        set text of display to formatted holoAfkText()
+
+    # the rewards sit on their own clear display, left aligned, over the gap left for
+    # them in the board above. each line is 10px = 0.25 blocks and displays grow up from
+    # their origin, so lifting it by the 3 board lines under the gap lines them up.
+    # +z is toward the viewer, so the text draws in front of the board's background
+    spawn text display at location(96.5, 51.5, 80.5):
+        set data tag "holo" of display to true
+        set billboard of display to center
+        set color of display to rgb(0, 0, 0, 0)
+        set line width of display to 320
+        set text alignment of display to left aligned
+        set transformation translation of display to vector(0, (0.25 * 3), 0.01)
+        set text of display to formatted holoAfkRewardsText()
 
     spawn text display at location(-50, 25, -50):
         set data tag "holo" of display to true
@@ -40,8 +68,63 @@ on load:
         set transformation scale of display to vector(3, 3, 3)
         set color of display to rgb(0, 0, 0, 0)
 
+function holoWelcomeText() :: string:
+    set {_online} to size of all players
+    set {_divider} to "      <gradient:#0E3A5C:#55FFFF:#0E3A5C><strikethrough>                              </strikethrough></gradient>      "
+    add "" to {_lines::*}
+    add "<#2E9BFF>✦</#2E9BFF> <gray>Welcome to</gray> <#2E9BFF>✦</#2E9BFF>" to {_lines::*}
+    add "<shadow:#08304F:1><bold><gradient:#55FFFF:#2E9BFF>BEANS</gradient></bold></shadow>" to {_lines::*}
+    add {_divider} to {_lines::*}
+    if {_online} is 1:
+        add " <gray>There is <aqua>1</aqua> player online</gray> " to {_lines::*}
+    else:
+        add " <gray>There are <aqua>%{_online}%</aqua> players online</gray> " to {_lines::*}
+    add "" to {_lines::*}
+    # the commands go here, on their own display (holoWelcomeCommandsText)
+    add "" to {_lines::*}
+    add "" to {_lines::*}
+    add "" to {_lines::*}
+    add "" to {_lines::*}
+    add {_divider} to {_lines::*}
+    add "" to {_lines::*}
+    return join {_lines::*} with nl
+
+function holoWelcomeCommandsText() :: string:
+    add "<#55FFFF>»</#55FFFF> <white>/help</white> <dark_gray>·</dark_gray> <gray>all commands</gray>" to {_lines::*}
+    add "<#55FFFF>»</#55FFFF> <white>/tutorial</white> <dark_gray>·</dark_gray> <gray>a head start</gray>" to {_lines::*}
+    add "<#55FFFF>»</#55FFFF> <white>/discord</white> <dark_gray>·</dark_gray> <gray>the community</gray>" to {_lines::*}
+    add "<#55FFFF>»</#55FFFF> <white>/quests</white> <dark_gray>·</dark_gray> <gray>earn rewards</gray>" to {_lines::*}
+    return join {_lines::*} with nl
+
+function holoAfkText() :: string:
+    # the board: title and dividers, with 3 empty lines where the rewards display sits
+    set {_divider} to "<gradient:#3A2A00:#FFC83D:#3A2A00><strikethrough>                              </strikethrough></gradient>"
+    add "" to {_lines::*}
+    add "<shadow:#4A2E00:1><bold><gradient:#FFE27A:#FF9F1C>AFK REWARDS</gradient></bold></shadow>" to {_lines::*}
+    add "<gray>stand in the pool to earn</gray>" to {_lines::*}
+    add "    %{_divider}%    " to {_lines::*}
+    add "" to {_lines::*}
+    add "" to {_lines::*}
+    add "" to {_lines::*}
+    add "" to {_lines::*}
+    add "" to {_lines::*}
+    add "    %{_divider}%    " to {_lines::*}
+    add "" to {_lines::*}
+    return join {_lines::*} with nl
+
+function holoAfkRewardsText() :: string:
+    # left aligned, so the labels are padded: two bold spaces (5px each) after
+    # each 12px label, then the arrows line up
+    set {_pad} to "<bold>  </bold>"
+    add "<#FFC83D>5s</#FFC83D>%{_pad}%<dark_gray>»</dark_gray> %{-money sprite}%<white>1</white><dark_gray>,</dark_gray> %{-dust sprite}%<white>0.01</white><dark_gray>,</dark_gray> <aqua>1 XP</aqua>" to {_lines::*}
+    add "<#FFC83D>2h</#FFC83D>%{_pad}%<dark_gray>»</dark_gray> <white><sprite:blocks:block/beacon></white> <aqua>1 beacon</aqua>" to {_lines::*}
+    add "<#FFC83D>8h</#FFC83D>%{_pad}%<dark_gray>»</dark_gray> <white><sprite:items:item/clock_00></white> <gold>1 wheel spin</gold>" to {_lines::*}
+    return join {_lines::*} with nl
+
 on join:
-    set text of {-holo} to "", "&bWelcome to &lBEANS&b!", "&f There are %size of players% players online. ", "", "&f/help", "&f/tutorial", "&f/discord", "&f/quests", ""
+    set text of {-holo} to formatted holoWelcomeText()
 
 on quit:
-    set text of {-holo} to "", "&bWelcome to &lBEANS&b!" and "&f There are %size of players% players online. ", "", "&f/help", "&f/tutorial", "&f/discord", "&f/quests", ""
+    # the leaving player still counts until the quit is done
+    wait 1 tick
+    set text of {-holo} to formatted holoWelcomeText()
