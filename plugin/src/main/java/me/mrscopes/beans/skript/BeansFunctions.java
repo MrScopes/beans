@@ -1,6 +1,7 @@
 package me.mrscopes.beans.skript;
 
 import ch.njol.skript.lang.function.Functions;
+import me.mrscopes.beans.display.HiddenGear;
 import me.mrscopes.beans.enchantments.EnchantSounds;
 import me.mrscopes.beans.mine.MiningRewards;
 import org.bukkit.Location;
@@ -57,6 +58,25 @@ public final class BeansFunctions {
                 .build(arguments -> {
                     MiningRewards.addCompensation(arguments.get("player"), Math.round(number(arguments, "blocks")),
                             number(arguments, "money"), number(arguments, "dust"));
+                    return true;
+                }));
+    }
+
+    /** hideGear(players) / showGear(player): see HiddenGear (the afk pool's invisibility). */
+    public static void registerGear(SkriptAddon addon) {
+        Functions.register(DefaultFunction.builder(addon, "hideGear", Boolean.class)
+                .description("Everyone near sees these players wearing and holding nothing. Repeat it: real gear is resent when it changes.")
+                .parameter("players", Player[].class)
+                .build(arguments -> {
+                    HiddenGear.hide(players(arguments.get("players")));
+                    return true;
+                }));
+
+        Functions.register(DefaultFunction.builder(addon, "showGear", Boolean.class)
+                .description("Everyone near sees this player's real gear again.")
+                .parameter("player", Player.class)
+                .build(arguments -> {
+                    HiddenGear.show(arguments.get("player"));
                     return true;
                 }));
     }

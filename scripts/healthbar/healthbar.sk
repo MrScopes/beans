@@ -237,7 +237,15 @@ function updateNametag(entity: entity):
 function updateVisibility(entity: entity):
     set color of {-healthbar::%{_entity}%} to rgb(0, 0, 0, 0)
 
-    if bound at {_entity} contains bound with id "spawn":
+    # invisible hides it all, even in spawn (the afk pool is inside spawn)
+    set {_invisible} to false
+    if potion level of invisibility potion effect of {_entity} > 0:
+        set {_invisible} to true
+
+    if all:
+        bound at {_entity} contains bound with id "spawn"
+        {_invisible} is false
+    then:
         reset color of {-nametag::%{_entity}%}
         set text opacity of {-nametag::%{_entity}%} to 255
 
@@ -248,7 +256,7 @@ function updateVisibility(entity: entity):
     else:
         if any:
             {_entity} is sneaking
-            potion level of invisibility potion effect of {_entity} > 0
+            {_invisible} is true
         then:
             set color of {-nametag::%{_entity}%} to rgb(0, 0, 0, 0)
             set color of {-health number::%{_entity}%} to rgb(0, 0, 0, 0)

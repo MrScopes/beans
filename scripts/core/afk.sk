@@ -4,6 +4,22 @@ command /afk:
 
 on bound exit with id "afk":
     delete {-afk timer::%player%}
+    showGear(player)
+
+on load:
+    # reapplied every second like the spawn speed, so it wears off right after they leave
+    set {-afk invisibility} to potion effect of invisibility for 2 seconds:
+        hide effect's icon
+        hide effect's particles
+
+# potion effects have to be applied off the async loop below. invisibility leaves armor and held
+# items showing, so those are hidden too (hideGear, in the beans plugin)
+every second:
+    set {_afk players::*} to all players where [bounds at input contains bound with id "afk"]
+    for {_afk} in {_afk players::*}:
+        apply {-afk invisibility} to {_afk}
+    if {_afk players::*} is set:
+        hideGear({_afk players::*})
 
 async every second:
     loop all players where [bounds at input contains bound with id "afk"]:

@@ -26,6 +26,7 @@ public class BeansSkript implements AddonModule {
         ExprEnchantStat.register(skriptAddon.syntaxRegistry());
         SecThread.register(skriptAddon.syntaxRegistry());
         BeansFunctions.register(skriptAddon);
+        BeansFunctions.registerGear(skriptAddon);
     }
 
     @Override
