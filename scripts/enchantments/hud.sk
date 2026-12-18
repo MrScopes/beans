@@ -1,3 +1,5 @@
+using reflection
+
 # Enchant HUD: a text display riding each player that only they can see. Billboard center turns
 # it with their camera, and a display's translation is applied after that turn, so the
 # translation is in screen space: it stays at the same spot on their screen.
@@ -157,7 +159,14 @@ function enchantHudLines(player: player) :: texts:
                 if enchantHudHasCooldown({_enchantment}, {_level}) is false:
                     continue
 
-            set {_line} to "%enchantHudName({_enchantment}, {_level})%%enchantHudStatus({_player}, {_enchantment}, {_level})%"
+            # one ability shares the enchant's line. with more, each gets its own line under it
+            set {_abilities::*} to {-ce::%{_enchantment}%::abilities::*}
+            if size of {_abilities::*} > 1:
+                set {_line} to enchantHudName({_enchantment}, {_level})
+            else if {_abilities::*} is set:
+                set {_line} to "%enchantHudName({_enchantment}, {_level})%%enchantHudAbilityStatus({_player}, {_abilities::1})%"
+            else:
+                set {_line} to "%enchantHudName({_enchantment}, {_level})%%enchantHudStatus({_player}, {_enchantment}, {_level})%"
 
             # borrowed with gluttony: higher than what the item has on its own
             set {_stolen} to {-stolen enchantments::%{_player}%::%{_type}%::%{_enchantment}%}
@@ -170,42 +179,53 @@ function enchantHudLines(player: player) :: texts:
                         set {_line} to "%{_line}% &5Stolen"
 
             add {_line} to {_enchants::*}
+            add 1 to {_count}
+            if size of {_abilities::*} > 1:
+                for {_ability} in {_abilities::*}:
+                    # <reset>: the name above can leave bold or a gradient open, which would carry into this line
+                    add "<reset>   &8» &7%abilityName({_ability})%%enchantHudAbilityStatus({_player}, {_ability})%" to {_enchants::*}
 
         if {_enchants::*} is set:
             # the spacer that fixes the panel's width (see options)
             add (" " repeated {@spaces} times) to {_out::*}
-            add "%enchantmentTypeSprite({_type})% &f%proper case {_type}% &8(%size of {_enchants::*}%)" to {_out::*}
+            add "%enchantmentTypeSprite({_type})% &f%proper case {_type}% &8(%{_count}%)" to {_out::*}
             add {_enchants::*} to {_out::*}
 
     return {_out::*}
 
-# what comes after an enchant's name: its ability bind, then disabled / time left / ready
+# what comes after a passive enchant's name: its combo, then disabled / time left / ready
 function enchantHudStatus(player: player, enchantment: string, level: integer) :: string:
     set {_status} to ""
-    set {_ability} to first element out of {-ce::%{_enchantment}%::abilities::*}
-    if {_ability} is set:
-        set {_status} to " &8[&7%bindText(ability bind of {_ability} for {_player})%&8]"
+    # combo enchants have a getCombo function (atomic, cleave)
+    set {_combo function} to {-ce::%{_enchantment}%::getCombo}
+    if {_combo function} is set:
+        set {_combo} to result of {_combo function} with arguments ({_player}, {_level})
+        set {_required} to "required combo" of {_enchantment} at {_level}
+        if ({_combo} ? 0) > 0:
+            set {_status} to " &e%{_combo}%&8/&7%{_required}%"
+        else:
+            set {_status} to " &80/%{_required}%"
 
     set {_left} to getRemainingEnchantCooldown({_player}, {_enchantment})
-
-    if all:
-        {_ability} is set
-        hasCustomEffect({_player}, "ability disable") is true
-    then:
-        set {_disabled} to customEffectLeft({_player}, "ability disable")
-        set {_status} to "%{_status}% &cdisabled &8%enchantHudTime({_disabled})%"
-    else if all:
-        {_ability} isn't set
-        hasCustomEffect({_player}, "passive disable") is true
-    then:
-        set {_disabled} to customEffectLeft({_player}, "passive disable")
-        set {_status} to "%{_status}% &cdisabled &8%enchantHudTime({_disabled})%"
+    if hasCustomEffect({_player}, "passive disable") is true:
+        return "%{_status}% &cdisabled &8%enchantHudTime(customEffectLeft({_player}, "passive disable"))%"
     else if {_left} > 0 seconds:
-        set {_status} to "%{_status}% &c%enchantHudTime({_left})%"
+        return "%{_status}% &c%enchantHudTime({_left})%"
+    else if {_combo function} is set:
+        return {_status}
     else if enchantHudHasCooldown({_enchantment}, {_level}) is true:
-        set {_status} to "%{_status}% &a✔"
-
+        return "%{_status}% &a✔"
     return {_status}
+
+# what comes after an ability: its bind, then disabled / its own time left / ready
+function enchantHudAbilityStatus(player: player, ability: string) :: string:
+    set {_status} to " &8[&7%bindText(ability bind of {_ability} for {_player})%&8]"
+    set {_left} to getRemainingEnchantCooldown({_player}, {_ability})
+    if hasCustomEffect({_player}, "ability disable") is true:
+        return "%{_status}% &cdisabled &8%enchantHudTime(customEffectLeft({_player}, "ability disable"))%"
+    else if {_left} > 0 seconds:
+        return "%{_status}% &c%enchantHudTime({_left})%"
+    return "%{_status}% &a✔"
 
 function enchantHudName(enchantment: string, level: integer) :: string:
     set {_name} to {-enchant hud name::%{_enchantment}%::%{_level}%}
@@ -219,6 +239,8 @@ function enchantHudHasCooldown(enchantment: string, level: integer) :: boolean:
     if {_tracked} isn't set:
         set {_tracked} to false
         if {-ce::%{_enchantment}%::abilities::*} is set:
+            set {_tracked} to true
+        else if {-ce::%{_enchantment}%::getCombo} is set:
             set {_tracked} to true
         else if "cooldown" of {_enchantment} at {_level} is set:
             set {_tracked} to true

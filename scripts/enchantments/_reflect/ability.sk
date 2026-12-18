@@ -1,5 +1,19 @@
 using reflection
 
+# An enchantment can have any number of abilities: one "ability:" section each, after everything
+# else in the enchantment. Each one needs a function named after its id in the same script, gets
+# its own bind (/bind), its own cooldown and its own line in the HUD:
+#
+#   ability:
+#       id: "gluttony_devour"
+#       display: "Devour"          # optional, for the HUD and /bind (else the id in proper case)
+#       bind: "sneak right click"
+#       > "cooldown":              # stored as "gluttony_devour cooldown" (abilityCooldownKey)
+#           lvl. 1: 30 seconds
+#
+# An ability with the enchantment's own id keeps the plain "cooldown" stat. In the description,
+# <ability id> is replaced with that ability's bind.
+
 condition ability:
     check:
         delete {-current ce ability::*}

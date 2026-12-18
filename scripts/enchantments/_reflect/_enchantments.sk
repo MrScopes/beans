@@ -66,11 +66,27 @@ effect:
         continue
     trigger:
         set {_enchantment} to {-current ce::name}
+        # inside an ability: its own name (abilities come last in an enchantment)
+        if all:
+            {_key} is "display"
+            {-current ce ability::name} is set
+        then:
+            set {-ce ability::%{-current ce ability::name}%::display} to expr-1
+            stop
         set {-ce::%{_enchantment}%::%{_key}%} to expr-1
 
 condition > %string%:
     check:
-        set {-current ce::level value key} to expr-1
+        set {_key} to expr-1
+        # every ability has its own cooldown: "cooldown" for one with the enchantment's id,
+        # "<ability> cooldown" for any other (see abilityCooldownKey)
+        if all:
+            {_key} is "cooldown"
+            {-current ce ability::name} is set
+            {-current ce ability::name} isn't {-current ce::name}
+        then:
+            set {_key} to "%{-current ce ability::name}% cooldown"
+        set {-current ce::level value key} to {_key}
         return true
 
 effect:

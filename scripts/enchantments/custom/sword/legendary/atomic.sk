@@ -65,25 +65,30 @@ local function getDescription(level: integer) :: string:
 
     return "&f%{_required combo}% &7hits in &f%timeFormat({_window})% &7without being hit&8, &7explode after &f4s &8(&f%{_radius}%m&8, &f%{_percentage} * 100%%% &7max hp&8, &f%effectDisplay({_poison})%&8, &f%effectDisplay({_blindness})%&8)"
 
+# combo = hits landed on players within the last {_window}; older hits fall off
+local function getCombo(player: entity, level: integer) :: number:
+    set {_window} to "hit window" of "atomic" at {_level}
+    for {_time hit} in {-atomic hits::%{_player}%::*}:
+        if difference between {_time hit} and now is greater than {_window}:
+            delete {-atomic hits::%{_player}%::%{_time hit}%}
+    return size of {-atomic hits::%{_player}%::*}
+
+# only hits on players count
 local function onAttack(attacker: entity, sword: item, level: integer, victim: entity, damage: number) :: number:
-    {_victim} isn't an armor stand
+    {_victim} is a player
     {clan::%{_victim}%} isn't {clan::%{_attacker}%}
 
     set {_required combo} to "required combo" of "atomic" at {_level}
-    set {_window} to "hit window" of "atomic" at {_level}
-
-    # combo = hits landed within the last {_window}; older hits fall off
-    for {_time hit} in {-atomic hits::%{_attacker}%::*}:
-        if difference between {_time hit} and now is greater than {_window}:
-            delete {-atomic hits::%{_attacker}%::%{_time hit}%}
-
     add now to {-atomic hits::%{_attacker}%::*}
 
-    if size of {-atomic hits::%{_attacker}%::*} >= {_required combo}:
+    if getCombo({_attacker}, {_level}) >= {_required combo}:
         delete {-atomic hits::%{_attacker}%::*}
         atomic({_attacker}, {_level})
 
+# only a player hitting them breaks it: not their summons, falling, fire, ...
 on damage of player:
+    attacker is a player
+    attacker isn't victim
     set {_level} to {-cached enchantments::%victim%::sword::atomic}
     {_level} is set
 

@@ -12,51 +12,8 @@ command /bind <ability: text> <bind: text>:
             else:
                 if {_bind} is "reset":
                     reset ability bind of {_ability} for player
+                    send "&7Ability bind for &f%abilityName({_ability})% &7has been reset to &e[%bindText(ability bind of {_ability} for player)%]&8."
                 else:
                     set ability bind of {_ability} for player to {_bind}
-                send "&7Ability bind for &f%proper case {_ability}% &7has been set to &e[%bindText(ability bind of {_ability} for player)%]&8."
+                    send "&7Ability bind for &f%abilityName({_ability})% &7has been set to &e[%bindText(ability bind of {_ability} for player)%]&8."
                 updateInventory(player's inventory)
-        
-import:
-    com.destroystokyo.paper.event.server.AsyncTabCompleteEvent
-    java.util.List
-
-on AsyncTabCompleteEvent:
-    if event.getBuffer().startsWith("/bind "):
-        set {_abilities::*} to currentAbilities(event.getSender())
-
-        set {_input} to event.getBuffer()
-        replace first "/bind " with "" in {_input}
-
-        for {_ability} in {_abilities::*}:
-            if {_input} doesn't start with "%{_ability}% ":
-                if {_ability} starts with {_input}:
-                    add {_ability} to {_completions::*}
-            else:
-                set {_bindInput} to {_input}
-                replace first "%{_ability}% " with "" in {_bindInput}
-
-                for {_bind} in {-ability binds::*}:
-                    if {_bind} starts with {_bindInput}:
-                        set {_completion} to {_bind}
-
-                        set {_split::*} to {_bindInput} split at " "
-
-                        if {_bindInput} ends with " ":
-                            set {_completedWords} to {_bindInput}
-                        else if size of {_split::*} > 1:
-                            set {_lastIndex} to size of {_split::*}
-                            delete {_split::%{_lastIndex}%}
-                            set {_completedWords} to "%join {_split::*} with " "% "
-                        else:
-                            set {_completedWords} to ""
-
-                        if {_completedWords} is set:
-                            if {_completedWords} isn't "":
-                                replace first "%{_completedWords}%" with "" in {_completion}
-
-                        add {_completion} to {_completions::*}
-
-                stop loop
-
-        event.setCompletions(List.of({_completions::*}))

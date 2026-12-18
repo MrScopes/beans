@@ -64,10 +64,13 @@ local function getDescription(level: integer) :: string:
     set {_radius} to "radius" of "cleave" at {_level}
     return "&f%{_required combo}% &7hit combo cleaves &f%{_distance}%m &7ahead &8(&c%{_damage}%&f<sprite:gui:hud/heart/full>&8, &c%{_bleed}%&f<sprite:gui:hud/heart/full> &7bleed over &f%timeFormat({_bleed duration})%&8, &f%{_radius}%m &7wide&8)"
 
-# combo: every full hit landed adds a stack ({-cleave::%player%}), every hit taken removes one.
-# at the required combo it cleaves on its own
+# combo: every full hit landed on a player adds a stack ({-cleave::%player%}), every hit taken
+# from a player removes one. at the required combo it cleaves on its own
+local function getCombo(player: entity, level: integer) :: number:
+    return {-cleave::%{_player}%} ? 0
+
 local function onAttack(attacker: entity, sword: item, level: integer, victim: entity, damage: number) :: number:
-    {_victim} isn't an armor stand
+    {_victim} is a player
     {clan::%{_victim}%} isn't {clan::%{_attacker}%}
 
     set {_required combo} to "required combo" of "cleave" at {_level}
@@ -80,8 +83,9 @@ local function onAttack(attacker: entity, sword: item, level: integer, victim: e
         cleaveBar({_attacker}, {-cleave::%{_attacker}%}, {_required combo})
     return 0
 
+# only a player hitting them breaks it: not their summons, falling, fire, ...
 on damage of player:
-    attacker is set
+    attacker is a player
     attacker isn't victim
     {-cleave::%victim%} > 0
     set {_level} to {-cached enchantments::%victim%::sword::cleave}

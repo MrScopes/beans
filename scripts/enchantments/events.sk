@@ -20,7 +20,7 @@ function enchantChanceRoll(enchantment: string, level: integer, luck: number = 0
 # active = a bound ability (runAbilityBind), blocked by "ability disable".
 # everything else is passive, blocked by "passive disable".
 # {_player} can be any entity: mobs with enchanted gear (like /dummy) go through here too
-function enchantCanRun(player: entity, enchantment: string, level: integer, luck: number = 0, active: boolean = false) :: boolean:
+function enchantCanRun(player: entity, enchantment: string, level: integer, luck: number = 0, active: boolean = false, ability: string = {_}) :: boolean:
     if {-ce::%{_enchantment}%::disabled} is true:
         if {_player} isn't a player:
             return false
@@ -51,7 +51,8 @@ function enchantCanRun(player: entity, enchantment: string, level: integer, luck
         {_uses cooldown} is true
         "manual cooldown" of {_enchantment} at {_level} isn't set
     then:
-        set {_expires} to {-enchant cooldown::%{_player}%::%{_enchantment}%}
+        # each ability has its own cooldown (cooldowns.sk)
+        set {_expires} to {-enchant cooldown::%{_player}%::%{_ability} ? {_enchantment}%}
 
         if {_expires} is set:
             if {_expires} is in the future:

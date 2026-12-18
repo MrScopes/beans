@@ -6,8 +6,31 @@ function cooldownMultiplier(entity: entity) :: number:
         set {_multiplier} to {_multiplier} * {_each}
     return {_multiplier}
 
-function startEnchantCooldown(player: entity, enchantment: string, level: integer, active: boolean = false):
-    set {_cooldown} to "cooldown" of {_enchantment} at {_level}
+# an enchantment can have several abilities, each with its own cooldown, tracked under the
+# ability's id. one with the enchantment's id uses the "cooldown" stat (so the old single-ability
+# enchants are unchanged), any other uses "<ability> cooldown"
+function abilityCooldownKey(ability: string) :: string:
+    if {-ce ability::%{_ability}%::enchantment} is {_ability}:
+        return "cooldown"
+    return "%{_ability}% cooldown"
+
+# its display: name, or the id in proper case
+function abilityName(ability: string) :: string:
+    set {_name} to {-ce ability::%{_ability}%::display}
+    if {_name} is set:
+        return {_name}
+    set {_name} to {_ability}
+    replace all "_" with " " in {_name}
+    return proper case {_name}
+
+# ability: which of the enchantment's abilities was used (active ones only)
+function startEnchantCooldown(player: entity, enchantment: string, level: integer, active: boolean = false, ability: string = {_}):
+    set {_key} to {_enchantment}
+    set {_stat} to "cooldown"
+    if {_ability} is set:
+        set {_key} to {_ability}
+        set {_stat} to abilityCooldownKey({_ability})
+    set {_cooldown} to {_stat} of {_enchantment} at {_level}
     set {_uses cooldown} to true
     if {_active} isn't true:
         if {-ce::%{_enchantment}%::abilities::*} is set:
@@ -18,8 +41,8 @@ function startEnchantCooldown(player: entity, enchantment: string, level: intege
         {_cooldown} is set
     then:
         set {_cooldown} to {_cooldown} * cooldownMultiplier({_player})
-        set {-enchant cooldown::%{_player}%::%{_enchantment}%} to now + {_cooldown}
-        set {-enchant cooldown::%{_player}%::%{_enchantment}%::level} to {_level}
+        set {-enchant cooldown::%{_player}%::%{_key}%} to now + {_cooldown}
+        set {-enchant cooldown::%{_player}%::%{_key}%::level} to {_level}
 
 function resetEnchantCooldown(player: player, enchantment: string = {_}):
     if {_enchantment} isn't set:
