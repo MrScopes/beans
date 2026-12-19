@@ -286,13 +286,20 @@ function cacheMobEnchantments(entity: entity):
             if {-cached enchantments::%{_entity}%::%{_type}%::*} isn't set:
                 cacheItemEnchantments({_entity}, {_type}, {_item})
 
-# one item's enchantments into the cache. an ultimate only counts for its wielder (ultimateActive)
+# one item's enchantments into the cache. an ultimate only counts for its wielder (ultimateActive),
+# and only for a player: a mob wearing the real copy (an arise shadow in its dead owner's gear) doesn't
+# get it. a /dummy does: its gear is copies, and the "impossible" preset needs every ultimate to work
 function cacheItemEnchantments(entity: entity, type: text, item: item):
     set {-cached enchantments::%{_entity}%::%{_type}%::*} to custom enchantments of {_item}
     set {-cached enchantments::%{_entity}%::%{_type}%::vanilla::*} to keyed keyedVanillaEnchantments({_item})
+    if {-dummy::%{_entity}%} is set:
+        stop
     for {_enchantment} in indexes of {-cached enchantments::%{_entity}%::%{_type}%::*}:
         if {-ce::%{_enchantment}%::ultimate} is true:
-            if ultimateActive({_entity}, {_item}, {_enchantment}) is false:
+            if any:
+                {_entity} isn't a player
+                ultimateActive({_entity}, {_item}, {_enchantment}) is false
+            then:
                 delete {-cached enchantments::%{_entity}%::%{_type}%::%{_enchantment}%}
 
 # a tick later: onDeath/onKill (and gluttony) read it at monitor priority in the same event
