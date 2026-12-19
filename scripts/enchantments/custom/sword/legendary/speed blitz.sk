@@ -4,7 +4,7 @@ legendary sword enchantment:
     color: "#FFEA00"
     max level: 5
     priority: 0
-    item: wind charge
+    item: 1 of wind charge
     cost: "normal"
 
     ability:
