@@ -4,8 +4,23 @@ async every 5 minutes:
 function chatReaction():
 	delete {-chat reaction::*}
 
-	set {_type} to "word" or "sentence"
-	if {_type} is "word":
+	set {_type} to "word", "sentence" or "math"
+	if {_type} is "math":
+		# a random equation: the answer is what they type
+		set {_job} to "solve"
+		set {-chat reaction::job} to {_job}
+		set {_difficulty} to "easy" or "hard"
+		chatReactionEquation({_difficulty})
+		if {_difficulty} is "easy":
+			set {-chat reaction::reward::money} to 35000
+			set {-chat reaction::reward::dust} to 70
+		else:
+			chance of 25%:
+				set {-chat reaction::reward::wheel} to 1
+			set {-chat reaction::reward::beacon} to 1
+			set {-chat reaction::reward::dust} to 100
+			set {-chat reaction::reward::money} to 50000
+	else if {_type} is "word":
 		set {_job} to "type" or "unscramble"
 		set {-chat reaction::job} to {_job}
 		set {_difficulty} to "easy" or "hard"
@@ -46,6 +61,9 @@ function chatReaction():
 	else if {_job} is "unscramble":
 		send "&7Unscramble the following:" to {_chat reaction players::*}
 		send scramble({-chat reaction::required}) to {_chat reaction players::*}
+	else if {_job} is "solve":
+		send "&7Solve the following:" to {_chat reaction players::*}
+		send "&f%{-chat reaction::question}% = &e?" to {_chat reaction players::*}
 	send "" to {_chat reaction players::*}
 	send "&7Reward:" to {_chat reaction players::*}
 
@@ -86,6 +104,8 @@ function chatReaction():
 		send "The chat reaction has expired. Better luck next time!" to {_chat reaction players::*}
 		if {_job} is "unscramble":
 			send "The correct answer was: &7%{-chat reaction::required}%" to {_chat reaction players::*}
+		else if {_job} is "solve":
+			send "The correct answer was: &7%{-chat reaction::question}% = %{-chat reaction::required}%" to {_chat reaction players::*}
 		delete {-chat reaction::*}
 
 function isChatReaction(player: player, message: text component) :: boolean:
@@ -106,21 +126,76 @@ function isChatReaction(player: player, message: text component) :: boolean:
 		add {-chat reaction::reward::wheel} to {wheel spins::%{_player}%}
 		send "&a&l+%{-chat reaction::reward::wheel}% WHEEL SPINS!" to {_player}
 	broadcast formatted "%playerDisplay({_player}, "[prefix][player]")%&r &fhas completed the chat reaction in %timeFormat(difference between now and {-chat reaction::start})%!"
-	add "%{_player}'s uuid%:%difference between now and {-chat reaction::start}%" to {chat reaction times::%{-chat reaction::required}%::%{-chat reaction::job}%::*}
-	set {_sorted::*} to {chat reaction times::%{-chat reaction::required}%::%{-chat reaction::job}%::*}
-	sort {_sorted::*} in ascending order
-	loop {_sorted::*}:
-		set {_split::*} to loop-value split at ":"
-		set {_player} to offlineplayer({_split::1})
-		set {_time} to {_split::2} parsed as timespan
-		if loop-value is "%{_player}'s uuid%:%difference between now and {-chat reaction::start}%":
-			broadcast "&c#&l%loop-iteration% &f%{_player}%&8: &f%{_time}%"
-		else:
-			broadcast "&b#&l%loop-iteration% &f%{_player}%&8: &f%{_time}%"
-		if loop-iteration is 3:
-			stop loop
+	# best times for words and sentences. none for math: every equation is new
+	if {-chat reaction::job} isn't "solve":
+		add "%{_player}'s uuid%:%difference between now and {-chat reaction::start}%" to {chat reaction times::%{-chat reaction::required}%::%{-chat reaction::job}%::*}
+		set {_sorted::*} to {chat reaction times::%{-chat reaction::required}%::%{-chat reaction::job}%::*}
+		sort {_sorted::*} in ascending order
+		loop {_sorted::*}:
+			set {_split::*} to loop-value split at ":"
+			set {_player} to offlineplayer({_split::1})
+			set {_time} to {_split::2} parsed as timespan
+			if loop-value is "%{_player}'s uuid%:%difference between now and {-chat reaction::start}%":
+				broadcast "&c#&l%loop-iteration% &f%{_player}%&8: &f%{_time}%"
+			else:
+				broadcast "&b#&l%loop-iteration% &f%{_player}%&8: &f%{_time}%"
+			if loop-iteration is 3:
+				stop loop
 	delete {-chat reaction::*}
 	return true
+
+# sets {-chat reaction::question} (shown) and {-chat reaction::required} (its answer). answers are
+# always whole and never negative
+function chatReactionEquation(difficulty: text):
+	if {_difficulty} is "easy":
+		set {_form} to random integer between 1 and 3
+		if {_form} is 1:
+			set {_first} to random integer between 10 and 99
+			set {_second} to random integer between 10 and 99
+			set {_question} to "%{_first}% + %{_second}%"
+			set {_answer} to {_first} + {_second}
+		else if {_form} is 2:
+			set {_first} to random integer between 20 and 99
+			set {_second} to random integer between 1 and ({_first} - 1)
+			set {_question} to "%{_first}% - %{_second}%"
+			set {_answer} to {_first} - {_second}
+		else:
+			set {_first} to random integer between 2 and 12
+			set {_second} to random integer between 2 and 12
+			set {_question} to "%{_first}% × %{_second}%"
+			set {_answer} to {_first} * {_second}
+	else:
+		set {_form} to random integer between 1 and 5
+		if {_form} is 1:
+			set {_first} to random integer between 11 and 25
+			set {_second} to random integer between 3 and 9
+			set {_question} to "%{_first}% × %{_second}%"
+			set {_answer} to {_first} * {_second}
+		else if {_form} is 2:
+			set {_first} to random integer between 3 and 12
+			set {_second} to random integer between 3 and 12
+			set {_third} to random integer between 10 and 99
+			set {_question} to "%{_first}% × %{_second}% + %{_third}%"
+			set {_answer} to ({_first} * {_second}) + {_third}
+		else if {_form} is 3:
+			set {_first} to random integer between 5 and 30
+			set {_second} to random integer between 5 and 30
+			set {_third} to random integer between 2 and 9
+			set {_question} to "(%{_first}% + %{_second}%) × %{_third}%"
+			set {_answer} to ({_first} + {_second}) * {_third}
+		else if {_form} is 4:
+			set {_first} to random integer between 4 and 15
+			set {_second} to random integer between 1 and 50
+			set {_question} to "%{_first}%² + %{_second}%"
+			set {_answer} to ({_first} * {_first}) + {_second}
+		else:
+			# built from the answer so it divides evenly
+			set {_divisor} to random integer between 3 and 12
+			set {_quotient} to random integer between 6 and 20
+			set {_question} to "%{_divisor} * {_quotient}% ÷ %{_divisor}%"
+			set {_answer} to {_quotient}
+	set {-chat reaction::question} to {_question}
+	set {-chat reaction::required} to "%{_answer}%"
 
 on load:
 	# Sentences
