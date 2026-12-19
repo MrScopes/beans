@@ -393,7 +393,8 @@ function ultimateFrame(enchantment: text, label: text = "") :: text:
         return "<gradient:%{_color}%:#ffd54f:%{_color}%><st>                                                      </st></gradient>"
     return "<gradient:%{_color}%:#ffd54f><st>                </st></gradient> %{_label}% <gradient:#ffd54f:%{_color}%><st>                </st></gradient>"
 
-# the description, one lore line per line of getDescription (split by %nl%), plus stats if it has any
+# the description, one lore line per line of getDescription (split by %nl%), plus stats if it has any.
+# an ability's cooldown goes right after its bind ("[RMB] ⏱50s raise it"), saving a line
 function ultimateDescriptionLines(enchantment: text, level: integer, player: player = {_}) :: texts:
     set {_description} to result of {-ce::%{_enchantment}%::getDescription} with arguments ({_level})
     for {_ability} in {-ce::%{_enchantment}%::abilities::*}:
@@ -401,6 +402,14 @@ function ultimateDescriptionLines(enchantment: text, level: integer, player: pla
             set {_bind} to ability bind of {_ability} for {_player}
         else:
             set {_bind} to ability bind of {_ability}
+        set {_ability cooldown} to abilityCooldownKey({_ability}) of {_enchantment} at {_level}
+        if all:
+            {_ability cooldown} is set
+            {_ability cooldown} > 0 seconds
+            {_description} contains "<%{_ability}%>]"
+        then:
+            replace all "<%{_ability}%>]" with "%bindText({_bind})%] &f<sprite:items:item/clock_63><#E8C1BA>%timeFormat({_ability cooldown})%&7" in {_description}
+            set {_inline cooldown} to true
         replace all "<%{_ability}%>" with bindText({_bind}) in {_description}
     for {_line} in split {_description} at nl:
         add "&8▸ &7%{_line}%" to {_lines::*}
@@ -409,6 +418,7 @@ function ultimateDescriptionLines(enchantment: text, level: integer, player: pla
     set {_cooldown} to "cooldown" of {_enchantment} at {_level}
     set {_chance} to ("chance" of {_enchantment} at {_level}) * 100
     if all:
+        {_inline cooldown} isn't set
         {_cooldown} is set
         {_cooldown} > 0 seconds
     then:
