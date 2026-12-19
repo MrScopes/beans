@@ -2,6 +2,9 @@
 # /dummy        opens a loadout gui: put in a helmet, sword, bow and/or pickaxe, close it, and a
 #               zombie spawns in front of you wearing/holding copies of them. your items come back.
 #               the last slot toggles whether it fights back (normal zombie ai) or just stands there.
+# /dummy <preset>  spawns one in a preset kit (see dummyPresetsLoad): helmet, sword and bow at that
+#               preset's tier, with random enchants from its pool, so each spawn tests a new mix.
+#               also the buttons on the gui's second row
 # /dummy clear  removes every dummy
 #
 # a dummy's enchantments are cached like a player's (cacheMobEnchantments), so every enchant hook
@@ -12,25 +15,172 @@
 # {-dummies::*} = every dummy, for /dummy clear
 # {-dummy gui::%player%} = their open loadout gui
 # {-dummy attacks::%player%} = their toggle, remembered until restart
+# {-dummy pick::%player%} = the preset they clicked in the gui, spawned when it closes
+# {-dummy presets::*} = the preset names, in order. {-dummy preset::%name%::*} = how each is built
 #
 
 command /dummy [<text>]:
     permission: beans.admin
+    suggestions:
+        set arg-1's suggestions to "clear" and {-dummy presets::*}
     trigger:
         if arg-1 is "clear":
             set {_count} to size of {-dummies::*}
             dummyClearAll()
             send "&7Removed &f%{_count}% &7dummies."
+        else if arg-1 is set:
+            if {-dummy presets::*} doesn't contain arg-1:
+                send "&cNo preset called &f%arg-1%&c. Presets: &f%{-dummy presets::*}%"
+            else:
+                dummyPresetSpawn(player, arg-1)
         else:
-            set {_inv} to chest inventory with 1 row named "&8Dummy loadout &7(helmet, sword, bow, pickaxe)"
+            set {_inv} to chest inventory with 2 rows named "&8Dummy loadout &7(helmet, sword, bow, pickaxe)"
             set slot 8 of {_inv} to dummyToggleItem(player)
+            # the second row: presets in the middle, the rest filled so nothing can be put there
+            for {_slot} in integers between 9 and 17:
+                set slot {_slot} of {_inv} to black stained glass pane named " "
+            set {_slot} to 11
+            for {_preset} in {-dummy presets::*}:
+                set slot {_slot} of {_inv} to dummyPresetButton({_preset})
+                add 1 to {_slot}
             set {-dummy gui::%player%} to {_inv}
             open {_inv} to player
+
+# ---------- presets ----------
+
+# tier: the items' slot tier (tiers.sk). enchants: how many custom enchants (of the type's pool).
+# level: each one's level as a share of its max. legendaries: how many of them are legendary.
+# vanilla: vanilla enchant levels as a share of their max. "impossible" ignores all that: every
+# enchantment of the type, ascended where it can be, ultimates included (dummies' ultimates count,
+# see cacheItemEnchantments)
+on load:
+    delete {-dummy presets::*}
+    delete {-dummy preset::*}
+    dummyPresetDefine("new player", "&a", lime dye, 0, 2, 0.25, 0, 0.34)
+    dummyPresetDefine("solid player", "&e", yellow dye, 1, 5, 0.6, 0, 0.67)
+    dummyPresetDefine("strong player", "&6", orange dye, 3, 9, 0.85, 2, 1)
+    dummyPresetDefine("maxed player", "&c", red dye, 4, 12, 1, 4, 1)
+    dummyPresetDefine("impossible", "&5", nether star, 4, 0, 1, 0, 1)
+
+function dummyPresetDefine(name: text, color: text, icon: item, tier: integer, enchants: integer, level: number, legendaries: integer, vanilla: number):
+    add {_name} to {-dummy presets::*}
+    set {-dummy preset::%{_name}%::color} to {_color}
+    set {-dummy preset::%{_name}%::icon} to {_icon}
+    set {-dummy preset::%{_name}%::tier} to {_tier}
+    set {-dummy preset::%{_name}%::enchants} to {_enchants}
+    set {-dummy preset::%{_name}%::level} to {_level}
+    set {-dummy preset::%{_name}%::legendaries} to {_legendaries}
+    set {-dummy preset::%{_name}%::vanilla} to {_vanilla}
+
+function dummyPresetButton(preset: text) :: item:
+    set {_color} to {-dummy preset::%{_preset}%::color}
+    if {_preset} is "impossible":
+        add "&7Every enchantment, ascended where it can be," to {_lore::*}
+        add "&7ultimates included. Max vanilla enchants." to {_lore::*}
+    else:
+        add "&7Tier &f%{-dummy preset::%{_preset}%::tier}% &7items with &f%{-dummy preset::%{_preset}%::enchants}% &7random enchants" to {_lore::*}
+        add "&7at &f%{-dummy preset::%{_preset}%::level} * 100%%% &7of their max level." to {_lore::*}
+        if {-dummy preset::%{_preset}%::legendaries} > 0:
+            add "&7Up to &f%{-dummy preset::%{_preset}%::legendaries}% &7of them legendary." to {_lore::*}
+    add "" to {_lore::*}
+    add "&eClick &7to spawn one (helmet, sword, bow)" to {_lore::*}
+    return {-dummy preset::%{_preset}%::icon} named "%{_color}%&l%proper case {_preset}%" with lore {_lore::*}
+
+function dummyPresetSpawn(owner: player, preset: text):
+    set {_helmet} to dummyPresetItem({_preset}, "armor")
+    set {_sword} to dummyPresetItem({_preset}, "sword")
+    set {_bow} to dummyPresetItem({_preset}, "bow")
+    dummySpawn({_owner}, {-dummy attacks::%{_owner}%} ? false, {_helmet}, {_sword}, {_bow})
+    send "&7Kit: %{-dummy preset::%{_preset}%::color}%%proper case {_preset}%&7." to {_owner}
+
+function dummyPresetItem(preset: text, type: text) :: item:
+    if {_type} is "sword":
+        set {_item} to diamond sword
+    else if {_type} is "bow":
+        set {_item} to bow
+    else:
+        set {_item} to starterHelmet()
+    # keeps its ultimates (updateLore removes copies that aren't the real one)
+    set data tag "dummy_gear" of {_item} to true
+    set {_tier} to {-dummy preset::%{_preset}%::tier}
+    if {_tier} > 0:
+        set data tag "tier" of {_item} to {_tier}
+
+    # what can go on it: every enabled enchantment of the type, legendaries apart
+    for {_enchantment} in indexes of {-ce::*}:
+        if {-ce::%{_enchantment}%::type} isn't {_type}:
+            continue
+        if {-ce::%{_enchantment}%::disabled} is true:
+            continue
+        if {_preset} is "impossible":
+            add {_enchantment} to {_picked::*}
+        else if {-ce::%{_enchantment}%::ultimate} is true:
+            continue
+        else if {-ce::%{_enchantment}%::legendary} is true:
+            add {_enchantment} to {_legendary pool::*}
+        else:
+            # new players don't have the pricey ones yet
+            if {-ce::%{_enchantment}%::cost} is "expensive":
+                if {-dummy preset::%{_preset}%::tier} is 0:
+                    continue
+            add {_enchantment} to {_pool::*}
+
+    if {_preset} isn't "impossible":
+        set {_count} to {-dummy preset::%{_preset}%::enchants}
+        # (a counter: "integers between 1 and 0" counts down, giving two)
+        set {_legendaries} to 0
+        while {_legendaries} < {-dummy preset::%{_preset}%::legendaries}:
+            if {_legendary pool::*} isn't set:
+                exit loop
+            add 1 to {_legendaries}
+            set {_pick} to random element out of {_legendary pool::*}
+            remove {_pick} from {_legendary pool::*}
+            add {_pick} to {_picked::*}
+        while size of {_picked::*} < {_count}:
+            if {_pool::*} isn't set:
+                exit loop
+            set {_pick} to random element out of {_pool::*}
+            remove {_pick} from {_pool::*}
+            add {_pick} to {_picked::*}
+
+    for {_enchantment} in {_picked::*}:
+        set {_max} to {-ce::%{_enchantment}%::max level}
+        if {_preset} isn't "impossible":
+            set {_level} to max(1, ceil({_max} * {-dummy preset::%{_preset}%::level}))
+        else if all:
+            {_max} > 1
+            {-ce::%{_enchantment}%::ultimate} isn't true
+        then:
+            set {_level} to ascendedLevel()
+        else:
+            set {_level} to {_max}
+        set {_item} to enchantItem({_item}, {_enchantment}, {_level})
+
+    # the vanilla ones the upgrade menu offers for it
+    if {_type} is "armor":
+        set {_vanilla::*} to "protection"
+    else if {_type} is "bow":
+        set {_vanilla::*} to "power", "punch" and "flame"
+    for {_name} in {_vanilla::*}:
+        set {_level} to max(1, ceil({-vanilla enchantment::%{_name}%::max level} * {-dummy preset::%{_preset}%::vanilla}))
+        enchant {_item} with ("%{_name}% %{_level}%" parsed as enchantment type)
+    return {_item}
 
 function dummyToggleItem(player: player) :: item:
     if {-dummy attacks::%{_player}%} is true:
         return lime dye named "&a&lAttacks: ON" with lore "&7It fights back with normal zombie ai.", "&8Click to toggle."
     return gray dye named "&7&lAttacks: OFF" with lore "&7It stands still and takes hits.", "&8Click to toggle."
+
+# a preset button: remember it and close, the close spawns it
+on inventory click:
+    event-inventory is {-dummy gui::%player%}
+    index of event-slot is between 9 and 17
+    cancel event
+    set {_preset} to {-dummy presets::%(index of event-slot) - 10%}
+    if {_preset} is set:
+        set {-dummy pick::%player%} to {_preset}
+        run 1 tick later:
+            close player's inventory
 
 on inventory click:
     event-inventory is {-dummy gui::%player%}
@@ -66,7 +216,10 @@ on inventory close:
             set {_pickaxe} to {_item}
         giveORvaultORdrop(player, {_item})
 
-    if any:
+    if {-dummy pick::%player%} is set:
+        dummyPresetSpawn(player, {-dummy pick::%player%})
+        delete {-dummy pick::%player%}
+    else if any:
         {_helmet} is set
         {_sword} is set
         {_bow} is set

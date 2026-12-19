@@ -170,9 +170,12 @@ function updateLore(tool: item, showDescriptions: boolean = true, player: player
     set {_enchantments::*} to custom enchantments of {_tool}
 
     # ultimates: a faded copy (or one from before it was an ultimate) is removed, the real one
-    # goes at the very top as its own block
+    # goes at the very top as its own block. /dummy preset gear keeps its copies (it never leaves the dummy)
+    set {_dummy gear} to data tag "dummy_gear" of {_tool}
     for {_enchantment}, {_level} in keyed {_enchantments::*}:
         if isUltimate({_enchantment}) is true:
+            if {_dummy gear} is true:
+                continue
             set {_token} to data tag "ultimate_token_%{_enchantment}%" of {_tool}
             if ultimateCurrent({_enchantment}, {_token}) is false:
                 set level of custom enchantment {_enchantment} of {_tool} to 0
