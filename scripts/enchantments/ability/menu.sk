@@ -1,0 +1,130 @@
+# /bind's dialogs: every ability on their gear with the key it's on, and a key picker for each.
+# binds belong to the player, not the item (see ability bind in _reflect/ability.sk)
+
+options:
+    keys: "right click", "sneak right click", "left click", "sneak left click", "offhand", "sneak offhand", "drop" and "sneak drop"
+
+# the abilities of everything they carry, in hand first
+function bindableAbilities(player: player) :: strings:
+    add {_player}'s tool and {_player}'s offhand tool to {_items::*}
+    add {_player}'s helmet, {_player}'s chestplate, {_player}'s leggings and {_player}'s boots to {_items::*}
+    add all items in {_player}'s inventory to {_items::*}
+    for {_item} in {_items::*}:
+        for {_enchantment}, {_level} in keyed sortedEnchantments({_item}, {_player}):
+            for {_ability} in {-ce::%{_enchantment}%::abilities::*}:
+                if {_abilities::*} doesn't contain {_ability}:
+                    add {_ability} to {_abilities::*}
+    return {_abilities::*}
+
+# the enchantment an ability belongs to
+function abilityEnchantment(ability: string) :: string:
+    for {_enchantment} in indexes of {-ce::*}:
+        if {-ce::%{_enchantment}%::abilities::*} contains {_ability}:
+            return {_enchantment}
+
+# a key spelled out: "Shift + Right Click"
+function bindName(bind: string) :: string:
+    return switch return {_bind}:
+        case "right click" -> "Right Click"
+        case "sneak right click" -> "Shift + Right Click"
+        case "left click" -> "Left Click"
+        case "sneak left click" -> "Shift + Left Click"
+        case "offhand" -> "Swap Hands (F)"
+        case "sneak offhand" -> "Shift + Swap Hands (F)"
+        case "drop" -> "Drop (Q)"
+        case "sneak drop" -> "Shift + Drop (Q)"
+
+# sets (or with "reset", restores the default of) an ability's key, for /bind and the dialog
+function bindSet(player: player, ability: string, bind: string):
+    if {_bind} is "reset":
+        reset ability bind of {_ability} for {_player}
+        send "&7Ability bind for &f%abilityName({_ability})% &7has been reset to &e[%bindText(ability bind of {_ability} for {_player})%]&8." to {_player}
+    else:
+        set ability bind of {_ability} for {_player} to {_bind}
+        send "&7Ability bind for &f%abilityName({_ability})% &7has been set to &e[%bindText(ability bind of {_ability} for {_player})%]&8." to {_player}
+    updateInventory({_player}'s inventory)
+
+# the list: one button per ability, showing its key
+function bindDialog(player: player):
+    set {_abilities::*} to bindableAbilities({_player})
+    if {_abilities::*} isn't set:
+        send "&cNothing you're carrying has an ability to bind." to {_player}
+        stop
+    open multi action dialog to {_player}:
+        title: "Ability Binds"
+        columns: 1
+        after_action: "none"
+        body:
+            add text body:
+                contents: formatted "&7Pick an ability to change the key that uses it.%nl%&8Binds are yours: they follow the ability onto any item."
+                width: 300
+        actions:
+            for {_ability} in {_abilities::*}:
+                set {_bind} to ability bind of {_ability} for {_player}
+                set {_enchantment} to abilityEnchantment({_ability})
+                add callback action button:
+                    label: formatted "&f%abilityName({_ability})% &8[&e%bindText({_bind})%&8]"
+                    tooltip: formatted "&7From %{-ce::%{_enchantment}%::display} ? {_enchantment}%%nl%&7On &f%bindName({_bind})%%nl%%nl%&eClick &7to change it"
+                    width: 250
+                    trigger:
+                        bindAbilityDialog({_player}, {_ability})
+        exit_action:
+            add callback action button:
+                label: "Done"
+                width: 150
+                trigger:
+                    {_player}.closeDialog()
+
+# the key picker for one ability. a key another of their abilities is on is flagged: pressing it
+# would use both
+function bindAbilityDialog(player: player, ability: string):
+    set {_current} to ability bind of {_ability} for {_player}
+    set {_default} to ability bind of {_ability}
+    for {_other} in bindableAbilities({_player}):
+        if {_other} isn't {_ability}:
+            add abilityName({_other}) to {_taken::%ability bind of {_other} for {_player}%::*}
+    set {_enchantment} to abilityEnchantment({_ability})
+    open multi action dialog to {_player}:
+        title: "Bind %uncolored abilityName({_ability})%"
+        columns: 2
+        after_action: "none"
+        body:
+            add text body:
+                contents: formatted "&7From %{-ce::%{_enchantment}%::display} ? {_enchantment}%%nl%%nl%&7Now on &e%bindName({_current})%&7. Default: &f%bindName({_default})%&7."
+                width: 300
+        actions:
+            for {_bind} in {@keys}:
+                if {_bind} is {_current}:
+                    set {_label} to "&a&l%bindName({_bind})%"
+                    set {_tooltip} to "&aIts key right now"
+                else if {_taken::%{_bind}%::*} is set:
+                    set {_label} to "&6%bindName({_bind})%"
+                    set {_tooltip} to "&7Pick this key"
+                else:
+                    set {_label} to "&f%bindName({_bind})%"
+                    set {_tooltip} to "&7Nothing else is on this key"
+                if {_taken::%{_bind}%::*} is set:
+                    set {_tooltip} to "%{_tooltip}%%nl%&6Also used by &f%{_taken::%{_bind}%::*}%&6: pressing it uses both"
+                if {_bind} is {_default}:
+                    set {_tooltip} to "%{_tooltip}%%nl%&8(the default)"
+                add callback action button:
+                    label: formatted {_label}
+                    tooltip: formatted {_tooltip}
+                    width: 150
+                    trigger:
+                        bindSet({_player}, {_ability}, {_bind})
+                        bindDialog({_player})
+            if {_current} isn't {_default}:
+                add callback action button:
+                    label: formatted "&7Reset to default"
+                    tooltip: formatted "&7Back to &f%bindName({_default})%"
+                    width: 150
+                    trigger:
+                        bindSet({_player}, {_ability}, "reset")
+                        bindDialog({_player})
+        exit_action:
+            add callback action button:
+                label: "Back"
+                width: 150
+                trigger:
+                    bindDialog({_player})

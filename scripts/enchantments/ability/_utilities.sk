@@ -14,12 +14,6 @@ function bindText(bind: string) :: string:
         case "drop" -> "Q"
         case "sneak drop" -> "Shift + Q"
 
-function currentAbilities(player: player) :: objects:
-    for {_enchantment}, {_level} in keyed sortedEnchantments({_player}'s tool, {_player}):
-        add {-ce::%{_enchantment}%::abilities::*} to {_abilities::*}
-
-    return {_abilities::*}
-
 # runs every ability on the item bound to that key, each on its own cooldown.
 # true if any ability is bound to it, so the key's normal action (drop, swap hands) is skipped
 function runAbilityBind(player: player, bind: string, item: item) :: boolean:

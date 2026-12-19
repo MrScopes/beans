@@ -1,19 +1,16 @@
-command /bind <ability: text> <bind: text>:
+# /bind opens the dialogs (menu.sk). /bind <ability> picks a key for one, /bind <ability> <key> sets it
+command /bind [<ability: text>] [<bind: text>]:
     suggestions:
-        set arg-1's suggestions to currentAbilities(player)
+        set arg-1's suggestions to bindableAbilities(player)
         set arg-2's suggestions to {-ability binds::*}
     trigger:
-        set {_abilities::*} to currentAbilities(player)
-        if {_abilities::*} doesn't contain {_ability}:
+        if {_ability} isn't set:
+            bindDialog(player)
+        else if bindableAbilities(player) doesn't contain {_ability}:
             send "&cYou do not have that ability."
+        else if {_bind} isn't set:
+            bindAbilityDialog(player, {_ability})
+        else if {-ability binds::*} doesn't contain {_bind}:
+            send "&cInvalid bind."
         else:
-            if {-ability binds::*} doesn't contain arg 2:
-                send "&cInvalid bind."
-            else:
-                if {_bind} is "reset":
-                    reset ability bind of {_ability} for player
-                    send "&7Ability bind for &f%abilityName({_ability})% &7has been reset to &e[%bindText(ability bind of {_ability} for player)%]&8."
-                else:
-                    set ability bind of {_ability} for player to {_bind}
-                    send "&7Ability bind for &f%abilityName({_ability})% &7has been set to &e[%bindText(ability bind of {_ability} for player)%]&8."
-                updateInventory(player's inventory)
+            bindSet(player, {_ability}, {_bind})
