@@ -177,6 +177,7 @@ function reset(player: player):
     teleport {_player} to {spawn}
 
     casinoReset({_player})
+    ultimateResetPlayer({_player})
 
     set {_night vision} to potion effect of night vision for eternity:
         hide the effect's icons

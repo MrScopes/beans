@@ -244,6 +244,22 @@ function ultimateRelease(enchantment: text, reason: text, reclaimable: boolean =
         else:
             add {_enchantment} to {ultimate faded::%{_owner}%::*}
 
+# /reset (reset in core/core.sk): every ultimate they wield goes back to the pool, and nothing they
+# lost for being away can come back to them or be paid back
+function ultimateResetPlayer(player: player):
+    set {_uuid} to "%uuid of {_player}%"
+    for {_enchantment} in indexes of {-ce::*}:
+        if {-ce::%{_enchantment}%::ultimate} isn't true:
+            continue
+        if {ultimate::%{_enchantment}%::owner} is {_uuid}:
+            ultimateRelease({_enchantment}, "%name of {_player}% was reset")
+        else if {ultimate::%{_enchantment}%::reclaim::owner} is {_uuid}:
+            delete {ultimate::%{_enchantment}%::reclaim::*}
+    for {_token}, {_owner} in keyed {ultimate compensation::*}:
+        if {_owner} is {_uuid}:
+            delete {ultimate compensation::%{_token}%}
+    delete {ultimate faded::%{_uuid}%::*}
+
 function ultimateOnlinePlayer(uuid: text) :: player:
     for {_player} in all players:
         if "%uuid of {_player}%" is {_uuid}:
