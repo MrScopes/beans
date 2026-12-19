@@ -90,7 +90,9 @@ local function onHit(shooter: entity, tool: item, projectile: entity, level: int
         set {_damage} to "damage" of "creeper" at {_level}
         set {_radius} to "radius" of "creeper" at {_level}
         spawn creeper at {_projectile}:
-            set max health of creeper to 1
+            # its health is also its lifetime (it decays below), so a summon health bonus stretches both
+            set max health of creeper to summonHealthMultiplier({_shooter})
+            heal creeper
             set movement speed attribute of creeper to 0.3
             set scale attribute of creeper to 0.3
             creeper.setMaxFuseTicks({_fuse})

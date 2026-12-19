@@ -212,6 +212,22 @@ function summonDamage(victim: entity, summon: entity, damage: number, cause: str
     damage({_victim}, {-%{_summon}%::owner}, {_damage}, {_cause})
     delete {-damage summon::%{_victim}%}
 
+# what a new summon's max health is multiplied by (1 = no bonus): every enchant the owner has with a
+# "summon health" stat adds its share (arise: +5% to +35%). anything that makes a summon applies it
+# when it spawns. a passive, so passive disable turns it off
+function summonHealthMultiplier(owner: entity) :: number:
+    set {_multiplier} to 1
+    if {_owner} isn't a player:
+        return {_multiplier}
+    if hasCustomEffect({_owner}, "passive disable") is true:
+        return {_multiplier}
+    for {_type} in "sword", "armor" and "bow":
+        for {_enchantment}, {_level} in keyed {-cached enchantments::%{_owner}%::%{_type}%::*}:
+            if {-ce::%{_enchantment}%::type} isn't set:
+                continue
+            add ("summon health" of {_enchantment} at {_level}) ? 0 to {_multiplier}
+    return {_multiplier}
+
 # some targets don't let certain enchants proc on them (a rift shouldn't charge atomic, build
 # momentum, etc.). they set {-no proc::%entity%::%enchantment id%} to true, and delete it when
 # they go away. checked for every hit enchant (onHit, onAttack) where they're the victim

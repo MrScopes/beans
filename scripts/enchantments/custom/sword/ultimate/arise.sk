@@ -79,6 +79,20 @@ ultimate sword enchantment:
         lvl. 9: 3
         lvl. 10: 4
 
+    # passive: every summon you make (bats, creeper, shadows) gets this much more health
+    # (summonHealthMultiplier in enchantments/utilities.sk reads it)
+    > "summon health":
+        lvl. 1: 5%
+        lvl. 2: 8%
+        lvl. 3: 11%
+        lvl. 4: 14%
+        lvl. 5: 17%
+        lvl. 6: 20%
+        lvl. 7: 23%
+        lvl. 8: 27%
+        lvl. 9: 31%
+        lvl. 10: 35%
+
     ability:
         id: "arise"
         display: "Arise"
@@ -101,8 +115,9 @@ local function getDescription(level: integer) :: string:
     set {_lifespan} to "lifespan" of "arise" at {_level}
     set {_health} to "health" of "arise" at {_level}
     set {_copies} to "copies" of "arise" at {_level}
+    set {_summon health} to "summon health" of "arise" at {_level}
     # one lore line per line (ultimates.sk splits it at nl)
-    return "&7a player you kill leaves their shadow &8(&f%timeFormat({_linger})%&8)%nl%&5[<arise>] &7raise it to fight for you &8(&f%timeFormat({_lifespan})%&8, &c%{_health}%&f<sprite:gui:hud/heart/full>&8)%nl%&7it wears their sword and armor, keeping &f%{_copies}% &7enchants on each"
+    return "&7kills leave a shadow &8(&f%timeFormat({_linger})%&8)&8, &5[<arise>] &7raises it &8(&f%timeFormat({_lifespan})%&8, &c%{_health}%&f<sprite:gui:hud/heart/full>&8)%nl%&7it wears their gear&8, &7keeping &f%{_copies}% &7enchants per item%nl%&7passive&8: &7your summons get &f+%{_summon health} * 100%%% &7health"
 
 local function onKill(attacker: entity, item: item, level: integer, victim: entity):
     if all:
@@ -318,7 +333,7 @@ local function arise(player: player, level: integer):
 
     set {_lifespan} to "lifespan" of "arise" at {_level}
     set {_puppet} to Puppets.control({_body}, {_player})
-    {_puppet}.health("health" of "arise" at {_level}).damage(3).lifespan(ticks of {_lifespan}).filter("enchantEnemy").onEnd("ariseEnd").aura(50, 18, 90, 1.1)
+    {_puppet}.health(("health" of "arise" at {_level}) * summonHealthMultiplier({_player})).damage(3).lifespan(ticks of {_lifespan}).filter("enchantEnemy").onEnd("ariseEnd").aura(50, 18, 90, 1.1)
 
     # standing now: a health bar and nametag like any fighter (made after its health is set)
     remove "beans.corpse" from scoreboard tags of {_body}

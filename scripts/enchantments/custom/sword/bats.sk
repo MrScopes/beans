@@ -90,6 +90,8 @@ local function bats(player: player, level: integer):
             add bat to {_bats::*}
             set {-no bar::%bat%} to true
             set {-%bat%::owner} to {_player}
+            set max health of bat to (max health of bat) * summonHealthMultiplier({_player})
+            heal bat
 
     while size of {_bats::*} > 1:
         wait 1 tick
