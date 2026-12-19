@@ -65,6 +65,8 @@ function clearApplyResult(player: player):
 function setApplyResult(player: player, status: text, item: item):
     set {-apply result::%{_player}%::status} to {_status}
     set {-apply result::%{_player}%::item} to {_item}
+    if {_status} is "applied" or "upgrade":
+        tutorialDid({_player}, "apply")
 
 
 # ============================================================

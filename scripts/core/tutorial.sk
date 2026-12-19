@@ -1,64 +1,284 @@
 # ---------------------------------------------------------------
-# /tutorial: a short tour for new players. Each step is a header and
-# a couple of short lines in chat, a few seconds apart.
-# Rewards are given at the end, so leaving halfway lets them redo it
-# without getting anything twice.
+# /tutorial: a short quest for new players. Each step asks them to actually do something (spin
+# a beacon, enchant, upgrade, get to the mine, mine) and waits until they have. A boss bar shows
+# what's next, and chat explains each step with a [Skip step] button.
+# What's handed out on the way (a beacon, the boost books) is only ever given once. The rest
+# comes at the end, so leaving halfway lets them redo it without getting anything twice.
+#
+# {-tutorial::%player%::step}       the step they're on, while it runs
+# {-tutorial::%player%::waiting}    what that step waits for: beacon, apply, upgrade, mine, blocks
+# {-tutorial::%player%::done}       set once they've done it (tutorialDid) or skipped it
+# {-tutorial::%player%::objective}  what the bar says to do
+# {-tutorial::%player%::bar}        their boss bar
+# {-tutorial::%player%::arrows::*}  the arrows pointing the way (only they see them)
+# {-tutorial arrows::*}             everyone's arrows, hidden from whoever joins
+# {tutorial gift::%uuid%::*}        what they've already been given (beacon, books)
 # ---------------------------------------------------------------
 
 options:
-    steps: 5
-    # seconds between steps
-    step-delay: 4
+    steps: 6
+    blocks: 10
+    # how close to the mine's edge counts as there
+    near-mine: 8
+    # ticks the arrows take to swing to a new heading (how often the tutorial updates)
+    arrow-blend: 5
 
-function tutorialStep(player: player, step: number, title: text, lines: texts):
+# the other scripts call this when someone does something a step can wait for:
+# beacon (beaconAnnounce), apply (setApplyResult), upgrade (openUpgradeGui)
+function tutorialDid(player: player, action: text):
+    if {-tutorial::%{_player}%::waiting} is {_action}:
+        set {-tutorial::%{_player}%::done} to true
+
+function tutorialHeader(player: player, step: number, title: text, lines: texts):
     send "" to {_player}
     send "&b&lTUTORIAL &8(&f%{_step}%&8/&f{@steps}&8) &8» &f%{_title}%" to {_player}
     for {_line} in {_lines::*}:
-        send " &8• &7%{_line}%" to {_player}
+        send formatted " &8• &7%{_line}%" to {_player}
+    if {_step} > 1:
+        send formatted " <click:run_command:'/tutorial skip'><hover:show_text:'<gray>Skip this step'><dark_gray>[<gray>Skip step</gray>]</dark_gray></hover></click>" to {_player}
     play sound "minecraft:block.note_block.pling" with volume 0.6 and pitch 1.4 to {_player}
 
+# true the first time, false after: for things given on the way
+function tutorialGift(player: player, gift: text) :: boolean:
+    set {_uuid} to "%uuid of {_player}%"
+    if {tutorial gift::%{_uuid}%::%{_gift}%} is set:
+        return false
+    set {tutorial gift::%{_uuid}%::%{_gift}%} to true
+    return true
+
+# the point of the mine closest to them: its top, anywhere over its area. measuring to this
+# (not the middle) means being at its edge reads as being there
+function tutorialMineTarget(player: player) :: location:
+    set {_low} to {-mine corner 1}
+    set {_high} to {-mine corner 2}
+    set {_x} to clamp(x coordinate of {_player}, min(x coordinate of {_low}, x coordinate of {_high}), max(x coordinate of {_low}, x coordinate of {_high}))
+    set {_y} to max(y coordinate of {_low}, y coordinate of {_high})
+    set {_z} to clamp(z coordinate of {_player}, min(z coordinate of {_low}, z coordinate of {_high}), max(z coordinate of {_low}, z coordinate of {_high}))
+    return location({_x}, {_y}, {_z}, world of {_low})
+
+# three arrows lying flat on the ground in front of them. they don't ride the player (a player
+# carrying passengers can't be teleported: /spawn, the anticheat's setbacks), so tutorialArrowsFollow
+# moves them to their feet every tick, blended over a tick so they keep up even while gliding. all the
+# turning happens in their transformation (the entity itself never turns), so the client blends each
+# change over {@arrow-blend} ticks and they swing round smoothly
+function tutorialArrowsShow(player: player):
+    if {-tutorial::%{_player}%::arrows::*} is set:
+        stop
+    set {_at} to tutorialArrowsSpot({_player})
+    for {_n} in 1, 2 and 3:
+        spawn item display at {_at}:
+            set {_arrow} to display
+            make display not persistent
+            set item of display to 1 of spectral arrow
+            set item display transform of display to gui
+            set display scale of display to vector(1.1, 1.1, 1.1)
+            set brightness override of display to 15
+            set teleport duration of display to 1 ticks
+        hide {_arrow} from all players where [input isn't {_player}]
+        add {_arrow} to {-tutorial arrows::*}
+        add {_arrow} to {-tutorial::%{_player}%::arrows::*}
+    tutorialArrowsFollow({_player})
+
+# their feet, facing yaw 0: the arrows' frame has to be the world's for tutorialArrowsPoint's maths
+function tutorialArrowsSpot(player: player) :: location:
+    set {_at} to location of {_player}
+    set yaw of {_at} to 0
+    set pitch of {_at} to 0
+    return {_at}
+
+# keeps the arrows at their feet until tutorialArrowsRemove deletes them (this waits, so it runs
+# alongside whatever called it)
+function tutorialArrowsFollow(player: player):
+    while {-tutorial::%{_player}%::arrows::*} is set:
+        if {_player} isn't online:
+            stop
+        set {_at} to tutorialArrowsSpot({_player})
+        for {_arrow} in {-tutorial::%{_player}%::arrows::*}:
+            teleport {_arrow} to {_at}
+        wait 1 tick
+
+# where the arrows lead: the spawn launch pad while they're still in spawn, then the middle of the
+# mine. nothing once they're over the mine (at any height): they're there, so the arrows go
+function tutorialArrowsTarget(player: player) :: location:
+    if {_player} is within bound with id "spawn":
+        return location(76.5, 50, 76.5, world of {_player})
+    set {_low} to {-mine corner 1}
+    set {_high} to {-mine corner 2}
+    if world of {_player} is world of {_low}:
+        if x coordinate of {_player} is between x coordinate of {_low} and x coordinate of {_high}:
+            if z coordinate of {_player} is between z coordinate of {_low} and z coordinate of {_high}:
+                return {_none}
+    return location(((x coordinate of {_low} + x coordinate of {_high}) / 2), max(y coordinate of {_low}, y coordinate of {_high}), ((z coordinate of {_low} + z coordinate of {_high}) / 2), world of {_low})
+
+# lays them out in a line towards the target. an item display shows its item turned around, so the
+# icon's tip points up and left: -45 degrees around z puts it straight up, 90 around x lays it flat
+# pointing south, then {_turn} degrees around y points it at the target. that works out to this quaternion
+function tutorialArrowsPoint(player: player, target: location):
+    set {_direction} to vector from (location of {_player}) to {_target}
+    set y component of {_direction} to 0
+    if vector length of {_direction} < 0.5:
+        stop
+    set {_direction} to normalized {_direction}
+    set {_turn} to atan2(z component of {_direction}, x component of {_direction})
+    set {_half} to ({_turn} / 2) + 22.5
+    set {_rotation} to quaternion((0.707107 * cos({_half})), (0.707107 * cos({_half})), (0.707107 * sin({_half})), (-0.707107 * sin({_half})))
+    set {_n} to 0
+    for {_arrow} in {-tutorial::%{_player}%::arrows::*}:
+        add 1 to {_n}
+        # 2 blocks apart: lying diagonally, one is about 1.1 * 1.41 long, so they don't overlap.
+        # just over their feet
+        set {_offset} to ({_direction} * (0.4 + ({_n} * 2)))
+        set y component of {_offset} to 0.15
+        set interpolation duration of {_arrow} to {@arrow-blend} ticks
+        set left transformation rotation of {_arrow} to {_rotation}
+        set transformation translation of {_arrow} to {_offset}
+        set interpolation delay of {_arrow} to 0 ticks
+
+function tutorialArrowsRemove(player: player):
+    for {_arrow} in {-tutorial::%{_player}%::arrows::*}:
+        remove {_arrow} from {-tutorial arrows::*}
+        kill {_arrow}
+    delete {-tutorial::%{_player}%::arrows::*}
+
+# starts a step: chat explains it, anything it hands out is given, and the bar shows what to do
+function tutorialBegin(player: player, step: number):
+    delete {-tutorial::%{_player}%::done}
+    tutorialArrowsRemove({_player})
+    set {-tutorial::%{_player}%::step} to {_step}
+    if {_step} is 2:
+        tutorialHeader({_player}, 2, "Spin a Beacon", ("Beacons roll custom enchantments for your gear." and "Right click the &b&lBEACON &7in your hotbar, then pick a roll."))
+        if tutorialGift({_player}, "beacon") is true:
+            giveBeacons({_player}, 1, "the tutorial")
+        set {_waiting} to "beacon"
+        set {_objective} to "Right click your beacon"
+    else if {_step} is 3:
+        tutorialHeader({_player}, 3, "Enchant Your Pickaxe", ("Here are &fDust Boost &7and &fMoney Boost &7books, free: they raise the Dust and Money you mine." and "Drag a book onto your pickaxe in your inventory to enchant it."))
+        if tutorialGift({_player}, "books") is true:
+            giveORvaultORdrop({_player}, createStoredCustomBook("dust_boost", 1))
+            giveORvaultORdrop({_player}, createStoredCustomBook("money_boost", 1))
+            send "&7You got &fDust Boost I &7and &fMoney Boost I &7books for &fthe tutorial&7." to {_player}
+        set {_waiting} to "apply"
+        set {_objective} to "Drag a book onto your pickaxe"
+    else if {_step} is 4:
+        tutorialHeader({_player}, 4, "Upgrade It", ("Hold your pickaxe and &fShift + Right Click &7in spawn." and "In that menu, &eleft click &7an enchant to upgrade it with Money and Dust." and "&eRight click &7one to take it off and get the book back."))
+        set {_waiting} to "upgrade"
+        set {_objective} to "Shift + Right Click your pickaxe"
+    else if {_step} is 5:
+        tutorialHeader({_player}, 5, "Head to the Mine", ("Follow the arrows to the pressure plate: it launches you." and "Glide with your elytra, and the arrows lead on to the mine."))
+        set {_waiting} to "mine"
+        set {_objective} to "Get to the mine"
+    else:
+        tutorialHeader({_player}, 6, "Start Mining", ("Blocks give Money, Dust and XP, and beacons hide in the mine." and "Level up for rewards: see &b/quests&7."))
+        set {_waiting} to "blocks"
+        set {_objective} to "Mine blocks"
+    set {-tutorial::%{_player}%::waiting} to {_waiting}
+    set {-tutorial::%{_player}%::objective} to {_objective}
+
+# one look at how they're doing, every quarter second while a step waits: done yet, and the bar.
+# no waits in here: a function that waits doesn't hold up whoever called it
+function tutorialTick(player: player, step: number, start: number):
+    set {_waiting} to {-tutorial::%{_player}%::waiting}
+    set {_objective} to {-tutorial::%{_player}%::objective}
+    set {_title} to {_objective}
+    set {_part} to 0
+    if {_waiting} is "mine":
+        set {_target} to tutorialMineTarget({_player})
+        if world of {_player} is world of {_target}:
+            set {_distance} to distance between {_player} and {_target}
+        if any:
+            bound at {_player} contains bound with id "mine"
+            ({_distance} ? 1000) <= {@near-mine}
+        then:
+            set {-tutorial::%{_player}%::done} to true
+            tutorialArrowsRemove({_player})
+        else if {_distance} is set:
+            set {_title} to "%{_objective}% &8(&f%round({_distance})%m&8)"
+            set {_arrows target} to tutorialArrowsTarget({_player})
+            if {_arrows target} is set:
+                tutorialArrowsShow({_player})
+                tutorialArrowsPoint({_player}, {_arrows target})
+            else:
+                tutorialArrowsRemove({_player})
+    else if {_waiting} is "blocks":
+        set {_mined} to max(0, min({@blocks}, ({blocks::%{_player}%} ? 0) - {_start}))
+        set {_part} to {_mined} / {@blocks}
+        set {_title} to "%{_objective}% &8(&f%{_mined}%&8/&f{@blocks}&8)"
+        if {_mined} >= {@blocks}:
+            set {-tutorial::%{_player}%::done} to true
+    set title of {-tutorial::%{_player}%::bar} to formatted "&b&lTUTORIAL &8» &f%{_title}%"
+    set progress of {-tutorial::%{_player}%::bar} to (({_step} - 1) + {_part}) / {@steps}
+
+# ends it without the reward: they left, were reset, or it finished
+function tutorialStop(player: player):
+    if {-tutorial::%{_player}%::bar} is set:
+        remove {_player} from viewers of {-tutorial::%{_player}%::bar}
+    tutorialArrowsRemove({_player})
+    delete {-tutorial::%{_player}%::*}
+
 function tutorialFinish(player: player):
+    tutorialStop({_player})
     set {tutorial::%{_player}%} to now
-    teleport {_player} to {spawn}
-    giveBeacons({_player}, 9, "finishing the tutorial")
-    giveORvaultORdrop({_player}, createStoredCustomBook("dust_boost", 1))
-    giveORvaultORdrop({_player}, createStoredCustomBook("money_boost", 1))
+    giveBeacons({_player}, 10, "finishing the tutorial")
     send "" to {_player}
-    send "&a&lYOU'RE ALL SET! &7Here are &b9 beacons &7and your boost books. Good luck!" to {_player}
+    send "&a&lYOU'RE ALL SET! &7Here are &b10 more beacons&7. Good luck!" to {_player}
+    send formatted " &8• &7Claim &b/daily&7, spin the &b/wheel&7, and see &b/help &7for more." to {_player}
     send "" to {_player}
     play sound "minecraft:ui.toast.challenge_complete" with volume 0.8 and pitch 1 to {_player}
     make {_player} execute command "/daily"
 
 function tutorialRun(player: player):
-    set {-tutorial running::%{_player}%} to true
-    for {_step} in integers between 1 and {@steps}:
-        if {_player} is online:
-            if {_step} is 1:
-                tutorialStep({_player}, 1, "Welcome to BEANS!", "Here's a quick tour, it only takes a few seconds.")
-            else if {_step} is 2:
-                tutorialStep({_player}, 2, "Getting Around", ("Spawn is safe, but &cPvP is on &7outside of it." and "Step on the pressure plate ahead to launch into the world."))
-            else if {_step} is 3:
-                tutorialStep({_player}, 3, "Beacons & Enchantments", ("Right click a &b&lBEACON &7to spin a custom enchantment." and "Drag the book onto an item, then &fShift + Right Click &7it to upgrade."))
-            else if {_step} is 4:
-                tutorialStep({_player}, 4, "A Head Start", ("You'll get &fDust Boost &7and &fMoney Boost &7books." and "They boost the Dust and Money you earn from mining."))
-            else:
-                tutorialStep({_player}, 5, "Keep Progressing", ("Mine to level up, and check &b/quests &7for rewards." and "Claim &b/daily&7, spin the &b/wheel&7, and see &b/help &7for more."))
-            wait {@step-delay} seconds
-    if {_player} is online:
-        tutorialFinish({_player})
-    delete {-tutorial running::%{_player}%}
+    tutorialStop({_player})
+    set {_bar} to a new boss bar
+    set {-tutorial::%{_player}%::bar} to {_bar}
+    add {_player} to viewers of {_bar}
 
-command /tutorial:
+    set {-tutorial::%{_player}%::step} to 1
+    set title of {_bar} to formatted "&b&lTUTORIAL &8» &fWelcome to BEANS!"
+    set progress of {_bar} to 0
+    # combat, before anything else: the rules here are what gets new players killed
+    tutorialHeader({_player}, 1, "Welcome to BEANS!", ("Spawn is safe, but &cPvP is on &7everywhere outside of it." and "You start with &aPvP protection&7: nobody can hit you, and you can't hit anyone." and "It turns off when you leave spawn at &flevel 20&7, or now with &b/protection&7." and "A hit tags you for &f20s&7: logging out kills you, and spawn stays shut." and "Dying loses &f2%% &7of your money and some trophies to your killer."))
+    wait 10 seconds
+
+    # each step waits right here (see tutorialTick for why it isn't in a function). tutorialStop
+    # (leaving, /reset, starting over) deletes the step, which ends the loop
+    for {_step} in integers between 2 and {@steps}:
+        if {-tutorial::%{_player}%::step} isn't {_step} - 1:
+            stop
+        tutorialBegin({_player}, {_step})
+        set {_start} to {blocks::%{_player}%} ? 0
+        while {-tutorial::%{_player}%::done} isn't set:
+            if {-tutorial::%{_player}%::step} isn't {_step}:
+                stop
+            tutorialTick({_player}, {_step}, {_start})
+            wait 5 ticks
+        delete {-tutorial::%{_player}%::waiting}
+        play sound "minecraft:entity.experience_orb.pickup" with volume 0.7 and pitch 1.2 to {_player}
+
+    tutorialFinish({_player})
+
+command /tutorial [<action: text>]:
+    suggestions:
+        if {-tutorial::%player%::step} is set:
+            set arg-1's suggestions to "skip"
     trigger:
-        if {tutorial::%player%} is set:
+        if arg-1 is "skip":
+            if {-tutorial::%player%::waiting} is set:
+                set {-tutorial::%player%::done} to true
+                send "&7Skipped that step."
+            else:
+                send "&7There's no step to skip right now."
+        else if {tutorial::%player%} is set:
             send "&7You completed the tutorial on &f%{tutorial::%player%}%&7."
-        else if {-tutorial running::%player%} is true:
-            send "&7You're already doing the tutorial."
+        else if {-tutorial::%player%::step} is set:
+            send "&7Tutorial step &f%{-tutorial::%player%::step}%&8/&f{@steps}&8: &f%{-tutorial::%player%::objective} ? "Welcome"%&7."
         else:
             tutorialRun(player)
 
 on quit:
-    delete {-tutorial running::%player%}
+    tutorialStop(player)
+
+on join:
+    hide {-tutorial arrows::*} from player
 
 # old tutorial, kept for reference
 ###

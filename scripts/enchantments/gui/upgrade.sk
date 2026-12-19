@@ -3,6 +3,7 @@
 # ============================================================
 
 function openUpgradeGui(player: player):
+    tutorialDid({_player}, "upgrade")
     set {-upgrade gui::%{_player}%} to chest inventory with 6 rows named "         Upgrade Your Item"
 
     loop 54 times:

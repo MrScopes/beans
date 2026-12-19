@@ -97,7 +97,7 @@ command /daily:
             set {_bonus} to min(3, {daily streak::%player%} - 1)
 
             # the same for everyone: ranks don't change rewards
-            set {_spins} to 4
+            set {_spins} to 5
             add {_spins} + {_bonus} to {wheel spins::%player%}
             send "&bYou received your daily reward."
             send "&a&l+%{_spins}% WHEEL SPINS!"
@@ -196,6 +196,8 @@ function reset(player: player):
     delete {daily::%{_player}%}
     delete {daily streak::%{_player}%}
     delete {tutorial::%{_player}%}
+    delete {tutorial gift::%uuid of {_player}%::*}
+    tutorialStop({_player})
     delete {quests::%{_player}%::*}
     delete {beacons::%{_player}%}
     delete {wheel spins::%{_player}%}

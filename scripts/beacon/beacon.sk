@@ -226,6 +226,7 @@ function beaconRarityRank(rarity: text) :: number:
 
 # chat for the summoner (by their setting) and everyone else (by theirs)
 function beaconAnnounce(player: player, book: item):
+    tutorialDid({_player}, "beacon")
     set {_rarity} to beaconRarity({_book})
     # one of a kind: everyone hears it, whatever their settings
     if {_rarity} is "Ultimate":
