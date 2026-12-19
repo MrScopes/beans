@@ -193,7 +193,7 @@ function enchantHudLines(player: player) :: texts:
 
     return {_out::*}
 
-# what comes after a passive enchant's name: its combo, then disabled / time left / ready
+# what comes after a passive enchant's name: its combo, then sealed / time left / ready
 function enchantHudStatus(player: player, enchantment: string, level: integer) :: string:
     set {_status} to ""
     # combo enchants have a getCombo function (atomic, cleave)
@@ -208,7 +208,7 @@ function enchantHudStatus(player: player, enchantment: string, level: integer) :
 
     set {_left} to getRemainingEnchantCooldown({_player}, {_enchantment})
     if hasCustomEffect({_player}, "passive disable") is true:
-        return "%{_status}% &cdisabled &8%enchantHudTime(customEffectLeft({_player}, "passive disable"))%"
+        return "%{_status}% %enchantHudSealed(customEffectLeft({_player}, "passive disable"))%"
     else if {_left} > 0 seconds:
         return "%{_status}% &c%enchantHudTime({_left})%"
     else if {_combo function} is set:
@@ -217,15 +217,19 @@ function enchantHudStatus(player: player, enchantment: string, level: integer) :
         return "%{_status}% &a✔"
     return {_status}
 
-# what comes after an ability: its bind, then disabled / its own time left / ready
+# what comes after an ability: its bind, then sealed / its own time left / ready
 function enchantHudAbilityStatus(player: player, ability: string) :: string:
     set {_status} to " &8[&7%bindText(ability bind of {_ability} for {_player})%&8]"
     set {_left} to getRemainingEnchantCooldown({_player}, {_ability})
     if hasCustomEffect({_player}, "ability disable") is true:
-        return "%{_status}% &cdisabled &8%enchantHudTime(customEffectLeft({_player}, "ability disable"))%"
+        return "%{_status}% %enchantHudSealed(customEffectLeft({_player}, "ability disable"))%"
     else if {_left} > 0 seconds:
         return "%{_status}% &c%enchantHudTime({_left})%"
     return "%{_status}% &a✔"
+
+# sealed (anti skill and the like): a barrier, then how long until it's back
+function enchantHudSealed(left: timespan) :: string:
+    return "&f<sprite:items:item/barrier> &c%enchantHudTime({_left})%"
 
 function enchantHudName(enchantment: string, level: integer) :: string:
     set {_name} to {-enchant hud name::%{_enchantment}%::%{_level}%}
