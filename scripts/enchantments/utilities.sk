@@ -204,15 +204,8 @@ function miningEarned(player: player, money: number, dust: number):
     for {_hook} in {-mining earn hooks::%{_player}%::*}:
         run {_hook} with arguments ({_player}, {_money}, {_dust})
 
-# an enchant just procced on someone else: onHit/onAttack on their victim, onAttacked on whoever
-# hit them. anything that wants to know (usurper, ...) sets {-proc hooks::%source%} to a function
-# taking (owner, target, enchantment, level)
-function enchantProcHooks(owner: entity, target: entity, enchantment: string, level: integer):
-    for {_hook} in {-proc hooks::*}:
-        run {_hook} with arguments ({_owner}, {_target}, {_enchantment}, {_level})
-
 # a summon is any entity with {-%entity%::owner} set (bats, creeper, ...). its owner can change
-# while it's alive (usurper), so read it each time instead of keeping a copy. summonDamage hits for
+# while it's alive (usurper takes them), so read it each time instead of keeping a copy. summonDamage hits for
 # the owner and leaves {-damage summon::%victim%} set during the hit so listeners know which summon it was
 function summonDamage(victim: entity, summon: entity, damage: number, cause: string):
     set {-damage summon::%{_victim}%} to {_summon}

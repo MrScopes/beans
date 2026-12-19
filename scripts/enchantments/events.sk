@@ -113,8 +113,6 @@ on projectile hit with priority highest:
 
         startEnchantCooldown(shooter, {_enchantment}, {_level})
         run {_onHit} with arguments (shooter, shooter's tool, projectile, {_level}, {-%projectile%::force}, (victim ? block))
-        if victim is set:
-            enchantProcHooks(shooter, victim, {_enchantment}, {_level})
 
 on attack attempt:
     set {-pre attack cooldown::%attacker%} to attack cooldown of attacker
@@ -145,7 +143,6 @@ on damage with priority highest:
             startEnchantCooldown(attacker, {_enchantment}, {_level})
             set {_change} to result of {_onAttack} with arguments (attacker, victim, projectile, {_level}, {-%projectile%::force}, damage)
             add {_change} to damage
-            enchantProcHooks(attacker, victim, {_enchantment}, {_level})
 
     else if damage cause is attack:
         # mobs have no attack charge: every hit they land counts as a full one
@@ -163,7 +160,6 @@ on damage with priority highest:
             startEnchantCooldown(attacker, {_enchantment}, {_level})
             set {_change} to result of {_onAttack} with arguments (attacker, attacker's tool, {_level}, victim, damage)
             add {_change} to damage
-            enchantProcHooks(attacker, victim, {_enchantment}, {_level})
 
     # arguments are one flattened list: with no attacker everything after it would shift left,
     # so the victim stands in (same as the armor loop below)
@@ -178,8 +174,6 @@ on damage with priority highest:
         startEnchantCooldown(victim, {_enchantment}, {_level})
         set {_change} to result of {_onAttacked} with arguments (victim, victim's tool, {_level}, {_tool attacker}, damage, damage cause)
         add {_change} to damage
-        if attacker is set:
-            enchantProcHooks(victim, attacker, {_enchantment}, {_level})
 
     if attacker's helmet is a leather helmet:
         for {_enchantment}, {_level} in keyed sortedEnchantments(attacker's helmet, attacker):
@@ -196,7 +190,6 @@ on damage with priority highest:
             startEnchantCooldown(attacker, {_enchantment}, {_level})
             set {_change} to result of {_onAttack} with arguments (attacker, attacker's helmet, {_level}, victim, damage, damage cause)
             add {_change} to damage
-            enchantProcHooks(attacker, victim, {_enchantment}, {_level})
 
     if victim's helmet is set:
         set {_attacker} to attacker ? victim
@@ -213,8 +206,6 @@ on damage with priority highest:
             startEnchantCooldown(victim, {_enchantment}, {_level})
             set {_change} to result of {_onAttacked} with arguments (victim, victim's helmet, {_level}, {_attacker}, damage, damage cause)
             add {_change} to damage
-            if attacker is set:
-                enchantProcHooks(victim, attacker, {_enchantment}, {_level})
 
     if damage < 0:
         cancel event

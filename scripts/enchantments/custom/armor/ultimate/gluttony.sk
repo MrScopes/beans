@@ -121,14 +121,14 @@ function gluttonyCanSteal(enchantment: text) :: boolean:
         return false
     return true
 
-function gluttonySteal(thief: player, type: text, enchantment: text, level: integer, duration: timespan, source: text = "&5&lGLUTTONY"):
+function gluttonySteal(thief: player, type: text, enchantment: text, level: integer, duration: timespan):
     set {_until} to now + {_duration}
     set {-stolen enchantments::%{_thief}%::%{_type}%::%{_enchantment}%} to {_level}
     set {-stolen until::%{_thief}%::%{_type}%::%{_enchantment}%} to {_until}
-    gluttonyExpire({_thief}, {_type}, {_enchantment}, {_until}, {_duration}, {_source})
+    gluttonyExpire({_thief}, {_type}, {_enchantment}, {_until}, {_duration})
 
 # a newer steal of the same enchantment changes the date, and this one quietly does nothing
-local function gluttonyExpire(thief: player, type: text, enchantment: text, until: date, duration: timespan, source: text):
+local function gluttonyExpire(thief: player, type: text, enchantment: text, until: date, duration: timespan):
     wait {_duration}
     if {-stolen until::%{_thief}%::%{_type}%::%{_enchantment}%} is {_until}:
         set {_level} to {-stolen enchantments::%{_thief}%::%{_type}%::%{_enchantment}%}
@@ -136,7 +136,7 @@ local function gluttonyExpire(thief: player, type: text, enchantment: text, unti
         delete {-stolen until::%{_thief}%::%{_type}%::%{_enchantment}%}
         if {_thief} is online:
             gluttonyRefresh({_thief})
-            send formatted "%{_source}% &8» %enchantmentDisplay({_enchantment}, {_level})% &7wore off" to {_thief}
+            send formatted "&5&lGLUTTONY &8» %enchantmentDisplay({_enchantment}, {_level})% &7wore off" to {_thief}
 
 # recache so the hooks see it, and redraw lore so the player sees it
 function gluttonyRefresh(player: player):

@@ -10,7 +10,7 @@ function customDamage(victim: entity, damage: number, attacker: entity = {_}) ::
     set {_damage} to {_damage} * (1 - ({_armor} * 0.02))
     return {_damage}
 
-# cause: what dealt it, an enchant's id like "atomic" (usurper reads it to know what to copy)
+# cause: what dealt it, an enchant's id like "atomic"
 function damage(victim: entity, attacker: entity, damage: number, cause: string, customDamage: boolean = true, calculateWithEffects: boolean = false) :: number:
     set {-last attacker::%{_victim}%} to {_attacker}
     if {_customDamage} is true:

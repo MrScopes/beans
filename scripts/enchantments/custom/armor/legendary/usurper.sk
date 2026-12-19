@@ -9,23 +9,6 @@ legendary armor enchantment:
     item: golden helmet
     cost: "expensive"
 
-    # chance a passive that procs on you is copied, at their level
-    > "copy chance":
-        lvl. 1: 8%
-        lvl. 2: 10%
-        lvl. 3: 12%
-        lvl. 4: 14%
-        lvl. 5: 17%
-        ascended: 22%
-
-    > "copy duration":
-        lvl. 1: 15 seconds
-        lvl. 2: 18 seconds
-        lvl. 3: 21 seconds
-        lvl. 4: 25 seconds
-        lvl. 5: 30 seconds
-        ascended: 40 seconds
-
     # chance a summon that hits you turns on its owner instead (the hit is cancelled)
     > "usurp chance":
         lvl. 1: 4%
@@ -44,42 +27,9 @@ legendary armor enchantment:
         ascended: 14 seconds
 
 local function getDescription(level: integer) :: string:
-    set {_copy} to "copy chance" of "usurper" at {_level}
-    set {_copy duration} to "copy duration" of "usurper" at {_level}
     set {_usurp} to "usurp chance" of "usurper" at {_level}
     set {_usurp duration} to "usurp duration" of "usurper" at {_level}
-    return "&f%{_copy} * 100%%% &7to copy a passive that procs on you for &f%timeFormat({_copy duration})%&8, &f%{_usurp} * 100%%% &7to take a summon that hits you for &f%timeFormat({_usurp duration})%"
-
-# copies go through gluttony's borrowing ({-stolen enchantments}), so they show as "- Stolen",
-# stack with your own the same way, and end on expiry, death and quit. same rule for what can be
-# taken: passives only (gluttonyCanSteal)
-
-on load:
-    set {-proc hooks::usurper} to function named "usurperCopy"
-
-function usurperCopy(owner: entity, target: entity, enchantment: text, level: integer):
-    if all:
-        {_target} is a player
-        {_target} isn't {_owner}
-        {_enchantment} isn't "usurper"
-        {-cached enchantments::%{_target}%::armor::usurper} is set
-    then:
-        set {_usurper} to {-cached enchantments::%{_target}%::armor::usurper}
-        set {_type} to {-ce::%{_enchantment}%::type}
-        if all:
-            {_type} is "sword", "armor" or "bow"
-            gluttonyCanSteal({_enchantment}) is true
-            ({-cached enchantments::%{_target}%::%{_type}%::%{_enchantment}%} ? 0) < {_level}
-            random number between 0 and 1 < "copy chance" of "usurper" at {_usurper}
-        then:
-            gluttonySteal({_target}, {_type}, {_enchantment}, {_level}, "copy duration" of "usurper" at {_usurper}, "&6&lUSURPER")
-            gluttonyRefresh({_target})
-            playEnchantmentSound("combat", "minecraft:block.enchantment_table.use", 1, 1.4, location of {_target}, all players)
-            set {_gold} to rgb(240, 190, 40)
-            draw ((12 {_gold} dust particles of size 1.2) with a distribution of vector(0.4, 0.6, 0.4)) at ((location of {_target}) ~ vector(0, 1, 0))
-            send formatted "&6&lUSURPER &8» &7copied %enchantmentDisplay({_enchantment}, {_level})%" to {_target}
-            if {_owner} is a player:
-                send formatted "&6&lUSURPER &8» %{_target}'s name% &7copied your %enchantmentDisplay({_enchantment}, {_level})%" to {_owner}
+    return "&f%{_usurp} * 100%%% &7to take a summon that hits you for &f%timeFormat({_usurp duration})%&8: &7it turns on its owner"
 
 # summons. inside damage() the attacker of the event isn't the summon, so look at what damage()
 # was given ({-last attacker}) and at summonDamage's {-damage summon}
