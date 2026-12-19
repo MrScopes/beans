@@ -157,6 +157,14 @@ function createCustomEnchantGuiItem(player: player, tool: item, enchantment: str
             add "" to {_lore::*}
             set {_item} to {_item} named formatted "&a%{_display}% %romanNumeral({_level})% > %romanNumeral({_level} + 1)%%{_specialDisplay}%" with lore {_lore::*}
 
+    # what the clicks do (handleCustomEnchantClick). the upgrade lore already ends with a blank line
+    if {_level} >= {-ce::%{_enchantment}%::max level}:
+        add "" to lore of {_item}
+    else:
+        add "&eLeft click &7to upgrade" to lore of {_item}
+    if {_level} > 0:
+        add "&eRight click &7to get the book back" to lore of {_item}
+
     return {_item}
 
 
