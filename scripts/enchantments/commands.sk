@@ -126,15 +126,17 @@ on right click:
     cancel event
     make player execute command "/upgrade"
 
+# made once and refilled after, never replaced: a reload must not swap the inventory out from under
+# someone looking at it (the click handlers would stop knowing it, and items could be taken out).
+# the type pages are refilled in place the same way (enchantmentGuiInventory)
 on load:
-    set {-all enchantments gui} to dropper inventory named "All Enchantments"
+    if {-all enchantments gui} isn't set:
+        set {-all enchantments gui} to dropper inventory named "All Enchantments"
     set slot 0 of {-all enchantments gui} to diamond pickaxe named "&6Mining Enchantments" with lore "&7Mining enchantments."
     set slot 2 of {-all enchantments gui} to diamond sword named "&bSword Enchantments" with lore "&7Sword enchantments."
     set slot 6 of {-all enchantments gui} to diamond chestplate named "&7Armor Enchantments" with lore "&7Armor enchantments."
     set slot 8 of {-all enchantments gui} to bow named "&eBow Enchantments" with lore "&7Bow enchantments."
     set slot 4 of {-all enchantments gui} to allay spawn egg named "&5Website" with lore "&7Click to visit our website for a better experience."
-    # the type menus used to be 3 rows: make them again at 6
-    delete {-enchantments gui::*}, {-voucher enchantments gui::*}, {-legendary voucher enchantments gui::*} and {-enchantments gui list::*}
     refreshEnchantmentGui()
 
 # The type menus are tabbed: one 6 row page per tier (ultimate, legendary, common), switched with
