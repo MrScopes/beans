@@ -276,68 +276,68 @@
     "levels": [
       {
         "cooldown": 50.0,
-        "description": "a player you kill leaves their shadow (10s)\nraise it to fight for you (25s, 16{heart})\nit wears their sword and armor, keeping 1 enchants on each",
+        "description": "kills leave a shadow (10s), raises it (25s, 16{heart})\nit wears their gear, keeping 1 enchants per item\npassive: your summons get +5% health",
         "level": 1
       },
       {
         "cooldown": 48.0,
-        "description": "a player you kill leaves their shadow (10s)\nraise it to fight for you (28s, 18{heart})\nit wears their sword and armor, keeping 1 enchants on each",
+        "description": "kills leave a shadow (10s), raises it (28s, 18{heart})\nit wears their gear, keeping 1 enchants per item\npassive: your summons get +8% health",
         "level": 2,
         "money cost": 750000,
         "dust cost": 3000
       },
       {
         "cooldown": 46.0,
-        "description": "a player you kill leaves their shadow (11s)\nraise it to fight for you (31s, 20{heart})\nit wears their sword and armor, keeping 1 enchants on each",
+        "description": "kills leave a shadow (11s), raises it (31s, 20{heart})\nit wears their gear, keeping 1 enchants per item\npassive: your summons get +11% health",
         "level": 3,
         "money cost": 2000000,
         "dust cost": 7500
       },
       {
         "cooldown": 44.0,
-        "description": "a player you kill leaves their shadow (12s)\nraise it to fight for you (34s, 22{heart})\nit wears their sword and armor, keeping 2 enchants on each",
+        "description": "kills leave a shadow (12s), raises it (34s, 22{heart})\nit wears their gear, keeping 2 enchants per item\npassive: your summons get +14% health",
         "level": 4,
         "money cost": 4500000,
         "dust cost": 15000
       },
       {
         "cooldown": 42.0,
-        "description": "a player you kill leaves their shadow (13s)\nraise it to fight for you (38s, 24{heart})\nit wears their sword and armor, keeping 2 enchants on each",
+        "description": "kills leave a shadow (13s), raises it (38s, 24{heart})\nit wears their gear, keeping 2 enchants per item\npassive: your summons get +17% health",
         "level": 5,
         "money cost": 9000000,
         "dust cost": 30000
       },
       {
         "cooldown": 40.0,
-        "description": "a player you kill leaves their shadow (14s)\nraise it to fight for you (42s, 26{heart})\nit wears their sword and armor, keeping 2 enchants on each",
+        "description": "kills leave a shadow (14s), raises it (42s, 26{heart})\nit wears their gear, keeping 2 enchants per item\npassive: your summons get +20% health",
         "level": 6,
         "money cost": 18000000,
         "dust cost": 60000
       },
       {
         "cooldown": 37.0,
-        "description": "a player you kill leaves their shadow (15s)\nraise it to fight for you (46s, 29{heart})\nit wears their sword and armor, keeping 3 enchants on each",
+        "description": "kills leave a shadow (15s), raises it (46s, 29{heart})\nit wears their gear, keeping 3 enchants per item\npassive: your summons get +23% health",
         "level": 7,
         "money cost": 30000000,
         "dust cost": 100000
       },
       {
         "cooldown": 34.0,
-        "description": "a player you kill leaves their shadow (16s)\nraise it to fight for you (50s, 32{heart})\nit wears their sword and armor, keeping 3 enchants on each",
+        "description": "kills leave a shadow (16s), raises it (50s, 32{heart})\nit wears their gear, keeping 3 enchants per item\npassive: your summons get +27% health",
         "level": 8,
         "money cost": 50000000,
         "dust cost": 175000
       },
       {
         "cooldown": 31.0,
-        "description": "a player you kill leaves their shadow (18s)\nraise it to fight for you (55s, 35{heart})\nit wears their sword and armor, keeping 3 enchants on each",
+        "description": "kills leave a shadow (18s), raises it (55s, 35{heart})\nit wears their gear, keeping 3 enchants per item\npassive: your summons get +31% health",
         "level": 9,
         "money cost": 80000000,
         "dust cost": 275000
       },
       {
         "cooldown": 28.0,
-        "description": "a player you kill leaves their shadow (20s)\nraise it to fight for you (1m, 40{heart})\nit wears their sword and armor, keeping 4 enchants on each",
+        "description": "kills leave a shadow (20s), raises it (1m, 40{heart})\nit wears their gear, keeping 4 enchants per item\npassive: your summons get +35% health",
         "level": 10,
         "money cost": 120000000,
         "dust cost": 400000
@@ -1421,48 +1421,79 @@
   {
     "enchantment": "domain",
     "type": "bow",
-    "rarity": "legendary",
+    "rarity": "ultimate",
     "color": "#26A69A",
-    "max level": 5,
+    "max level": 10,
     "levels": [
       {
         "cooldown": 60.0,
-        "description": "on hit, create an inescapable 20m domain for 10s",
+        "description": "on hit, trap them in an inescapable 20m domain for 10s\nin adventure mode: no breaking or placing blocks to get out",
         "level": 1
       },
       {
-        "cooldown": 60.0,
-        "description": "on hit, create an inescapable 18m domain for 11s",
+        "cooldown": 58.0,
+        "description": "on hit, trap them in an inescapable 19m domain for 11s\nin adventure mode: no breaking or placing blocks to get out",
         "level": 2,
-        "money cost": 500000,
-        "dust cost": 500
+        "money cost": 750000,
+        "dust cost": 3000
       },
       {
-        "cooldown": 60.0,
-        "description": "on hit, create an inescapable 16m domain for 12s",
+        "cooldown": 56.0,
+        "description": "on hit, trap them in an inescapable 18m domain for 12s\nin adventure mode: no breaking or placing blocks to get out",
         "level": 3,
         "money cost": 2000000,
-        "dust cost": 2500
+        "dust cost": 7500
       },
       {
-        "cooldown": 60.0,
-        "description": "on hit, create an inescapable 14m domain for 13s",
+        "cooldown": 54.0,
+        "description": "on hit, trap them in an inescapable 17m domain for 13s\nin adventure mode: no breaking or placing blocks to get out",
         "level": 4,
-        "money cost": 6000000,
-        "dust cost": 12500
+        "money cost": 4500000,
+        "dust cost": 15000
       },
       {
-        "cooldown": 60.0,
-        "description": "on hit, create an inescapable 12m domain for 15s",
+        "cooldown": 52.0,
+        "description": "on hit, trap them in an inescapable 16m domain for 14s\nin adventure mode: no breaking or placing blocks to get out",
         "level": 5,
-        "money cost": 12500000,
-        "dust cost": 40000
+        "money cost": 9000000,
+        "dust cost": 30000
+      },
+      {
+        "cooldown": 50.0,
+        "description": "on hit, trap them in an inescapable 15m domain for 15s\nin adventure mode: no breaking or placing blocks to get out",
+        "level": 6,
+        "money cost": 18000000,
+        "dust cost": 60000
+      },
+      {
+        "cooldown": 48.0,
+        "description": "on hit, trap them in an inescapable 14m domain for 16s\nin adventure mode: no breaking or placing blocks to get out",
+        "level": 7,
+        "money cost": 30000000,
+        "dust cost": 100000
+      },
+      {
+        "cooldown": 46.0,
+        "description": "on hit, trap them in an inescapable 13m domain for 17s\nin adventure mode: no breaking or placing blocks to get out",
+        "level": 8,
+        "money cost": 50000000,
+        "dust cost": 175000
+      },
+      {
+        "cooldown": 44.0,
+        "description": "on hit, trap them in an inescapable 12m domain for 18s\nin adventure mode: no breaking or placing blocks to get out",
+        "level": 9,
+        "money cost": 80000000,
+        "dust cost": 275000
+      },
+      {
+        "cooldown": 40.0,
+        "description": "on hit, trap them in an inescapable 10m domain for 20s\nin adventure mode: no breaking or placing blocks to get out",
+        "level": 10,
+        "money cost": 120000000,
+        "dust cost": 400000
       }
-    ],
-    "ascended": {
-      "cooldown": 50.0,
-      "description": "on hit, create an inescapable 10m domain for 18s"
-    }
+    ]
   },
   {
     "enchantment": "dust_boost",
@@ -3389,36 +3420,36 @@
     "max level": 5,
     "levels": [
       {
-        "description": "store 30% of damage taken for 5s, then blast it out (5m, max 6{heart}, 30s cooldown)",
+        "description": "store 18% of damage taken for 5s, then blast it out (5m, max 4{heart}, 45s cooldown)",
         "level": 1
       },
       {
-        "description": "store 35% of damage taken for 5s, then blast it out (5.5m, max 7{heart}, 28s cooldown)",
+        "description": "store 21% of damage taken for 5s, then blast it out (5.5m, max 4.5{heart}, 42s cooldown)",
         "level": 2,
         "money cost": 750000,
         "dust cost": 1000
       },
       {
-        "description": "store 40% of damage taken for 5s, then blast it out (6m, max 8{heart}, 26s cooldown)",
+        "description": "store 24% of damage taken for 5s, then blast it out (6m, max 5{heart}, 39s cooldown)",
         "level": 3,
         "money cost": 3000000,
         "dust cost": 5000
       },
       {
-        "description": "store 45% of damage taken for 5s, then blast it out (6.5m, max 9{heart}, 24s cooldown)",
+        "description": "store 27% of damage taken for 5s, then blast it out (6.5m, max 5.5{heart}, 36s cooldown)",
         "level": 4,
         "money cost": 8000000,
         "dust cost": 20000
       },
       {
-        "description": "store 50% of damage taken for 5s, then blast it out (7m, max 10{heart}, 20s cooldown)",
+        "description": "store 30% of damage taken for 5s, then blast it out (7m, max 6{heart}, 32s cooldown)",
         "level": 5,
         "money cost": 17500000,
         "dust cost": 60000
       }
     ],
     "ascended": {
-      "description": "store 62% of damage taken for 5s, then blast it out (8m, max 13{heart}, 15s cooldown)"
+      "description": "store 36% of damage taken for 5s, then blast it out (8m, max 7.5{heart}, 26s cooldown)"
     }
   },
   {
@@ -4070,36 +4101,36 @@
     "max level": 5,
     "levels": [
       {
-        "description": "8% to copy a passive that procs on you for 15s, 4% to take a summon that hits you for 5s",
+        "description": "4% to take a summon that hits you for 5s: it turns on its owner",
         "level": 1
       },
       {
-        "description": "10% to copy a passive that procs on you for 18s, 5% to take a summon that hits you for 6s",
+        "description": "5% to take a summon that hits you for 6s: it turns on its owner",
         "level": 2,
         "money cost": 750000,
         "dust cost": 1000
       },
       {
-        "description": "12% to copy a passive that procs on you for 21s, 6% to take a summon that hits you for 7s",
+        "description": "6% to take a summon that hits you for 7s: it turns on its owner",
         "level": 3,
         "money cost": 3000000,
         "dust cost": 5000
       },
       {
-        "description": "14% to copy a passive that procs on you for 25s, 7% to take a summon that hits you for 8s",
+        "description": "7% to take a summon that hits you for 8s: it turns on its owner",
         "level": 4,
         "money cost": 8000000,
         "dust cost": 20000
       },
       {
-        "description": "17% to copy a passive that procs on you for 30s, 9% to take a summon that hits you for 10s",
+        "description": "9% to take a summon that hits you for 10s: it turns on its owner",
         "level": 5,
         "money cost": 17500000,
         "dust cost": 60000
       }
     ],
     "ascended": {
-      "description": "22% to copy a passive that procs on you for 40s, 12% to take a summon that hits you for 14s"
+      "description": "12% to take a summon that hits you for 14s: it turns on its owner"
     }
   },
   {
