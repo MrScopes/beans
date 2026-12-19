@@ -31,8 +31,6 @@ function openUpgradeGui(player: player):
 
     if {_player}'s tool is a diamond pickaxe:
         set {_vanilla::*} to efficiency, fortune
-    else if {_player}'s tool is a diamond sword:
-        set {_vanilla::*} to sharpness, knockback #fire aspect,
     else if {_player}'s tool is a leather helmet:
         set {_vanilla::*} to protection
     else if {_player}'s tool is a bow:
