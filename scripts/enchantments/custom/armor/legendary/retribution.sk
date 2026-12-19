@@ -9,21 +9,21 @@ legendary armor enchantment:
 
     # how much of the damage you take while charging is stored
     > "stored":
-        lvl. 1: 30%
-        lvl. 2: 35%
-        lvl. 3: 40%
-        lvl. 4: 45%
-        lvl. 5: 50%
-        ascended: 62%
+        lvl. 1: 18%
+        lvl. 2: 21%
+        lvl. 3: 24%
+        lvl. 4: 27%
+        lvl. 5: 30%
+        ascended: 36%
 
     # most it can hold, in hearts (that's also the most the shockwave hits for)
     > "max charge":
-        lvl. 1: 6
-        lvl. 2: 7
-        lvl. 3: 8
-        lvl. 4: 9
-        lvl. 5: 10
-        ascended: 13
+        lvl. 1: 4
+        lvl. 2: 4.5
+        lvl. 3: 5
+        lvl. 4: 5.5
+        lvl. 5: 6
+        ascended: 7.5
 
     # first hit starts the charge, the shockwave goes off this long after
     > "window":
@@ -44,12 +44,12 @@ legendary armor enchantment:
 
     # not "cooldown": the framework would restart that on every hit. set by hand on release
     > "recharge":
-        lvl. 1: 30 seconds
-        lvl. 2: 28 seconds
-        lvl. 3: 26 seconds
-        lvl. 4: 24 seconds
-        lvl. 5: 20 seconds
-        ascended: 15 seconds
+        lvl. 1: 45 seconds
+        lvl. 2: 42 seconds
+        lvl. 3: 39 seconds
+        lvl. 4: 36 seconds
+        lvl. 5: 32 seconds
+        ascended: 26 seconds
 
 on load:
     set {-effect::retribution::display} to "<sprite:gui:icon/ping_5>"
