@@ -5,7 +5,8 @@ on load:
         create toggle setting named "instant wheel":
             set setting display to "Instant Wheel Spin"
             set setting description to "spin the wheel instantly"
-            set setting options to "enabled", "disabled"
+            # off by default (the first option is the default): new players see the wheel spin
+            set setting options to "disabled", "enabled"
 
         create toggle setting named "view own bars":
             set setting display to "View Your Own Bars"

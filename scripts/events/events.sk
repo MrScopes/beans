@@ -30,7 +30,7 @@ on load:
     eventType("ultimate", "&c&l✦ ULTIMATE ODDS", "Ultimate enchantment odds (beacon + wheel)", red, 10, 0.5)
     eventType("ascended", "&5&lASCENDED ODDS", "Ascended enchantment odds (beacon + wheel)", purple, 10, 0.5)
     eventType("mining", "&a&lMINING BOOST", "Money and dust from mining", green, 5, 0.25)
-    eventType("super_wheel", "&b&lSUPER WHEEL ODDS", "Chance of a /wheel spin being a super wheel", blue, 10, 0.5)
+    eventType("super_wheel", "&d&lSUPER SPIN ODDS", "Chance of a /wheel spin also winning a super spin", blue, 10, 0.5)
 
     # remove bars left over from before the reload; the ticker makes new ones
     for {_bar} in {-event bar::*}:
