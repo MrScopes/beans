@@ -128,17 +128,77 @@ on right click:
 
 # made once and refilled in place: swapping it under someone looking at it would let items be taken
 on load:
-    if {-all enchantments gui} isn't set:
-        set {-all enchantments gui} to dropper inventory named "All Enchantments"
-    set slot 0 of {-all enchantments gui} to diamond pickaxe named "&6Mining Enchantments" with lore "&7Mining enchantments."
-    set slot 2 of {-all enchantments gui} to diamond sword named "&bSword Enchantments" with lore "&7Sword enchantments."
-    set slot 6 of {-all enchantments gui} to diamond chestplate named "&7Armor Enchantments" with lore "&7Armor enchantments."
-    set slot 8 of {-all enchantments gui} to bow named "&eBow Enchantments" with lore "&7Bow enchantments."
-    set slot 4 of {-all enchantments gui} to allay spawn egg named "&5Website" with lore "&7Click to visit our website for a better experience."
     refreshEnchantmentGui()
+
+# the category menu (/enchantments): 5 rows, a type per column of row 3 with its counts, framed in
+# its color. Refilled by refreshEnchantmentGui, so the counts follow enchantments and ultimates
+function enchantmentMainGui() :: inventory:
+    if any:
+        {-all enchantments gui} isn't set
+        {-all enchantments gui}.getSize() isn't 45
+    then:
+        set {-all enchantments gui} to chest inventory with 5 rows named "Enchantments"
+    set {_gui} to {-all enchantments gui}
+    set slots (integers between 0 and 44) of {_gui} to enchantmentGuiPane(black stained glass pane)
+    set slots 1, 7, 9, 17, 27, 35, 37 and 43 of {_gui} to enchantmentGuiPane(gray stained glass pane)
+    set slots 0, 8, 36 and 44 of {_gui} to enchantmentGuiPane(purple stained glass pane)
+    return {_gui}
+
+function enchantmentCategoryColor(type: text) :: text:
+    if {_type} is "pickaxe":
+        return "&6"
+    else if {_type} is "sword":
+        return "&b"
+    else if {_type} is "armor":
+        return "&a"
+    return "&e"
+
+function enchantmentCategoryPane(type: text) :: item:
+    if {_type} is "pickaxe":
+        return enchantmentGuiPane(orange stained glass pane)
+    else if {_type} is "sword":
+        return enchantmentGuiPane(light blue stained glass pane)
+    else if {_type} is "armor":
+        return enchantmentGuiPane(lime stained glass pane)
+    return enchantmentGuiPane(yellow stained glass pane)
+
+function enchantmentCategoryItem(type: text, ultimates: number, legendaries: number, commons: number) :: item:
+    if {_type} is "pickaxe":
+        set {_item} to diamond pickaxe
+        set {_title} to "Mining"
+        set {_about} to "&7Dig faster, find more, blow up the mine."
+    else if {_type} is "sword":
+        set {_item} to diamond sword
+        set {_title} to "Sword"
+        set {_about} to "&7Hit harder and turn fights around."
+    else if {_type} is "armor":
+        set {_item} to diamond chestplate
+        set {_title} to "Armor"
+        set {_about} to "&7Take less, heal more, punish attackers."
+    else:
+        set {_item} to bow
+        set {_title} to "Bow"
+        set {_about} to "&7Arrows that do a lot more than hit."
+    set {_color} to enchantmentCategoryColor({_type})
+    set {_total} to {_ultimates} + {_legendaries} + {_commons}
+    set {_free} to size of ultimateFree({_type})
+
+    set name of {_item} to formatted "%{_color}%&l%{_title}% Enchantments"
+    add formatted {_about} and "" to lore of {_item}
+    if {_ultimates} > 0:
+        add formatted "<gradient:#ff3b3b:#ffd54f>✦ Ultimate</gradient> &8» &f%{_ultimates}% &8(&a%{_free}% &7unclaimed&8)" to lore of {_item}
+    else:
+        add formatted "<gradient:#ff3b3b:#ffd54f>✦ Ultimate</gradient> &8» &7none yet" to lore of {_item}
+    add formatted "<gold>✦ Legendary</gold> &8» &f%{_legendaries}%" to lore of {_item}
+    add formatted "&f✦ Common &8» &f%{_commons}%" to lore of {_item}
+    add "" and formatted "&7Total: %{_color}%%{_total}% &7enchantment%("s" if {_total} isn't 1, else "")%" and "" and formatted "&e▶ Click to browse" to lore of {_item}
+    set data tag "enchantments_category" of {_item} to {_type}
+    return enchantmentGuiGlow({_item})
 
 # type menus: one tabbed 6-row page per tier (ultimate, legendary, common)
 function refreshEnchantmentGui():
+    set {_main} to enchantmentMainGui()
+    set {_column} to 1
     for {_enchantment type} in "pickaxe", "sword", "armor", "bow":
         delete {_tiers::*} and {_counts::*}
         for {_enchantment} in indexes of {-ce::*}:
@@ -147,6 +207,13 @@ function refreshEnchantmentGui():
             add {_enchantment} to {_tiers::%enchantmentTier({_enchantment})%::*}
         for {_tier} in "ultimate", "legendary" and "common":
             set {_counts::%{_tier}%} to size of {_tiers::%{_tier}%::*}
+            add {_counts::%{_tier}%} to {_totals::%{_tier}%}
+
+        # its column on the category menu: the icon on row 3, its color above and below
+        set {_slot} to 18 + {_column}
+        set slot {_slot} of {_main} to enchantmentCategoryItem({_enchantment type}, {_counts::ultimate}, {_counts::legendary}, {_counts::common})
+        set slots ({_slot} - 9) and ({_slot} + 9) of {_main} to enchantmentCategoryPane({_enchantment type})
+        add 2 to {_column}
 
         set {_name} to capitalizeFirst({_enchantment type})
         for {_tier} in "ultimate", "legendary" and "common":
@@ -162,6 +229,19 @@ function refreshEnchantmentGui():
         set {_gui} to enchantmentGuiInventory("legendary voucher::%{_enchantment type}%", "Choose %{_name}% Legendary")
         enchantmentGuiPage({_gui}, {_enchantment type}, "legendary", {_tiers::legendary::*}, {_counts::ultimate}, {_counts::legendary}, {_counts::common}, true)
         set {-legendary voucher enchantments gui::%{_enchantment type}%} to {_gui}
+
+    set {_all} to {_totals::ultimate} + {_totals::legendary} + {_totals::common}
+    set {_header} to enchanting table named formatted "&d&lCustom Enchantments"
+    add formatted "&7%{_all}% enchantments across 4 types." and "" to lore of {_header}
+    add formatted "<gradient:#ff3b3b:#ffd54f>✦ Ultimate</gradient> &8» &f%{_totals::ultimate}% &8(&a%size of ultimateFree()% &7unclaimed&8)" to lore of {_header}
+    add formatted "<gold>✦ Legendary</gold> &8» &f%{_totals::legendary}%" to lore of {_header}
+    add formatted "&f✦ Common &8» &f%{_totals::common}%" to lore of {_header}
+    add "" and formatted "&7Pick a type below to see every" and formatted "&7enchantment, level and cost." to lore of {_header}
+    set slot 4 of {_main} to enchantmentGuiGlow({_header})
+
+    set {_website} to allay spawn egg named formatted "&d&lWebsite" with lore formatted "&7Every enchantment, searchable," and formatted "&7on our website." and "" and formatted "&e▶ Click for the link"
+    set data tag "enchantments_website" of {_website} to 1
+    set slot 40 of {_main} to {_website} with all item flags
 
 function enchantmentTier(enchantment: text) :: text:
     if {-ce::%{_enchantment}%::ultimate} is true:
@@ -327,18 +407,11 @@ on inventory click:
     player's current inventory is {-all enchantments gui}
     cancel event
 
-    if event-item is a diamond pickaxe:
-        set {_type} to "pickaxe"
-    else if event-item is a diamond sword:
-        set {_type} to "sword"
-    else if event-item is a diamond chestplate:
-        set {_type} to "armor"
-    else if event-item is a bow:
-        set {_type} to "bow"
-    else if event-item is allay spawn egg:
+    if data tag "enchantments_website" of event-item is set:
         close player's inventory
-        send formatted "<click:open_url:'https://mrscopes.github.io/beans/'>Click to visit our website!</click>"
-
+        send formatted "&d&lWEBSITE &8» <click:open_url:'https://mrscopes.github.io/beans/'><hover:show_text:'<gray>Open the website'>&e&l[CLICK TO OPEN]</hover></click>" to player
+        stop
+    set {_type} to data tag "enchantments_category" of event-item
     {_type} is set
     make player execute command "/enchantments %{_type}%"
 

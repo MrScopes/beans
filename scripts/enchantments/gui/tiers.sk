@@ -74,8 +74,8 @@ function createTierUpgradeItem(player: player, item: item type) :: item type:
     set {_tier} to (data tag "tier" of {_item}) ? 0
 
     if {_tier} + 1 > {-max tier}:
-        set {_upgrade} to bedrock named "&cMax Tier Reached" with lore "&7Your item has reached the maximum tier."
-        return {_upgrade}
+        set {_upgrade} to nether star named "&6&lMax Tier" with lore "&7Your item has reached the maximum tier."
+        return enchantmentGuiGlow({_upgrade})
 
     set {_new tier} to {_tier} + 1
     set {_money cost} to {-tier::%{_type}%::money cost::%{_new tier}%}
@@ -91,15 +91,22 @@ function createTierUpgradeItem(player: player, item: item type) :: item type:
         {level::%{_player}%} < {_level requirement}
     then:
         set {_upgrade} to red concrete
+        set {_hint} to "&c✖ You can't afford this yet"
+        set {_name color} to "&c"
     else:
         set {_upgrade} to green concrete
+        set {_hint} to "&e▶ Click to upgrade"
+        set {_name color} to "&a"
 
-    set name of {_upgrade} to "&fUpgrade to Tier %{_new tier}%"
+    set name of {_upgrade} to "%{_name color}%&lUpgrade to Tier %{_new tier}%"
     set lore of {_upgrade} to formatted "&fLevel Requirement&8: &f%levelDisplay({_level requirement})%", "%{-dust sprite}% &fCost&8: &f%formatNumber({_dust cost})% &7&o(%formatNumber({dust::%{_player}%})%)", "%{-money sprite}% &fCost&8: &f$%formatNumber({_money cost})% &7&o(%formatNumber({money::%{_player}%})%)", "&fEnchantment Limit&8: &e%{_old enchantment limit}% &8<sprite:gui:container/villager/trade_arrow> &6%formatNumber({_new enchantment limit})%"
+    add "" and formatted {_hint} to lore of {_upgrade}
+    set data tag "upgrade_tier" of {_upgrade} to true
     return {_upgrade}
 
 on inventory click:
     player's current inventory is {-upgrade gui::%player%}
+    data tag "upgrade_tier" of event-item is set
     if event-item is green concrete:
         set {_result} to tryUpgradeTier(player, index of player's tool)
         send {_result} to player

@@ -44,10 +44,13 @@ function inlineDiff(string1: text, string2: text, color: text = "&6", colorAfter
     delete {_tokens1::""}
     delete {_tokens2::""}
 
+    # same text with different numbers counts as a change, not a whole new line
     set {_matches} to 0
     loop {_tokens2::*}:
         set {_i} to loop-index
-        if {_tokens1::%{_i}%} is loop-value:
+        set {_word1} to {_tokens1::%{_i}%} ? ""
+        set {_word2} to loop-value
+        if {_word1}.replaceAll("[0-9.]", "") is {_word2}.replaceAll("[0-9.]", ""):
             add 1 to {_matches}
 
     set {_total} to size of {_tokens2::*}

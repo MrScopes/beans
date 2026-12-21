@@ -1,79 +1,113 @@
-# ============================================================
-#  Upgrade GUI
-# ============================================================
+# upgrade gui: the tool, tier and vanilla enchants on the left, 5x5 custom slots on the right
 
 function openUpgradeGui(player: player):
     tutorialDid({_player}, "upgrade")
-    set {-upgrade gui::%{_player}%} to chest inventory with 6 rows named "         Upgrade Your Item"
-
-    loop 54 times:
-        set slot loop-number - 1 of {-upgrade gui::%{_player}%} to black stained glass pane named " "
-
-    # --- Column 1: Tier / Color / Trim ---
-    set {_row} to 1
-
-    set slot {_row} * 9 + 1 of {-upgrade gui::%{_player}%} to createTierUpgradeItem({_player}, {_player}'s tool)
-    add 1 to {_row}
-
-    if {_player}'s tool is a leather helmet:
-        set {_colorItem} to purple wool named "&fChoose Color" with lore "&7Click to change color."
-        set data tag "choose_color" of {_colorItem} to true
-        set slot {_row} * 9 + 1 of {-upgrade gui::%{_player}%} to {_colorItem}
-        add 1 to {_row}
-
-        set {_trimItem} to smithing table named "&fChoose Trim" with lore "&7Click to change trim."
-        set data tag "choose_trim" of {_trimItem} to true
-        set slot {_row} * 9 + 1 of {-upgrade gui::%{_player}%} to {_trimItem}
-        add 1 to {_row}
-
-    # --- Column 3: Vanilla enchantments ---
-    set {_row} to 1
-
-    if {_player}'s tool is a diamond pickaxe:
-        set {_vanilla::*} to efficiency, fortune
-    else if {_player}'s tool is a leather helmet:
-        set {_vanilla::*} to protection
-    else if {_player}'s tool is a bow:
-        set {_vanilla::*} to power, punch, flame
-
-    loop {_vanilla::*}:
-        set slot {_row} * 9 + 3 of {-upgrade gui::%{_player}%} to createVanillaEnchantGuiItem({_player}, loop-value)
-        add 1 to {_row}
-
-    # --- Columns 5-8: Custom enchantments ---
-    set {_custom slots::*} to 5, 6, 7, 8, 14, 15, 16, 17, 23, 24, 25, 26, 32, 33, 34, 35, 41, 42, 43, 44
-    set {_slot index} to 1
-
     set {_tool} to {_player}'s tool
-    set {_max enchantments} to getMaxEnchantments({_tool})
     set {_type} to enchantmentTypeFromItem({_tool})
-    set {_max ever enchantments} to 0
+    set {_tier} to (data tag "tier" of {_tool}) ? 0
+    set {_max enchantments} to getMaxEnchantments({_tool})
+    set {_max ever enchantments} to {_max enchantments}
+    set {_tool name} to "Item"
     if {_type} is set:
-        set {_max ever enchantments} to {-tier::%{_type}%::max enchantments::4} ? {_max enchantments}
+        set {_max ever enchantments} to {-tier::%{_type}%::max enchantments::%{-max tier}%} ? {_max enchantments}
+        set {_tool name} to ("Helmet" if {_type} is "armor", else capitalizeFirst({_type}))
 
+    set {_gui} to chest inventory with 6 rows named "Upgrade Your %{_tool name}%"
+    set {-upgrade gui::%{_player}%} to {_gui}
+
+    # --- frame ---
+    set slots (integers between 0 and 53) of {_gui} to enchantmentGuiPane(black stained glass pane)
+    set slots 12, 21, 30 and 39 of {_gui} to enchantmentGuiPane(gray stained glass pane)
+    set slots 3, 4, 8 and 48 of {_gui} to enchantmentGuiPane(purple stained glass pane)
+    set slots 5 and 7 of {_gui} to enchantmentGuiPane(magenta stained glass pane)
+    set slots 0 and 2 of {_gui} to enchantmentGuiPane(gray stained glass pane)
+
+    # --- custom enchantments: empty, then locked (orange: the next tier, red: later), then the enchants ---
+    set {_custom slots::*} to 13, 14, 15, 16, 17, 22, 23, 24, 25, 26, 31, 32, 33, 34, 35, 40, 41, 42, 43, 44, 49, 50, 51, 52 and 53
     loop {_custom slots::*}:
         set {_slot number} to loop-index parsed as integer
         if {_slot number} <= {_max enchantments}:
-            set slot loop-value of {-upgrade gui::%{_player}%} to green stained glass pane named "&aAvailable Slot"
+            set slot loop-value of {_gui} to lime stained glass pane named "&aEmpty Slot" with lore "&7Click an enchantment book in" and "&7your inventory to apply it."
         else if {_slot number} <= {_max ever enchantments}:
-            set {_unlock tier} to 4
-            loop 1, 2, 3 and 4:
-                if {-tier::%{_type}%::max enchantments::%loop-value-2%} >= {_slot number}:
-                    set {_unlock tier} to loop-value-2
+            set {_unlock tier} to {-max tier}
+            loop {-max tier} times:
+                if {-tier::%{_type}%::max enchantments::%loop-number%} >= {_slot number}:
+                    set {_unlock tier} to loop-number
                     stop loop
-            set slot loop-value of {-upgrade gui::%{_player}%} to red stained glass pane named "&cLocked Slot" with lore "&7Unlocks at Tier &f%{_unlock tier}%"
+            if {_unlock tier} is {_tier} + 1:
+                set slot loop-value of {_gui} to orange stained glass pane named "&6Locked Slot" with lore "&7Unlocks at &6Tier %{_unlock tier}% &8(next)"
+            else:
+                set slot loop-value of {_gui} to red stained glass pane named "&cLocked Slot" with lore "&7Unlocks at &cTier %{_unlock tier}%"
 
+    set {_used} to 0
     for {_enchantment}, {_level} in custom enchantments of {_tool}:
-        set {_guiItem} to createCustomEnchantGuiItem({_player}, {_tool}, {_enchantment}, {_level})
-        set slot {_custom slots::%{_slot index}%} of {-upgrade gui::%{_player}%} to {_guiItem}
-        add 1 to {_slot index}
+        add 1 to {_used}
+        set slot {_custom slots::%{_used}%} of {_gui} to createCustomEnchantGuiItem({_player}, {_tool}, {_enchantment}, {_level})
 
     if {_tool} is a leather helmet:
         if customEnchantLevel({_tool}, "armor") isn't set:
-            set {_guiItem} to createCustomEnchantGuiItem({_player}, {_tool}, "armor", 0)
-            set slot {_custom slots::%{_slot index}%} of {-upgrade gui::%{_player}%} to {_guiItem}
+            set slot {_custom slots::%{_used} + 1%} of {_gui} to createCustomEnchantGuiItem({_player}, {_tool}, "armor", 0)
 
-    open {-upgrade gui::%{_player}%} to {_player}
+    set {_info} to enchanting table named formatted "&d&lCustom Enchantments"
+    add formatted "&7Slots used &8» &f%{_used}%&7/&f%{_max enchantments}%" to lore of {_info}
+    if {_max enchantments} < {_max ever enchantments}:
+        add formatted "&7At Tier %{-max tier}% &8» &f%{_max ever enchantments}% &7slots" to lore of {_info}
+    add "" to lore of {_info}
+    add formatted "&eLeft click &7an enchantment to upgrade it" to lore of {_info}
+    add formatted "&eRight click &7to take it off as a book" to lore of {_info}
+    add formatted "&eClick a book &7in your inventory to apply it" to lore of {_info}
+    set slot 6 of {_gui} to enchantmentGuiGlow({_info})
+
+    # --- the tool, and its tier ---
+    set {_stars} to ""
+    loop {-max tier} times:
+        if loop-number <= {_tier}:
+            set {_stars} to "%{_stars}%&6★"
+        else:
+            set {_stars} to "%{_stars}%&8☆"
+    set {_preview} to {_tool}
+    set lore of {_preview} to formatted "&7Tier &8» %{_stars}%" and formatted "&7Enchantments &8» &f%{_used}%&7/&f%{_max enchantments}%" and "" and formatted "&8Upgrades go on the item in your hand."
+    set slot 1 of {_gui} to {_preview} with all item flags
+    set slot 10 of {_gui} to createTierUpgradeItem({_player}, {_tool})
+
+    # --- vanilla enchantments, centered under their label ---
+    if {_tool} is a diamond pickaxe:
+        set {_vanilla::*} to efficiency, fortune
+    else if {_tool} is a leather helmet:
+        set {_vanilla::*} to protection
+    else if {_tool} is a bow:
+        set {_vanilla::*} to power, punch, flame
+    set slots 18, 19 and 20 of {_gui} to light blue stained glass pane named "&b&lVanilla Enchantments" with lore "&7The enchantments below upgrade" and "&7like the custom ones."
+    if size of {_vanilla::*} is 0:
+        set slot 28 of {_gui} to gray stained glass pane named "&7No Vanilla Enchantments" with lore "&8%{_tool name}%s can't take any."
+    else:
+        if size of {_vanilla::*} is 1:
+            set {_vanilla slots::*} to 28
+        else if size of {_vanilla::*} is 2:
+            set {_vanilla slots::*} to 27 and 29
+        else:
+            set {_vanilla slots::*} to 27, 28 and 29
+        loop {_vanilla::*}:
+            set slot {_vanilla slots::%loop-index%} of {_gui} to createVanillaEnchantGuiItem({_player}, loop-value)
+
+    # --- helmets: color and trim ---
+    if {_tool} is a leather helmet:
+        set {_colorItem} to purple wool named "&d&lChoose Color" with lore "&7Dye your helmet any color." and "" and "&e▶ Click to choose"
+        set data tag "choose_color" of {_colorItem} to true
+        set slot 36 of {_gui} to {_colorItem}
+        set slot 37 of {_gui} to enchantmentGuiPane(pink stained glass pane)
+        set {_trimItem} to smithing table named "&b&lChoose Trim" with lore "&7Add an armor trim pattern." and "" and "&e▶ Click to choose"
+        set data tag "choose_trim" of {_trimItem} to true
+        set slot 38 of {_gui} to {_trimItem}
+
+    # --- what they have to spend ---
+    set {_balance} to {_player}'s skull named formatted "&e&lYour Balance"
+    add formatted "%{-dust sprite}% &fDust&8: &f%formatNumber({dust::%{_player}%} ? 0)%" to lore of {_balance}
+    add formatted "%{-money sprite}% &fMoney&8: &f$%formatNumber({money::%{_player}%} ? 0)%" to lore of {_balance}
+    add formatted "&fLevel&8: %levelDisplay({level::%{_player}%} ? 0)%" to lore of {_balance}
+    set slot 46 of {_gui} to {_balance}
+
+    open {_gui} to {_player}
 
 
 # Builds the GUI item for a single vanilla enchantment slot
@@ -86,7 +120,7 @@ function createVanillaEnchantGuiItem(player: player, enchantment: object) :: ite
             set {_label} to "&c%{_display}% %romanNumeral({_level})%"
         else:
             set {_label} to "&c%{_display}% &7(MAX)"
-        set {_book} to enchanted book with all item flags named formatted {_label}
+        set {_book} to enchanted book with all item flags named formatted {_label} with lore "&7Max level reached."
     else:
         set {_dust cost} to {-vanilla enchantment::%{_enchantment}%::dust cost::%{_level} + 1%}
         set {_money cost} to {-vanilla enchantment::%{_enchantment}%::money cost::%{_level} + 1%}
@@ -95,6 +129,13 @@ function createVanillaEnchantGuiItem(player: player, enchantment: object) :: ite
         else:
             set {_label} to "&a%{_display}%"
         set {_book} to enchanted book named formatted {_label} with lore formatted "%{-dust sprite}% &fCost&8: &f%formatNumber({_dust cost})% &o(%formatNumber({dust::%{_player}%})%)", "%{-money sprite}% &fCost&8: &f$%formatNumber({_money cost})% &o($%formatNumber({money::%{_player}%})%)", "&fMax: %{-vanilla enchantment::%{_enchantment}%::max level}%" with all item flags
+
+    # what the clicks do (handleVanillaEnchantClick)
+    add "" to lore of {_book}
+    if {_level} < {-vanilla enchantment::%{_enchantment}%::max level}:
+        add "&eLeft click &7to upgrade" to lore of {_book}
+    if {_level} > 0:
+        add "&eRight click &7to get the book back" to lore of {_book}
 
     set data tag "vanilla_enchantment" of {_book} to "%{_enchantment}%"
     return {_book}
@@ -188,7 +229,8 @@ on inventory click:
         handleVanillaEnchantClick(player, event-item, click type)
         stop
 
-    # Stored book clicked from inventory while GUI is open - apply to tool
+    # Stored book clicked from inventory while GUI is open - apply to tool (the menu's own items are decoration)
+    event-inventory is player's inventory
     set {_customEnch} to data tag "stored_custom_enchantment" of event-item
     set {_vanillaEnch} to data tag "stored_vanilla_enchantment" of event-item
     set {_level} to data tag "stored_level" of event-item
