@@ -3,7 +3,8 @@ options:
     super-chance: 1
 
 # two pools: normal spins and super spins. normal spins can win a super spin
-function addWheelReward(pool: text, chance: number, item: item stack, display: text, kind: text = ""):
+# rank: how rare it is for the wheel sounds setting (1 lucky, 3 legendary, 4 ascended, 5 ultimate)
+function addWheelReward(pool: text, chance: number, item: item stack, display: text, kind: text = "", rank: number = 0):
     add 1 to {-wheel reward count::%{_pool}%}
     set {_id} to {-wheel reward count::%{_pool}%}
 
@@ -11,6 +12,14 @@ function addWheelReward(pool: text, chance: number, item: item stack, display: t
     set {-wheel rewards::%{_pool}%::%{_id}%::item} to {_item}
     set {-wheel rewards::%{_pool}%::%{_id}%::display} to {_display}
     set {-wheel rewards::%{_pool}%::%{_id}%::kind} to {_kind}
+    if {_rank} is 0:
+        if {_kind} is "legendary":
+            set {_rank} to 3
+        else if {_kind} is "ascended":
+            set {_rank} to 4
+        else if {_kind} is "ultimate":
+            set {_rank} to 5
+    set {-wheel rewards::%{_pool}%::%{_id}%::rank} to {_rank}
 
 # a reward's weight with event multipliers applied
 function wheelChance(pool: text, id: number) :: number:
@@ -74,8 +83,8 @@ function setupWheelRewards():
     addWheelReward("normal", 60, beaconItem(), "&f1x &b&lBEACON")
     addWheelReward("normal", 25, 3 of beaconItem(), "&f3x &b&lBEACON")
     addWheelReward("normal", 10, miningBoostVoucher(2, 30 minutes), "&a&lMining Boost &f2x &7(30m)")
-    addWheelReward("normal", 2.5, 6 of beaconItem(), "&f6x &b&lBEACON")
-    addWheelReward("normal", 1.65, {_voucher}, "&3Enchantment Voucher")
+    addWheelReward("normal", 2.5, 6 of beaconItem(), "&f6x &b&lBEACON", "", 1)
+    addWheelReward("normal", 1.65, {_voucher}, "&3Enchantment Voucher", "", 1)
     addWheelReward("normal", 0.5, {_legendary}, formatted "<gold><bold>Legendary Enchantment", "legendary")
     addWheelReward("normal", 0.1, {_overleveled}, formatted "<rainbow>!! <bold>ASCENDED</bold> !!</rainbow>", "ascended")
     addWheelReward("normal", 0.02, {_ultimate}, formatted "<gradient:#ff3b3b:#ffd54f:#ff3b3b><bold>✦ ULTIMATE ✦", "ultimate")
@@ -161,16 +170,20 @@ function wheelSuperEffects(player: player):
     set {-wheel firework loc} to {_loc}
     set {-wheel firework time} to now
     launch flickering trailing large ball colored light purple, magenta and yellow fading to white at {_loc} timed 0
-    play sound "minecraft:entity.firework_rocket.launch" with volume 1 and pitch 1 to {_player}
-    play sound "minecraft:entity.firework_rocket.large_blast" with volume 1 and pitch 1 to {_player}
-    play sound "minecraft:ui.toast.challenge_complete" with volume 0.8 and pitch 1.2 to {_player}
+    # winning a super spin counts as lucky for the wheel sounds setting
+    set {_sounds} to rewardSoundOn({_player}, "wheel sounds", 1)
+    if {_sounds} is true:
+        play sound "minecraft:entity.firework_rocket.launch" with volume 1 and pitch 1 to {_player}
+        play sound "minecraft:entity.firework_rocket.large_blast" with volume 1 and pitch 1 to {_player}
+        play sound "minecraft:ui.toast.challenge_complete" with volume 0.8 and pitch 1.2 to {_player}
     play ((60 totem of undying particles) with particle speed of 0.5) at location of {_player}'s head
     send title formatted "<light_purple><bold>+1 SUPER SPIN" with subtitle formatted "<white>Spin it from /wheel" to {_player} for 2 seconds
     send formatted "<light_purple><bold>+1 SUPER SPIN!</bold></light_purple> &7Spin it from &f/wheel &8(&f%{super spins::%{_player}%}% &7saved&8)" to {_player}
     broadcast formatted "<light_purple><bold>SUPER SPIN</bold></light_purple> &8» &f%{_player}% &7won a super spin!"
     wait 4 ticks
     launch flickering large ball colored light purple and yellow fading to white at {_loc} ~ vector(0, 1.5, 0) timed 0
-    play sound "minecraft:entity.firework_rocket.twinkle" with volume 1 and pitch 1.3 to {_player}
+    if {_sounds} is true:
+        play sound "minecraft:entity.firework_rocket.twinkle" with volume 1 and pitch 1.3 to {_player}
 
 # the burst shouldn't hurt anyone
 on damage:
@@ -207,6 +220,8 @@ function wheelReward(pool: text = "normal") :: item stack:
             {_won} isn't set
         then:
             set {_won} to {-wheel rewards::%{_pool}%::%{_id}%::item}
+            # read right after by whoever rolled the real reward
+            set {-wheel rolled rank} to {-wheel rewards::%{_pool}%::%{_id}%::rank} ? 0
 
     return {_won} ? {-wheel rewards::%{_pool}%::1::item}
 
@@ -315,6 +330,7 @@ function startWheelSpin(player: player):
 
     set {_pool} to wheelPool({_player})
     set {-wheel reward::%{_player}%} to wheelReward({_pool})
+    set {-wheel rank::%{_player}%} to {-wheel rolled rank} ? 0
     set {_reward} to {-wheel reward::%{_player}%}
 
     loop 7 times:
@@ -345,7 +361,8 @@ function startWheelSpin(player: player):
         if {-wheel spinning::%{_player}%} is true:
             if {-wheel cancelled::%{_player}%} is not true:
                 if {-wheel gui::%{_player}%} is set:
-                    play sound "minecraft:block.note_block.pling" with volume 0.8 and pitch 1.2 to {_player}
+                    if rewardSoundOn({_player}, "wheel sounds", {-wheel rank::%{_player}%} ? 0) is true:
+                        play sound "minecraft:block.note_block.pling" with volume 0.8 and pitch 1.2 to {_player}
 
         set {_duration} to wheelStepTicks({_step})
         wait {_duration} * 1 ticks
@@ -406,6 +423,7 @@ function wheelJavaSpin(player: player, pool: text) :: item stack:
         play sound "minecraft:block.note_block.bass" with volume 0.6 and pitch 0.6 to {_player}
         return {_none}
     set {-wheel reward::%{_player}%} to wheelReward({_pool})
+    set {-wheel rank::%{_player}%} to {-wheel rolled rank} ? 0
     if setting "instant wheel" for {_player} is "enabled":
         giveWheelReward({_player})
         forceCleanupWheel({_player})
@@ -482,6 +500,7 @@ function wheelMenuSpin(player: player, pool: text):
         send "&cYou don't have any %wheelSpinsName({_pool})%." to {_player}
         stop
     set {-wheel reward::%{_player}%} to wheelReward({_pool})
+    set {-wheel rank::%{_player}%} to {-wheel rolled rank} ? 0
     if setting "instant wheel" for {_player} is "enabled":
         giveWheelReward({_player})
         forceCleanupWheel({_player})

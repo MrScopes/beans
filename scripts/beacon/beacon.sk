@@ -215,6 +215,8 @@ function beaconAnnounce(player: player, book: item, rarity: text = ""):
             if {_other} isn't {_player}:
                 if shouldSeeBeaconAnnouncement({_other}, "others beacon announcements", {_rarity}) is true:
                     send {_message} to {_other}
+                    if rewardSoundOn({_other}, "beacon sounds", beaconRarityRank({_rarity})) is false:
+                        continue
                     if {_rarity} is "Legendary":
                         play sound "entity.ender_dragon.death" at volume 0.2 to {_other}
                     else if {_rarity} is "Ascended":

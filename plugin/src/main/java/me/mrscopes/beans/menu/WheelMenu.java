@@ -173,6 +173,7 @@ final class WheelMenu extends Menu {
         for (String which : buttons.keySet()) renderButton(which);
 
         for (FakeEntity entity : scene.entities()) attach(entity);
+        soundsFor("wheel sounds", -1);
         sound("minecraft:block.beacon.activate", 0.8f, 1.4f);
         return true;
     }
@@ -394,6 +395,8 @@ final class WheelMenu extends Menu {
             return;
         }
         reward = rolled;
+        // wheel.sk keeps how rare it is, for the wheel sounds setting
+        soundsFor("wheel sounds", (int) SkriptBridge.number(SkriptBridge.get("-wheel rank::" + SkriptBridge.key(player)), 0));
         phase = Phase.SPIN;
         phaseTicks = 0;
         passed = 0;
@@ -498,6 +501,7 @@ final class WheelMenu extends Menu {
     /** back to the choice: items back in their places, hub empty, buttons up */
     private void idle() {
         phase = Phase.IDLE;
+        soundsFor("wheel sounds", -1);
         for (int k = 0; k < SLOTS; k++) {
             move(items[k], slotX(k, RADIUS, SLOTS), slotY(k, RADIUS, SLOTS));
             items[k].scale(ITEM_SCALE);

@@ -21,3 +21,25 @@ function saveNumberSliderSettings(player: player, category: string, nbt: nbt com
 function settingChanged(player: player, setting: text):
     if {_setting} is "view own bars":
         barOwnView({_player})
+
+# wheel/beacon sounds: the least rarity that still plays (1 lucky ... 5 ultimate), 99 = none at all
+function soundFloor(player: player, setting: text) :: number:
+    set {_value} to setting {_setting} for {_player}
+    if {_value} is "None":
+        return 99
+    if {_value} is "Lucky":
+        return 1
+    if {_value} is "Insanely Lucky":
+        return 2
+    if {_value} is "Legendary":
+        return 3
+    if {_value} is "Ascended":
+        return 4
+    if {_value} is "Ultimate":
+        return 5
+    return 0
+
+function rewardSoundOn(player: player, setting: text, rank: number) :: boolean:
+    if {_rank} >= soundFloor({_player}, {_setting}):
+        return true
+    return false

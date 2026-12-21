@@ -140,6 +140,7 @@ final class BeaconMenu extends Menu {
         catcherOn();
         panel();
         menu();
+        soundsFor("beacon sounds", -1);
         sound("minecraft:block.beacon.activate", 0.8f, 1.4f);
         // the click that opened it isn't a click on it
         clickCounts(6);
@@ -432,6 +433,8 @@ final class BeaconMenu extends Menu {
         }
         clearParts();
         state = State.SUMMON;
+        // the best book decides if this summon makes any noise (beacon sounds setting)
+        soundsFor("beacon sounds", best);
         animate(best);
     }
 
@@ -617,6 +620,7 @@ final class BeaconMenu extends Menu {
     }
 
     private void finish(int token, int rank, FakeEntity title) {
+        soundsFor("beacon sounds", -1);
         String header;
         if (rank >= 5) header = "<gradient:#ff3b3b:#ffd54f:#ff3b3b><bold>✦ ULTIMATE ✦";
         else if (rank >= 4) header = "<rainbow>!! <bold>ASCENDED!</bold> !!";

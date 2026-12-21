@@ -1,5 +1,6 @@
 package me.mrscopes.beans.menu;
 
+import me.mrscopes.beans.skript.SkriptBridge;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Particle;
@@ -158,7 +159,20 @@ abstract class Menu {
 
     // ---------- feedback, only to them ----------
 
+    /** the wheel/beacon sounds setting: the least rarity that still plays (99 = nothing at all) */
+    private int soundFloor = 0;
+    /** how rare the spin or summon going on is, -1 = none (buttons and such) */
+    private int soundRank = -1;
+
+    /** reads {@code setting} again; rank is what's going on now (-1 = nothing, just the menu) */
+    final void soundsFor(String setting, int rank) {
+        soundFloor = (int) SkriptBridge.callNumber("soundFloor", 0, player, setting);
+        soundRank = rank;
+    }
+
     final void sound(String sound, float volume, float pitch) {
+        if (soundFloor >= 99) return;
+        if (soundRank >= 0 && soundRank < soundFloor) return;
         player.playSound(player.getLocation(), sound, SoundCategory.MASTER, volume, pitch);
     }
 

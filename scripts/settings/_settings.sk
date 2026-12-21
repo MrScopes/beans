@@ -86,6 +86,25 @@ on load:
             set setting description to "play combat enchantment sounds"
             set setting options to "enabled", "disabled"
 
+        create multi choice setting named "wheel sounds":
+            set setting display to "Wheel Sounds"
+            add setting option named "All" with description "hear every spin"
+            add setting option named "Lucky" with description "only hear lucky spins or better (6x beacons, vouchers, super spins)"
+            add setting option named "Legendary" with description "only hear legendary spins or better"
+            add setting option named "Ascended" with description "only hear ascended spins or better"
+            add setting option named "Ultimate" with description "only hear ultimate spins"
+            add setting option named "None" with description "no wheel sounds, not even buttons"
+
+        create multi choice setting named "beacon sounds":
+            set setting display to "Beacon Sounds"
+            add setting option named "All" with description "hear every summon"
+            add setting option named "Lucky" with description "only hear lucky summons or better"
+            add setting option named "Insanely Lucky" with description "only hear insanely lucky summons or better"
+            add setting option named "Legendary" with description "only hear legendary summons or better"
+            add setting option named "Ascended" with description "only hear ascended summons or better"
+            add setting option named "Ultimate" with description "only hear ultimate summons"
+            add setting option named "None" with description "no beacon sounds, not even buttons"
+
     create setting category named "chat":
         set category description to "Chat Settings"
 
