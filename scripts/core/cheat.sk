@@ -28,6 +28,19 @@ command /beacon <text>:
         giveBeacons(player, unformatted number arg-1, "cheats")
         send "Gave you beacons."
 
+# /spins <number> [super]: sets your wheel spins, or your super spins
+command /spins <text> [<text>]:
+    trigger:
+        set {_amount} to unformatted number arg-1
+        if arg-2 is "super":
+            set {super spins::%player%} to {_amount}
+            send "Set your super spins to %kNumber({_amount})%"
+        else if arg-2 is set:
+            send "&cUsage: /spins <number> [super]"
+        else:
+            set {wheel spins::%player%} to {_amount}
+            send "Set your wheel spins to %kNumber({_amount})%"
+
 command /max:
     trigger:
         if player's tool is a diamond pickaxe:
@@ -87,6 +100,7 @@ command /cheats:
         send " &8| &f/money &7<number> &8- &fSet your balance."
         send " &8| &f/dust &7<number> &8- &fSet your dust."
         send " &8| &f/beacon &7<number> &8- &fGive yourself beacons."
+        send " &8| &f/spins &7<number> [super] &8- &fSet your wheel (or super) spins."
         send " &8| &f/max &8- &fMax enchant your held item."
         send " &8| &f/mine &8- &fReset the mine."
         send " &8| &f/ce &7<enchantment> <level> [&oitem&r&7] &8- &fCustom enchantments."

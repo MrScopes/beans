@@ -270,16 +270,19 @@ local function tradeCountdown(id: text):
         for {_player} in {-trades::%{_id}%::players::*}:
             tradeSound({_player}, "block.note_block.hat", 1.6)
         wait 1 second
-        # cancelled, changed or unreadied meanwhile (each of those moves the token)
-        if {-trades::%{_id}%::countdown token} isn't {_token}:
-            set {_left} to -1
-        else:
+        # changed or unreadied meanwhile (each of those moves the token), or over (the token is gone:
+        # "isn't" is false against an unset value, so ask "is")
+        if {-trades::%{_id}%::countdown token} is {_token}:
             remove 1 from {_left}
+        else:
+            set {_left} to -1
     if {_left} is 0:
         tradeComplete({_id})
 
 function tradeComplete(id: text):
     set {_players::*} to {-trades::%{_id}%::players::*}
+    # already over
+    size of {_players::*} is 2
     set {_first} to {_players::1}
     set {_second} to {_players::2}
 

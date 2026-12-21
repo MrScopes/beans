@@ -386,8 +386,7 @@ async every second:
                         if {-quests::blocks::%loop-number%::reward::beacon} is set:
                             giveBeacons(loop-player, {-quests::blocks::%loop-number%::reward::beacon}, "mining %formatNumber({-quests::blocks::%loop-number%::blocks})% blocks")
                         if {-quests::blocks::%loop-number%::reward::wheel} is set:
-                            add {-quests::blocks::%loop-number%::reward::wheel} to {wheel spins::%loop-player%}
-                            send "&e&lQUEST &8» &fYou earned &e%{-quests::blocks::%loop-number%::reward::wheel}% wheel spin(s)&f! &7(/wheel)" to loop-player
+                            giveWheelSpins(loop-player, {-quests::blocks::%loop-number%::reward::wheel}, "mining %formatNumber({-quests::blocks::%loop-number%::blocks})% blocks")
                         if {-quests::blocks::%loop-number%::reward::item} is set:
                             giveORvaultORdrop(loop-player, {-quests::blocks::%loop-number%::reward::item})
 
@@ -419,8 +418,7 @@ async every second:
                     if {-quests::level::%loop-number%::reward::beacon} is set:
                         giveBeacons(loop-player, {-quests::level::%loop-number%::reward::beacon}, "reaching level %loop-number%")
                     if {-quests::level::%loop-number%::reward::wheel} is set:
-                        add {-quests::level::%loop-number%::reward::wheel} to {wheel spins::%loop-player%}
-                        send "&e&lQUEST &8» &fYou earned &e%{-quests::level::%loop-number%::reward::wheel}% wheel spin(s)&f! &7(/wheel)" to loop-player
+                        giveWheelSpins(loop-player, {-quests::level::%loop-number%::reward::wheel}, "reaching level %loop-number%")
                     if {-quests::level::%loop-number%::reward::text} is set:
                         send "&a&l%{-quests::level::%loop-number%::reward::text}%" to loop-player
                     if {-quests::level::%loop-number%::reward::unlock} is set:
