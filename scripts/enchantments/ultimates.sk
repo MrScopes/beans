@@ -355,8 +355,48 @@ function ultimateColor(enchantment: text) :: text:
 function ultimateFrame(enchantment: text, label: text = "") :: text:
     set {_color} to ultimateColor({_enchantment})
     if {_label} is "":
-        return "<gradient:%{_color}%:#ffd54f:%{_color}%><st>                                                      </st></gradient>"
-    return "<gradient:%{_color}%:#ffd54f><st>                </st></gradient> %{_label}% <gradient:#ffd54f:%{_color}%><st>                </st></gradient>"
+        return "<gradient:%{_color}%:#ffd54f:%{_color}%><st>%frameStrike(218)%</st></gradient>"
+    # labels differ in width (RETURNED is 2px wider than ULTIMATE), so size the dashes to the label
+    set {_sides} to 218 - 8 - frameTextWidth({_label})
+    set {_left} to floor({_sides} / 2)
+    return "<gradient:%{_color}%:#ffd54f><st>%frameStrike({_left})%</st></gradient> %{_label}%<reset> <gradient:#ffd54f:%{_color}%><st>%frameStrike({_sides} - {_left})%</st></gradient>"
+
+# pixel width in the default font (spaces 4, I 4, ✦ 8, most else 6, bold +1 each)
+function frameTextWidth(label: text) :: number:
+    set {_bold} to 0
+    if {_label} contains "<bold>":
+        set {_bold} to 1
+    regex replace "<[^>]*>" with "" in {_label}
+    regex replace "&[0-9a-fk-or]" with "" in {_label}
+    set {_width} to 0
+    set {_index} to 0
+    while {_index} < {_label}.length():
+        set {_code} to {_label}.codePointAt({_index})
+        if {_code} is 10022:
+            add 8 to {_width}
+        else if {_code} is 32, 73 or 116:
+            add 4 to {_width}
+        else if {_code} is 33, 39, 44, 46, 58, 105 or 124:
+            add 2 to {_width}
+        else if {_code} is 108:
+            add 3 to {_width}
+        else:
+            add 6 to {_width}
+        add {_bold} to {_width}
+        add 1 to {_index}
+    return {_width}
+
+# struck spaces that add up to exactly that many pixels (4px spaces, 5px bold ones)
+function frameStrike(width: number) :: text:
+    for {_bold spaces} in 0, 1, 2 and 3:
+        if mod({_width} - 5 * {_bold spaces}, 4) is 0:
+            set {_normal} to ({_width} - 5 * {_bold spaces}) / 4
+            set {_strike} to ""
+            if {_normal} > 0:
+                set {_strike} to " " repeated {_normal} times
+            if {_bold spaces} > 0:
+                set {_strike} to "%{_strike}%<b>%" " repeated {_bold spaces} times%</b>"
+            return {_strike}
 
 # the description, one lore line per line of getDescription (split by %nl%), plus stats if it has any.
 # an ability's cooldown goes right after its bind ("[RMB] ⏱50s raise it"), saving a line
