@@ -7,12 +7,6 @@ on load:
     delete {-event types::*}
     delete {-event::*}
 
-    # "ultimate" meant legendary before ultimates became one of a kind. moved once
-    if {events migrated legendary} isn't set:
-        set {events migrated legendary} to true
-        for {_key}, {_value} in keyed {events::ultimate::*}:
-            set {events::legendary::%{_key}%} to {_value}
-        delete {events::ultimate::*}
     eventType("legendary", "&6&lLEGENDARY ODDS", "Legendary enchantment odds (beacon + wheel)", yellow, 10, 0.5)
     eventType("ultimate", "&c&l✦ ULTIMATE ODDS", "Ultimate enchantment odds (beacon + wheel)", red, 10, 0.5)
     eventType("ascended", "&5&lASCENDED ODDS", "Ascended enchantment odds (beacon + wheel)", purple, 10, 0.5)
