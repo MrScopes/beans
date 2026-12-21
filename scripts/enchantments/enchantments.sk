@@ -234,7 +234,9 @@ on inventory slot change:
         if {_item} doesn't have data tag "original_owner":
             set data tag "original_owner" of {_item} to player's uuid
             set data tag "original_owner_name" of {_item} to "%player's name%"
-        set event-slot to {_item}
+            # only when it changed: an equal item written into their inventory gets its lore
+            # deep-compared by the server every tick (see updatedItem in core/updateinv.sk)
+            set event-slot to {_item}
 
 function cacheEnchantments(player: player):
     delete {-cached enchantments::%{_player}%::*}

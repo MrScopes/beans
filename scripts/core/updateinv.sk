@@ -1,3 +1,15 @@
+import:
+    org.bukkit.craftbukkit.inventory.CraftItemStack
+    net.minecraft.world.item.ItemStack as NmsItemStack
+    java.util.HashMap
+    java.util.concurrent.atomic.AtomicInteger
+
+options:
+    # the same cap as vaults.sk's (they share {-vault workers}): rebuilds running off the main thread
+    workers: 2
+    # an item that changed while it was being rebuilt (moved, used up) is tried again this often
+    retries: 3
+
 on join:
     updateInventory(player's inventory)
 
@@ -6,8 +18,62 @@ command /update:
     trigger:
         updateInventory(player's inventory)
 
-# {_player} is whose lore it is (stolen enchantments, lore length setting). defaults to the holder
-function updateInventory(inventory: inventory, player: player = {_}):
+# one item with its lore/name/books rebuilt: air if it goes away, nothing if unchanged
+# runs async from updateInventory/vaults, so no world stuff here
+function updatedItem(item: item, player: player = {_}, own: boolean = false, notify: boolean = true) :: item:
+    set {_amount} to item amount of {_item}
+    set {_level} to data tag "stored_level" of {_item}
+    set {_vanilla enchantment} to data tag "stored_vanilla_enchantment" of {_item}
+    set {_custom enchantment} to data tag "stored_custom_enchantment" of {_item}
+
+    if {_custom enchantment} is set:
+        set {_token} to data tag "ultimate_token" of {_item}
+        # a faded ultimate book (or one from before it was an ultimate) goes away
+        if all:
+            isUltimate({_custom enchantment}) is true
+            ultimateCurrent({_custom enchantment}, {_token}) is false
+        then:
+            if {_player} is set:
+                if {_notify} is true:
+                    ultimateFadeNotice({_player}, {_custom enchantment}, {_level}, {_token})
+            return air
+        # keeps its special text and ascended number (an old ascended book gets one here)
+        set {_serial} to (data tag "serial" of {_item}) ? 0
+        set {_rebuilt} to {_amount} of createStoredCustomBook({_custom enchantment}, {_level}, data tag "special" of {_item}, {_serial})
+    else if {_vanilla enchantment} is set:
+        set {_rebuilt} to {_amount} of createStoredVanillaBook({_vanilla enchantment}, {_level})
+    # same type check the enchant system uses (minecraft tags for swords/pickaxes)
+    else if enchantmentTypeFromItem(type of {_item}) is set:
+        set {_rebuilt} to {_amount} of updateLore(ascendedSerialsFill({_item}), true, {_player})
+
+    if {_rebuilt} is set:
+        if {_own} is true:
+            ultimateHandOver({_player}, {_rebuilt})
+        # unchanged: leave it. writing an equal item into an open inventory costs a lore compare every tick (+2.3ms for 27 god items)
+        if sameItem({_item}, {_rebuilt}) is false:
+            return {_rebuilt}
+
+# the server's own test for "nothing changed" (what it uses to decide whether to resend a slot)
+function sameItem(first: item, second: item) :: boolean:
+    return NmsItemStack.matches(CraftItemStack.asNMSCopy({_first}), CraftItemStack.asNMSCopy({_second}))
+
+# true if rebuilding the item would hand out a new ascended number (a book or an enchant from
+# before numbering): that adds to {ascended serials::*}, so it has to happen on the main thread
+function needsAscendedSerial(item: item) :: boolean:
+    set {_custom enchantment} to data tag "stored_custom_enchantment" of {_item}
+    if {_custom enchantment} is set:
+        if isAscended({_custom enchantment}, data tag "stored_level" of {_item}) is true:
+            if data tag "serial" of {_item} isn't set:
+                return true
+        return false
+    for {_enchantment}, {_level} in keyed custom enchantments of {_item}:
+        if isAscended({_enchantment}, {_level}) is true:
+            if data tag "serial_%{_enchantment}%" of {_item} isn't set:
+                return true
+    return false
+
+# rebuilds lore async, then only puts back slots that still hold exactly what was copied (no dupes). one run at a time per player
+function updateInventory(inventory: inventory, player: player = {_}, tries: number = 0):
     if {_player} isn't set:
         set {_player} to (holder of {_inventory}).getPlayer()
     # the real copy of an ultimate in their own inventory makes them its wielder
@@ -15,47 +81,92 @@ function updateInventory(inventory: inventory, player: player = {_}):
     if {_player} is set:
         if {_inventory} is {_player}'s inventory:
             set {_own} to true
-    loop items in {_inventory}:
-        if mod(loop-iteration, 10) is 0:
-            wait 1 tick
-        set {_amount} to item amount of loop-item
+            set {_key} to "%uuid of {_player}%"
+            if {-update busy::%{_key}%} is set:
+                set {-update again::%{_key}%} to true
+                stop
+            set {-update busy::%{_key}%} to true
 
-        set {_level} to data tag "stored_level" of loop-item
-        set {_vanilla enchantment} to data tag "stored_vanilla_enchantment" of loop-item
-        set {_custom enchantment} to data tag "stored_custom_enchantment" of loop-item
+    if {-vault workers} isn't set:
+        set {-vault workers} to new AtomicInteger(0)
+    while {-vault workers}.get() >= {@workers}:
+        wait 1 tick
+    if all:
+        {_player} is set
+        {_player} isn't online
+    then:
+        delete {-update busy::%{_key}%}, {-update again::%{_key}%}
+        stop
 
-        if {_custom enchantment} is set:
-            set {_token} to data tag "ultimate_token" of loop-item
-            # a faded ultimate book (or one from before it was an ultimate) goes away
-            if all:
-                isUltimate({_custom enchantment}) is true
-                ultimateCurrent({_custom enchantment}, {_token}) is false
-            then:
-                set loop-item to air
-                if {_player} is set:
-                    ultimateFadeNotice({_player}, {_custom enchantment}, {_level}, {_token})
+    # a player's inventory is 0-35, the armor 36-39 and the offhand 40
+    set {_last} to {_inventory}.getSize() - 1
+    if {_own} is true:
+        set {_last} to 40
+    set {_stored} to new HashMap()
+    for {_slot} in integers between 0 and {_last}:
+        set {_stack} to {_inventory}.getItem({_slot})
+        if {_stack} is set:
+            {_stored}.put({_slot}, {_stack}.clone())
+            set {_items::%{_slot}%} to {_stored}.get({_slot})
+
+    {-vault workers}.incrementAndGet()
+    async:
+        for {_index}, {_item} in keyed {_items::*}:
+            if needsAscendedSerial({_item}) is true:
+                add {_index} to {_main thread::*}
             else:
-                # keeps its special text and ascended number (an old ascended book gets one here)
-                set {_serial} to (data tag "serial" of loop-item) ? 0
-                set loop-item to {_amount} of createStoredCustomBook({_custom enchantment}, {_level}, data tag "special" of loop-item, {_serial})
+                set {_rebuilt} to updatedItem({_item}, {_player}, false, false)
+                if {_rebuilt} is set:
+                    set {_rebuilt::%{_index}%} to {_rebuilt}
                 if {_own} is true:
-                    ultimateHandOver({_player}, loop-item)
-
-        else if {_vanilla enchantment} is set:
-            set loop-item to {_amount} of createStoredVanillaBook({_vanilla enchantment}, {_level})
-
-        # same type check the enchant system uses (minecraft tags for swords/pickaxes)
-        else if enchantmentTypeFromItem(type of loop-item) is set:
-            set loop-item to {_amount} of updateLore(ascendedSerialsFill(loop-item), true, {_player})
+                    if ultimateIn({_item}) is set:
+                        add {_index} to {_wielded::*}
+        {-vault workers}.decrementAndGet()
+        sync:
+            for {_index} in {_main thread::*}:
+                set {_rebuilt} to updatedItem({_items::%{_index}%}, {_player}, false, false)
+                if {_rebuilt} is set:
+                    set {_rebuilt::%{_index}%} to {_rebuilt}
+                if {_own} is true:
+                    if ultimateIn({_items::%{_index}%}) is set:
+                        add {_index} to {_wielded::*}
+            set {_faded} to false
+            set {_missed} to false
+            if any:
+                {_player} isn't set
+                {_player} is online
+            then:
+                for {_index}, {_rebuilt} in keyed {_rebuilt::*}:
+                    # a keyed loop's index is text
+                    set {_slot} to {_index} parsed as integer
+                    set {_now} to {_inventory}.getItem({_slot})
+                    if any:
+                        {_now} isn't set
+                        {_now}.equals({_stored}.get({_slot})) is false
+                    then:
+                        set {_missed} to true
+                        continue
+                    set slot {_slot} of {_inventory} to {_rebuilt}
+                    # a faded ultimate book went: tell them, and pay back one from before ultimates
+                    if all:
+                        {_rebuilt} is air
+                        {_player} is set
+                    then:
+                        set {_faded} to true
+                        set {_book} to {_items::%{_index}%}
+                        ultimateFadeNotice({_player}, data tag "stored_custom_enchantment" of {_book}, data tag "stored_level" of {_book}, data tag "ultimate_token" of {_book})
+                for {_index} in {_wielded::*}:
+                    ultimateHandOver({_player}, {_items::%{_index}%})
+                if {_faded} is true:
+                    cacheEnchantments({_player})
             if {_own} is true:
-                ultimateHandOver({_player}, loop-item)
-
-    # "items in" a player's inventory skips the armor slots and the offhand
-    if {_player} is set:
-        if {_inventory} is {_player}'s inventory:
-            set {_helmet} to {_player}'s helmet
-            if enchantmentTypeFromItem(type of {_helmet}) is set:
-                set {_player}'s helmet to updateLore(ascendedSerialsFill({_helmet}), true, {_player})
-            set {_offhand} to {_player}'s offhand tool
-            if enchantmentTypeFromItem(type of {_offhand}) is set:
-                set {_player}'s offhand tool to (item amount of {_offhand}) of updateLore(ascendedSerialsFill({_offhand}), true, {_player})
+                set {_again} to {-update again::%{_key}%}
+                delete {-update busy::%{_key}%}, {-update again::%{_key}%}
+                if {_again} is set:
+                    updateInventory({_inventory}, {_player})
+                else if all:
+                    {_missed} is true
+                    {_tries} < {@retries}
+                then:
+                    wait 20 ticks
+                    updateInventory({_inventory}, {_player}, {_tries} + 1)

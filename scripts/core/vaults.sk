@@ -1,3 +1,21 @@
+using reflection
+
+import:
+    java.util.HashMap
+    java.util.concurrent.atomic.AtomicInteger
+    java.lang.Thread
+
+options:
+    # cap on async vault work: without it, 10 opens a second piled up ~160 threads and starved the main thread
+    workers: 2
+
+# {vault::<owner>::<n>::<slot>} = saved items. {-vault busy::*} = open or saving, so it's never in two hands
+# {-vault inventory/open vault/stored::<viewer>} = what a viewer has open. closing only writes changed slots
+
+on load:
+    if {-vault workers} isn't set:
+        set {-vault workers} to new AtomicInteger(0)
+
 # 1 vault, plus the ones bought with /vault purchase (ranks don't give any)
 function vaultAmountPlayer(player: offline player) :: number:
     return 1 + ({unlocked vaults::%{_player}%} ? 0)
@@ -41,6 +59,7 @@ command /vault [<vault number: text> [<vault owner: text>]]:
                     send "&7Run the command again within 10s to confirm."
                     set {-vault purchase confirm::%player%} to 10 seconds from now
         else:
+            # saves the vault they had open, if any (inventory close below)
             close player's inventory
 
             set {_vault} to (arg-1 ? "1") parsed as integer
@@ -50,24 +69,135 @@ command /vault [<vault number: text> [<vault owner: text>]]:
                 set {_owner} to offlineplayer(arg-2, false) ? player
 
             set {_max} to vaultAmountPlayer({_owner})
-            
-            if all:
+
+            if any:
+                {_vault} isn't set
+                {_vault} < 1
+            then:
+                send "&cThat isn't a vault number."
+            else if all:
                 {_vault} > {_max}
                 {_owner} is player
             then:
                 send "&cYou only have %{_max}% vaults."
                 send "&cYou can purchase more with /vault purchase."
             else:
-                set {-vault inventory::%player%} to chest inventory with 6 rows named "%{_owner}%'s vault #%{_vault}%"
-                set {-open vault::%player%} to {_vault}
-                set {-open vault owner::%player%} to {_owner}
+                # its last save is still being written: wait for it, so it opens with what was saved
+                set {_waited} to 0
+                while {-vault busy::%{_owner}%::%{_vault}%} is "saving":
+                    if {_waited} >= 40:
+                        exit loop
+                    wait 1 tick
+                    add 1 to {_waited}
+                if player isn't online:
+                    stop
+                if {-vault busy::%{_owner}%::%{_vault}%} is set:
+                    send "&cThat vault is in use right now. Try again in a moment."
+                    stop
+                vaultOpen(player, {_owner}, {_vault})
 
-                loop integers between 0 and 53:
-                    if {vault::%{_owner}%::%{_vault}%::%loop-number%} is set:
-                        set slot loop-number of {-vault inventory::%player%} to {vault::%{_owner}%::%{_vault}%::%loop-number%}
+# fills a fresh inventory from the saved slots and opens it, then updates the items' lore (vaultRefresh)
+function vaultOpen(viewer: player, owner: offline player, vault: integer):
+    set {-vault busy::%{_owner}%::%{_vault}%} to "open"
+    set {_inventory} to chest inventory with 6 rows named "%{_owner}%'s vault #%{_vault}%"
+    set {_stored} to new HashMap()
+    for {_slot} in integers between 0 and 53:
+        set {_item} to {vault::%{_owner}%::%{_vault}%::%{_slot}%}
+        if {_item} is set:
+            set slot {_slot} of {_inventory} to {_item}
+            set {_stack} to {_inventory}.getItem({_slot})
+            if {_stack} is set:
+                {_stored}.put({_slot}, {_stack}.clone())
 
-                updateInventory({-vault inventory::%player%})
-                open {-vault inventory::%player%} to player
+    set {-vault inventory::%{_viewer}%} to {_inventory}
+    set {-vault stored::%{_viewer}%} to {_stored}
+    set {-open vault::%{_viewer}%} to {_vault}
+    set {-open vault owner::%{_viewer}%} to {_owner}
+    open {_inventory} to {_viewer}
+
+    # something kept it from opening: no close will come, so let the vault go now
+    wait 1 tick
+    if all:
+        {-vault inventory::%{_viewer}%} is {_inventory}
+        {_viewer}'s open inventory isn't {_inventory}
+    then:
+        delete {-vault inventory::%{_viewer}%}, {-vault stored::%{_viewer}%}, {-open vault::%{_viewer}%} and {-open vault owner::%{_viewer}%}
+        delete {-vault busy::%{_owner}%::%{_vault}%}
+        stop
+
+    vaultRefresh({_viewer}, {_inventory}, {_stored})
+
+# lore rebuilt async, put back only into slots that still hold the same stack (no dupes)
+function vaultRefresh(viewer: player, inventory: inventory, stored: object):
+    # waits its turn for a worker; gives up if the vault was closed meanwhile
+    while {-vault workers}.get() >= {@workers}:
+        wait 1 tick
+        if {-vault inventory::%{_viewer}%} isn't {_inventory}:
+            stop
+    if {-vault inventory::%{_viewer}%} isn't {_inventory}:
+        stop
+    {-vault workers}.incrementAndGet()
+    for {_slot} in integers between 0 and 53:
+        set {_stack} to {_stored}.get({_slot})
+        if {_stack} is set:
+            set {_items::%{_slot}%} to {_stack}
+    async:
+        for {_index}, {_item} in keyed {_items::*}:
+            if needsAscendedSerial({_item}) is true:
+                add {_index} to {_main thread::*}
+            else:
+                set {_rebuilt} to updatedItem({_item})
+                if {_rebuilt} is set:
+                    set {_rebuilt::%{_index}%} to {_rebuilt}
+        {-vault workers}.decrementAndGet()
+        sync:
+            # still open (not closed, or closed and opened again as a new inventory)
+            if {-vault inventory::%{_viewer}%} is {_inventory}:
+                # the rare item that gets a new ascended number
+                for {_index} in {_main thread::*}:
+                    set {_rebuilt} to updatedItem({_items::%{_index}%})
+                    if {_rebuilt} is set:
+                        set {_rebuilt::%{_index}%} to {_rebuilt}
+                for {_index}, {_rebuilt} in keyed {_rebuilt::*}:
+                    # a keyed loop's index is text
+                    set {_slot} to {_index} parsed as integer
+                    set {_now} to {_inventory}.getItem({_slot})
+                    if all:
+                        {_now} is set
+                        {_now}.equals({_stored}.get({_slot})) is true
+                    then:
+                        set slot {_slot} of {_inventory} to {_rebuilt}
+
+# writes the slots of {_current} that differ from {_stored} (both slot -> ItemStack). safe on any thread
+function vaultSave(owner: offline player, vault: integer, stored: object, current: object):
+    for {_slot} in integers between 0 and 53:
+        set {_now} to {_current}.get({_slot})
+        set {_was} to {_stored}.get({_slot})
+        if {_now} isn't set:
+            if {_was} is set:
+                delete {vault::%{_owner}%::%{_vault}%::%{_slot}%}
+        else if any:
+            {_was} isn't set
+            {_now}.equals({_was}) is false
+        then:
+            set {vault::%{_owner}%::%{_vault}%::%{_slot}%} to {_now}
+
+# a copy of the viewer's open vault (slot -> ItemStack), and the vault let go of. returns false if
+# they don't have one open. {-vault close::<viewer>::*} = owner, vault, stored, current
+function vaultTake(viewer: player, inventory: inventory) :: boolean:
+    if {-vault inventory::%{_viewer}%} isn't {_inventory}:
+        return false
+    set {_current} to new HashMap()
+    for {_slot} in integers between 0 and 53:
+        set {_stack} to {_inventory}.getItem({_slot})
+        if {_stack} is set:
+            {_current}.put({_slot}, {_stack}.clone())
+    set {-vault close::%{_viewer}%::owner} to {-open vault owner::%{_viewer}%}
+    set {-vault close::%{_viewer}%::vault} to {-open vault::%{_viewer}%}
+    set {-vault close::%{_viewer}%::stored} to {-vault stored::%{_viewer}%}
+    set {-vault close::%{_viewer}%::current} to {_current}
+    delete {-vault inventory::%{_viewer}%}, {-vault stored::%{_viewer}%}, {-open vault::%{_viewer}%} and {-open vault owner::%{_viewer}%}
+    return true
 
 function giveORvaultORdrop(player: offline player, item: item):
     # trades, auctions and refunds: whoever gets the real copy of an ultimate is its wielder
@@ -95,6 +225,9 @@ function giveORvaultORdrop(player: offline player, item: item):
         set {_vault message setting} to setting "vault messages" for {_player}
 
         loop integers between 1 and {_max}:
+            # open or being saved: writing it now would be overwritten when it's saved
+            if {-vault busy::%{_player}%::%loop-number-1%} is set:
+                continue
             loop integers between 0 and 53:
                 if {vault::%{_player}%::%loop-number-1%::%loop-number-2%} isn't set:
                     set {vault::%{_player}%::%loop-number-1%::%loop-number-2%} to {_stack}
@@ -117,10 +250,59 @@ function giveORvaultORdrop(player: offline player, item: item):
             drop {_stack} at {_player}
             remove {_giveAmount} from {_remaining}
 
+# copied on the main thread, written async (unless they're leaving). pending saves get flushed on unload
 on inventory close:
-    if event-inventory is {-vault inventory::%player%}:
-        loop integers between 0 and 53:
-            if slot loop-number of event-inventory isn't air:
-                set {vault::%{-open vault owner::%player%}%::%{-open vault::%player%}%::%loop-number%} to slot loop-number of event-inventory
-            else:
-                delete {vault::%{-open vault owner::%player%}%::%{-open vault::%player%}%::%loop-number%}
+    vaultTake(player, event-inventory) is true
+    set {_owner} to {-vault close::%player%::owner}
+    set {_vault} to {-vault close::%player%::vault}
+    set {_stored} to {-vault close::%player%::stored}
+    set {_current} to {-vault close::%player%::current}
+    delete {-vault close::%player%::*}
+    set {-vault busy::%{_owner}%::%{_vault}%} to "saving"
+    if "%event.getReason()%" is "DISCONNECT":
+        vaultSave({_owner}, {_vault}, {_stored}, {_current})
+        delete {-vault busy::%{_owner}%::%{_vault}%}
+        stop
+
+    set {_key} to "%{_owner}%|%{_vault}%"
+    set {-vault pending::%{_key}%::owner} to {_owner}
+    set {-vault pending::%{_key}%::vault} to {_vault}
+    set {-vault pending::%{_key}%::stored} to {_stored}
+    set {-vault pending::%{_key}%::current} to {_current}
+    # waits its turn for a worker (never skipped: the vault stays "saving" until it's written)
+    while {-vault workers}.get() >= {@workers}:
+        wait 1 tick
+    # on unload already wrote it
+    {-vault pending::%{_key}%::owner} is set
+    delete {-vault pending::%{_key}%::*}
+    {-vault workers}.incrementAndGet()
+    async:
+        vaultSave({_owner}, {_vault}, {_stored}, {_current})
+        delete {-vault busy::%{_owner}%::%{_vault}%}
+        {-vault workers}.decrementAndGet()
+
+# server stopping or this script reloading: every vault save that's waiting or open gets written
+# now, and saves already running off the main thread get up to 2 seconds to finish
+on unload:
+    for {_key} in indexes of {-vault pending::*}:
+        set {_owner} to {-vault pending::%{_key}%::owner}
+        set {_vault} to {-vault pending::%{_key}%::vault}
+        vaultSave({_owner}, {_vault}, {-vault pending::%{_key}%::stored}, {-vault pending::%{_key}%::current})
+        delete {-vault pending::%{_key}%::*}
+        delete {-vault busy::%{_owner}%::%{_vault}%}
+    for {_viewer} in all players:
+        set {_inventory} to {-vault inventory::%{_viewer}%}
+        if {_inventory} is set:
+            if vaultTake({_viewer}, {_inventory}) is true:
+                set {_owner} to {-vault close::%{_viewer}%::owner}
+                set {_vault} to {-vault close::%{_viewer}%::vault}
+                vaultSave({_owner}, {_vault}, {-vault close::%{_viewer}%::stored}, {-vault close::%{_viewer}%::current})
+                delete {-vault close::%{_viewer}%::*}
+                delete {-vault busy::%{_owner}%::%{_vault}%}
+                close {_viewer}'s inventory
+    set {_tries} to 0
+    while {-vault workers}.get() > 0:
+        if {_tries} >= 200:
+            exit loop
+        Thread.sleep(10)
+        add 1 to {_tries}

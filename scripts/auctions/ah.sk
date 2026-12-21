@@ -1,24 +1,96 @@
+# /ah: the auction house. listings last {@duration}, then sit in the seller's expired menu
+
+options:
+    duration: 24 hours
+    # active listings at once, unless they have a rank
+    limit: 5
+
+# true once a listing's time is up (and marks it)
+function auctionExpired(id: text) :: boolean:
+    if {auction::%{_id}%::expired} is set:
+        return true
+    if difference between now and {auction::%{_id}%::started at} > {@duration}:
+        set {auction::%{_id}%::expired} to true
+        return true
+    return false
+
+# a listing's id for each index of {auction::*} that is one
+function auctionIds() :: texts:
+    for {_entry} in indexes of {auction::*}:
+        if {auction::%{_entry}%::id} is set:
+            add {_entry} to {_ids::*}
+    return {_ids::*}
+
+function auctionActiveCount(player: offline player) :: number:
+    set {_count} to 0
+    for {_id} in auctionIds():
+        if {auction::%{_id}%::seller} is {_player}:
+            if auctionExpired({_id}) is false:
+                add 1 to {_count}
+    return {_count}
+
+function auctionExpiredIds(player: offline player) :: texts:
+    for {_id} in auctionIds():
+        if {auction::%{_id}%::seller} is {_player}:
+            if auctionExpired({_id}) is true:
+                add {_id} to {_ids::*}
+    return {_ids::*}
+
+# lore gets rebuilt off the main thread when shown, once per enchant reload ({auction::<id>::lore})
+
+# off the main thread: the item as it should look now, or nothing when it's already up to date (or
+# needs a new ascended number, which only the main thread hands out: it gets one when it's given)
+function auctionFresh(id: text) :: item:
+    if {auction::%{_id}%::lore} is set:
+        if {auction::%{_id}%::lore} is {-lore version}:
+            return {_none}
+    set {_item} to {auction::%{_id}%::item}
+    if needsAscendedSerial({_item}) is true:
+        return {_none}
+    delete {_rebuilt}
+    set {_rebuilt} to updatedItem({_item})
+    # nothing to rebuild or it came out the same; air is a faded ultimate book, left for whoever gets it
+    if any:
+        {_rebuilt} isn't set
+        {_rebuilt} is air
+    then:
+        return {_item}
+    return {_rebuilt}
+
+# on the main thread: saves it, if the listing still holds the item it was rebuilt from
+function auctionKeepFresh(id: text, original: item, fresh: item):
+    {auction::%{_id}%::id} is set
+    sameItem({auction::%{_id}%::item}, {_original}) is true
+    set {auction::%{_id}%::item} to {_fresh}
+    set {auction::%{_id}%::lore} to {-lore version}
+
+# ---------- the house ----------
+
 function auctionHouse(player: player, page: integer):
     async:
-        set {_active::*} to indexes of {auction::*} where [{auction::%input%::expired} isn't set]
+        for {_id} in auctionIds():
+            if auctionExpired({_id}) is false:
+                add {_id} to {_active::*}
         set {_max page} to ceil(size of {_active::*} / 45)
         if {_max page} is 0:
             set {_max page} to 1
         set {_page} to clamp({_page}, 1, {_max page})
-        set {-auction page::%{_player}%} to {_page}
 
-        delete {-auction house::%{_player}%::*}
-        
-        set {-auction house::%{_player}%} to chest inventory with 6 rows named "&8Auction House (Page %{_page}%/%{_max page}%)"
-        set slot (integers between 45 and 53) of {-auction house::%{_player}%} to black stained glass pane named " "
+        # built async and only swapped in as it opens: swapping early let the old page's items get taken (dupe)
+        set {_inventory} to chest inventory with 6 rows named "&8Auction House (Page %{_page}%/%{_max page}%)"
+        set slot (integers between 45 and 53) of {_inventory} to black stained glass pane named " "
 
-        set slot 49 of {-auction house::%{_player}%} to paper named "&fExpired Auctions" with lore "&7Click to view your expired auctions."
+        set {_expired} to size of auctionExpiredIds({_player})
+        set {_button} to paper named "&fExpired Auctions" with lore "&7Your listings that ran out of time." and "&7Take them back or list them again."
+        if {_expired} > 0:
+            set {_button} to book named "&e&lExpired Auctions" with lore "&7You have &f%{_expired}% &7expired listing%"s" if {_expired} isn't 1, else ""%." and "" and "&eClick to view"
+        set slot 49 of {_inventory} to {_button}
 
         if {_page} > 1:
-            set slot 48 of {-auction house::%{_player}%} to red stained glass pane named "&cPrevious Page"
+            set slot 48 of {_inventory} to red stained glass pane named "&cPrevious Page"
 
         if {_page} < {_max page}:
-            set slot 50 of {-auction house::%{_player}%} to green stained glass pane named "&aNext Page"
+            set slot 50 of {_inventory} to green stained glass pane named "&aNext Page"
 
         sort {_active::*} in descending order based on {auction::%input%::started at}
 
@@ -29,34 +101,49 @@ function auctionHouse(player: player, page: integer):
             if {_entry page} > {_page}:
                 stop loop
 
-            set {_slot} to index of first empty slot of {-auction house::%{_player}%}
+            set {_slot} to index of first empty slot of {_inventory}
 
-            set {_id} to {auction::%{_entry}%::id}
             set {_item} to {auction::%{_entry}%::item}
+            delete {_fresh}
+            set {_fresh} to auctionFresh({_entry})
+            if {_fresh} is set:
+                add {_entry} to {_checked::*}
+                set {_original::%{_entry}%} to {_item}
+                set {_fresh::%{_entry}%} to {_fresh}
+                set {_item} to {_fresh}
             set {_seller} to {auction::%{_entry}%::seller}
             set {_price} to {auction::%{_entry}%::price}
-            set {_started at} to {auction::%{_entry}%::started at}
+            set {_dif} to difference between now and {auction::%{_entry}%::started at}
 
-            set {_dif} to difference between now and {_started at}
-            if {_dif} > 24 hours:
-                set {auction::%{_entry}%::expired} to true
+            add "" to lore of {_item}
+            add "&fPrice&8: &a$%formatNumber({_price})%" to lore of {_item}
+            add "&fSeller&8: &f%{_seller}%" to lore of {_item}
+            add "&fStarted&8: &f%{_dif}% ago" to lore of {_item}
+            add "" to lore of {_item}
+            if {_seller} is {_player}:
+                add "&eClick to take it off the house." to lore of {_item}
             else:
-                add "" to lore of {_item}
-                add "&fPrice&8: &a$%{_price}%" to lore of {_item}
-                add "&fSeller&8: &f%{_seller}%" to lore of {_item}
-                add "&fStarted&8: &f%{_dif}% ago" to lore of {_item}
-                add "" to lore of {_item}
                 add "&eClick to buy." to lore of {_item}
 
-                set slot {_slot} of {-auction house::%{_player}%} to {_item}
-                set {-auction house::%{_player}%::%{_slot}%::*} to indexed {auction::%{_entry}%::*}
+            set slot {_slot} of {_inventory} to {_item}
+            set {_ids::%{_slot}%} to {_entry}
 
         sync:
-            open {-auction house::%{_player}%} to {_player}
+            for {_entry} in {_checked::*}:
+                auctionKeepFresh({_entry}, {_original::%{_entry}%}, {_fresh::%{_entry}%})
+            {_player} is online
+            set {-auction page::%{_player}%} to {_page}
+            delete {-auction house ids::%{_player}%::*}
+            # one by one: copying a list renumbers it, and the indexes are the slots
+            for {_slot}, {_id} in keyed {_ids::*}:
+                set {-auction house ids::%{_player}%::%{_slot}%} to {_id}
+            set {-auction house::%{_player}%} to {_inventory}
+            open {_inventory} to {_player}
 
 on inventory click:
     player's current inventory is {-auction house::%player%}
     cancel event
+    event-inventory is player's current inventory
 
     if index of event-slot is 48:
         auctionHouse(player, {-auction page::%player%} - 1)
@@ -65,83 +152,260 @@ on inventory click:
         auctionHouse(player, {-auction page::%player%} + 1)
 
     else if index of event-slot is 49:
-        expiredAuctions(player)
+        auctionExpiredMenu(player, 1)
 
     else:
-        set {_id} to {-auction house::%player%::%index of event-slot%::id}
+        set {_id} to {-auction house ids::%player%::%index of event-slot%}
         {_id} is set
 
-        if {auction::%{_id}%::id} is not set:
+        if any:
+            {auction::%{_id}%::id} is not set
+            auctionExpired({_id}) is true
+        then:
             send "&cThis auction no longer exists."
+            auctionHouse(player, {-auction page::%player%})
+            stop
+
+        set {_seller} to {auction::%{_id}%::seller}
+        set {_item} to {auction::%{_id}%::item}
+        set {_price} to {auction::%{_id}%::price}
+
+        # their own: taken off the house, back to them
+        if {_seller} is player:
+            delete {auction::%{_id}%::*}
+            giveORvaultORdrop(player, {_item})
+            send "&7You took your listing off the auction house."
+            auctionHouse(player, {-auction page::%player%})
+        else if {money::%player%} < {_price}:
+            send "&cYou don't have enough money."
         else:
-            set {_seller} to {auction::%{_id}%::seller}
-            set {_item} to {auction::%{_id}%::item}
-        
-            if {_seller} isn't player:
-                giveORvaultORdrop(player, {_item})
-                delete {auction::%{_id}%::*}
-                auctionHouse(player, {-auction page::%player%})
-            else:
-                set {_price} to {auction::%{_id}%::price}
+            delete {auction::%{_id}%::*}
+            remove {_price} from {money::%player%}
+            add {_price} to {money::%{_seller}%}
+            giveORvaultORdrop(player, {_item})
+            send "&aYou bought it for $%formatNumber({_price})%."
+            auctionHouse(player, {-auction page::%player%})
+            if {_seller} is online:
+                send "&a%player% purchased your item for $%formatNumber({_price})%." to {_seller}
 
-                if {money::%player%} < {_price}:
-                    send "&cYou don't have enough money."
-                else:
-                    remove {_price} from {money::%player%}
-                    delete {auction::%{_id}%::*}
-
-                    giveORvaultORdrop(player, {_item})
-                    auctionHouse(player, {-auction page::%player%})
-
-                    send "&a%player% purchased your item for $%formatNumber({_price})%." to {_seller}
+# dragging into a menu would put an item in it that goes when it closes
+on inventory drag:
+    if any:
+        player's current inventory is {-auction house::%player%}
+        player's current inventory is {-auction expired::%player%}
+    then:
+        cancel event
 
 command /ah:
     trigger:
         auctionHouse(player, 1)
-
-command /list <text>:
-    usage: &c/list <price>
-    trigger:
-        set {_number} to unformatted number arg 1
-        if {_number} <= 0:
-            send "&cYou must enter a valid price."
-        else:
-            if canBeAuctioned(player's tool) is false:
-                send "&cThat item can't be auctioned."
-            else if all:
-                ultimateIn(player's tool) is set
-                ultimateConfirm(player, "list %ultimateIn(player's tool)% %{_number}%") is false
-            then:
-                send formatted "&c⚠ &7You're about to list %enchantmentDisplay(ultimateIn(player's tool), 1)% &7on the auction house. Whoever buys it becomes its wielder."
-                send formatted "&7Run &f/list %arg 1% &7again within 15 seconds to confirm."
+    subcommand list [<price: text>]:
+        suggestions:
+            set arg-1's suggestions to "<price>"
+        trigger:
+            set {_number} to unformatted number ({_price} ? "0")
+            if {_price} isn't set:
+                send "&c/ah list <price> &7sells what you're holding. Like &f50,000&7, &f250k &7or &f1.5m&7."
+            else if {_number} <= 0:
+                send "&cYou must enter a valid price."
             else:
-                async:
-                    for {_entry} in indexes of {auction::*}:
-                        {auction::%{_entry}%::seller} is player
-                        {auction::%{_entry}%::expired} isn't set
-                        add 1 to {_total active auctions}
-                    # donators (any rank) have no limit
-                    if all:
-                        {_total active auctions} >= 5
-                        player doesn't have permission "beans.donor"
-                    then:
-                        send "&cYour max active auctions is 5. Any rank (/buy) lists without a limit."
-                    else:
-                        set {_id} to random uuid
-                        set {auction::%{_id}%::id} to {_id}
-                        set {auction::%{_id}%::seller} to player
-                        set {auction::%{_id}%::item} to player's tool
-                        set {auction::%{_id}%::price} to {_number}
-                        set {auction::%{_id}%::started at} to now
-                        set player's tool to air
-                        send "&aYou have successfully listed your item for $%formatNumber({_number})%."
+                if canBeAuctioned(player's tool) is false:
+                    send "&cThat item can't be auctioned."
+                else if all:
+                    ultimateIn(player's tool) is set
+                    ultimateConfirm(player, "list %ultimateIn(player's tool)% %{_number}%") is false
+                then:
+                    send formatted "&c⚠ &7You're about to list %enchantmentDisplay(ultimateIn(player's tool), 1)% &7on the auction house. Whoever buys it becomes its wielder."
+                    send formatted "&7Run &f/ah list %{_price}% &7again within 15 seconds to confirm."
+                # donators (any rank) have no limit
+                else if all:
+                    auctionActiveCount(player) >= {@limit}
+                    player doesn't have permission "beans.donor"
+                then:
+                    send "&cYour max active auctions is {@limit}. Any rank (/buy) lists without a limit."
+                else:
+                    # all on the main thread, in one go: the item that's saved is the one taken from
+                    # them (off it, they could drop or swap it in between and keep it: a dupe)
+                    set {_id} to random uuid
+                    set {auction::%{_id}%::id} to {_id}
+                    set {auction::%{_id}%::seller} to player
+                    set {auction::%{_id}%::item} to player's tool
+                    set {auction::%{_id}%::price} to {_number}
+                    set {auction::%{_id}%::started at} to now
+                    set player's tool to air
+                    send "&aYou have successfully listed your item for $%formatNumber({_number})%."
 
-function expiredAuctions(player: player):
+# expired auctions: left click takes it back, right click relists it
+
+function auctionExpiredMenu(player: player, page: integer):
+    set {_ids::*} to auctionExpiredIds({_player})
     async:
-        for {_entry} in indexes of {auction::*}:
-            {auction::%{_entry}%::seller} is {_player}
-            {auction::%{_entry}%::expired} is set
+        for {_id} in {_ids::*}:
+            delete {_fresh}
+            set {_fresh} to auctionFresh({_id})
+            if {_fresh} is set:
+                add {_id} to {_checked::*}
+                set {_original::%{_id}%} to {auction::%{_id}%::item}
+                set {_fresh::%{_id}%} to {_fresh}
+        sync:
+            for {_id} in {_checked::*}:
+                auctionKeepFresh({_id}, {_original::%{_id}%}, {_fresh::%{_id}%})
+            {_player} is online
+            auctionExpiredMenuOpen({_player}, {_page})
 
-            giveORvaultORdrop({_player}, {auction::%{_entry}%::item})
+function auctionExpiredMenuOpen(player: player, page: integer):
+    set {_ids::*} to auctionExpiredIds({_player})
+    sort {_ids::*} in descending order based on {auction::%input%::started at}
+    set {_max page} to max(1, ceil(size of {_ids::*} / 45))
+    set {_page} to clamp({_page}, 1, {_max page})
+    set {-auction expired page::%{_player}%} to {_page}
 
-            delete {auction::%{_entry}%::*}
+    delete {-auction expired::%{_player}%::*}
+    set {_inventory} to chest inventory with 6 rows named "&8Expired Auctions (Page %{_page}%/%{_max page}%)"
+    set slot (integers between 45 and 53) of {_inventory} to black stained glass pane named " "
+    set slot 45 of {_inventory} to arrow named "&7« Back" with lore "&8The auction house"
+    if {_page} > 1:
+        set slot 48 of {_inventory} to red stained glass pane named "&cPrevious Page"
+    if {_page} < {_max page}:
+        set slot 50 of {_inventory} to green stained glass pane named "&aNext Page"
+
+    set {_count} to size of {_ids::*}
+    if {_count} is 0:
+        set slot 22 of {_inventory} to paper named "&7Nothing expired" with lore "&8Listings that run out of time" and "&8({@duration}) wait here."
+    else:
+        set slot 49 of {_inventory} to chest named "&a&lTake Back All" with lore "&7All &f%{_count}% &7expired item%"s" if {_count} isn't 1, else ""%" and "&7go back to you." and "" and "&eClick to take them back"
+
+    set {_slot} to 0
+    for {_id} in {_ids::*}:
+        if ceil(loop-iteration / 45) is {_page}:
+            set {_item} to {auction::%{_id}%::item}
+            set {_ended} to {@duration} after {auction::%{_id}%::started at}
+            add "" to lore of {_item}
+            add "&fListed for&8: &a$%formatNumber({auction::%{_id}%::price})%" to lore of {_item}
+            add "&fExpired&8: &f%difference between {_ended} and now% ago" to lore of {_item}
+            add "" to lore of {_item}
+            add "&eLeft click &7to take it back" to lore of {_item}
+            add "&eRight click &7to list it again" to lore of {_item}
+            set slot {_slot} of {_inventory} to {_item}
+            set {-auction expired::%{_player}%::%{_slot}%} to {_id}
+            add 1 to {_slot}
+
+    set {-auction expired::%{_player}%} to {_inventory}
+    open {_inventory} to {_player}
+
+# still theirs and still expired (not taken back or relisted from another menu meanwhile)
+function auctionExpiredOwn(player: player, id: text) :: boolean:
+    if {auction::%{_id}%::id} isn't set:
+        return false
+    if {auction::%{_id}%::seller} isn't {_player}:
+        return false
+    return auctionExpired({_id})
+
+function auctionReclaim(player: player, id: text) :: boolean:
+    if auctionExpiredOwn({_player}, {_id}) is false:
+        return false
+    set {_item} to {auction::%{_id}%::item}
+    delete {auction::%{_id}%::*}
+    giveORvaultORdrop({_player}, {_item})
+    return true
+
+on inventory click:
+    player's current inventory is {-auction expired::%player%}
+    cancel event
+    event-inventory is player's current inventory
+    set {_slot} to index of event-slot
+    set {_page} to {-auction expired page::%player%}
+
+    if {_slot} is 45:
+        auctionHouse(player, 1)
+    else if {_slot} is 48:
+        auctionExpiredMenu(player, {_page} - 1)
+    else if {_slot} is 50:
+        auctionExpiredMenu(player, {_page} + 1)
+    else if {_slot} is 49:
+        set {_taken} to 0
+        for {_id} in auctionExpiredIds(player):
+            if auctionReclaim(player, {_id}) is true:
+                add 1 to {_taken}
+        if {_taken} > 0:
+            send "&aTook back %{_taken}% expired item%"s" if {_taken} isn't 1, else ""%."
+            play sound "minecraft:entity.item.pickup" with volume 0.8 to player
+        auctionExpiredMenu(player, 1)
+    else:
+        set {_id} to {-auction expired::%player%::%{_slot}%}
+        {_id} is set
+        if auctionExpiredOwn(player, {_id}) is false:
+            send "&cThat listing is gone."
+            auctionExpiredMenu(player, {_page})
+        else if click type is right mouse button or right mouse button with shift:
+            close player's inventory
+            auctionRelistDialog(player, {_id})
+        else:
+            auctionReclaim(player, {_id})
+            send "&aTook it back."
+            play sound "minecraft:entity.item.pickup" with volume 0.8 to player
+            auctionExpiredMenu(player, {_page})
+
+# ---------- relisting ----------
+
+function auctionRelistDialog(player: player, id: text, message: text = ""):
+    if auctionExpiredOwn({_player}, {_id}) is false:
+        send "&cThat listing is gone." to {_player}
+        stop
+    set {_item} to {auction::%{_id}%::item}
+    set {_name} to name of {_item} ? "%type of {_item}%"
+    set {_body} to "&fList it again for {@duration}.%nl%%nl%&7Item&8: &f%{_name}%%nl%&7Last price&8: &a$%formatNumber({auction::%{_id}%::price})%%nl%&7Like &f50000&7, &f250k &7or &f1.5m"
+    if ultimateIn({_item}) is set:
+        set {_body} to "%{_body}%%nl%%nl%&c⚠ &7It's an &lultimate&7: whoever buys it becomes its wielder."
+    if {_message} isn't "":
+        set {_body} to "%{_body}%%nl%%nl%%{_message}%"
+
+    open multi action dialog to {_player}:
+        title: "Relist Auction"
+        columns: 2
+        after_action: "close"
+        body:
+            add text body:
+                contents: formatted {_body}
+                width: 300
+        inputs:
+            add text input:
+                key: "price"
+                label: "&fPrice"
+                initial: "%{auction::%{_id}%::price}%"
+                max_length: 32
+                width: 200
+        actions:
+            add callback action button:
+                label: "&aList it"
+                width: 100
+                trigger:
+                    auctionRelist({_player}, {_id}, string tag "price" of event-nbt)
+            add callback action button:
+                label: "&7Back"
+                width: 100
+                trigger:
+                    auctionExpiredMenu({_player}, {-auction expired page::%{_player}%} ? 1)
+
+function auctionRelist(player: player, id: text, input: text):
+    if auctionExpiredOwn({_player}, {_id}) is false:
+        send "&cThat listing is gone." to {_player}
+        stop
+    set {_price} to unformatted number {_input}
+    if any:
+        {_price} isn't set
+        {_price} <= 0
+    then:
+        auctionRelistDialog({_player}, {_id}, "&cThat isn't a price.")
+        stop
+    if all:
+        auctionActiveCount({_player}) >= {@limit}
+        {_player} doesn't have permission "beans.donor"
+    then:
+        auctionRelistDialog({_player}, {_id}, "&cYou already have {@limit} active listings. Any rank (/buy) lists without a limit.")
+        stop
+    set {auction::%{_id}%::price} to {_price}
+    set {auction::%{_id}%::started at} to now
+    delete {auction::%{_id}%::expired}
+    send "&aListed it again for $%formatNumber({_price})%." to {_player}
+    play sound "minecraft:block.note_block.pling" with volume 0.6 and pitch 1.4 to {_player}

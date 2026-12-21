@@ -28,6 +28,7 @@ public class BeansSkript implements AddonModule {
         BeansFunctions.register(skriptAddon);
         BeansFunctions.registerGear(skriptAddon);
         LeaderboardFunctions.register(skriptAddon);
+        TextFunctions.register(skriptAddon);
         MenuFunctions.register(skriptAddon);
         me.mrscopes.beans.casino.CasinoFunctions.register(skriptAddon);
     }

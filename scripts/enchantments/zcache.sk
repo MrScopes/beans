@@ -37,6 +37,13 @@ on load:
     delete {-current ce::*}
     delete {-current ce ability::*}
 
+    # what's stored with an older one gets its lore rebuilt when it's next shown (auction listings)
+    set {-lore version} to random uuid
+
+    # descriptions and costs may have changed: everyone's lore catches up (rebuilt off the main thread)
+    for {_player} in all players:
+        updateInventory({_player}'s inventory)
+
 function cacheSpecificEnchantment(enchantment: string, broadcast: boolean = true, rebuild: boolean = true):
     set {_now} to current ns
 

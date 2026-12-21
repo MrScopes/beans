@@ -18,34 +18,21 @@ function canBeAuctioned(item: item) :: boolean:
 
     return false
 
-function auctionInfo() :: objects:
+# the live auction's details. the item line goes through sendItemMessage (beans plugin): it's
+# formatted like everything else here, with the item shown on hover where [item] is
+function auctionInfoSend(players: players):
     if {auction::item} isn't set:
-        return "&cThere is no active auction."
-
-    set {_name} to text component of (name of {auction::item} ? "&7%translate component of {auction::item}%")
-    if item amount of {auction::item} > 1:
-        set {_amount} to text component of "%item amount of {auction::item}%x "
-    set {_tool} to text component of "%{_amount} ? ""%%{_name}%"
-    set {_component} to merge components ("[", {_tool}, "]")
-    set hover event of {_component} to hover event showing {auction::item}
-
-    add text component of "" to {_info::*}
-
-    add text component of "&3Auction Host: &b%playerDisplay({auction::player}, "[level] [prefix][player]")%" to {_info::*}
-
-    set {_item} to text component of "&3Item: &f[item]"
-    component replace "[item]" with {_component} in {_item}
-    add {_item} to {_info::*}
-
+        send "&cThere is no active auction." to {_players::*}
+        stop
+    send "" to {_players::*}
+    send formatted "&3Auction Host: &b%playerDisplay({auction::player}, "[level] [prefix][player]")%" to {_players::*}
+    sendItemMessage({_players::*}, "&3Item: &f[item]", {auction::item})
     set {_bid} to "&3Current Bid: &b$%formatNumber({auction::bid})%"
     if {auction::bidder} is set:
         set {_bid} to "%{_bid}% &7(by %playerDisplay({auction::bidder}, "[level] [prefix][player]")%)"
-    add text component of {_bid} to {_info::*}
-
-    add text component of "&3Time Remaining: &b%timeFormat({auction::end})%" to {_info::*}
-    add text component of "" to {_info::*}
-
-    return {_info::*}
+    send formatted {_bid} to {_players::*}
+    send formatted "&3Time Remaining: &b%timeFormat({auction::end})%" to {_players::*}
+    send "" to {_players::*}
 
 function auctionType(item: item) :: text:
     if {_item} is a beacon:
@@ -68,6 +55,11 @@ function auctionType(item: item) :: text:
 
     return "unknown"
 
+# ends the live auction's state. only its own keys: the auction house's listings live in
+# {auction::<id>::*} too (ah.sk), and "delete {auction::*}" took every one of them with it
+function auctionClear():
+    delete {auction::bid}, {auction::bidder}, {auction::player}, {auction::item} and {auction::end}
+
 # the smallest bid that's accepted right now (none without an auction)
 function auctionRequiredBid() :: number:
     if {auction::item} isn't set:
@@ -78,13 +70,10 @@ function auctionRequiredBid() :: number:
 
 command /auction:
     trigger:
-        send "&\c/auction <info | bid | list | cancel> [money]"
+        send "&c/auction <info | bid | list | cancel> [money]"
     subcommand info:
         trigger:
-            if {auction::item} isn't set:
-                send "&cThere is no active item."
-            else:
-                send component auctionInfo()
+            auctionInfoSend(player)
     subcommand bid [<bid: text>]:
         suggestions:
             if {auction::item} is set:
@@ -114,7 +103,7 @@ command /auction:
 
                     if {auction::end} <= 5 seconds:
                         set {auction::end} to 5 seconds
-                    broadcast "&3Current Bid: &b$%formatNumber({auction::bid})% &7(by %playerDisplay({auction::bidder}, "[level] [prefix][player]")%)"
+                    send formatted "&3Current Bid: &b$%formatNumber({auction::bid})% &7(by %playerDisplay({auction::bidder}, "[level] [prefix][player]")%)" to all players
     subcommand list [<price: text>]:
         suggestions:
             set arg-1's suggestions to "<price>"
@@ -143,35 +132,8 @@ command /auction:
                         set player's tool to air
                     
                         set {auction::end} to 30 seconds
+                        auctionInfoSend(all players)
 
-                        make all players execute command "/auction info"
-                        wait 1 tick
-
-                        while {auction::item} is set:
-                            if any:
-                                {auction::end} is 20 seconds
-                                {auction::end} is 10 seconds
-                                {auction::end} <= 5 seconds
-                            then:
-                                if all:
-                                    {auction::end} > 0 seconds
-                                    {auction::end} isn't 30 seconds
-                                then:
-                                    send "&3Auction Time Remaining: &b%timeFormat({auction::end})%" to all players
-
-                            if {auction::end} <= 0 seconds:
-                                if {auction::bidder} is set:
-                                    log "%{auction::bidder}%: %{auction::item}% $%{auction::bid}% - %{auction::player}%" to "auction.log"
-                                    send "&a%{auction::bidder}% won the auction with a bid of $%formatNumber({auction::bid})%!" to all players
-                                    giveORvaultORdrop({auction::bidder}, {auction::item})
-                                    add {auction::bid} to {money::%{auction::player}%}
-                                else:
-                                    giveORvaultORdrop({auction::player}, {auction::item})
-                                    send "&3The auction ended with no bids." to all players
-                                delete {auction::*}
-
-                            remove 1 second from {auction::end}
-                            wait 1 second
     subcommand cancel:
         trigger:
             if {auction::item} isn't set:
@@ -184,8 +146,39 @@ command /auction:
                 giveORvaultORdrop({auction::player}, {auction::item})
                 if {auction::bidder} is set:
                     add {auction::bid} to {money::%{auction::bidder}%}
-                delete {auction::*}
+                auctionClear()
                 send "&cThe auction has been canceled." to all players
+
+# the countdown. here rather than in the command that started it: that stopped for good if the
+# script was reloaded mid-auction, and the item sat there until the next restart
+every second:
+    {auction::item} is set
+    if {auction::end} <= 0 seconds:
+        if {auction::bidder} is set:
+            log "%{auction::bidder}%: %{auction::item}% $%{auction::bid}% - %{auction::player}%" to "auction.log"
+            send "&a%{auction::bidder}% won the auction with a bid of $%formatNumber({auction::bid})%!" to all players
+            set {_winner} to {auction::bidder}
+            set {_item} to {auction::item}
+            set {_seller} to {auction::player}
+            set {_bid} to {auction::bid}
+            # cleared before anything's handed out, so nothing can be paid or given twice
+            auctionClear()
+            giveORvaultORdrop({_winner}, {_item})
+            add {_bid} to {money::%{_seller}%}
+        else:
+            set {_item} to {auction::item}
+            set {_seller} to {auction::player}
+            auctionClear()
+            giveORvaultORdrop({_seller}, {_item})
+            send "&3The auction ended with no bids." to all players
+        stop
+    if any:
+        {auction::end} is 20 seconds
+        {auction::end} is 10 seconds
+        {auction::end} <= 5 seconds
+    then:
+        send formatted "&3Auction Time Remaining: &b%timeFormat({auction::end})%" to all players
+    remove 1 second from {auction::end}
 
 command /bid [<bid: text>]:
     suggestions:
@@ -200,4 +193,4 @@ on skript start:
         giveORvaultORdrop({auction::player}, {auction::item})
         if {auction::bidder} is set:
             add {auction::bid} to {money::%{auction::bidder}%}
-        delete {auction::*}
+        auctionClear()
