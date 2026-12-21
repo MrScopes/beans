@@ -163,6 +163,7 @@ final class WheelMenu extends Menu {
         pointer = text(0, top, "&e&l▼", 1.4f, CLEAR);
         hub = text(0, -0.08, " ", 0.6f, CLEAR);
         odds = text(-2.9, -0.9, oddsText("normal"), 0.5f, argb(140, 0, 0, 0));
+        odds.alignLeft();
         hint = text(0, top + 0.42, " &7Click a spin &8| &7Sneak to close ", 0.4f, argb(110, 0, 0, 0));
 
         // buttons inside the wheel: the spins on top, the toggles under them. close to the crosshair

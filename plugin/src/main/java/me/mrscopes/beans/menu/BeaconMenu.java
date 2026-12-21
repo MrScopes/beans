@@ -237,9 +237,9 @@ final class BeaconMenu extends Menu {
         text(0, 1.25, "&b&lBEACON SUMMONING", 0.7f, CLEAR);
         for (int i = 0; i < TYPES.length; i++) {
             String kind = TYPES[i];
-            // the right side of the panel (the odds are on the left), centered on 0.75. items are
-            // drawn around their middle: the picked one (0.7) reaches 0.35 down, the label is under that
-            double x = -0.85 + i * 0.8;
+            // centered on the panel (the odds sit lower, beside the buttons). items are drawn
+            // around their middle: the picked one (0.7) reaches 0.35 down, the label is under that
+            double x = -1.6 + i * 0.8;
             ItemStack icon = SkriptBridge.callItem("bsumTypeItem", kind);
             FakeEntity entity = item(x, 0.62, icon == null ? new ItemStack(Material.ENCHANTED_BOOK) : icon, 0.5f);
             typeItems.put(kind, entity);
@@ -247,10 +247,12 @@ final class BeaconMenu extends Menu {
             typeLabels.put(kind, text(x, 0.08, typeName(kind), 0.4f, CLEAR));
         }
         renderType();
-        oddsText = text(-2.3, -1.0, " ", 0.42f, argb(245, 32, 32, 48));
+        // bottom left, beside the summon buttons, under the categories
+        oddsText = text(-1.3, -1.35, " ", 0.42f, argb(245, 32, 32, 48));
+        oddsText.alignLeft();
         renderOdds();
-        summonButtons(-0.4, false, 0.75);
-        text(0.75, -1.15, "&7Look at something and click &8| &7Sneak to close", 0.32f, CLEAR);
+        summonButtons(-0.4, false, 1.0);
+        text(1.0, -1.15, "&7Sneak to close", 0.32f, CLEAR);
     }
 
     private String typeName(String kind) {
@@ -331,8 +333,10 @@ final class BeaconMenu extends Menu {
                 label.text(typeName(kind));
             }
             Button button = buttons.get("type " + kind);
+            // only the ones that change size: a glide restarts even at the same size and flashes
+            if (button.scale == scale) continue;
             buttons.put("type " + kind, new Button(entity, button.x, button.y, scale));
-            entity.scale(scale);
+            entity.scale(("type " + kind).equals(hover) ? scale * 1.2f : scale);
             entity.glide(3);
         }
     }

@@ -119,6 +119,11 @@ public final class FakeEntity {
         ((TextDisplay) bukkit).setLineWidth(width);
     }
 
+    /** lines line up on their left edge (the box itself stays where it is) */
+    public void alignLeft() {
+        ((TextDisplay) bukkit).setAlignment(TextDisplay.TextAlignment.LEFT);
+    }
+
     // ---------- item displays ----------
 
     public void item(ItemStack item) {

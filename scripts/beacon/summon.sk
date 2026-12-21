@@ -75,7 +75,7 @@ function bsumCountText(player: player) :: text:
 # the odds panel for a type
 function bsumOddsText(type: text) :: text:
     set {_kind} to ("random" if {_type} is "random", else "specific")
-    add " " and " %bsumTypeName({_type})% &b&lODDS " and " " to {_lines::*}
+    add " " to {_lines::*}
     for {_line} in beaconOddsLines({_kind}, {_type}):
         add " %{_line}% " to {_lines::*}
     add " " to {_lines::*}
