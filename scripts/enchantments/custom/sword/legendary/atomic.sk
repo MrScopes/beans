@@ -86,11 +86,15 @@ local function onAttack(attacker: entity, sword: item, level: integer, victim: e
         atomic({_attacker}, {_level})
 
 # only a player hitting them breaks it: not their summons, falling, fire, ...
+# melee needs a fully charged swing: spam clicks don't break it
 on damage of player:
     attacker is a player
     attacker isn't victim
     set {_level} to {-cached enchantments::%victim%::sword::atomic}
     {_level} is set
+    if damage cause is attack:
+        set {_charge} to {-pre attack cooldown::%attacker%} ? 1
+        {_charge} >= 1
 
     delete {-atomic hits::%victim%::*}
 

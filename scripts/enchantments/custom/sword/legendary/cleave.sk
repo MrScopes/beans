@@ -65,7 +65,7 @@ local function getDescription(level: integer) :: string:
     return "&f%{_required combo}% &7hit combo cleaves &f%{_distance}%m &7ahead &8(&c%{_damage}%&f<sprite:gui:hud/heart/full>&8, &c%{_bleed}%&f<sprite:gui:hud/heart/full> &7bleed over &f%timeFormat({_bleed duration})%&8, &f%{_radius}%m &7wide&8)"
 
 # combo: every full hit landed on a player adds a stack ({-cleave::%player%}), every hit taken
-# from a player removes one. at the required combo it cleaves on its own
+# from a player removes one (melee only with a fully charged swing). at the required combo it cleaves on its own
 local function getCombo(player: entity, level: integer) :: number:
     return {-cleave::%{_player}%} ? 0
 
@@ -84,12 +84,16 @@ local function onAttack(attacker: entity, sword: item, level: integer, victim: e
     return 0
 
 # only a player hitting them breaks it: not their summons, falling, fire, ...
+# melee needs a fully charged swing: spam clicks don't break it
 on damage of player:
     attacker is a player
     attacker isn't victim
     {-cleave::%victim%} > 0
     set {_level} to {-cached enchantments::%victim%::sword::cleave}
     {_level} is set
+    if damage cause is attack:
+        set {_charge} to {-pre attack cooldown::%attacker%} ? 1
+        {_charge} >= 1
 
     remove 1 from {-cleave::%victim%}
     cleaveBar(victim, {-cleave::%victim%}, "required combo" of "cleave" at {_level})

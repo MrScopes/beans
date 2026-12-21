@@ -59,8 +59,12 @@ local function onAttack(attacker: entity, sword: item, level: integer, victim: e
         playEnchantmentSound("combat", "minecraft:entity.breeze.wind_burst", 0.3, 0.8 + {_stacks} * 0.15, location of {_attacker}, all players)
     return {_bonus}
 
+# taking damage breaks it. melee needs a fully charged swing: spam clicks don't break it
 on damage of player:
     {-momentum::%victim%::stacks} is set
+    if damage cause is attack:
+        set {_charge} to {-pre attack cooldown::%attacker%} ? 1
+        {_charge} >= 1
     delete {-momentum::%victim%::*}
 
 on quit:

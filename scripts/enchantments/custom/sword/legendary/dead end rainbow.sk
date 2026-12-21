@@ -79,7 +79,7 @@ function deadEndRainbowRemove(victim: entity, stack: text):
     setEffectStacks({_victim}, "dead end rainbow", size of {-rainbow stacks::%{_victim}%::*})
 
 # combo breaker: the affected player landing a hit on whoever stacked them breaks one stack.
-# melee needs a (nearly) full charge so spam clicking doesn't clear everything
+# melee needs a fully charged swing so spam clicking doesn't clear everything
 on damage:
     attacker is set
     victim is set
@@ -87,7 +87,7 @@ on damage:
 
     if damage cause is attack:
         set {_charge} to {-pre attack cooldown::%attacker%} ? 1
-        {_charge} >= 0.9
+        {_charge} >= 1
 
     for {_stack}, {_owner} in keyed {-rainbow stacks::%attacker%::*}:
         if {_broken} isn't set:
