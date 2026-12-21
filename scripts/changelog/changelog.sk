@@ -1,0 +1,170 @@
+# /changelog. versions live in versions.sk. players who haven't opened the newest get told on join
+# {changelog seen::<uuid>} = newest version they've opened
+
+options:
+    # ticks after joining before the new version is mentioned (after the welcome messages)
+    join delay: 100
+    # width of the text in the dialogs
+    width: 320
+
+# date: when it came out, as date(year, month, day)
+function changelogVersion(version: text, date: date):
+    add {_version} to {-changelog versions::*}
+    set {-changelog::%{_version}%::date} to {_date} formatted as "MMMM d, yyyy"
+
+function changelogLine(version: text, line: text):
+    add {_line} to {-changelog::%{_version}%::lines::*}
+
+# below 0: a is older than b. Compared part by part as numbers, so 1.10 is newer than 1.9
+function changelogCompare(a: text, b: text) :: number:
+    set {_a parts::*} to {_a} split at "."
+    set {_b parts::*} to {_b} split at "."
+    for {_part} in integers between 1 and max(size of {_a parts::*}, size of {_b parts::*}):
+        set {_a number} to ({_a parts::%{_part}%} parsed as integer) ? 0
+        set {_b number} to ({_b parts::%{_part}%} parsed as integer) ? 0
+        if {_a number} isn't {_b number}:
+            return {_a number} - {_b number}
+    return 0
+
+# oldest first, however they were written
+function changelogSort():
+    set {_unsorted::*} to {-changelog versions::*}
+    delete {-changelog versions::*}
+    while size of {_unsorted::*} > 0:
+        delete {_oldest index}
+        for {_index} in indexes of {_unsorted::*}:
+            if any:
+                {_oldest index} isn't set
+                changelogCompare({_unsorted::%{_index}%}, {_unsorted::%{_oldest index}%}) < 0
+            then:
+                set {_oldest index} to {_index}
+        add {_unsorted::%{_oldest index}%} to {-changelog versions::*}
+        delete {_unsorted::%{_oldest index}%}
+
+# the current version: the one named, or the newest
+function changelogCurrent() :: text:
+    if {-changelog current} is set:
+        return {-changelog current}
+    return last element out of {-changelog versions::*}
+
+function changelogKnown(version: text) :: boolean:
+    if {-changelog versions::*} contains {_version}:
+        return true
+    return false
+
+# versions newer than the one they last opened, up to the current one
+function changelogUnseen(player: player) :: number:
+    set {_seen} to {changelog seen::%{_player}%}
+    set {_current} to changelogCurrent()
+    set {_count} to 0
+    for {_version} in {-changelog versions::*}:
+        changelogCompare({_version}, {_current}) <= 0
+        if any:
+            {_seen} isn't set
+            changelogCompare({_version}, {_seen}) > 0
+        then:
+            add 1 to {_count}
+    return {_count}
+
+function changelogAcknowledge(player: player):
+    set {changelog seen::%{_player}%} to changelogCurrent()
+
+# every version, newest first
+function changelogList(player: player):
+    set {_versions::*} to reversed {-changelog versions::*}
+    set {_current} to changelogCurrent()
+    open multi action dialog to {_player}:
+        title: "&6&lChangelog"
+        columns: 1
+        after_action: "close"
+        body:
+            add text body:
+                contents: formatted "&7Every update, newest first. Pick one to read it."
+                width: {@width}
+        actions:
+            for {_version} in {_versions::*}:
+                set {_date} to {-changelog::%{_version}%::date}
+                set {_label} to "&f&lv%{_version}% &8· &7%{_date}%"
+                if {_version} is {_current}:
+                    set {_label} to "&a&lv%{_version}% &8· &7%{_date}% &a(latest)"
+                add callback action button:
+                    label: {_label}
+                    tooltip: formatted "&7Released %{_date}%"
+                    width: 250
+                    trigger:
+                        changelogShow({_player}, {_version})
+        exit_action:
+            add callback action button:
+                label: "Close"
+                width: 250
+                trigger:
+                    stop
+
+# one version. Opening the current one counts as having seen it
+function changelogShow(player: player, version: text):
+    set {_current} to changelogCurrent()
+    if {_version} is {_current}:
+        set {_missed} to changelogUnseen({_player}) - 1
+        changelogAcknowledge({_player})
+    set {_body} to "&7%{-changelog::%{_version}%::date}%"
+    for {_line} in {-changelog::%{_version}%::lines::*}:
+        set {_body} to "%{_body}%%nl%%nl%%{_line}%"
+    if {_version} is {_current}:
+        if {_missed} > 0:
+            set {_body} to "%{_body}%%nl%%nl%&8You missed %{_missed}% more update%"s" if {_missed} > 1, else ""%: see All versions."
+    open multi action dialog to {_player}:
+        title: formatted "&6&lChangelog &8- &fv%{_version}%"
+        columns: 2
+        after_action: "close"
+        body:
+            add text body:
+                contents: formatted {_body}
+                width: {@width}
+        actions:
+            add callback action button:
+                label: "All versions"
+                width: 150
+                trigger:
+                    changelogList({_player})
+            add callback action button:
+                label: "Close"
+                width: 150
+                trigger:
+                    stop
+
+command /changelog [<text>]:
+    aliases: /changes, /updates
+    # no "executable by: players": Skript turns it into a requirement the client reads as
+    # "needs elevated permissions", and the chat link would ask to confirm before running
+    trigger:
+        if sender isn't a player:
+            send "&cOnly players can open the changelog."
+            stop
+        if arg-1 is set:
+            set {_version} to arg-1
+            replace first "v" with "" in {_version}
+            if changelogKnown({_version}) is true:
+                changelogShow(player, {_version})
+            else:
+                send "&cThere's no version %arg-1%. &7Type &f/changelog &7to see them all."
+        else if {-changelog versions::*} is set:
+            changelogList(player)
+        else:
+            send "&7There's no changelog yet."
+
+# the chat notice of a version they haven't opened, with a click that opens it
+# (not for someone who turned off "changelog notifications" in /settings)
+function changelogNotify(player: player):
+    setting "changelog notifications" for {_player} isn't "disabled"
+    {-changelog versions::*} is set
+    changelogUnseen({_player}) > 0
+    set {_version} to changelogCurrent()
+    send formatted "&6&lUPDATE &8» &7Version &fv%{_version}% &7is out! <click:run_command:'/changelog %{_version}%'><hover:show_text:'<gray>See what changed in v%{_version}%'>&e&l[SEE WHAT'S NEW]</hover></click>" to {_player}
+
+on join:
+    if player hasn't played before:
+        changelogAcknowledge(player)
+        stop
+    wait {@join delay} ticks
+    player is online
+    changelogNotify(player)
