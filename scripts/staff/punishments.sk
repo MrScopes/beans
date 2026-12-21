@@ -41,6 +41,29 @@ function remainingPunishmentDuration(type: text, target: offline player) :: obje
 		remove {_elapsed} from {_left}
 		return {_left}
 
+# for voice chat (the beans plugin's me.mrscopes.beans.voice): when a mute ends, as unix millis.
+# 0: not muted, -1: muted forever
+function voiceMuteEnd(player: offline player) :: number:
+	if {mute::%{_player}%::reason} isn't set:
+		return 0
+	set {_remaining} to remainingPunishmentDuration("mute", {_player})
+	if {_remaining} isn't set:
+		return 0
+	if {_remaining} is "forever":
+		return -1
+	return (unix timestamp of ({_remaining} from now)) * 1000
+
+# tells a muted player trying to talk in voice chat why nobody hears them, like chat does.
+# an expired mute is cleared (and voice told) instead
+function voiceMutedNotice(player: player):
+	{mute::%{_player}%::reason} is set
+	set {_remaining} to remainingPunishmentDuration("mute", {_player})
+	if {_remaining} is set:
+		send punishmentMessage("&6You are Muted &8(&7voice chat&8)", {_player}, {mute::%{_player}%::reason}, {_remaining}, {mute::%{_player}%::punished at}, {mute::%{_player}%::punished by}) to {_player}
+	else:
+		delete {mute::%{_player}%::*}
+		voiceMuteRefresh({_player})
+
 function addToPunishHistory(player: offline player, type: text, reason: text, duration: object, punished at: date, staff: offline player):
 	set {_n} to size of {punish history::%{_player}%::*} + 1
 	set {punish history::%{_player}%::%{_n}%} to {_type}
@@ -136,6 +159,8 @@ function applyPunishment(target: offline player, punishment type: text, duration
 		set {mute::%{_target}%::punished by} to {_staff}
 		notifyPunishment(punishmentMessage("&6Player Muted", {_target}, {_reason}, {_duration}, {mute::%{_target}%::punished at}, {_staff}), {_silent})
 		addToPunishHistory({_target}, "Mute", {_reason}, {_duration}, {mute::%{_target}%::punished at}, {_staff})
+		# voice chat (the beans plugin) follows right away
+		voiceMuteRefresh({_target})
 		return "&a%{_target}% has been muted."
 
 	return "&cInvalid punishment type."
@@ -153,6 +178,7 @@ function removePunishment(target: offline player, type: text, staff: offline pla
 		if {mute::%{_target}%::reason} is not set:
 			return "&cPlayer %{_target}% is not muted."
 		delete {mute::%{_target}%::*}
+		voiceMuteRefresh({_target})
 		broadcast punishmentMessage("&aPlayer Unmuted", {_target}, {_}, {_}, {_}, {_staff})
 		addToPunishHistory({_target}, "Unmute", "N/A", "N/A", now, {_staff})
 		return "&a%{_target}% has been unmuted."

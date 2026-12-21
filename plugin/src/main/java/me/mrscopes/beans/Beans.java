@@ -62,6 +62,7 @@ public final class Beans extends JavaPlugin {
         MiningRewards.enable(this);
         Puppets.enable(this);
         me.mrscopes.beans.disguise.Disguises.enable(this);
+        me.mrscopes.beans.voice.VoiceMutes.enable(this);
 
         this.getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, commands -> {
             new Registry(commands.registrar());

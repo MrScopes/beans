@@ -20,3 +20,8 @@ dependencies:
       load: BEFORE
       required: false
       join-classpath: true
+    # Simple Voice Chat (voice.VoiceChatHook): optional, it keeps muted players from talking
+    voicechat:
+      load: BEFORE
+      required: false
+      join-classpath: true
