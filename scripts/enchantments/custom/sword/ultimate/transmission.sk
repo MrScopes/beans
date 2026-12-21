@@ -1,0 +1,228 @@
+options:
+    # how often a running transmission refreshes its effects and checks its gear's time
+    check-rate: 10 ticks
+    # how long each refresh of the effects lasts (a little over the check rate, so they never blink out)
+    effect-ticks: 30
+
+ultimate sword enchantment:
+    id: "transmission"
+    display: "&f<sprite:items:item/clock_00> <gradient:#5A6470:#D8DEE6:#5A6470><bold>Transmission"
+    color: "#C0C8D2"
+    max level: 10
+    priority: 0
+    item: clock
+    cost: "normal"
+
+    # the highest gear it can shift into (the hud shows the gear out of this)
+    > "max combo":
+        lvl. 1: 3
+        lvl. 2: 3
+        lvl. 3: 4
+        lvl. 4: 4
+        lvl. 5: 4
+        lvl. 6: 5
+        lvl. 7: 5
+        lvl. 8: 5
+        lvl. 9: 6
+        lvl. 10: 7
+
+    # how long a gear holds without a hit before it drops to the one below
+    > "gear time":
+        lvl. 1: 3 seconds
+        lvl. 2: 3.25 seconds
+        lvl. 3: 3.5 seconds
+        lvl. 4: 3.75 seconds
+        lvl. 5: 4 seconds
+        lvl. 6: 4.25 seconds
+        lvl. 7: 4.5 seconds
+        lvl. 8: 4.75 seconds
+        lvl. 9: 5 seconds
+        lvl. 10: 5.5 seconds
+
+    # what each GEAR gives (here "lvl." is the gear, not the enchant's level). leave a gear out
+    # for none of that effect. the duration doesn't matter: a gear's effects last while it's in
+    > "gear speed":
+        lvl. 1: potion effect of speed 1
+        lvl. 2: potion effect of speed 1
+        lvl. 3: potion effect of speed 1
+        lvl. 4: potion effect of speed 2
+        lvl. 5: potion effect of speed 2
+        lvl. 6: potion effect of speed 2
+        lvl. 7: potion effect of speed 3
+
+    > "gear haste":
+        lvl. 2: potion effect of haste 1
+        lvl. 3: potion effect of haste 1
+        lvl. 4: potion effect of haste 1
+        lvl. 5: potion effect of haste 2
+        lvl. 6: potion effect of haste 3
+        lvl. 7: potion effect of haste 3
+
+    > "gear strength":
+        lvl. 3: potion effect of strength 1
+        lvl. 4: potion effect of strength 1
+        lvl. 5: potion effect of strength 1
+        lvl. 6: potion effect of strength 2
+        lvl. 7: potion effect of strength 2
+
+    # gear 7 is overdrive, only level 10 gets there
+    > "gear resistance":
+        lvl. 7: potion effect of resistance 1
+
+on load:
+    # brass orange: stands out next to the potion icons
+    set {-effect::transmission::display} to "<#FFA62B>⚙"
+
+local function getDescription(level: integer) :: string:
+    set {_max gear} to "max combo" of "transmission" at {_level}
+    set {_gear time} to "gear time" of "transmission" at {_level}
+    # what the top gear gives, as effect icons
+    for {_effect} in transmissionGearEffects({_max gear}):
+        add effectDisplay({_effect}, 1, {_}, true, false) to {_top::*}
+    # one lore line per line (ultimates.sk splits it at nl)
+    return "&7each full hit shifts up a &fgear &8(&7max &f%{_max gear}%&8)&7, each gear adds&8:%nl%&7speed&8, &7haste&8, &7strength &8(&7top gear&8: &f%join {_top::*} with " "%&8)%nl%&7getting hit drops a gear&8, &7each gear holds &f%timeFormat({_gear time})%"
+
+# shown by the hud after the enchant's name
+local function getCombo(player: entity, level: integer) :: number:
+    return {-transmission::%{_player}%::gear} ? 0
+
+# full hits shift up a gear, getting hit or holding too long drops one. {-transmission::%player%::*} = gear and loop
+
+local function onAttack(attacker: entity, sword: item, level: integer, victim: entity, damage: number) :: number:
+    enchantEnemy({_attacker}, {_victim}) is true
+    # spam clicks don't shift
+    set {_charge} to {-pre attack cooldown::%{_attacker}%} ? 1
+    {_charge} >= 1
+
+    set {_max gear} to "max combo" of "transmission" at {_level}
+    set {_gear} to {-transmission::%{_attacker}%::gear} ? 0
+    set {-transmission::%{_attacker}%::level} to {_level}
+    set {-transmission::%{_attacker}%::shifted} to now
+    if {_gear} < {_max gear}:
+        transmissionShift({_attacker}, {_gear} + 1)
+        transmissionUpshiftEffect({_attacker}, {_gear} + 1)
+    else:
+        # already in top gear: make sure its loop is still going
+        transmissionRun({_attacker})
+    return 0
+
+# sets the gear (0 = neutral), its effects and the effect bar, and makes sure the loop runs
+local function transmissionShift(player: entity, gear: number):
+    set {_old} to {-transmission::%{_player}%::gear} ? 0
+    if {_gear} > 0:
+        set {-transmission::%{_player}%::gear} to {_gear}
+    else:
+        delete {-transmission::%{_player}%::gear}
+    set {-transmission::%{_player}%::shifted} to now
+    if {_gear} < {_old}:
+        transmissionClearEffects({_player}, {_old})
+    transmissionApply({_player}, {_gear})
+    setEffectStacks({_player}, "transmission", {_gear})
+    if {_gear} > 0:
+        transmissionRun({_player})
+
+# one loop per player. it beats every check so a dead one (error, reload) gets taken over instead of sticking
+local function transmissionRun(player: entity):
+    if {-transmission::%{_player}%::running} is set:
+        # no beat at all: a loop from before beats existed, also dead
+        if {-transmission::%{_player}%::beat} is set:
+            difference between {-transmission::%{_player}%::beat} and now > 2 seconds
+    set {_id} to "%random uuid%"
+    set {-transmission::%{_player}%::running} to {_id}
+    set {-transmission::%{_player}%::beat} to now
+    while {-transmission::%{_player}%::gear} is set:
+        wait {@check-rate}
+        if any:
+            {-transmission::%{_player}%::running} isn't {_id}
+            {_player} isn't alive
+            {-transmission::%{_player}%::gear} isn't set
+        then:
+            exit loop
+        set {-transmission::%{_player}%::beat} to now
+        set {_gear} to {-transmission::%{_player}%::gear}
+        set {_gear time} to "gear time" of "transmission" at ({-transmission::%{_player}%::level} ? 1)
+        if difference between {-transmission::%{_player}%::shifted} and now >= {_gear time}:
+            transmissionShift({_player}, {_gear} - 1)
+            transmissionDownshiftEffect({_player})
+        else:
+            transmissionApply({_player}, {_gear})
+    # only its own flag: a loop that took over keeps going
+    if {-transmission::%{_player}%::running} is {_id}:
+        delete {-transmission::%{_player}%::running}
+
+# a gear's effects ("gear speed", "gear haste", "gear strength" at that gear)
+local function transmissionGearEffects(gear: number) :: objects:
+    {_gear} > 0
+    for {_stat} in "gear speed", "gear haste", "gear strength" and "gear resistance":
+        set {_effect} to {_stat} of "transmission" at {_gear}
+        if {_effect} is set:
+            add {_effect} to {_effects::*}
+    return {_effects::*}
+
+# tops up a gear's effects (never over a stronger one from somewhere else)
+local function transmissionApply(player: entity, gear: number):
+    for {_effect} in transmissionGearEffects({_gear}):
+        set {_type} to type of {_effect}
+        set {_level} to amplifier of {_effect}
+        # nothing (not 0) when they don't have it
+        set {_current} to (potion level of {_type} potion effect of {_player}) ? 0
+        if {_current} <= {_level}:
+            apply potion effect of {_type} of tier {_level} for {@effect-ticks} ticks to {_player}
+
+# takes off what a gear gave when shifting down, so a higher level doesn't linger
+# (only effects that look like ours: that level, and about to run out)
+local function transmissionClearEffects(player: entity, gear: number):
+    for {_gear effect} in transmissionGearEffects({_gear}):
+        set {_type} to type of {_gear effect}
+        if potion level of {_type} potion effect of {_player} is amplifier of {_gear effect}:
+            set {_effect} to {_type} potion effect of {_player}
+            if ticks of (duration of {_effect}) <= {@effect-ticks}:
+                remove {_type} from {_player}'s potion effects
+
+local function transmissionUpshiftEffect(player: entity, gear: number):
+    set {_at} to (location of {_player}) ~ vector(0, 1, 0)
+    playEnchantmentSound("combat", "minecraft:block.piston.extend", 0.35, 0.8 + {_gear} * 0.12, {_at}, all players)
+    playEnchantmentSound("combat", "minecraft:block.chain.place", 0.5, 0.9 + {_gear} * 0.1, {_at}, all players)
+    draw ((6 electric spark particles) with a distribution of vector(0.3, 0.4, 0.3)) at {_at}
+    if {_gear} >= 7:
+        playEnchantmentSound("combat", "minecraft:entity.blaze.shoot", 0.5, 1.4, {_at}, all players)
+        draw ((12 flame particles) with a distribution of vector(0.4, 0.5, 0.4)) at {_at}
+    if {_player} is a player:
+        if {_gear} >= 7:
+            send action bar "<#FFA62B>⚙ &6&lOVERDRIVE" to {_player}
+        else:
+            send action bar "&7⚙ &f&lGEAR %{_gear}%" to {_player}
+
+local function transmissionDownshiftEffect(player: entity):
+    set {_at} to (location of {_player}) ~ vector(0, 1, 0)
+    playEnchantmentSound("combat", "minecraft:block.piston.contract", 0.3, 0.6, {_at}, all players)
+    draw ((4 smoke particles) with a distribution of vector(0.25, 0.3, 0.25)) at {_at}
+    if {_player} is a player:
+        set {_gear} to {-transmission::%{_player}%::gear} ? 0
+        if {_gear} > 0:
+            send action bar "&7⚙ &8gear %{_gear}%" to {_player}
+        else:
+            send action bar "&7⚙ &8neutral" to {_player}
+
+# getting hit by someone drops a gear: not falling, fire, ... and melee needs a fully charged swing
+on damage of player:
+    {-transmission::%victim%::gear} is set
+    attacker is set
+    attacker isn't victim
+    if damage cause is attack:
+        set {_charge} to {-pre attack cooldown::%attacker%} ? 1
+        {_charge} >= 1
+    transmissionShift(victim, {-transmission::%victim%::gear} - 1)
+    transmissionDownshiftEffect(victim)
+
+on death of player:
+    {-transmission::%victim%::gear} is set
+    delete {-transmission::%victim%::gear}
+    setEffectStacks(victim, "transmission", 0)
+
+on quit:
+    delete {-transmission::%player%::*}
+
+on bound enter with id "spawn":
+    {-transmission::%player%::gear} is set
+    transmissionShift(player, 0)

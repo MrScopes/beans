@@ -182,11 +182,12 @@ function enchantHudLines(player: player) :: texts:
 # what comes after a passive enchant's name: its combo, then sealed / time left / ready
 function enchantHudStatus(player: player, enchantment: string, level: integer) :: string:
     set {_status} to ""
-    # combo enchants have a getCombo function (atomic, cleave)
+    # combo enchants have a getCombo function (atomic, cleave, transmission). out of their
+    # "required combo", or for ones that build up instead of triggering, their "max combo"
     set {_combo function} to {-ce::%{_enchantment}%::getCombo}
     if {_combo function} is set:
         set {_combo} to result of {_combo function} with arguments ({_player}, {_level})
-        set {_required} to "required combo" of {_enchantment} at {_level}
+        set {_required} to ("required combo" of {_enchantment} at {_level}) ? ("max combo" of {_enchantment} at {_level})
         if ({_combo} ? 0) > 0:
             set {_status} to " &e%{_combo}%&8/&7%{_required}%"
         else:
