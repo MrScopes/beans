@@ -293,7 +293,7 @@ function tutorialFinish(player: player):
     set {tutorial::%{_player}%} to now
     giveBeacons({_player}, 10, "finishing the tutorial")
     send "" to {_player}
-    send "&a&lYOU'RE ALL SET! &7+&b10 beacons&7. Next: &b/daily&7, &b/wheel&7, &b/help&7." to {_player}
+    send "&a&lYOU'RE ALL SET! &7+&b10 beacons&7. Next: &b/wheel&7, &b/help&7." to {_player}
     send "" to {_player}
     play sound "minecraft:ui.toast.challenge_complete" with volume 0.8 and pitch 1 to {_player}
     make {_player} execute command "/daily"
