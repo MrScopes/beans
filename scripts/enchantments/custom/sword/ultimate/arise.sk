@@ -314,11 +314,12 @@ local function arise(player: player, level: integer):
     set {_body}'s chestplate to Puppets.dyedArmor(({_gear::chestplate} ? leather chestplate), {_black}, false)
     set {_body}'s leggings to Puppets.dyedArmor(({_gear::leggings} ? leather leggings), {_black}, false)
     set {_body}'s boots to Puppets.dyedArmor(({_gear::boots} ? leather boots), {_black}, false)
-    # whose it is, then who it was: "MrScopes • Dummy"
+
     set display name of {_body} to "<##8C7AA6>%{_player}'s name% &8• <##D7B8FF>%{_name}%"
     {_body}.setInvulnerable(false)
 
     set {-%{_body}%::owner} to {_player}
+    set {-%{_body}%::ultimate} to true
     set {-%{_body}%::arise} to {_level}
     set {-arise shadow::%{_uuid}%} to {_body}
     cacheMobEnchantments({_body})

@@ -29,7 +29,7 @@ legendary armor enchantment:
 local function getDescription(level: integer) :: string:
     set {_usurp} to "usurp chance" of "usurper" at {_level}
     set {_usurp duration} to "usurp duration" of "usurper" at {_level}
-    return "&f%{_usurp} * 100%%% &7to take a summon that hits you for &f%timeFormat({_usurp duration})%&8: &7it turns on its owner"
+    return "&f%{_usurp} * 100%%% &7to take a summon that hits you for &f%timeFormat({_usurp duration})%&8: &7it turns on its owner &8(&7not an ultimate's&8)"
 
 # summons. inside damage() the attacker of the event isn't the summon, so look at what damage()
 # was given ({-last attacker}) and at summonDamage's {-damage summon}
@@ -48,6 +48,8 @@ on damage of player with priority high:
     set {_owner} to {-%{_summon}%::owner}
     {_owner} is set
     {_owner} isn't victim
+    # summons from an ultimate ({-%summon%::ultimate}, e.g. arise's shadows) can't be taken
+    {-%{_summon}%::ultimate} isn't true
     random number between 0 and 1 < "usurp chance" of "usurper" at {_level}
 
     cancel event
