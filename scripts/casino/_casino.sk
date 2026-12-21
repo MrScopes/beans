@@ -1,11 +1,4 @@
-# ---------------------------------------------------------------
-# Casino - shared settings & helpers
-#   /casino      - list of games + your stats
-#   /coinflip    - coinflip.sk
-#   /blackjack   - blackjack.sk
-#   /roulette    - roulette.sk
-#   /slots       - slots.sk
-# ---------------------------------------------------------------
+# casino shared stuff. the games run in the plugin (me.mrscopes.beans.casino), scripts keep settings and money
 
 on load:
     # smallest bet allowed for coinflip / blackjack
@@ -13,17 +6,11 @@ on load:
     # uncomment to cap bets (coinflip amount, blackjack bet, roulette total per spin)
     # set {-casino max bet} to 10000000
 
-function casinoFiller(pane: item) :: item:
-    set {_filler} to {_pane}
-    apply tooltip display component to {_filler}:
-        hide_tooltip: true
-    return {_filler}
-
-function casinoItem(base: item, name: text, lore: texts) :: item:
-    set {_item} to {_base}
-    set name of {_item} to {_name}
-    set lore of {_item} to {_lore::*}
-    return {_item}
+# the plugin can't be told about scripts' bounds: in spawn the games come as tables, anywhere else as menus
+function casinoInSpawn(player: player) :: boolean:
+    if {_player} is within bound with id "spawn":
+        return true
+    return false
 
 function casinoMoney(amount: number) :: text:
     return "$%kNumber({_amount})%"
@@ -71,8 +58,8 @@ function casinoStatLine(player: offline player, game: text, display: text) :: te
     return "%{_display}% &8- &7Played &f%{_played}% &8| &7Won &f%{_wins}% &8| &7Profit %casinoSigned({_profit})%"
 
 command /casino [<offline player>]:
-    executable by: players
     trigger:
+        player is set
         set {_target} to arg-1 ? player
         send ""
         send "&6&lCASINO"
@@ -89,155 +76,10 @@ command /casino [<offline player>]:
         send casinoStatLine({_target}, "slots", "&dSlots")
         send ""
 
-# test abc
-# true if there are no solid blocks in a box laid out in "table space" around {_origin}
-# (x along {_right}, y up, depth along {_forward}). used so tables don't spawn inside blocks.
-function casinoAreaClear(origin: location, forward: vector, right: vector, x1: number, x2: number, y1: number, y2: number, d1: number, d2: number) :: boolean:
-    set {_x} to {_x1}
-    while {_x} <= {_x2}:
-        set {_y} to {_y1}
-        while {_y} <= {_y2}:
-            set {_d} to {_d1}
-            while {_d} <= {_d2}:
-                set {_loc} to {_origin} ~ ({_right} * {_x}) ~ vector(0, {_y}, 0) ~ ({_forward} * {_d})
-                if block at {_loc} is solid:
-                    return false
-                add 0.4 to {_d}
-            add 0.4 to {_y}
-        add 0.4 to {_x}
-    return true
-
-# finds a spot for a table in front of {_player}: tries the normal distance first, raising the
-# table up to 1.5 blocks, then moves it closer. returns nothing if there's no room anywhere.
-# {_height} = table center height relative to the player's eyes, x/y/depth = table extents.
-function casinoFindOrigin(player: player, forward: vector, right: vector, distances: numbers, height: number, x1: number, x2: number, y1: number, y2: number, d2: number) :: location:
-    for {_distance} in {_distances::*}:
-        set {_raise} to 0
-        while {_raise} <= 1.5:
-            set {_origin} to (location of {_player}'s head) ~ ({_forward} * {_distance}) ~ vector(0, {_height} + {_raise}, 0)
-            # the table itself, plus the space between the player and the table
-            if casinoAreaClear({_origin}, {_forward}, {_right}, {_x1}, {_x2}, {_y1}, {_y2}, 1 - {_distance}, {_d2}) is true:
-                return {_origin}
-            add 0.3 to {_raise}
-
-# ---------------------------------------------------------------
-# button hover for the in-world tables: the button the player is
-# aiming at grows a little so they know what they're about to click.
-# runs while that player's table is up ({_game}: "bj", "rl" or "sl").
-# ---------------------------------------------------------------
-
-# how much bigger the aimed-at button gets
-on load:
-    set {-casino hover grow} to 1.1
-
-function casinoScale(entity: entity, scale: number):
-    if {_entity} is valid:
-        set interpolation duration of {_entity} to 2 ticks
-        set display scale of {_entity} to vector({_scale}, {_scale}, {_scale})
-        set interpolation delay of {_entity} to 0 ticks
-
-function casinoHoverLoop(player: player, game: text):
-    set {_id} to "%random uuid%"
-    set {-casino hover loop::%{_game}%::%{_player}%} to {_id}
-    while {-casino hover loop::%{_game}%::%{_player}%} is {_id}:
-        if {_player} isn't online:
-            delete {-casino hover loop::%{_game}%::%{_player}%}
-        else if all:
-            {_game} is "bj"
-            {-bjt::%{_player}%::origin} isn't set
-        then:
-            delete {-casino hover loop::%{_game}%::%{_player}%}
-        else if all:
-            {_game} is "rl"
-            {-rlt::%{_player}%::origin} isn't set
-        then:
-            delete {-casino hover loop::%{_game}%::%{_player}%}
-        else if all:
-            {_game} is "sl"
-            {-slt::%{_player}%::origin} isn't set
-        then:
-            delete {-casino hover loop::%{_game}%::%{_player}%}
-        else:
-            casinoHoverUpdate({_player}, {_game})
-            wait 1 tick
-    delete {-casino hover::%{_game}%::%{_player}%::*}
-
-# finds the button display behind the click box the player is aiming at
-# and grows it (and shrinks the one that was grown before)
-function casinoHoverUpdate(player: player, game: text):
-    set {_box} to {_player}.getTargetEntity(8)
-    if {_box} is set:
-        set {_uuid} to "%uuid of {_box}%"
-        if {_game} is "bj":
-            if {-bjt btn::%{_uuid}%::owner} is "%{_player}%":
-                set {_display} to {-bjt::%{_player}%::ent::button %{-bjt btn::%{_uuid}%::slot}%}
-                set {_scale} to 0.9
-        else if {_game} is "sl":
-            if {-slt btn::%{_uuid}%::owner} is "%{_player}%":
-                set {_display} to {-slt::%{_player}%::ent::%{-slt btn::%{_uuid}%::key}%}
-                set {_scale} to {-slt btn::%{_uuid}%::scale}
-        else if {-rlt btn::%{_uuid}%::owner} is "%{_player}%":
-            # click box "box <key>" belongs to the display "<key>" (the wheel hub is left alone,
-            # it has its own result animation)
-            set {_key} to {-rlt btn::%{_uuid}%::key}
-            if {_key} isn't "box hub":
-                replace first "box " with "" in {_key}
-                set {_display} to {-rlt::%{_player}%::ent::%{_key}%}
-                if {_key} starts with "spot ":
-                    set {_scale} to {-rlt spot scale}
-                else:
-                    set {_scale} to 0.8
-
-    set {_new id} to "none"
-    if {_display} is set:
-        set {_new id} to "%uuid of {_display}%"
-    if {_new id} isn't ({-casino hover::%{_game}%::%{_player}%::id} ? "none"):
-        if {-casino hover::%{_game}%::%{_player}%::entity} is set:
-            casinoScale({-casino hover::%{_game}%::%{_player}%::entity}, {-casino hover::%{_game}%::%{_player}%::scale})
-        delete {-casino hover::%{_game}%::%{_player}%::*}
-        if {_display} is set:
-            casinoScale({_display}, {_scale} * {-casino hover grow})
-            set {-casino hover::%{_game}%::%{_player}%::id} to {_new id}
-            set {-casino hover::%{_game}%::%{_player}%::entity} to {_display}
-            set {-casino hover::%{_game}%::%{_player}%::scale} to {_scale}
-            play sound "minecraft:ui.button.click" with volume 0.15 and pitch 2 to {_player}
-        # roulette: show the payout of the aimed-at spot under the board
-        if {_game} is "rl":
-            if all:
-                {_key} is set
-                {_key} starts with "spot "
-            then:
-                set {-rlt::%{_player}%::hover spot} to subtext of {_key} from characters 6 to length of {_key}
-            else:
-                delete {-rlt::%{_player}%::hover spot}
-            rltHoverInfo({_player})
-
 # wipes everything casino for a player (reset() in core.sk). runs before their money is zeroed
 function casinoReset(player: player):
-    close {_player}'s inventory
-
-    # games in progress: finish them the same way logging off does
-    if {-bj::%{_player}%::phase} is set:
-        if {-bj::%{_player}%::phase} isn't "done":
-            bjForceFinish({_player})
-    bjCleanup({_player})
-    delete {-bj shoe::%{_player}%::*}
-    delete {-bj shoe pos::%{_player}%}
-    if {-rl::%{_player}%::spinning} is true:
-        rlSettle({_player})
-    rltRemoveAll({_player})
-    delete {-rl::%{_player}%::*}
-    delete {-rl gui::%{_player}%}
-    delete {-rl spin::%{_player}%}
-    delete {-rl mode::%{_player}%}
-    if {-sl::%{_player}%::spinning} is true:
-        slSettle({_player})
-    sltRemoveAll({_player})
-    delete {-sl::%{_player}%::*}
-    delete {-sl gui::%{_player}%}
-    delete {-sl mode::%{_player}%}
-    for {_game} in indexes of {-casino hover loop::*}:
-        delete {-casino hover loop::%{_game}%::%{_player}%}
+    # games in progress: finished the same way logging off does
+    casinoResetGames({_player})
 
     # stats
     for {_game} in indexes of {casino stats::*}:
@@ -246,7 +88,11 @@ function casinoReset(player: player):
     # their open coinflip (not refunded) and winnings not paid out yet
     if {coinflips::%{_player}%::amount} is set:
         delete {coinflips::%{_player}%::*}
-        cfRefreshAll()
+        coinflipRefresh()
     for {_id} in indexes of {coinflip pending::*}:
         if "%{coinflip pending::%{_id}%::winner}%" is "%{_player}%":
             delete {coinflip pending::%{_id}%::*}
+
+# the plugin's games end before the scripts go (spins and hands in progress are refunded)
+on unload:
+    casinoCloseAll()

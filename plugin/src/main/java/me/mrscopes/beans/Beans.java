@@ -54,6 +54,7 @@ public final class Beans extends JavaPlugin {
         PlayerDisplays.enable(this);
         PrivateEntities.enable(this);
         Menus.enable(this);
+        me.mrscopes.beans.casino.Casino.enable(this);
         AsyncBlocks.enable(this);
         MiningEnchants.enable(this);
         MiningRewards.enable(this);
@@ -77,6 +78,7 @@ public final class Beans extends JavaPlugin {
         me.mrscopes.beans.test.FakePlayers.removeAll();
         Puppets.disable();
         Menus.disable();
+        me.mrscopes.beans.casino.Casino.disable();
         MiningEnchants.disable();
         AsyncBlocks.disable();
         if (mineManager != null) {
