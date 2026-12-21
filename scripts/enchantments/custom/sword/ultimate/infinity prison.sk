@@ -1,0 +1,295 @@
+options:
+    # how often the prison checks its stacks and tops up the target's effects
+    check-rate: 10 ticks
+    effect-ticks: 30
+    # how long they float in imaginary space before it counts as the kill
+    void-ticks: 20
+
+ultimate sword enchantment:
+    id: "infinity_prison"
+    display: "&f<sprite:items:item/ender_eye> <gradient:#3A1C71:#B388FF:#3A1C71><bold>Infinity Prison"
+    color: "#B388FF"
+    max level: 10
+    priority: 0
+    item: crying obsidian
+    cost: "normal"
+
+    # full hits on one player it takes to seal them away
+    > "required combo":
+        lvl. 1: 10
+        lvl. 2: 10
+        lvl. 3: 10
+        lvl. 4: 9
+        lvl. 5: 9
+        lvl. 6: 9
+        lvl. 7: 9
+        lvl. 8: 8
+        lvl. 9: 8
+        lvl. 10: 8
+
+    # how long a stack holds without a hit before one falls off
+    > "stack time":
+        lvl. 1: 2.5 seconds
+        lvl. 2: 2.75 seconds
+        lvl. 3: 3 seconds
+        lvl. 4: 3 seconds
+        lvl. 5: 3.25 seconds
+        lvl. 6: 3.5 seconds
+        lvl. 7: 3.5 seconds
+        lvl. 8: 3.75 seconds
+        lvl. 9: 4 seconds
+        lvl. 10: 4 seconds
+
+    # after a prison lands
+    > "recharge":
+        lvl. 1: 90 seconds
+        lvl. 2: 85 seconds
+        lvl. 3: 80 seconds
+        lvl. 4: 75 seconds
+        lvl. 5: 70 seconds
+        lvl. 6: 65 seconds
+        lvl. 7: 60 seconds
+        lvl. 8: 55 seconds
+        lvl. 9: 50 seconds
+        lvl. 10: 45 seconds
+
+    # what each STACK does to the target (here "lvl." is the stack). leave one out for none
+    > "prison slowness":
+        lvl. 1: potion effect of slowness 1
+        lvl. 2: potion effect of slowness 1
+        lvl. 3: potion effect of slowness 2
+        lvl. 4: potion effect of slowness 2
+        lvl. 5: potion effect of slowness 3
+        lvl. 6: potion effect of slowness 3
+        lvl. 7: potion effect of slowness 4
+        lvl. 8: potion effect of slowness 4
+        lvl. 9: potion effect of slowness 5
+
+    > "prison fatigue":
+        lvl. 2: potion effect of mining fatigue 1
+        lvl. 3: potion effect of mining fatigue 1
+        lvl. 4: potion effect of mining fatigue 1
+        lvl. 5: potion effect of mining fatigue 2
+        lvl. 6: potion effect of mining fatigue 2
+        lvl. 7: potion effect of mining fatigue 2
+        lvl. 8: potion effect of mining fatigue 3
+        lvl. 9: potion effect of mining fatigue 3
+
+on load:
+    set {-effect::prison::display} to "<#B388FF>∞"
+
+local function getDescription(level: integer) :: string:
+    set {_required} to "required combo" of "infinity_prison" at {_level}
+    set {_stack time} to "stack time" of "infinity_prison" at {_level}
+    set {_recharge} to "recharge" of "infinity_prison" at {_level}
+    # the last stack before the seal, as effect icons
+    for {_effect} in prisonStackEffects({_required} - 1):
+        add effectDisplay({_effect}, 1, {_}, true, false) to {_worst::*}
+    return "&7full hits on a player build a &5prison &7around them&8, &7each stack slows them more &8(&7at &f%{_required} - 1%&8: &f%join {_worst::*} with " "%&8)%nl%&7at &f%{_required}% &7they shrink into &5imaginary space &7and die &8(&7recharge &f%timeFormat({_recharge})%&8)%nl%&7getting hit drops a stack&8, &7each stack holds &f%timeFormat({_stack time})%"
+
+local function getCombo(player: entity, level: integer) :: number:
+    return {-prison::%{_player}%::stacks} ? 0
+
+# {-prison::%attacker%::*} = target, stacks, last hit and the loop. {-prisoned::%victim%} = being sealed right now
+
+local function onAttack(attacker: entity, sword: item, level: integer, victim: entity, damage: number) :: number:
+    # TEMP: mobs too for testing, put back {_victim} is a player when done
+    enchantEnemy({_attacker}, {_victim}) is true
+    {-prisoned::%{_victim}%} isn't set
+    set {_charge} to {-pre attack cooldown::%{_attacker}%} ? 1
+    {_charge} >= 1
+
+    # a new target starts over
+    if {-prison::%{_attacker}%::target} isn't {_victim}:
+        prisonSet({_attacker}, 0)
+        set {-prison::%{_attacker}%::target} to {_victim}
+    set {-prison::%{_attacker}%::level} to {_level}
+    set {-prison::%{_attacker}%::hit} to now
+    set {_stacks} to ({-prison::%{_attacker}%::stacks} ? 0) + 1
+    if {_stacks} >= "required combo" of "infinity_prison" at {_level}:
+        prisonSet({_attacker}, 0)
+        set {-enchant cooldown::%{_attacker}%::infinity_prison} to now + ("recharge" of "infinity_prison" at {_level})
+        prisonSeal({_attacker}, {_victim})
+    else:
+        prisonSet({_attacker}, {_stacks})
+        prisonStackEffect({_victim}, {_stacks})
+    return 0
+
+# sets the stacks (0 = gone), the target's effects and both effect bars, and keeps the loop going
+local function prisonSet(attacker: entity, stacks: number):
+    set {_old} to {-prison::%{_attacker}%::stacks} ? 0
+    set {_target} to {-prison::%{_attacker}%::target}
+    if {_stacks} > 0:
+        set {-prison::%{_attacker}%::stacks} to {_stacks}
+    else:
+        delete {-prison::%{_attacker}%::stacks}
+    set {-prison::%{_attacker}%::hit} to now
+    if {_target} is set:
+        if {_stacks} < {_old}:
+            prisonClearEffects({_target}, {_old})
+        prisonApply({_target}, {_stacks})
+        setEffectStacks({_target}, "prison", {_stacks})
+        if {_stacks} <= 0:
+            delete {-prison::%{_attacker}%::target}
+    if {_stacks} > 0:
+        prisonRun({_attacker})
+
+# one loop per attacker, with a heartbeat so a dead one gets taken over (same as transmission)
+local function prisonRun(attacker: entity):
+    if {-prison::%{_attacker}%::running} is set:
+        if {-prison::%{_attacker}%::beat} is set:
+            difference between {-prison::%{_attacker}%::beat} and now > 2 seconds
+    set {_id} to "%random uuid%"
+    set {-prison::%{_attacker}%::running} to {_id}
+    set {-prison::%{_attacker}%::beat} to now
+    while {-prison::%{_attacker}%::stacks} is set:
+        wait {@check-rate}
+        if any:
+            {-prison::%{_attacker}%::running} isn't {_id}
+            {-prison::%{_attacker}%::stacks} isn't set
+        then:
+            exit loop
+        set {-prison::%{_attacker}%::beat} to now
+        set {_target} to {-prison::%{_attacker}%::target}
+        # target gone or dead: the prison falls apart
+        if any:
+            {_target} isn't set
+            {_target} isn't alive
+            {_attacker} isn't alive
+        then:
+            prisonSet({_attacker}, 0)
+            exit loop
+        set {_stacks} to {-prison::%{_attacker}%::stacks}
+        set {_stack time} to "stack time" of "infinity_prison" at ({-prison::%{_attacker}%::level} ? 1)
+        if difference between {-prison::%{_attacker}%::hit} and now >= {_stack time}:
+            prisonSet({_attacker}, {_stacks} - 1)
+        else:
+            prisonApply({_target}, {_stacks})
+    if {-prison::%{_attacker}%::running} is {_id}:
+        delete {-prison::%{_attacker}%::running}
+
+local function prisonStackEffects(stacks: number) :: objects:
+    {_stacks} > 0
+    for {_stat} in "prison slowness" and "prison fatigue":
+        set {_effect} to {_stat} of "infinity_prison" at {_stacks}
+        if {_effect} is set:
+            add {_effect} to {_effects::*}
+    return {_effects::*}
+
+# tops up a stack's effects on the target (never over a stronger one from somewhere else)
+local function prisonApply(target: entity, stacks: number):
+    for {_effect} in prisonStackEffects({_stacks}):
+        set {_type} to type of {_effect}
+        set {_level} to amplifier of {_effect}
+        set {_current} to (potion level of {_type} potion effect of {_target}) ? 0
+        if {_current} <= {_level}:
+            apply potion effect of {_type} of tier {_level} for {@effect-ticks} ticks to {_target}
+
+# takes off what a higher stack gave, if it still looks like ours (that level, about to run out)
+local function prisonClearEffects(target: entity, stacks: number):
+    for {_stack effect} in prisonStackEffects({_stacks}):
+        set {_type} to type of {_stack effect}
+        if potion level of {_type} potion effect of {_target} is amplifier of {_stack effect}:
+            set {_effect} to {_type} potion effect of {_target}
+            if ticks of (duration of {_effect}) <= {@effect-ticks}:
+                remove {_type} from {_target}'s potion effects
+
+local function prisonStackEffect(target: entity, stacks: number):
+    set {_at} to (location of {_target}) ~ vector(0, 1, 0)
+    playEnchantmentSound("combat", "minecraft:block.chain.place", 0.5, 0.6 + {_stacks} * 0.1, {_at}, all players)
+    draw ((5 reverse portal particles) with a distribution of vector(0.4, 0.6, 0.4)) at {_at}
+
+# getting hit by someone drops one of your stacks (melee needs a fully charged swing)
+on damage of player:
+    {-prison::%victim%::stacks} is set
+    attacker is set
+    attacker isn't victim
+    if damage cause is attack:
+        set {_charge} to {-pre attack cooldown::%attacker%} ? 1
+        {_charge} >= 1
+    prisonSet(victim, {-prison::%victim%::stacks} - 1)
+
+# ---------- the seal ----------
+
+# shrinks them in place, holds them in imaginary space for a moment, then it's the attacker's kill
+function prisonSeal(attacker: entity, victim: entity):
+    set {_token} to "%random uuid%"
+    set {-prisoned::%{_victim}%} to {_token}
+    set {_at} to location of {_victim}
+    set {_middle} to {_at} ~ vector(0, 1, 0)
+    playEnchantmentSound("combat", "minecraft:block.end_portal_frame.fill", 1, 0.5, {_middle}, all players)
+    playEnchantmentSound("combat", "minecraft:block.beacon.deactivate", 0.8, 0.6, {_middle}, all players)
+    if {_attacker} is a player:
+        send title "" with subtitle formatted "<#B388FF>∞ <gradient:#B388FF:#3A1C71>sealed away" to {_attacker} for 1 second
+    if {_victim} is a player:
+        send title formatted "<gradient:#3A1C71:#B388FF:#3A1C71><bold>INFINITY PRISON" with subtitle formatted "&7you've been sealed in &5imaginary space" to {_victim} for 2 seconds
+
+    # the shrink: fast, then faster
+    loop 8 times:
+        if {-prisoned::%{_victim}%} isn't {_token}:
+            stop
+        set {_progress} to loop-number / 8
+        set scale attribute of {_victim} to 1 - 0.94 * {_progress} * {_progress}
+        teleport {_victim} to {_at}
+        draw ((8 reverse portal particles) with a distribution of vector(0.5, 0.8, 0.5)) at {_middle}
+        wait 1 tick
+
+    draw ((40 portal particles) with a distribution of vector(0.3, 0.3, 0.3)) at {_middle}
+    playEnchantmentSound("combat", "minecraft:entity.enderman.teleport", 1, 0.5, {_middle}, all players)
+
+    # imaginary space: below the world, held in place, nothing around
+    set {_void} to {_at}
+    set y-coordinate of {_void} to -100
+    apply potion effect of darkness of tier 1 for 40 ticks to {_victim}
+    if {_victim} is a player:
+        play sound "minecraft:ambient.soul_sand_valley.mood" with volume 1 and pitch 0.5 to {_victim}
+    loop {@void-ticks} times:
+        if {-prisoned::%{_victim}%} isn't {_token}:
+            stop
+        teleport {_victim} to {_void}
+        draw ((3 reverse portal particles) with a distribution of vector(1.5, 1.5, 1.5)) at {_void} ~ vector(0, 1, 0)
+        wait 1 tick
+
+    # dies down there, off screen. its drops go back up to where it was sealed
+    set {-prison drops::%{_victim}%} to {_at}
+    prisonKill({_victim}, {_attacker})
+    delete {-prison drops::%{_victim}%}
+
+# counts as the attacker's kill (death handler reads last attacker), and lets the scale go
+function prisonKill(victim: entity, attacker: entity = {_}):
+    {-prisoned::%{_victim}%} is set
+    delete {-prisoned::%{_victim}%}
+    set scale attribute of {_victim} to 1
+    if {_attacker} is set:
+        set {-last attacker::%{_victim}%} to {_attacker}
+    kill {_victim}
+
+# nothing can touch them while they're sealed
+on damage:
+    {-prisoned::%victim%} is set
+    cancel event
+
+on death:
+    if {-prison drops::%victim%} is set:
+        set {_drops::*} to drops
+        clear drops
+        for {_drop} in {_drops::*}:
+            drop {_drop} at {-prison drops::%victim%} without velocity
+    victim is a player
+    setEffectStacks(victim, "prison", 0)
+
+on respawn:
+    set scale attribute of player to 1
+
+# leaving while sealed doesn't save them
+on quit:
+    if {-prisoned::%player%} is set:
+        prisonKill(player, {-last attacker::%player%})
+    set scale attribute of player to 1
+    if {-prison::%player%::target} is set:
+        prisonSet(player, 0)
+    delete {-prison::%player%::*}
+
+on bound enter with id "spawn":
+    {-prison::%player%::stacks} is set
+    prisonSet(player, 0)
