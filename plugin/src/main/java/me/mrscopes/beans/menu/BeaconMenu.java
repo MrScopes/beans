@@ -29,7 +29,7 @@ import java.util.Set;
  * </ul>
  * Look at something and click (either button). Sneak to close; while summoning, sneak skips the
  * animation instead (the books show up at once, then "until out" carries on, or it goes back to
- * the menu).
+ * the menu). "Auto skip" skips every summon and stays on the results.
  * <p>
  * beacon/summon.sk and beacon.sk keep everything that isn't drawing: counting and taking beacons,
  * rolling the books, their rarity and names, handing them out and announcing them, the odds.
@@ -65,6 +65,8 @@ final class BeaconMenu extends Menu {
     /** the animation that counts (a new one makes older steps stop) */
     private int anim;
     private boolean skipped;
+    /** skipped by the auto skip toggle, not a sneak: stays on the results screen */
+    private boolean skippedByToggle;
     private int count;
     /** books not handed out yet: given as they show up, or on close */
     private final List<BeaconRolls.Book> pending = new ArrayList<>();
@@ -83,6 +85,15 @@ final class BeaconMenu extends Menu {
 
     private static boolean auto(Player player) {
         return Menus.beaconAuto(player);
+    }
+
+    /** "auto skip": every summon skips straight to its results (saved, unlike "until out") */
+    private static boolean autoSkip(Player player) {
+        return Boolean.TRUE.equals(SkriptBridge.get("bsum skip::" + SkriptBridge.key(player)));
+    }
+
+    private static void setAutoSkip(Player player, boolean on) {
+        SkriptBridge.set("bsum skip::" + SkriptBridge.key(player), on ? Boolean.TRUE : null);
     }
 
     // ---------- layout ----------
@@ -256,13 +267,16 @@ final class BeaconMenu extends Menu {
     /** Summon 1x / Nx (as many as they hold, up to 10: only with 2 or more, else 1x alone in the
      *  middle), the "until out" toggle (and Back on the results screen) */
     private void summonButtons(double y, boolean back, double center) {
+        // until out, auto skip (and back) on a row under the summon buttons
+        double autoX = back ? center - 1.05 : center - 0.55;
+        double skipX = back ? center + 0.05 : center + 0.55;
+        button("auto", text(autoX, y - 0.32, " ", 0.4f, argb(150, 0, 0, 0)), autoX, y - 0.27, 0.4f);
+        button("skip", text(skipX, y - 0.32, " ", 0.4f, argb(150, 0, 0, 0)), skipX, y - 0.27, 0.4f);
         if (back) {
-            button("auto", text(center - 0.6, y - 0.32, " ", 0.4f, argb(150, 0, 0, 0)), center - 0.6, y - 0.27, 0.4f);
-            button("back", text(center + 0.6, y - 0.32, " &7Back ", 0.4f, argb(150, 0, 0, 0)), center + 0.6, y - 0.27, 0.4f);
-        } else {
-            button("auto", text(center, y - 0.32, " ", 0.4f, argb(150, 0, 0, 0)), center, y - 0.27, 0.4f);
+            button("back", text(center + 0.95, y - 0.32, " &7Back ", 0.4f, argb(150, 0, 0, 0)), center + 0.95, y - 0.27, 0.4f);
         }
         renderAuto();
+        renderSkip();
         int many = many();
         if (many < 2) {
             // greyed out with none to summon with (clicking it still says why)
@@ -281,10 +295,22 @@ final class BeaconMenu extends Menu {
         Button button = buttons.get("auto");
         if (button == null) return;
         if (auto(player)) {
-            button.entity.text(" &fSummon until out  &8[&a&lON&8] ");
+            button.entity.text(" &fUntil out  &8[&a&lON&8] ");
             button.entity.background(argb(190, 20, 90, 40));
         } else {
-            button.entity.text(" &7Summon until out  &8[&7OFF&8] ");
+            button.entity.text(" &7Until out  &8[&7OFF&8] ");
+            button.entity.background(argb(150, 0, 0, 0));
+        }
+    }
+
+    private void renderSkip() {
+        Button button = buttons.get("skip");
+        if (button == null) return;
+        if (autoSkip(player)) {
+            button.entity.text(" &fAuto skip  &8[&a&lON&8] ");
+            button.entity.background(argb(190, 20, 90, 40));
+        } else {
+            button.entity.text(" &7Auto skip  &8[&7OFF&8] ");
             button.entity.background(argb(150, 0, 0, 0));
         }
     }
@@ -370,6 +396,12 @@ final class BeaconMenu extends Menu {
             if (on) sound("minecraft:block.stone_button.click_on", 0.8f, 1.3f);
             else sound("minecraft:block.stone_button.click_off", 0.8f, 1);
             renderAuto();
+        } else if (id.equals("skip")) {
+            boolean on = !autoSkip(player);
+            setAutoSkip(player, on);
+            if (on) sound("minecraft:block.stone_button.click_on", 0.8f, 1.3f);
+            else sound("minecraft:block.stone_button.click_off", 0.8f, 1);
+            renderSkip();
         } else if (id.equals("back")) {
             anim++;
             cancelTasks();
@@ -428,10 +460,11 @@ final class BeaconMenu extends Menu {
 
     private void animate(int rank) {
         int token = ++anim;
-        skipped = false;
+        skippedByToggle = autoSkip(player);
+        skipped = skippedByToggle;
         cancelTasks();
         FakeEntity title = text(0, 1.25, "&b&lSUMMONING...", 0.7f, CLEAR);
-        skipHint = text(0, -1.4, "&7Sneak to skip", 0.32f, CLEAR);
+        if (!skipped) skipHint = text(0, -1.4, "&7Sneak to skip", 0.32f, CLEAR);
 
         // the beacon: fixed billboard so it can spin (its yaw is turned with each move)
         FakeEntity beacon = scene.item(front(0, -0.2));
@@ -594,7 +627,7 @@ final class BeaconMenu extends Menu {
         title.text(header);
 
         // skipped without "until out": back to the menu, with what they got in chat
-        if (skipped && !auto(player)) {
+        if (skipped && !skippedByToggle && !auto(player)) {
             if (!got.isEmpty()) message(header + " &8» &f" + String.join("&8, &f", got));
             menu();
             return;
