@@ -29,6 +29,7 @@ public class BeansSkript implements AddonModule {
         BeansFunctions.registerGear(skriptAddon);
         LeaderboardFunctions.register(skriptAddon);
         TextFunctions.register(skriptAddon);
+        ChangelogFunctions.register(skriptAddon);
         me.mrscopes.beans.disguise.DisguiseFunctions.register(skriptAddon);
         me.mrscopes.beans.voice.VoiceFunctions.register(skriptAddon);
         MenuFunctions.register(skriptAddon);

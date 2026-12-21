@@ -1,19 +1,46 @@
-# /changelog. versions live in versions.sk. players who haven't opened the newest get told on join
+# /changelog. versions are posts in the discord changelog channel, read on load and on /changelog release
 # {changelog seen::<uuid>} = newest version they've opened
 
 options:
+    # posts here that start with a version (**v1.2** or **v1.2 - Winter update**)
+    channel: 1512915951652438046
     # ticks after joining before the new version is mentioned (after the welcome messages)
     join delay: 100
     # width of the text in the dialogs
     width: 320
 
-# date: when it came out, as date(year, month, day)
-function changelogVersion(version: text, date: date):
-    add {_version} to {-changelog versions::*}
-    set {-changelog::%{_version}%::date} to {_date} formatted as "MMMM d, yyyy"
+# newest post of a version wins, so editing or reposting one updates it. tells whoever's on about a new one
+function changelogRelease(by: command sender = console):
+    set {_channel} to text channel with id "{@channel}"
+    if {_channel} isn't set:
+        send "&cThe changelog channel isn't reachable (is the bot online?)." to {_by}
+        stop
+    retrieve last 100 messages from {_channel} and store them in {_messages::*}
+    delete {-changelog versions::*}
+    delete {-changelog::*}
+    for {_message} in {_messages::*}:
+        set {_content} to discord message content of {_message}
+        set {_version} to changelogVersionOf({_content})
+        if all:
+            {_version} is set
+            {-changelog::%{_version}%::body} isn't set
+        then:
+            add {_version} to {-changelog versions::*}
+            set {-changelog::%{_version}%::date} to (creation date of {_message}) formatted as "MMMM d, yyyy"
+            set {-changelog::%{_version}%::title} to changelogTitleOf({_content})
+            set {-changelog::%{_version}%::body} to changelogFormat({_content})
+    changelogSort()
+    send "&aChangelog loaded: &f%size of {-changelog versions::*}% &aversion(s), newest &fv%changelogCurrent() ? "none"%&a." to {_by}
+    for {_player} in all players:
+        changelogNotify({_player})
 
-function changelogLine(version: text, line: text):
-    add {_line} to {-changelog::%{_version}%::lines::*}
+# on a restart the bot isn't up yet when this loads: bot loaded picks it up then
+on load:
+    text channel with id "{@channel}" is set
+    changelogRelease()
+
+on bot loaded:
+    changelogRelease()
 
 # below 0: a is older than b. Compared part by part as numbers, so 1.10 is newer than 1.9
 function changelogCompare(a: text, b: text) :: number:
@@ -41,10 +68,8 @@ function changelogSort():
         add {_unsorted::%{_oldest index}%} to {-changelog versions::*}
         delete {_unsorted::%{_oldest index}%}
 
-# the current version: the one named, or the newest
+# the newest version
 function changelogCurrent() :: text:
-    if {-changelog current} is set:
-        return {-changelog current}
     return last element out of {-changelog versions::*}
 
 function changelogKnown(version: text) :: boolean:
@@ -87,6 +112,8 @@ function changelogList(player: player):
                 set {_label} to "&f&lv%{_version}% &8· &7%{_date}%"
                 if {_version} is {_current}:
                     set {_label} to "&a&lv%{_version}% &8· &7%{_date}% &a(latest)"
+                if {-changelog::%{_version}%::title} is set:
+                    set {_label} to "%{_label}% &8· &f%{-changelog::%{_version}%::title}%"
                 add callback action button:
                     label: {_label}
                     tooltip: formatted "&7Released %{_date}%"
@@ -106,9 +133,12 @@ function changelogShow(player: player, version: text):
     if {_version} is {_current}:
         set {_missed} to changelogUnseen({_player}) - 1
         changelogAcknowledge({_player})
-    set {_body} to "&7%{-changelog::%{_version}%::date}%"
-    for {_line} in {-changelog::%{_version}%::lines::*}:
-        set {_body} to "%{_body}%%nl%%nl%%{_line}%"
+    # dialogs center each line: padding them to one width keeps the list lined up on the left
+    set {_lines} to changelogAlign({-changelog::%{_version}%::body})
+    set {_width} to min(1024, max({@width}, changelogWidth({_lines}) + 10))
+    set {_body} to "&7%{-changelog::%{_version}%::date}%%nl%%nl%%{_lines}%"
+    if {-changelog::%{_version}%::title} is set:
+        set {_body} to "&e&l%{-changelog::%{_version}%::title}%%nl%%{_body}%"
     if {_version} is {_current}:
         if {_missed} > 0:
             set {_body} to "%{_body}%%nl%%nl%&8You missed %{_missed}% more update%"s" if {_missed} > 1, else ""%: see All versions."
@@ -119,7 +149,7 @@ function changelogShow(player: player, version: text):
         body:
             add text body:
                 contents: formatted {_body}
-                width: {@width}
+                width: {_width}
         actions:
             add callback action button:
                 label: "All versions"
@@ -132,25 +162,37 @@ function changelogShow(player: player, version: text):
                 trigger:
                     stop
 
-command /changelog [<text>]:
+command /changelog:
     aliases: /changes, /updates
     # no "executable by: players": Skript turns it into a requirement the client reads as
     # "needs elevated permissions", and the chat link would ask to confirm before running
     trigger:
         if sender isn't a player:
             send "&cOnly players can open the changelog."
-            stop
-        if arg-1 is set:
-            set {_version} to arg-1
-            replace first "v" with "" in {_version}
-            if changelogKnown({_version}) is true:
-                changelogShow(player, {_version})
-            else:
-                send "&cThere's no version %arg-1%. &7Type &f/changelog &7to see them all."
         else if {-changelog versions::*} is set:
             changelogList(player)
         else:
             send "&7There's no changelog yet."
+
+    # rereads the discord channel
+    subcommand release:
+        permission: beans.admin
+        trigger:
+            send "&7Reading the changelog channel..."
+            changelogRelease(sender)
+
+    subcommand <version: text>:
+        suggestions:
+            set arg-1's suggestions to reversed {-changelog versions::*}
+        trigger:
+            if sender isn't a player:
+                send "&cOnly players can open the changelog."
+                stop
+            replace first "v" with "" in {_version}
+            if changelogKnown({_version}) is true:
+                changelogShow(player, {_version})
+            else:
+                send "&cThere's no version %{_version}%. &7Type &f/changelog &7to see them all."
 
 # the chat notice of a version they haven't opened, with a click that opens it
 # (not for someone who turned off "changelog notifications" in /settings)
