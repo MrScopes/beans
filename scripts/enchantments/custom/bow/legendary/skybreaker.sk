@@ -15,23 +15,14 @@ legendary bow enchantment:
     item: phantom membrane
     cost: "expensive"
 
-    # time between slams (the bonus damage has none)
-    > "recharge":
+    # time between slams; the glider bonus comes with the slam, so it waits too
+    > "cooldown":
         lvl. 1: 20 seconds
         lvl. 2: 18 seconds
         lvl. 3: 16 seconds
         lvl. 4: 14 seconds
         lvl. 5: 12 seconds
         ascended: 9 seconds
-
-    # the recharge is checked by hand (only the slam waits on it), so enchantCanRun skips it
-    > "manual cooldown":
-        lvl. 1: true
-        lvl. 2: true
-        lvl. 3: true
-        lvl. 4: true
-        lvl. 5: true
-        ascended: true
 
     # extra damage against gliding targets
     > "bonus":
@@ -59,21 +50,14 @@ local function getDescription(level: integer) :: string:
 # {-skybreaker*::%victim%} = who slammed them, their fall multiplier, and until when
 
 local function onAttack(shooter: entity, victim: entity, projectile: entity, level: integer, force: number, damage: number) :: number:
-    set {_bonus} to 0
-    if gliding of {_victim} is true:
-        set {_bonus} to {_damage} * ("bonus" of "skybreaker" at {_level})
+    # not gliding: nothing to slam, so the cooldown goes back
+    if gliding of {_victim} isn't true:
+        if {_shooter} is a player:
+            resetEnchantCooldown({_shooter}, "skybreaker")
+        return 0
 
-        # the slam has its own recharge, the bonus doesn't
-        set {_ready} to true
-        set {_recharge} to {-enchant cooldown::%{_shooter}%::skybreaker}
-        if {_recharge} is set:
-            if {_recharge} is in the future:
-                set {_ready} to false
-        if {_ready} is true:
-            set {-enchant cooldown::%{_shooter}%::skybreaker} to now + ("recharge" of "skybreaker" at {_level})
-            skybreakerSlam({_shooter}, {_victim}, {_level})
-
-    return {_bonus}
+    skybreakerSlam({_shooter}, {_victim}, {_level})
+    return {_damage} * ("bonus" of "skybreaker" at {_level})
 
 # a tick later, so the hit's own knockback doesn't undo it
 local function skybreakerSlam(shooter: entity, victim: entity, level: integer):

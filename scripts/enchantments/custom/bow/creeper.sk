@@ -6,14 +6,6 @@ bow enchantment:
     item: creeper spawn egg
     cost: "normal"
 
-    > "manual chance::onHit":
-        lvl. 1: true
-        lvl. 2: true
-        lvl. 3: true
-        lvl. 4: true
-        lvl. 5: true
-        ascended: true
-
     > "chance":
         lvl. 1: 20%
         lvl. 2: 25%
@@ -29,14 +21,6 @@ bow enchantment:
         lvl. 4: 30%
         lvl. 5: 20%
         ascended: 12%
-
-    > "manual cooldown::onHit":
-        lvl. 1: true
-        lvl. 2: true
-        lvl. 3: true
-        lvl. 4: true
-        lvl. 5: true
-        ascended: true
 
     > "cooldown":
         lvl. 1: 18 seconds

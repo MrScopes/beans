@@ -6,14 +6,6 @@ bow enchantment:
     item: fire charge
     cost: "normal"
 
-    > "manual cooldown::onHit":
-        lvl. 1: true
-        lvl. 2: true
-        lvl. 3: true
-        lvl. 4: true
-        lvl. 5: true
-        ascended: true
-
     > "cooldown":
         lvl. 1: 20 seconds
         lvl. 2: 20 seconds
@@ -71,13 +63,19 @@ local function onShoot(shooter: entity, tool: item, projectile: entity, level: i
     wait 3 ticks
     if y coordinate of {_projectile} < y coordinate of {_shooter}:
         set {-%{_projectile}%::meteor} to location of {_projectile}
+    # not shot from above: no meteor, so the cooldown it started on the shot goes back
+    else if {_shooter} is a player:
+        resetEnchantCooldown({_shooter}, "meteor")
 
 local function onHit(shooter: entity, tool: item, projectile: entity, level: integer, force: number, victim: object):
     {-%{_projectile}%::meteor} is set
     set {_distance} to distance between {-%{_projectile}%::meteor} and location of {_victim}
     set {_damage} to clamp({_distance} * "damage per block" of "meteor" at {_level}, 0, "max damage" of "meteor" at {_level})
     set {_aoe} to clamp({_distance} * "aoe per block" of "meteor" at {_level}, 0, "max aoe" of "meteor" at {_level})
-    {_damage} > 0
+    if {_damage} <= 0:
+        if {_shooter} is a player:
+            resetEnchantCooldown({_shooter}, "meteor")
+        stop
     playEnchantmentSound("combat", "entity.generic.explode", 1, 1, location of {_victim}, all players)
     loop all blocks in radius {_aoe} around {_victim}:
         show explosion particle at loop-block

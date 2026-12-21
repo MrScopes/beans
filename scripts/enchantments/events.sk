@@ -42,10 +42,8 @@ function enchantCanRun(player: entity, enchantment: string, level: integer, luck
         if {-ce::%{_enchantment}%::abilities::*} is set:
             set {_uses cooldown} to false
 
-    if all:
-        {_uses cooldown} is true
-        "manual cooldown" of {_enchantment} at {_level} isn't set
-    then:
+    # an enchant that turns out to do nothing hands its cooldown back with resetEnchantCooldown
+    if {_uses cooldown} is true:
         # each ability has its own cooldown (cooldowns.sk)
         set {_expires} to {-enchant cooldown::%{_player}%::%{_ability} ? {_enchantment}%}
 
@@ -78,6 +76,7 @@ on entity shoot bow:
             continue
 
         startEnchantCooldown(shooter, {_enchantment}, {_level})
+        set {-%projectile%::shot::%{_enchantment}%} to true
         run {_onShoot} with arguments (shooter, shooter's tool, projectile, {_level}, projectile force)
 
 on projectile hit with priority highest:
@@ -101,10 +100,17 @@ on projectile hit with priority highest:
             if enchantBlockedOn(victim, {_enchantment}) is true:
                 continue
 
-        if enchantCanRun(shooter, {_enchantment}, {_level}) is false:
-            continue
+        # an enchant with onShoot already rolled its chance and started its cooldown when the
+        # arrow left the bow: its onHit runs only on arrows that passed then, and isn't rolled again
+        if {-ce::%{_enchantment}%::onShoot} is set:
+            if {-%projectile%::shot::%{_enchantment}%} isn't set:
+                continue
+            delete {-%projectile%::shot::%{_enchantment}%}
+        else:
+            if enchantCanRun(shooter, {_enchantment}, {_level}) is false:
+                continue
+            startEnchantCooldown(shooter, {_enchantment}, {_level})
 
-        startEnchantCooldown(shooter, {_enchantment}, {_level})
         run {_onHit} with arguments (shooter, shooter's tool, projectile, {_level}, {-%projectile%::force}, (victim ? block))
 
 on attack attempt:

@@ -200,7 +200,7 @@ public final class MiningEnchants implements Listener {
         }
 
         // enchants with an ability: the "cooldown" key belongs to the ability, passives ignore it
-        if (!definition.hasAbilities && definition.stat("manual cooldown", level) == null) {
+        if (!definition.hasAbilities) {
             Object expires = SkriptBridge.get("-enchant cooldown::" + key + "::" + definition.name);
             if (expires instanceof java.util.Date date && date.getTime() > now) return false;
         }
