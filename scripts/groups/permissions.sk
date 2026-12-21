@@ -4,7 +4,12 @@ import:
 effect sync permissions of %players%:
     trigger:
         for {_player} in exprs-1:
-            set {_group} to group of {_player}
+            # a staff alt (/disguise) works with its owner's permissions, though it shows its own group,
+            # unless it's set to have only its group's permissions
+            set {_account} to {_player}
+            if disguiseGroupOnly({_player}) isn't true:
+                set {_account} to disguiseOwner({_player}) ? {_player}
+            set {_group} to group of {_account}
 
             if {-permission attachment::%{_player}%} is set:
                 try {-permission attachment::%{_player}%}.remove()
@@ -12,7 +17,7 @@ effect sync permissions of %players%:
 
             set {_attachment} to {_player}.addAttachment(instance of plugin "Skript")
 
-            for {_permission} in (group permissions of {_group}) and (custom permissions of {_player}):
+            for {_permission} in (group permissions of {_group}) and (custom permissions of {_account}):
                 if {_permission} starts with "-":
                     replace first "-" with "" in {_permission}
                     {_attachment}.setPermission({_permission}, false)
@@ -45,3 +50,41 @@ expression:
         delete {permissions::%expr-1%::*}
         sync permissions of expr-1
         
+# staff alts (the plugin's disguise)
+
+# whether an account may use alts: op, or staff (beans.mod) by its own group or custom permissions
+function disguiseAllowed(account: offline player) :: boolean:
+    if {_account} is op:
+        return true
+    for {_permission} in (group permissions of (group of {_account})) and (custom permissions of {_account}):
+        if any:
+            {_permission} is "beans.mod"
+            {_permission} is "*"
+        then:
+            return true
+    return false
+
+# the group an alt shows as (it may never have joined yet, so no sync unless it's online)
+function disguiseSetGroup(account: offline player, group: text):
+    set {groups::%{_account}%::*} to {_group}
+    set {group::%{_account}%} to {_group}
+    if {_account} is online:
+        sync {_account}
+
+# the groups an account's alts may show as, highest first: none above its own (a mod can't show as
+# an admin), unless it's op
+function disguiseGroups(account: offline player) :: texts:
+    set {_ceiling} to group weight of (group of {_account}) ? 0
+    set {_all groups::*} to all groups
+    for {_group} in {_all groups::*}:
+        if any:
+            {_account} is op
+            (group weight of {_group} ? 0) <= {_ceiling}
+        then:
+            add {_group} to {_groups::*}
+    sort {_groups::*} in descending order by (group weight of input ? 0)
+    return {_groups::*}
+
+# its rank and permissions again, right away (after its group or permission mode changed)
+function disguiseSync(player: player):
+    sync {_player}

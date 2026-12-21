@@ -15,3 +15,8 @@ dependencies:
       load: BEFORE
       required: false
       join-classpath: true
+    # staff alts (disguise.AltChat): optional, without it alts can't chat on an online mode server
+    packetevents:
+      load: BEFORE
+      required: false
+      join-classpath: true

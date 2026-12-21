@@ -12,5 +12,6 @@ public class Registry {
         new MapCommand(registrar);
         new MineCommand(registrar);
         new TopCommand(registrar);
+        new me.mrscopes.beans.disguise.DisguiseCommand(registrar);
     }
 }
