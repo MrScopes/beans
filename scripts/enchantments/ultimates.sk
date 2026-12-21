@@ -90,6 +90,32 @@ function ultimateRelated(item: item) :: boolean:
         return true
     return hasUltimate({_item})
 
+# ascended enchants on an item or book, as their displays. they get the same confirms as ultimates
+function ascendedIn(item: item) :: texts:
+    if {_item} isn't set:
+        return {_none::*}
+    set {_stored} to data tag "stored_custom_enchantment" of {_item}
+    if {_stored} is set:
+        set {_level} to (data tag "stored_level" of {_item}) ? 0
+        if isAscended({_stored}, {_level}) is true:
+            add enchantmentDisplay({_stored}, {_level}) to {_found::*}
+    else if enchantmentTypeFromItem(type of {_item}) is set:
+        set {_enchantments::*} to custom enchantments of {_item}
+        for {_enchantment}, {_level} in {_enchantments::*}:
+            if isAscended({_enchantment}, {_level}) is true:
+                add enchantmentDisplay({_enchantment}, {_level}) to {_found::*}
+    return {_found::*}
+
+# can't be trashed: anything ultimate, anything ascended, or an ascended voucher
+function keepFromTrash(item: item) :: boolean:
+    if ultimateRelated({_item}) is true:
+        return true
+    if ascendedIn({_item}) is set:
+        return true
+    if data tag "enchantment_voucher" of {_item} is 99:
+        return true
+    return false
+
 # the ultimate an item already has, if any (an item can only hold one)
 function ultimateOn(item: item) :: text:
     for {_enchantment} in indexes of custom enchantments of {_item}:

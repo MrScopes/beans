@@ -210,6 +210,11 @@ function tradeRender(id: text, player: player):
         set slot 45 of {_inv} to tradeItem(lime concrete, "&a&lTRADING IN %{_countdown}%...", ("&7Click to stop."))
     else if {_mine} is true:
         set slot 45 of {_inv} to tradeItem(lime concrete, "&a&lREADY", ("&7Waiting for &f%{_other}'s name%&7.", "&7Click to unready."))
+    else if ultimateConfirming({_player}, "trade %{_id}%") is true:
+        set {_warning::*} to "&7You're giving away:"
+        add tradeValuables({_player}) to {_warning::*}
+        add "" and "&eClick again to ready up." to {_warning::*}
+        set slot 45 of {_inv} to tradeItem(orange concrete, "&6&lCLICK AGAIN TO CONFIRM", {_warning::*})
     else:
         set slot 45 of {_inv} to tradeItem(red concrete, "&c&lNOT READY", ("&7Check both offers, then click", "&7to accept them as they are."))
 
@@ -242,6 +247,16 @@ function tradeChanged(id: text, by: player):
     tradeSound({_other}, "block.note_block.bass", 0.8)
     tradeRenderAll({_id})
 
+# what in their offer needs a confirm: the real copy of an ultimate, and ascended enchants
+function tradeValuables(player: player) :: texts:
+    for {_item} in {trade escrow::%{_player}%::*}:
+        set {_ultimate} to ultimateIn({_item})
+        if {_ultimate} is set:
+            add " &8- %enchantmentDisplay({_ultimate}, 1)%" to {_lines::*}
+        for {_display} in ascendedIn({_item}):
+            add " &8- %{_display}%" to {_lines::*}
+    return {_lines::*}
+
 function tradeToggleReady(player: player, id: text):
     if {-trades::%{_id}%::ready::%{_player}%} is true:
         delete {-trades::%{_id}%::ready::%{_player}%}
@@ -251,6 +266,14 @@ function tradeToggleReady(player: player, id: text):
     else if difference between {-trades::%{_id}%::changed at} and now < {@ready-lock}:
         send action bar "&cAn offer just changed. Check it first." to {_player}
         tradeSound({_player}, "entity.villager.no", 1)
+    # an ultimate or ascended enchant in your offer: ready takes a second click
+    else if all:
+        tradeValuables({_player}) is set
+        ultimateConfirm({_player}, "trade %{_id}%") is false
+    then:
+        send action bar "&6⚠ &fYou're giving away an ultimate or ascended enchant. &7Click again to confirm." to {_player}
+        tradeSound({_player}, "block.note_block.bass", 1)
+        tradeRender({_id}, {_player})
     else:
         set {-trades::%{_id}%::ready::%{_player}%} to true
         tradeSound({_player}, "block.note_block.pling", 1.4)

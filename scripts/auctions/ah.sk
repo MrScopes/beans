@@ -217,6 +217,12 @@ command /ah:
                 then:
                     send formatted "&c⚠ &7You're about to list %enchantmentDisplay(ultimateIn(player's tool), 1)% &7on the auction house. Whoever buys it becomes its wielder."
                     send formatted "&7Run &f/ah list %{_price}% &7again within 15 seconds to confirm."
+                else if all:
+                    ascendedIn(player's tool) is set
+                    ultimateConfirm(player, "list ascended %{_number}%") is false
+                then:
+                    send formatted "&c⚠ &7You're about to list %join ascendedIn(player's tool) with "&7, "% &7on the auction house."
+                    send formatted "&7Run &f/ah list %{_price}% &7again within 15 seconds to confirm."
                 # donators (any rank) have no limit
                 else if all:
                     auctionActiveCount(player) >= {@limit}

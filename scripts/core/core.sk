@@ -488,7 +488,7 @@ command /trash:
         set {-trash::%player%} to chest inventory with 6 rows named "&8Facto"
         open {-trash::%player%} to player
 
-# ultimates can't be trashed (ultimateRelated in ultimates.sk): moving one in is cancelled, and
+# ultimates and ascended enchants can't be trashed (keepFromTrash in ultimates.sk): moving one in is cancelled, and
 # anything that still gets in (a drag) is handed back when it closes
 on inventory click:
     {-trash::%player%} is set
@@ -503,21 +503,21 @@ on inventory click:
     else if click type is left mouse button with shift or right mouse button with shift:
         add event-item to {_moving::*}
     for {_item} in {_moving::*}:
-        if ultimateRelated({_item}) is true:
+        if keepFromTrash({_item}) is true:
             cancel event
-            send "&cUltimates can't be thrown away." to player
+            send "&cUltimates and ascended enchantments can't be thrown away." to player
             stop
 
 on inventory close:
     event-inventory is {-trash::%player%}
     for {_slot} in integers between 0 and 53:
         set {_item} to slot {_slot} of event-inventory
-        if ultimateRelated({_item}) is true:
+        if keepFromTrash({_item}) is true:
             set slot {_slot} of event-inventory to air
             giveORvaultORdrop(player, {_item})
             set {_returned} to true
     if {_returned} is true:
-        send "&cUltimates can't be thrown away, so yours went back to you."
+        send "&cUltimates and ascended enchantments can't be thrown away, so yours went back to you."
     delete {-trash::%player%}
 
 command /kit:

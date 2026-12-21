@@ -320,14 +320,27 @@ on inventory click:
         add moneySaleValue(data tag "stored_custom_enchantment" of loop-item, {_level}) to {_money sell value}
         add dustSaleValue(data tag "stored_custom_enchantment" of loop-item, {_level}) to {_dust sell value}
     set {_button} to emerald named "&a&lCLICK TO SELL!" with lore formatted "&7Money Value: &b$%formatNumber({_money sell value})%", "&7Dust: &f%{-dust sprite}%%formatNumber({_dust sell value})%"
-    # selling an ultimate puts it back in the pool, so it takes a second click
+    # selling an ultimate (back to the pool) or an ascended book takes a second click
     set {_ultimates::*} to quicksellUltimates(player)
-    if {_ultimates::*} is set:
+    set {_ascended::*} to quicksellAscended(player)
+    if any:
+        {_ultimates::*} is set
+        {_ascended::*} is set
+    then:
         if ultimateConfirming(player, "quicksell") is true:
             set {_button} to red stained glass pane named "&c&lCLICK AGAIN TO CONFIRM" with lore (lore of {_button})
         for {_enchantment} in {_ultimates::*}:
             add formatted "&c⚠ %enchantmentDisplay({_enchantment}, 1)% &cgoes back to the pool!" to lore of {_button}
+        for {_display} in {_ascended::*}:
+            add formatted "&c⚠ %{_display}% &cis ascended!" to lore of {_button}
     set slot 4 of {-enchantment sell gui::%player%} to {_button}
+
+# the ascended books in their sell gui, as displays
+function quicksellAscended(player: player) :: texts:
+    loop items in {-enchantment sell gui::%{_player}%}:
+        if index of loop-item > 8:
+            add ascendedIn(loop-item) to {_ascended::*}
+    return {_ascended::*}
 
 # the ultimates (real copies) in their sell gui
 function quicksellUltimates(player: player) :: texts:
@@ -345,7 +358,10 @@ on inventory click:
     index of event-slot <= 8
     cancel event
     index of event-slot is 4
-    if quicksellUltimates(player) is set:
+    if any:
+        quicksellUltimates(player) is set
+        quicksellAscended(player) is set
+    then:
         if ultimateConfirm(player, "quicksell") is false:
             play sound "minecraft:block.note_block.bass" with volume 1 and pitch 0.8 to player
             stop

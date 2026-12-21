@@ -125,6 +125,12 @@ command /auction:
                     then:
                         send formatted "&c⚠ &7You're about to auction %enchantmentDisplay(ultimateIn(player's tool), 1)%&7. Whoever wins it becomes its wielder."
                         send formatted "&7Run &f/auction list %{_price}% &7again within 15 seconds to confirm."
+                    else if all:
+                        ascendedIn(player's tool) is set
+                        ultimateConfirm(player, "auction ascended %{_amount}%") is false
+                    then:
+                        send formatted "&c⚠ &7You're about to auction %join ascendedIn(player's tool) with "&7, "%&7."
+                        send formatted "&7Run &f/auction list %{_price}% &7again within 15 seconds to confirm."
                     else:
                         set {auction::player} to player
                         set {auction::item} to player's tool
