@@ -5,6 +5,17 @@ on load:
     set {-broadcast::1::*} to formatted ("", "<click:open_url:'%{_discord}%'> &b&lBEANS &8| <hover:show_text:'%{_discord}%'>&f&n&lCLICK HERE&r to join our discord!", "")
     set {-broadcast::2::*} to formatted ("", "<click:open_url:'%{_github}%'> &b&lBEANS &8| &fWant to contribute to beans? <hover:show_text:'%{_github}%'>&n&lCLICK HERE&r to check out the GitHub.", "")
     set {-broadcast::3::*} to formatted ("", "<click:suggest_command:'/buy'> &b&lBEANS &8| &fAll supporters are appreciated! (/buy)", "")
+    set {_voice} to "https://modrinth.com/plugin/simple-voice-chat"
+    set {-broadcast::4::*} to formatted ("", "<click:open_url:'%{_voice}%'> &b&lBEANS &8| &fWe support <hover:show_text:'<gray>Get Simple Voice Chat on Modrinth'>&n&lSimple Voice Chat&r&f! Install the mod to talk in proximity voice.", "")
+    set {-broadcast::5::*} to formatted ("", "<click:run_command:'/settings hud'> &b&lBEANS &8| &fSee your enchants and cooldowns on screen: <hover:show_text:'<gray>Open the HUD settings'>&n&lturn on the Enchant HUD&r&f in /settings.", "")
+    set {-broadcast::6::*} to formatted ("", "<click:run_command:'/tutorial'> &b&lBEANS &8| &fNew here? <hover:show_text:'<gray>Start the tutorial'>&n&l/tutorial&r&f gives you a massive head start.", "")
+    set {-broadcast::7::*} to formatted ("", "<click:run_command:'/daily'> &b&lBEANS &8| &fDon't forget your <hover:show_text:'<gray>Claim your daily reward'>&n&l/daily&r&f reward: claim it every day for extra wheel spins.", "")
+    set {-broadcast::8::*} to formatted ("", "<click:run_command:'/ultimates'> &b&lBEANS &8| &fThere's only &dONE&f of each ultimate enchant on the server. <hover:show_text:'<gray>See who wields them'>&n&lWho has them?&r", "")
+    set {-broadcast::9::*} to formatted ("", "<click:suggest_command:'/trade '> &b&lBEANS &8| &fTrading? Use <hover:show_text:'<gray>Start a trade'>&n&l/trade&r&f: items sit in escrow, so nobody can scam you.", "")
+    set {-broadcast::10::*} to formatted ("", "<click:run_command:'/bind'> &b&lBEANS &8| &fSome enchants have abilities: set how you trigger them with <hover:show_text:'<gray>Open your binds'>&n&l/bind&r&f.", "")
+    set {-broadcast::11::*} to formatted ("", "<click:run_command:'/changelog'> &b&lBEANS &8| &fCurious what changed? <hover:show_text:'<gray>Open the changelog'>&n&l/changelog&r&f has every update.", "")
+    set {-broadcast::12::*} to formatted ("", "<click:run_command:'/clan'> &b&lBEANS &8| &fTeam up: <hover:show_text:'<gray>Open the clan menu'>&n&l/clan&r&f lets you make or join a clan and climb the clan leaderboard.", "")
+    set {-broadcast::13::*} to formatted ("", "<click:run_command:'/settings chat'> &b&lBEANS &8| &7Tired of these? <hover:show_text:'<gray>Open the chat settings'>&n&lTurn off server broadcasts&r&7 in /settings.", "")
 
 async every 4 minutes and 7 seconds:
     add 1 to {-broadcast}

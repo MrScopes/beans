@@ -254,43 +254,97 @@ on respawn:
 command /help <integer=1> [<integer=7>]:
     usage: &c/help <page>
     trigger:
+        # getting started
         add "help:Shows this message." to {_commands::*}
         add "tutorial:Beans tutorial." to {_commands::*}
         add "rules:View the server rules." to {_commands::*}
+        add "changelog:See what's new." to {_commands::*}
+        add "settings:Your settings, like the enchant HUD and sounds." to {_commands::*}
         add "discord:Join our discord." to {_commands::*}
+        add "link:Link your discord account." to {_commands::*}
+        add "unlink:Unlink your discord account." to {_commands::*}
         add "github:Visit the GitHub repository." to {_commands::*}
+        add "buy:The store (ranks are cosmetic only)." to {_commands::*}
+
+        # getting around
         add "spawn:Teleports you to spawn." to {_commands::*}
+        add "afk:Go to the AFK area." to {_commands::*}
+        add "tpa:Ask to teleport to a player." to {_commands::*}
+        add "tpahere:Ask a player to teleport to you." to {_commands::*}
+        add "tpaccept:Accept a teleport request." to {_commands::*}
+        add "tpdeny:Deny a teleport request." to {_commands::*}
+
+        # rewards
         add "daily:Claim your daily reward." to {_commands::*}
-        add "protection:Toggle starter PVP protection." to {_commands::*}
-        add "top:View which players have the highest of a certain stat." to {_commands::*}
+        add "wheel:Spin the reward wheel." to {_commands::*}
+        add "kit:Grab the starter kit." to {_commands::*}
+        add "quests:View available quests." to {_commands::*}
+        add "beacons:View and trade your beacons." to {_commands::*}
+
+        # enchants
         add "enchantments:View all enchantments." to {_commands::*}
+        add "upgrade:Upgrade the item you're holding." to {_commands::*}
+        add "bind:Bind your enchant abilities." to {_commands::*}
+        add "ultimates:See every ultimate and who wields it." to {_commands::*}
+        add "quicksell:Sell enchant books for dust." to {_commands::*}
+        add "update:Refresh the lore on your items." to {_commands::*}
+
+        # money and items
+        add "balance:Check your balance." to {_commands::*}
+        add "pay:Pay another player." to {_commands::*}
         add "shop:Opens the shop menu." to {_commands::*}
         add "sell:Sell your mined items for money." to {_commands::*}
         add "pv:View your personal vaults." to {_commands::*}
-        add "beacons:View and trade your beacons." to {_commands::*}
-        add "quests:View available quests." to {_commands::*}
-        add "balance:Check your balance." to {_commands::*}
-        add "pay:Pay another player." to {_commands::*}
+        add "trade:Trade safely with another player." to {_commands::*}
+        add "ah:The auction house." to {_commands::*}
+        add "auction:The live auction." to {_commands::*}
+        add "bid:Bid on the live auction." to {_commands::*}
+        add "trash:Throw items away." to {_commands::*}
+        add "top:View which players have the highest of a certain stat." to {_commands::*}
+
+        # pvp
+        add "protection:Toggle starter PVP protection." to {_commands::*}
+        add "ct:Check your combat tag." to {_commands::*}
         add "bounty:View and manage bounties." to {_commands::*}
+
+        # clans and looks
+        add "clan:Your clan, or make one." to {_commands::*}
+        add "cc:Talk in clan chat." to {_commands::*}
+        add "tags:Pick a tag to show by your name." to {_commands::*}
+        add "rename:Rename your tools with colors (donators or level 100)." to {_commands::*}
+        add "gradient:Pick your name's gradient (Mythic)." to {_commands::*}
+
+        # casino
+        add "casino:The games and your stats." to {_commands::*}
         add "blackjack:Play blackjack against the dealer." to {_commands::*}
         add "coinflip:Bet money on a coinflip against another player." to {_commands::*}
         add "roulette:Play roulette." to {_commands::*}
-        add "link:Link your discord account." to {_commands::*}
-        add "unlink:Unlink your discord account." to {_commands::*}
+        add "slots:Play the slot machine." to {_commands::*}
 
         if sender has permission "beans.mod":
+            add "punish:Punish a player (with their history)." to {_commands::*}
             add "history:View a player's punishment history." to {_commands::*}
+            add "warn:Warn a player." to {_commands::*}
             add "ban:Ban a player." to {_commands::*}
             add "unban:Unban a player." to {_commands::*}
-            add "mute:Mute a player." to {_commands::*}
+            add "mute:Mute a player (chat and voice)." to {_commands::*}
             add "unmute:Unmute a player." to {_commands::*}
             add "kick:Kick a player." to {_commands::*}
+            add "staffchat:Talk in staff chat." to {_commands::*}
+            add "broadcast:Broadcast a message." to {_commands::*}
+            add "disguise:Play as an alternate profile." to {_commands::*}
+            add "disguises:See who is disguised as who." to {_commands::*}
             add "fly:Toggle flight mode." to {_commands::*}
             add "vanish:Toggle vanish mode." to {_commands::*}
             add "chat:Manage chat." to {_commands::*}
             add "invsee:View a player's inventory." to {_commands::*}
 
         if sender has permission "beans.admin":
+            add "event:Start or end server events." to {_commands::*}
+            add "group:Manage groups and ranks." to {_commands::*}
+            add "ce:Enchant the item you're holding." to {_commands::*}
+            add "reloadenchantment:Reload an enchantment's file." to {_commands::*}
+            add "ascended:Check untuned ascended stats." to {_commands::*}
             add "map:Map management." to {_commands::*}
             add "spark:Server performance monitoring." to {_commands::*}
             add "gmc:Gamemode creative." to {_commands::*}
@@ -315,11 +369,21 @@ command /help <integer=1> [<integer=7>]:
         else:
             send ""
             send "&3&lCommands &8(&fPage &b%arg 1%&8/&b%{_page max}%&8)"
+            if arg 1 is 1:
+                send formatted " &d✦ &fShow your enchants and cooldowns on screen: &7turn on the experimental <click:run_command:'/settings hud'><hover:show_text:'<gray>Open the HUD settings'>&b&nEnchant HUD</hover></click> &7in /settings."
+                send formatted " &d✦ &fBeans supports <click:open_url:'https://modrinth.com/plugin/simple-voice-chat'><hover:show_text:'<gray>Get Simple Voice Chat on Modrinth'>&b&nSimple Voice Chat</hover></click>&f: &7install the mod to talk in proximity voice."
             set {_start} to (arg 1 - 1) * {_page size} + 1
             set {_end} to arg 1 * {_page size}
             loop {_names::*}:
                 loop-iteration is between {_start} and {_end}:
-                    send "&8/&b%loop-value%&8: &f%{_commands::%loop-value%}%"
+                    # click a command to put it in your chat
+                    send formatted "<click:suggest_command:'/%loop-value% '><hover:show_text:'<gray>Click to type /%loop-value%'>&8/&b%loop-value%&8: &f%{_commands::%loop-value%}%</hover></click>"
+            if arg 1 > 1:
+                add "<click:run_command:'/help %arg 1 - 1%'>&b&l« Previous</click>" to {_nav::*}
+            if arg 1 < {_page max}:
+                add "<click:run_command:'/help %arg 1 + 1%'>&b&lNext »</click>" to {_nav::*}
+            if {_nav::*} is set:
+                send formatted " %join {_nav::*} with "  &8|  "%"
             send ""
 
 command /rules:
