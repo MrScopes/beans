@@ -7,12 +7,10 @@ on load:
         set group chat color to light gray
         set group permissions to ("bukkit.command.tps" and "-minecraft.command.me")
 
-    # the monthly subscriptions (core/ranks.sk). their names are styled there, past the prefix
     create group named "supporter":
         set group prefix to "&b❤ &b"
         set group weight to 510
         set group chat color to white
-        set group permissions to "beans.donor"
         set group parent to "default"
 
     create group named "elite":
@@ -25,7 +23,6 @@ on load:
         set group prefix to "❖ "
         set group weight to 530
         set group chat color to white
-        # gets beans.mythic (/gradient) like every group gets beans.<its name>
         set group parent to "elite"
 
     create group named "mod":

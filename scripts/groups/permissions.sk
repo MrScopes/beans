@@ -4,8 +4,6 @@ import:
 effect sync permissions of %players%:
     trigger:
         for {_player} in exprs-1:
-            # a staff alt (/disguise) works with its owner's permissions, though it shows its own group,
-            # unless it's set to have only its group's permissions
             set {_account} to {_player}
             if disguiseGroupOnly({_player}) isn't true:
                 set {_account} to disguiseOwner({_player}) ? {_player}
