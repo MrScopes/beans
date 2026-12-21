@@ -270,7 +270,6 @@
     "enchantment": "arise",
     "type": "sword",
     "rarity": "ultimate",
-    "wielder": "MrScopes",
     "color": "#9D4EDD",
     "max level": 10,
     "levels": [
@@ -1374,6 +1373,58 @@
     }
   },
   {
+    "enchantment": "disarm",
+    "type": "sword",
+    "rarity": "legendary",
+    "color": "#FFB74D",
+    "max level": 5,
+    "levels": [
+      {
+        "cooldown": 10.0,
+        "chance": 0.08,
+        "description": "knock your target's held item to a random hotbar slot ({mining_fatigue:2} 2s)",
+        "level": 1
+      },
+      {
+        "cooldown": 10.0,
+        "chance": 0.09,
+        "description": "knock your target's held item to a random hotbar slot ({mining_fatigue:2} 2s)",
+        "level": 2,
+        "money cost": 500000,
+        "dust cost": 500
+      },
+      {
+        "cooldown": 9.0,
+        "chance": 0.1,
+        "description": "knock your target's held item to a random hotbar slot ({mining_fatigue:2} 2s)",
+        "level": 3,
+        "money cost": 2000000,
+        "dust cost": 2500
+      },
+      {
+        "cooldown": 9.0,
+        "chance": 0.11,
+        "description": "knock your target's held item to a random hotbar slot ({mining_fatigue:2} 2s)",
+        "level": 4,
+        "money cost": 6000000,
+        "dust cost": 12500
+      },
+      {
+        "cooldown": 8.0,
+        "chance": 0.12,
+        "description": "knock your target's held item to a random hotbar slot ({mining_fatigue:2} 2s)",
+        "level": 5,
+        "money cost": 12500000,
+        "dust cost": 40000
+      }
+    ],
+    "ascended": {
+      "cooldown": 7.0,
+      "chance": 0.15,
+      "description": "knock your target's held item to a random hotbar slot ({mining_fatigue:4} 2s)"
+    }
+  },
+  {
     "enchantment": "dodge",
     "type": "armor",
     "rarity": "common",
@@ -1510,64 +1561,64 @@
         "chance": 0.25,
         "description": "boost dust gain 5.5x for one block",
         "level": 2,
-        "money cost": 50000,
-        "dust cost": 200
+        "money cost": 10000,
+        "dust cost": 20
       },
       {
         "chance": 0.3,
         "description": "boost dust gain 6x for one block",
         "level": 3,
-        "money cost": 100000,
-        "dust cost": 400
+        "money cost": 25000,
+        "dust cost": 40
       },
       {
         "chance": 0.35,
         "description": "boost dust gain 6.5x for one block",
         "level": 4,
-        "money cost": 200000,
-        "dust cost": 750
+        "money cost": 50000,
+        "dust cost": 80
       },
       {
         "chance": 0.4,
         "description": "boost dust gain 7x for one block",
         "level": 5,
-        "money cost": 400000,
-        "dust cost": 1500
+        "money cost": 110000,
+        "dust cost": 160
       },
       {
         "chance": 0.45,
         "description": "boost dust gain 7.5x for one block",
         "level": 6,
-        "money cost": 750000,
-        "dust cost": 2500
+        "money cost": 225000,
+        "dust cost": 300
       },
       {
         "chance": 0.5,
         "description": "boost dust gain 8x for one block",
         "level": 7,
-        "money cost": 1500000,
-        "dust cost": 4000
+        "money cost": 450000,
+        "dust cost": 500
       },
       {
         "chance": 0.55,
         "description": "boost dust gain 8.5x for one block",
         "level": 8,
-        "money cost": 2500000,
-        "dust cost": 6000
+        "money cost": 800000,
+        "dust cost": 850
       },
       {
         "chance": 0.6,
         "description": "boost dust gain 9x for one block",
         "level": 9,
-        "money cost": 3500000,
-        "dust cost": 8000
+        "money cost": 1300000,
+        "dust cost": 1400
       },
       {
         "chance": 0.75,
         "description": "boost dust gain 10x for one block",
         "level": 10,
-        "money cost": 4000000,
-        "dust cost": 10000
+        "money cost": 2000000,
+        "dust cost": 2250
       }
     ],
     "ascended": {
@@ -2389,6 +2440,73 @@
     }
   },
   {
+    "enchantment": "infinity_prison",
+    "type": "sword",
+    "rarity": "ultimate",
+    "color": "#B388FF",
+    "max level": 10,
+    "levels": [
+      {
+        "description": "full hits on a player build a prison around them, each stack slows them more (at 9: {slowness:5} {mining_fatigue:3})\nat 10 they shrink into imaginary space and die (recharge 1m 30s)\ngetting hit drops a stack, each stack holds 2.5s",
+        "level": 1
+      },
+      {
+        "description": "full hits on a player build a prison around them, each stack slows them more (at 9: {slowness:5} {mining_fatigue:3})\nat 10 they shrink into imaginary space and die (recharge 1m 25s)\ngetting hit drops a stack, each stack holds 2.75s",
+        "level": 2,
+        "money cost": 750000,
+        "dust cost": 3000
+      },
+      {
+        "description": "full hits on a player build a prison around them, each stack slows them more (at 9: {slowness:5} {mining_fatigue:3})\nat 10 they shrink into imaginary space and die (recharge 1m 20s)\ngetting hit drops a stack, each stack holds 3s",
+        "level": 3,
+        "money cost": 2000000,
+        "dust cost": 7500
+      },
+      {
+        "description": "full hits on a player build a prison around them, each stack slows them more (at 8: {slowness:4} {mining_fatigue:3})\nat 9 they shrink into imaginary space and die (recharge 1m 15s)\ngetting hit drops a stack, each stack holds 3s",
+        "level": 4,
+        "money cost": 4500000,
+        "dust cost": 15000
+      },
+      {
+        "description": "full hits on a player build a prison around them, each stack slows them more (at 8: {slowness:4} {mining_fatigue:3})\nat 9 they shrink into imaginary space and die (recharge 1m 10s)\ngetting hit drops a stack, each stack holds 3.25s",
+        "level": 5,
+        "money cost": 9000000,
+        "dust cost": 30000
+      },
+      {
+        "description": "full hits on a player build a prison around them, each stack slows them more (at 8: {slowness:4} {mining_fatigue:3})\nat 9 they shrink into imaginary space and die (recharge 1m 5s)\ngetting hit drops a stack, each stack holds 3.5s",
+        "level": 6,
+        "money cost": 18000000,
+        "dust cost": 60000
+      },
+      {
+        "description": "full hits on a player build a prison around them, each stack slows them more (at 8: {slowness:4} {mining_fatigue:3})\nat 9 they shrink into imaginary space and die (recharge 1m)\ngetting hit drops a stack, each stack holds 3.5s",
+        "level": 7,
+        "money cost": 30000000,
+        "dust cost": 100000
+      },
+      {
+        "description": "full hits on a player build a prison around them, each stack slows them more (at 7: {slowness:4} {mining_fatigue:2})\nat 8 they shrink into imaginary space and die (recharge 55s)\ngetting hit drops a stack, each stack holds 3.75s",
+        "level": 8,
+        "money cost": 50000000,
+        "dust cost": 175000
+      },
+      {
+        "description": "full hits on a player build a prison around them, each stack slows them more (at 7: {slowness:4} {mining_fatigue:2})\nat 8 they shrink into imaginary space and die (recharge 50s)\ngetting hit drops a stack, each stack holds 4s",
+        "level": 9,
+        "money cost": 80000000,
+        "dust cost": 275000
+      },
+      {
+        "description": "full hits on a player build a prison around them, each stack slows them more (at 7: {slowness:4} {mining_fatigue:2})\nat 8 they shrink into imaginary space and die (recharge 45s)\ngetting hit drops a stack, each stack holds 4s",
+        "level": 10,
+        "money cost": 120000000,
+        "dust cost": 400000
+      }
+    ]
+  },
+  {
     "enchantment": "jackhammer",
     "type": "pickaxe",
     "rarity": "common",
@@ -2682,6 +2800,7 @@
     "enchantment": "merciless",
     "type": "sword",
     "rarity": "ultimate",
+    "wielder": "MrScopes",
     "color": "#FF3B3B",
     "max level": 10,
     "levels": [
@@ -2896,64 +3015,64 @@
         "chance": 0.15,
         "description": "gain $25",
         "level": 2,
-        "money cost": 50000,
-        "dust cost": 200
+        "money cost": 6000,
+        "dust cost": 35
       },
       {
         "chance": 0.2,
         "description": "gain $30",
         "level": 3,
-        "money cost": 100000,
-        "dust cost": 400
+        "money cost": 15000,
+        "dust cost": 75
       },
       {
         "chance": 0.25,
         "description": "gain $35",
         "level": 4,
-        "money cost": 200000,
-        "dust cost": 750
+        "money cost": 35000,
+        "dust cost": 150
       },
       {
         "chance": 0.3,
         "description": "gain $40",
         "level": 5,
-        "money cost": 400000,
-        "dust cost": 1500
+        "money cost": 75000,
+        "dust cost": 300
       },
       {
         "chance": 0.35,
         "description": "gain $45",
         "level": 6,
-        "money cost": 750000,
-        "dust cost": 2500
+        "money cost": 150000,
+        "dust cost": 550
       },
       {
         "chance": 0.4,
         "description": "gain $50",
         "level": 7,
-        "money cost": 1500000,
-        "dust cost": 4000
+        "money cost": 300000,
+        "dust cost": 900
       },
       {
         "chance": 0.45,
         "description": "gain $55",
         "level": 8,
-        "money cost": 2500000,
-        "dust cost": 6000
+        "money cost": 550000,
+        "dust cost": 1500
       },
       {
         "chance": 0.5,
         "description": "gain $60",
         "level": 9,
-        "money cost": 3500000,
-        "dust cost": 8000
+        "money cost": 900000,
+        "dust cost": 2500
       },
       {
         "chance": 0.7,
         "description": "gain $70",
         "level": 10,
-        "money cost": 4000000,
-        "dust cost": 10000
+        "money cost": 1500000,
+        "dust cost": 4000
       }
     ],
     "ascended": {
@@ -3335,45 +3454,6 @@
     }
   },
   {
-    "enchantment": "resolve",
-    "type": "armor",
-    "rarity": "common",
-    "max level": 5,
-    "levels": [
-      {
-        "description": "disables on you last 10% shorter",
-        "level": 1
-      },
-      {
-        "description": "disables on you last 15% shorter",
-        "level": 2,
-        "money cost": 50000,
-        "dust cost": 200
-      },
-      {
-        "description": "disables on you last 20% shorter",
-        "level": 3,
-        "money cost": 250000,
-        "dust cost": 1000
-      },
-      {
-        "description": "disables on you last 25% shorter",
-        "level": 4,
-        "money cost": 750000,
-        "dust cost": 3500
-      },
-      {
-        "description": "disables on you last 30% shorter",
-        "level": 5,
-        "money cost": 2000000,
-        "dust cost": 7500
-      }
-    ],
-    "ascended": {
-      "description": "disables on you last 35% shorter"
-    }
-  },
-  {
     "enchantment": "retaliate",
     "type": "armor",
     "rarity": "common",
@@ -3624,28 +3704,33 @@
     "max level": 5,
     "levels": [
       {
+        "cooldown": 20.0,
         "description": "+20% dmg to gliders and slams them down (120% fall dmg)",
         "level": 1
       },
       {
+        "cooldown": 18.0,
         "description": "+25% dmg to gliders and slams them down (130% fall dmg)",
         "level": 2,
         "money cost": 750000,
         "dust cost": 1000
       },
       {
+        "cooldown": 16.0,
         "description": "+30% dmg to gliders and slams them down (140% fall dmg)",
         "level": 3,
         "money cost": 3000000,
         "dust cost": 5000
       },
       {
+        "cooldown": 14.0,
         "description": "+35% dmg to gliders and slams them down (150% fall dmg)",
         "level": 4,
         "money cost": 8000000,
         "dust cost": 20000
       },
       {
+        "cooldown": 12.0,
         "description": "+40% dmg to gliders and slams them down (160% fall dmg)",
         "level": 5,
         "money cost": 17500000,
@@ -3653,6 +3738,7 @@
       }
     ],
     "ascended": {
+      "cooldown": 9.0,
       "description": "+55% dmg to gliders and slams them down (185% fall dmg)"
     }
   },
@@ -3834,33 +3920,33 @@
     "levels": [
       {
         "threshold": 0.75,
-        "description": "removes {saturation}0.5 from the victim",
+        "description": "removes {saturation}0.75 from the victim",
         "level": 1
       },
       {
         "threshold": 0.75,
-        "description": "removes {saturation}0.6 from the victim",
+        "description": "removes {saturation}0.85 from the victim",
         "level": 2,
         "money cost": 50000,
         "dust cost": 200
       },
       {
         "threshold": 0.75,
-        "description": "removes {saturation}0.7 from the victim",
+        "description": "removes {saturation}1 from the victim",
         "level": 3,
         "money cost": 250000,
         "dust cost": 1000
       },
       {
         "threshold": 0.75,
-        "description": "removes {saturation}0.8 from the victim",
+        "description": "removes {saturation}1.25 from the victim",
         "level": 4,
         "money cost": 750000,
         "dust cost": 3500
       },
       {
         "threshold": 0.75,
-        "description": "removes {saturation}1 from the victim",
+        "description": "removes {saturation}1.5 from the victim",
         "level": 5,
         "money cost": 2000000,
         "dust cost": 7500
@@ -3868,7 +3954,7 @@
     ],
     "ascended": {
       "threshold": 0.75,
-      "description": "removes {saturation}1.4 from the victim"
+      "description": "removes {saturation}2 from the victim"
     }
   },
   {
@@ -3960,6 +4046,73 @@
       "chance": 0.07,
       "description": "give 130x more drops"
     }
+  },
+  {
+    "enchantment": "transmission",
+    "type": "sword",
+    "rarity": "ultimate",
+    "color": "#C0C8D2",
+    "max level": 10,
+    "levels": [
+      {
+        "description": "each full hit shifts up a gear (max 3), each gear adds:\nspeed, haste, strength (top gear: {speed:1} {haste:1} {strength:1})\ngetting hit drops a gear, each gear holds 3s",
+        "level": 1
+      },
+      {
+        "description": "each full hit shifts up a gear (max 3), each gear adds:\nspeed, haste, strength (top gear: {speed:1} {haste:1} {strength:1})\ngetting hit drops a gear, each gear holds 3.25s",
+        "level": 2,
+        "money cost": 750000,
+        "dust cost": 3000
+      },
+      {
+        "description": "each full hit shifts up a gear (max 4), each gear adds:\nspeed, haste, strength (top gear: {speed:2} {haste:1} {strength:1})\ngetting hit drops a gear, each gear holds 3.5s",
+        "level": 3,
+        "money cost": 2000000,
+        "dust cost": 7500
+      },
+      {
+        "description": "each full hit shifts up a gear (max 4), each gear adds:\nspeed, haste, strength (top gear: {speed:2} {haste:1} {strength:1})\ngetting hit drops a gear, each gear holds 3.75s",
+        "level": 4,
+        "money cost": 4500000,
+        "dust cost": 15000
+      },
+      {
+        "description": "each full hit shifts up a gear (max 4), each gear adds:\nspeed, haste, strength (top gear: {speed:2} {haste:1} {strength:1})\ngetting hit drops a gear, each gear holds 4s",
+        "level": 5,
+        "money cost": 9000000,
+        "dust cost": 30000
+      },
+      {
+        "description": "each full hit shifts up a gear (max 5), each gear adds:\nspeed, haste, strength (top gear: {speed:2} {haste:2} {strength:1})\ngetting hit drops a gear, each gear holds 4.25s",
+        "level": 6,
+        "money cost": 18000000,
+        "dust cost": 60000
+      },
+      {
+        "description": "each full hit shifts up a gear (max 5), each gear adds:\nspeed, haste, strength (top gear: {speed:2} {haste:2} {strength:1})\ngetting hit drops a gear, each gear holds 4.5s",
+        "level": 7,
+        "money cost": 30000000,
+        "dust cost": 100000
+      },
+      {
+        "description": "each full hit shifts up a gear (max 5), each gear adds:\nspeed, haste, strength (top gear: {speed:2} {haste:2} {strength:1})\ngetting hit drops a gear, each gear holds 4.75s",
+        "level": 8,
+        "money cost": 50000000,
+        "dust cost": 175000
+      },
+      {
+        "description": "each full hit shifts up a gear (max 6), each gear adds:\nspeed, haste, strength (top gear: {speed:2} {haste:3} {strength:2})\ngetting hit drops a gear, each gear holds 5s",
+        "level": 9,
+        "money cost": 80000000,
+        "dust cost": 275000
+      },
+      {
+        "description": "each full hit shifts up a gear (max 7), each gear adds:\nspeed, haste, strength (top gear: {speed:3} {haste:3} {strength:2} {resistance:1})\ngetting hit drops a gear, each gear holds 5.5s",
+        "level": 10,
+        "money cost": 120000000,
+        "dust cost": 400000
+      }
+    ]
   },
   {
     "enchantment": "tree_of_life",
@@ -4101,36 +4254,36 @@
     "max level": 5,
     "levels": [
       {
-        "description": "4% to take a summon that hits you for 5s: it turns on its owner",
+        "description": "4% to take a summon that hits you for 5s: it turns on its owner (not an ultimate's)",
         "level": 1
       },
       {
-        "description": "5% to take a summon that hits you for 6s: it turns on its owner",
+        "description": "5% to take a summon that hits you for 6s: it turns on its owner (not an ultimate's)",
         "level": 2,
         "money cost": 750000,
         "dust cost": 1000
       },
       {
-        "description": "6% to take a summon that hits you for 7s: it turns on its owner",
+        "description": "6% to take a summon that hits you for 7s: it turns on its owner (not an ultimate's)",
         "level": 3,
         "money cost": 3000000,
         "dust cost": 5000
       },
       {
-        "description": "7% to take a summon that hits you for 8s: it turns on its owner",
+        "description": "7% to take a summon that hits you for 8s: it turns on its owner (not an ultimate's)",
         "level": 4,
         "money cost": 8000000,
         "dust cost": 20000
       },
       {
-        "description": "9% to take a summon that hits you for 10s: it turns on its owner",
+        "description": "9% to take a summon that hits you for 10s: it turns on its owner (not an ultimate's)",
         "level": 5,
         "money cost": 17500000,
         "dust cost": 60000
       }
     ],
     "ascended": {
-      "description": "12% to take a summon that hits you for 14s: it turns on its owner"
+      "description": "12% to take a summon that hits you for 14s: it turns on its owner (not an ultimate's)"
     }
   },
   {

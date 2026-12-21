@@ -165,6 +165,13 @@
       "gui:mob_effect/poison"
     ]
   },
+  "prison": {
+    "type": "effect",
+    "name": "Prison",
+    "sprites": [
+      "<#B388FF>"
+    ]
+  },
   "regeneration": {
     "type": "effect",
     "name": "Regeneration",
@@ -212,6 +219,13 @@
     "name": "Strength",
     "sprites": [
       "gui:mob_effect/strength"
+    ]
+  },
+  "transmission": {
+    "type": "effect",
+    "name": "Transmission",
+    "sprites": [
+      "<#FFA62B>"
     ]
   },
   "unbreakable_will": {
