@@ -1,12 +1,10 @@
-# ---------------------------------------------------------------
-# Leaderboard tags: the #1 player in each stat holds that stat's tag.
-# Rechecked every 5 minutes (and on load). {top %tag%} is the holder.
-# ---------------------------------------------------------------
+# leaderboard tags: #1 on a board holds its tag, rechecked every 30s. {top %tag%} = the holder
 
-# gives {_tag} to whoever has the most in {%variable%::*}, taking it from the old holder
-function calculateTop(tag: text, variable: text):
-    set {_sorted::*} to sorted indices of {%{_variable}%::*} in descending order
-    set {_player} to offlineplayer({_sorted::1}, false)
+# gives {_tag} to whoever is #1 on {_board}, taking it from the old holder
+function calculateTop(tag: text, board: text):
+    set {_key} to leaderboardKeyAt({_board}, 1)
+    {_key} is set
+    set {_player} to offlineplayer({_key}, false)
     if all:
         {_player} is set
         {top %{_tag}%} isn't {_player}
@@ -20,12 +18,13 @@ function calculateAllTops():
     calculateTop("miner", "blocks")
     calculateTop("trophies", "trophies")
     calculateTop("money", "money")
-    calculateTop("playtime", "cached playtime")
+    calculateTop("playtime", "playtime")
     calculateTop("bounty", "bounty")
 
-async every 5 minutes:
+every 30 seconds:
     calculateAllTops()
 
 on load:
-    async:
-        calculateAllTops()
+    # the boards are ranked a moment after they load
+    wait 5 seconds
+    calculateAllTops()

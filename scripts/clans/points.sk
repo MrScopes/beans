@@ -94,7 +94,7 @@ function clanPointsInfo(viewer: player, id: number):
     set {_trophies} to clanTrophies({_id})
     send "" to {_viewer}
     send formatted " &3&l| &8[%clanDisplay({_id}, true)%&8] &bPoints&8: &f%kNumber({clan points::%{_id}%} ? 0)%%{-clan points sprite}%" to {_viewer}
-    set {_rank} to {-leaderboard sorted::clan points::%{_id}%}
+    set {_rank} to leaderboardRankOf("clans", "%{_id}%")
     if {_rank} is set:
         send formatted "   &7Rank &b#%{_rank}% &7(/top clans)" to {_viewer}
     send formatted "   &6🏆 &7Trophies&8: &f%kNumber({_trophies})% &8(&b%kNumber({_trophies} * {@trophy-points})%%{-clan points sprite}%&7, {@trophy-points} each&8)" to {_viewer}
@@ -119,19 +119,14 @@ function clanPointsInfo(viewer: player, id: number):
                 send formatted "   &f%{_player}'s name%%{_former}%&8: &b%kNumber({_points::%{_key}%})%%{-clan points sprite}% &8(&f%{_share}%%%&8) &8| &f%kNumber({_kills})% &7kills&8, &f%kNumber({_blocks})%%{-blocks sprite}%" to {_viewer}
     send "" to {_viewer}
 
-# the clans leaderboard's line for one clan (leaderboard/leaderboards.sk)
-function clanTopEntry(key: text, board: text) :: text:
+# the clans leaderboard's line for one clan (drawn by the beans plugin, see leaderboard/leaderboards.sk):
+# {_rank} and {_value} come formatted
+function clanTopEntry(key: text, board: text, rank: text, value: text) :: text:
     if {clans::%{_key}%::id} is set:
-        set {_index} to {-leaderboard sorted::clan points::%{_key}%}
-        set {_value} to leaderboardValue({_board}, {-leaderboard sorted::clan points::%{_index}%::value})
         set {_id} to {clans::%{_key}%::id}
         set {_members} to size of {clans::%{_key}%::members::*}
         # /clan info on hover, the same way playerDisplay's [clan hover] does it (holograms ignore it)
         set {_hover} to join clanInfoLines({_id}) with "<newline>"
         replace all "'" with "\'" in {_hover}
-        return "%leaderboardRank({_index})% <hover:show_text:'%{_hover}%'>&8[%clanDisplay({_id})%&8]</hover> &7(%{_members}% members)&8: &f%{_value}%"
+        return "%{_rank}% <hover:show_text:'%{_hover}%'>&8[%clanDisplay({_id})%&8]</hover> &7(%{_members}% members)&8: &f%{_value}%"
 
-# the player's own row on the clans board is their clan
-function clanTopKey(player: player) :: text:
-    if {clan::%{_player}%} is set:
-        return "%{clan::%{_player}%}%"

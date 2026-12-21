@@ -4,6 +4,7 @@ import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import me.mrscopes.beans.command.Registry;
 import me.mrscopes.beans.display.PlayerDisplays;
 import me.mrscopes.beans.display.PrivateEntities;
+import me.mrscopes.beans.leaderboard.Leaderboards;
 import me.mrscopes.beans.menu.Menus;
 import me.mrscopes.beans.mine.AsyncBlocks;
 import me.mrscopes.beans.mine.MiningEnchants;
@@ -52,6 +53,7 @@ public final class Beans extends JavaPlugin {
         mapManager = new MapManager(this);
         mineManager = new MineManager(this);
         PlayerDisplays.enable(this);
+        Leaderboards.enable(this);
         PrivateEntities.enable(this);
         Menus.enable(this);
         me.mrscopes.beans.casino.Casino.enable(this);
@@ -79,6 +81,7 @@ public final class Beans extends JavaPlugin {
         Puppets.disable();
         Menus.disable();
         me.mrscopes.beans.casino.Casino.disable();
+        Leaderboards.disable();
         MiningEnchants.disable();
         AsyncBlocks.disable();
         if (mineManager != null) {
