@@ -143,7 +143,7 @@ function enchantmentDisplay(enchantment: text, level: integer, special: string =
     else:
         set {_name} to {-ce::%{_enchantment}%::display}
         if isAscended({_enchantment}, {_level}) is true:
-            set {_name} to "&7%{_name}% &f✦ <rainbow>Ascended</rainbow>"
+            set {_name} to "&7%{_name}% <color:#B66BFF>✧</color> <gradient:#FF7AD9:#E07BFF:#B66BFF:#8F5CFF:#B66BFF:#E07BFF:#FF7AD9>Ascended</gradient>"
             if {_serial} > 0:
                 set {_total} to {ascended serials::%{_enchantment}%} ? {_serial}
                 set {_name} to "%{_name}% &8(&f%{_serial}% &7of &f%{_total}%&8)"

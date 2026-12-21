@@ -44,7 +44,7 @@ function beaconTierChance(tier: text) :: number:
 
 function beaconTierName(tier: text) :: text:
     if {_tier} is "ascended":
-        return "<rainbow>!! <bold>Ascended</bold> !!</rainbow>"
+        return "<color:#B66BFF>✧</color> <gradient:#FF7AD9:#E07BFF:#B66BFF:#8F5CFF:#B66BFF:#E07BFF:#FF7AD9><bold>Ascended</bold></gradient>"
     else if {_tier} is "max":
         return "<gold><bold>Max Level"
     else if {_tier} is "1":
@@ -194,7 +194,7 @@ function beaconAnnounce(player: player, book: item, rarity: text = ""):
         stop
     if shouldSeeBeaconAnnouncement({_player}, "beacon announcements", {_rarity}) is true:
         if {_rarity} is "Ascended":
-            send formatted "<rainbow>!! <bold>ASCENDED!</bold> !!" to {_player}
+            send formatted "<color:#B66BFF>✧</color> <gradient:#FF7AD9:#E07BFF:#B66BFF:#8F5CFF:#B66BFF:#E07BFF:#FF7AD9><bold>ASCENDED</bold></gradient><color:#FF7AD9><bold>!</bold></color>" to {_player}
         else if {_rarity} is "Legendary":
             send formatted "<gold><bold>LEGENDARY!" to {_player}
         else if {_rarity} is "Ultra Rare":
@@ -202,7 +202,7 @@ function beaconAnnounce(player: player, book: item, rarity: text = ""):
         send formatted "You summoned a %name of {_book}% &fenchantment book!" to {_player}
 
     if {_rarity} is "Ascended":
-        set {_message} to formatted "<rainbow>!! <bold>ASCENDED!</bold> !! &f%{_player}% summoned a %name of {_book}% &fbook!"
+        set {_message} to formatted "<color:#B66BFF>✧</color> <gradient:#FF7AD9:#E07BFF:#B66BFF:#8F5CFF:#B66BFF:#E07BFF:#FF7AD9><bold>ASCENDED</bold></gradient><color:#FF7AD9><bold>!</bold></color> &f%{_player}% summoned a %name of {_book}% &fbook!"
     else if {_rarity} is "Legendary":
         set {_message} to formatted "<gold><bold>LEGENDARY! &f%{_player}% summoned a %name of {_book}% &fbook!"
     else if {_rarity} is "Ultra Rare":

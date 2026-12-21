@@ -623,7 +623,7 @@ final class BeaconMenu extends Menu {
         soundsFor("beacon sounds", -1);
         String header;
         if (rank >= 5) header = "<gradient:#ff3b3b:#ffd54f:#ff3b3b><bold>✦ ULTIMATE ✦";
-        else if (rank >= 4) header = "<rainbow>!! <bold>ASCENDED!</bold> !!";
+        else if (rank >= 4) header = "<color:#B66BFF>✧</color> <gradient:#FF7AD9:#E07BFF:#B66BFF:#8F5CFF:#B66BFF:#E07BFF:#FF7AD9><bold>ASCENDED</bold></gradient><color:#FF7AD9><bold>!</bold></color>";
         else if (rank == 3) header = "<gold><bold>LEGENDARY!";
         else if (rank == 2) header = "&b&lINSANELY LUCKY!";
         else if (rank == 1) header = "&b&lLUCKY!";

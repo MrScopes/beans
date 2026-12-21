@@ -164,7 +164,7 @@ function createCustomEnchantGuiItem(player: player, tool: item, enchantment: str
 
     if {_level} >= {-ce::%{_enchantment}%::max level}:
         if isAscended({_enchantment}, {_level}) is true:
-            set {_label} to "&c%{_display}% &f✦ <rainbow>Ascended</rainbow>"
+            set {_label} to "&c%{_display}% <color:#B66BFF>✧</color> <gradient:#FF7AD9:#E07BFF:#B66BFF:#8F5CFF:#B66BFF:#E07BFF:#FF7AD9>Ascended</gradient>"
         else if {_level} > 0:
             set {_label} to "&c%{_display}% %romanNumeral({_level})%"
         else:

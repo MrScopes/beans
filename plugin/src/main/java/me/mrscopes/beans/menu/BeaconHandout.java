@@ -53,7 +53,7 @@ final class BeaconHandout {
         Component name = book.name();
         if (shouldSee(key, "beacon announcements", rarity)) {
             switch (rarity) {
-                case "Ascended" -> player.sendMessage(Texts.parse("<rainbow>!! <bold>ASCENDED!</bold> !!"));
+                case "Ascended" -> player.sendMessage(Texts.parse("<color:#B66BFF>✧</color> <gradient:#FF7AD9:#E07BFF:#B66BFF:#8F5CFF:#B66BFF:#E07BFF:#FF7AD9><bold>ASCENDED</bold></gradient><color:#FF7AD9><bold>!</bold></color>"));
                 case "Legendary" -> player.sendMessage(Texts.parse("<gold><bold>LEGENDARY!"));
                 case "Ultra Rare" -> player.sendMessage(Texts.parse("&b&lULTRA LUCKY!"));
                 default -> {}
@@ -63,7 +63,7 @@ final class BeaconHandout {
         }
 
         String before = switch (rarity) {
-            case "Ascended" -> "<rainbow>!! <bold>ASCENDED!</bold> !! ";
+            case "Ascended" -> "<color:#B66BFF>✧</color> <gradient:#FF7AD9:#E07BFF:#B66BFF:#8F5CFF:#B66BFF:#E07BFF:#FF7AD9><bold>ASCENDED</bold></gradient><color:#FF7AD9><bold>!</bold></color> ";
             case "Legendary" -> "<gold><bold>LEGENDARY!</bold></gold> ";
             case "Ultra Rare" -> "<aqua><bold>INSANELY LUCKY!</bold></aqua> ";
             case "Rare" -> "";
