@@ -5,6 +5,10 @@ function populateCosts(enchantment: string):
     set {_cost tier} to {-ce::%{_enchantment}%::cost}
     set {_legendary} to {-ce::%{_enchantment}%::legendary} ? false
 
+    # cost: "custom" means the enchant's file sets "money cost" and "dust cost" per level
+    if {_cost tier} is "custom":
+        stop
+
     # ultimate: one table for all of them (~6x an expensive legendary)
 
     if {-ce::%{_enchantment}%::ultimate} is true:

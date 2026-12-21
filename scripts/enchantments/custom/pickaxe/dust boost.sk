@@ -4,7 +4,7 @@ pickaxe enchantment:
     max level: 10
     priority: 9999
     item: gunpowder
-    cost: "expensive"
+    cost: "custom"
 
     > "chance":
         lvl. 1: 20%
@@ -31,6 +31,31 @@ pickaxe enchantment:
         lvl. 9: 9
         lvl. 10: 10
         ascended: 12
+
+    # an early progression enchant: cheap, and it costs more money than dust
+    > "money cost":
+        lvl. 1: 4000
+        lvl. 2: 10000
+        lvl. 3: 25000
+        lvl. 4: 50000
+        lvl. 5: 110000
+        lvl. 6: 225000
+        lvl. 7: 450000
+        lvl. 8: 800000
+        lvl. 9: 1300000
+        lvl. 10: 2000000
+
+    > "dust cost":
+        lvl. 1: 8
+        lvl. 2: 20
+        lvl. 3: 40
+        lvl. 4: 80
+        lvl. 5: 160
+        lvl. 6: 300
+        lvl. 7: 500
+        lvl. 8: 850
+        lvl. 9: 1400
+        lvl. 10: 2250
 
 local function getDescription(level: integer) :: string:
     set {_multiplier} to "multiplier" of "dust_boost" at {_level}

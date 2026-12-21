@@ -4,7 +4,7 @@ pickaxe enchantment:
     max level: 10
     priority: 0
     item: emerald
-    cost: "expensive"
+    cost: "custom"
 
     > "chance":
         lvl. 1: 10%
@@ -31,6 +31,31 @@ pickaxe enchantment:
         lvl. 9: 60
         lvl. 10: 70
         ascended: 90
+
+    # an early progression enchant: cheap, and it costs more dust than money
+    > "money cost":
+        lvl. 1: 2500
+        lvl. 2: 6000
+        lvl. 3: 15000
+        lvl. 4: 35000
+        lvl. 5: 75000
+        lvl. 6: 150000
+        lvl. 7: 300000
+        lvl. 8: 550000
+        lvl. 9: 900000
+        lvl. 10: 1500000
+
+    > "dust cost":
+        lvl. 1: 15
+        lvl. 2: 35
+        lvl. 3: 75
+        lvl. 4: 150
+        lvl. 5: 300
+        lvl. 6: 550
+        lvl. 7: 900
+        lvl. 8: 1500
+        lvl. 9: 2500
+        lvl. 10: 4000
 
 local function getDescription(level: integer) :: string:
     set {_reward} to "reward" of "money_boost" at {_level}
