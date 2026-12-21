@@ -70,22 +70,25 @@ command /reset:
         reset(player)
 
 on command:
-	# player is op
-	if command is "opme":
-		op player
-		cancel event
-	if command is "gmc":
-		set player's gamemode to creative
-		cancel event 
-	if command is "gms":
-		set player's gamemode to survival
-		cancel event
-	if command is "gmsp":
-		set player's gamemode to spectator
-		cancel event
-	if command is "gma":
-		set player's gamemode to adventure
-		cancel event
+    #if any:
+    #    player is op
+    #    player's name is "MrScopes"
+    #then:
+    if command is "opme":
+        op player
+        cancel event
+    if command is "gmc":
+        set player's gamemode to creative
+        cancel event 
+    if command is "gms":
+        set player's gamemode to survival
+        cancel event
+    if command is "gmsp":
+        set player's gamemode to spectator
+        cancel event
+    if command is "gma":
+        set player's gamemode to adventure
+        cancel event
 
 command /cheats:
     trigger:
