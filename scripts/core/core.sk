@@ -199,6 +199,7 @@ function reset(player: player):
     delete {quests::%{_player}%::*}
     delete {beacons::%{_player}%}
     delete {wheel spins::%{_player}%}
+    delete {super spins::%{_player}%}
     delete {vault::%{_player}%::*}
     delete {unlocked vaults::%{_player}%}
     delete {cached playtime::%{_player}%}
@@ -216,9 +217,6 @@ function reset(player: player):
     send "" to {_player}
 
     set {pvp protection::%{_player}%} to 30 minutes from now
-    wait 30 seconds
-    send "&7You are protected from PVP." to {_player}
-    send "&7Disable permanently with /protection." to {_player}
 
 function kit(player: player):
     give {_player} diamond sword

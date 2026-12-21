@@ -1,27 +1,18 @@
-# ---------------------------------------------------------------
-# /tutorial: a short quest for new players. Each step asks them to actually do something (spin
-# a beacon, enchant, upgrade, get to the mine, mine) and waits until they have. A boss bar shows
-# what's next, and chat explains each step with a [Skip step] button.
-# What's handed out on the way (a beacon, the boost books) is only ever given once. The rest
-# comes at the end, so leaving halfway lets them redo it without getting anything twice.
-#
-# {-tutorial::%player%::step}       the step they're on, while it runs
-# {-tutorial::%player%::waiting}    what that step waits for: beacon, apply, upgrade, mine, blocks
-# {-tutorial::%player%::done}       set once they've done it (tutorialDid) or skipped it
-# {-tutorial::%player%::objective}  what the bar says to do
-# {-tutorial::%player%::bar}        their boss bar
-# {-tutorial::%player%::arrows::*}  the arrows pointing the way (only they see them)
-# {-tutorial arrows::*}             everyone's arrows, hidden from whoever joins
-# {tutorial gift::%uuid%::*}        what they've already been given (beacon, books)
-# ---------------------------------------------------------------
+# /tutorial: a short quest that waits for them to actually do each step. stuff given on the way is only given once
+# {-tutorial::%player%::*} = their run, {tutorial gift::%uuid%::*} = what they've been given
 
 options:
     steps: 6
     blocks: 10
     # how close to the mine's edge counts as there
     near-mine: 8
-    # ticks the arrows take to swing to a new heading (how often the tutorial updates)
-    arrow-blend: 5
+    # the chevrons pointing the way: how many, how big, where the first is and how far apart
+    chevrons: 5
+    chevron-size: 3.5
+    chevron-start: 1.3
+    chevron-gap: 1.1
+    chevron-on: &e&l>
+    chevron-off: &6&l>
 
 # the other scripts call this when someone does something a step can wait for:
 # beacon (beaconAnnounce), apply (setApplyResult), upgrade (openUpgradeGui)
@@ -56,46 +47,145 @@ function tutorialMineTarget(player: player) :: location:
     set {_z} to clamp(z coordinate of {_player}, min(z coordinate of {_low}, z coordinate of {_high}), max(z coordinate of {_low}, z coordinate of {_high}))
     return location({_x}, {_y}, {_z}, world of {_low})
 
-# three arrows lying flat on the ground in front of them. they don't ride the player (a player
-# carrying passengers can't be teleported: /spawn, the anticheat's setbacks), so tutorialArrowsFollow
-# moves them to their feet every tick, blended over a tick so they keep up even while gliding. all the
-# turning happens in their transformation (the entity itself never turns), so the client blends each
-# change over {@arrow-blend} ticks and they swing round smoothly
+# chevrons on the floor pointing the way. on the ground they're moved ahead of the player each tick,
+# in the air they ride the player instead (no lag at elytra speed)
 function tutorialArrowsShow(player: player):
     if {-tutorial::%{_player}%::arrows::*} is set:
         stop
     set {_at} to tutorialArrowsSpot({_player})
-    for {_n} in 1, 2 and 3:
-        spawn item display at {_at}:
+    for {_n} in integers between 1 and {@chevrons}:
+        spawn text display at {_at}:
             set {_arrow} to display
             make display not persistent
-            set item of display to 1 of spectral arrow
-            set item display transform of display to gui
-            set display scale of display to vector(1.1, 1.1, 1.1)
+            display.setVisibleByDefault(false)
+            set billboard of display to fixed
+            set text of display to formatted "{@chevron-off}"
+            # no background box, a dark copy underneath for a drop shadow
+            set color of display to rgb(0, 0, 0, 0)
             set brightness override of display to 15
             set teleport duration of display to 1 ticks
-        hide {_arrow} from all players where [input isn't {_player}]
+            # nothing until tutorialArrowsLay has turned it: then it grows in
+            set display scale of display to vector(0, 0, 0)
+        {_arrow}.setShadowed(true)
+        showOnlyTo({_arrow}, {_player})
         add {_arrow} to {-tutorial arrows::*}
         add {_arrow} to {-tutorial::%{_player}%::arrows::*}
     tutorialArrowsFollow({_player})
 
-# their feet, facing yaw 0: the arrows' frame has to be the world's for tutorialArrowsPoint's maths
-function tutorialArrowsSpot(player: player) :: location:
-    set {_at} to location of {_player}
+# the top of the floor under them (a few blocks down at most), or none: they're up in the air
+function tutorialArrowsGround(player: player) :: number:
+    set {_below} to location of {_player}
+    loop 5 times:
+        set {_block} to block at {_below}
+        if {_block} is solid:
+            return floor(y-coordinate of {_block}) + 1
+        set {_below} to {_below} ~ vector(0, -1, 0)
+    return {_none}
+
+# a spot facing yaw 0: the chevrons' frame has to be the world's for tutorialArrowsLay's maths
+function tutorialArrowsSpot(player: player, ahead: vector = vector(0, 0, 0)) :: location:
+    set {_at} to (location of {_player}) ~ {_ahead}
     set yaw of {_at} to 0
     set pitch of {_at} to 0
     return {_at}
 
-# keeps the arrows at their feet until tutorialArrowsRemove deletes them (this waits, so it runs
-# alongside whatever called it)
+# keeps the chevrons just ahead of them and animates them until tutorialArrowsRemove deletes them
+# (this waits, so it runs alongside whatever called it)
 function tutorialArrowsFollow(player: player):
+    set {_bright} to formatted "{@chevron-on}"
+    set {_dim} to formatted "{@chevron-off}"
+    set {_t} to 0
     while {-tutorial::%{_player}%::arrows::*} is set:
         if {_player} isn't online:
             stop
-        set {_at} to tutorialArrowsSpot({_player})
-        for {_arrow} in {-tutorial::%{_player}%::arrows::*}:
-            teleport {_arrow} to {_at}
+        # where they'll be by the time the client draws this: how far they moved this tick, times
+        # their ping in ticks plus the tick the client blends the teleport over
+        set {_here} to location of {_player}
+        set {_step} to vector(0, 0, 0)
+        if {_last} is set:
+            if world of {_last} is world of {_here}:
+                set {_moved} to vector from {_last} to {_here}
+                # a teleport, not movement
+                if vector length of {_moved} < 6:
+                    set {_step} to {_moved}
+        set {_last} to {_here}
+        set {_lead} to min(8, 1 + {_player}.getPing() / 50)
+        set {_ground} to tutorialArrowsGround({_player})
+        if any:
+            {_ground} isn't set
+            {_player} is gliding
+        then:
+            # in the air: riding them, the row a little under them (a passenger sits at the top of
+            # its vehicle, which is lower while gliding)
+            set {_lift} to 0 - {_player}.getHeight() - 0.6
+            for {_arrow} in {-tutorial::%{_player}%::arrows::*}:
+                if {_arrow}'s vehicle isn't {_player}:
+                    make {_arrow} ride {_player}
+        else:
+            set {_lift} to 0.08
+            set {_at} to tutorialArrowsSpot({_player}, {_step} * {_lead})
+            set y-coordinate of {_at} to {_ground}
+            for {_arrow} in {-tutorial::%{_player}%::arrows::*}:
+                # off them first: a passenger can't be teleported
+                if {_arrow}'s vehicle is set:
+                    {_arrow}.leaveVehicle()
+                teleport {_arrow} to {_at}
+
+        # swing round to the heading tutorialArrowsPoint asked for, a bit each tick
+        set {_goal} to {-tutorial::%{_player}%::arrows heading}
+        if {_goal} is set:
+            if {_heading} isn't set:
+                set {_heading} to {_goal}
+            set {_turn} to mod({_goal} - {_heading} + 540, 360) - 180
+            if abs({_turn}) < 1:
+                set {_heading} to {_goal}
+            else:
+                add {_turn} * 0.35 to {_heading}
+
+            # the highlight moves one chevron every 2 ticks, with a pause after the last
+            if mod({_t}, 2) is 0:
+                set {_lit} to mod({_t} / 2, {@chevrons} + 2) + 1
+                set {_n} to 0
+                for {_arrow} in {-tutorial::%{_player}%::arrows::*}:
+                    add 1 to {_n}
+                    if {_n} is {_lit}:
+                        set text of {_arrow} to {_bright}
+                    # the one before goes back (the last one during the pause)
+                    else if {_n} is {_lit} - 1:
+                        set text of {_arrow} to {_dim}
+                tutorialArrowsLay({_player}, {_heading}, {_lit}, {_lift})
+        add 1 to {_t}
         wait 1 tick
+
+# heading = direction to go, lit = the swelled chevron. the math lays the text flat and points it
+function tutorialArrowsLay(player: player, heading: number, lit: number, lift: number = 0.08):
+    set {_dx} to cos({_heading})
+    set {_dz} to sin({_heading})
+    set {_spin} to atan2({_dx}, 0 - {_dz})
+    set {_c} to cos({_spin} / 2)
+    set {_s} to sin({_spin} / 2)
+    set {_rotation} to quaternion((0.707107 * {_c}), (-0.707107 * {_c}), (0.707107 * {_s}), (0.707107 * {_s}))
+    set {_n} to 0
+    for {_arrow} in {-tutorial::%{_player}%::arrows::*}:
+        add 1 to {_n}
+        set {_size} to {@chevron-size}
+        if {_n} is {_lit}:
+            set {_size} to {@chevron-size} * 1.25
+        # along the heading, just over the ground, minus the glyph's offset (text up = (dz, 0, -dx))
+        set {_along} to {@chevron-start} + ({_n} - 1) * {@chevron-gap}
+        set {_half} to 0.1 * {_size}
+        # only the ones that change: restarting an unchanged one makes the client replay its last
+        # blend (a chevron that just shrank snaps big and shrinks again, every time: jitter)
+        set {_laid} to "%{_heading}% %{_size}% %round({_lift} * 10)%"
+        if {-tutorial::%{_player}%::laid::%{_n}%} is {_laid}:
+            continue
+        set {-tutorial::%{_player}%::laid::%{_n}%} to {_laid}
+        set {_offset} to vector(({_dx} * {_along}) - ({_dz} * {_half}), {_lift}, ({_dz} * {_along}) + ({_dx} * {_half}))
+        set interpolation duration of {_arrow} to 2 ticks
+        set left transformation rotation of {_arrow} to {_rotation}
+        set display scale of {_arrow} to vector({_size}, {_size}, {_size})
+        set transformation translation of {_arrow} to {_offset}
+        set interpolation delay of {_arrow} to 0 ticks
 
 # where the arrows lead: the spawn launch pad while they're still in spawn, then the middle of the
 # mine. nothing once they're over the mine (at any height): they're there, so the arrows go
@@ -110,35 +200,19 @@ function tutorialArrowsTarget(player: player) :: location:
                 return {_none}
     return location(((x coordinate of {_low} + x coordinate of {_high}) / 2), max(y coordinate of {_low}, y coordinate of {_high}), ((z coordinate of {_low} + z coordinate of {_high}) / 2), world of {_low})
 
-# lays them out in a line towards the target. an item display shows its item turned around, so the
-# icon's tip points up and left: -45 degrees around z puts it straight up, 90 around x lays it flat
-# pointing south, then {_turn} degrees around y points it at the target. that works out to this quaternion
+# points the row at the target (tutorialArrowsFollow swings it round)
 function tutorialArrowsPoint(player: player, target: location):
     set {_direction} to vector from (location of {_player}) to {_target}
     set y component of {_direction} to 0
     if vector length of {_direction} < 0.5:
         stop
-    set {_direction} to normalized {_direction}
-    set {_turn} to atan2(z component of {_direction}, x component of {_direction})
-    set {_half} to ({_turn} / 2) + 22.5
-    set {_rotation} to quaternion((0.707107 * cos({_half})), (0.707107 * cos({_half})), (0.707107 * sin({_half})), (-0.707107 * sin({_half})))
-    set {_n} to 0
-    for {_arrow} in {-tutorial::%{_player}%::arrows::*}:
-        add 1 to {_n}
-        # 2 blocks apart: lying diagonally, one is about 1.1 * 1.41 long, so they don't overlap.
-        # just over their feet
-        set {_offset} to ({_direction} * (0.4 + ({_n} * 2)))
-        set y component of {_offset} to 0.15
-        set interpolation duration of {_arrow} to {@arrow-blend} ticks
-        set left transformation rotation of {_arrow} to {_rotation}
-        set transformation translation of {_arrow} to {_offset}
-        set interpolation delay of {_arrow} to 0 ticks
+    set {-tutorial::%{_player}%::arrows heading} to atan2(x component of {_direction}, z component of {_direction})
 
 function tutorialArrowsRemove(player: player):
     for {_arrow} in {-tutorial::%{_player}%::arrows::*}:
         remove {_arrow} from {-tutorial arrows::*}
         kill {_arrow}
-    delete {-tutorial::%{_player}%::arrows::*}
+    delete {-tutorial::%{_player}%::arrows::*}, {-tutorial::%{_player}%::arrows heading}, {-tutorial::%{_player}%::laid::*}
 
 # starts a step: chat explains it, anything it hands out is given, and the bar shows what to do
 function tutorialBegin(player: player, step: number):
@@ -146,29 +220,28 @@ function tutorialBegin(player: player, step: number):
     tutorialArrowsRemove({_player})
     set {-tutorial::%{_player}%::step} to {_step}
     if {_step} is 2:
-        tutorialHeader({_player}, 2, "Spin a Beacon", ("Beacons roll custom enchantments for your gear." and "Right click the &b&lBEACON &7in your hotbar, then pick a roll."))
+        tutorialHeader({_player}, 2, "Spin a Beacon", ("Right click the &b&lBEACON &7in your hotbar to roll an enchant."))
         if tutorialGift({_player}, "beacon") is true:
             giveBeacons({_player}, 1, "the tutorial")
         set {_waiting} to "beacon"
         set {_objective} to "Right click your beacon"
     else if {_step} is 3:
-        tutorialHeader({_player}, 3, "Enchant Your Pickaxe", ("Here are &fDust Boost &7and &fMoney Boost &7books, free: they raise the Dust and Money you mine." and "Drag a book onto your pickaxe in your inventory to enchant it."))
+        tutorialHeader({_player}, 3, "Enchant Your Pickaxe", ("Drag your free &fMoney Boost &7and &fDust Boost &7books onto your pickaxe."))
         if tutorialGift({_player}, "books") is true:
             giveORvaultORdrop({_player}, createStoredCustomBook("dust_boost", 1))
             giveORvaultORdrop({_player}, createStoredCustomBook("money_boost", 1))
-            send "&7You got &fDust Boost I &7and &fMoney Boost I &7books for &fthe tutorial&7." to {_player}
         set {_waiting} to "apply"
         set {_objective} to "Drag a book onto your pickaxe"
     else if {_step} is 4:
-        tutorialHeader({_player}, 4, "Upgrade It", ("Hold your pickaxe and &fShift + Right Click &7in spawn." and "In that menu, &eleft click &7an enchant to upgrade it with Money and Dust." and "&eRight click &7one to take it off and get the book back."))
+        tutorialHeader({_player}, 4, "Upgrade It", ("Hold your pickaxe and &fShift + Right Click&7." and "&eLeft click &7upgrades an enchant, &eright click &7takes it off."))
         set {_waiting} to "upgrade"
         set {_objective} to "Shift + Right Click your pickaxe"
     else if {_step} is 5:
-        tutorialHeader({_player}, 5, "Head to the Mine", ("Follow the arrows to the pressure plate: it launches you." and "Glide with your elytra, and the arrows lead on to the mine."))
+        tutorialHeader({_player}, 5, "Head to the Mine", ("Follow the arrows to the launch pad, then glide to the mine."))
         set {_waiting} to "mine"
         set {_objective} to "Get to the mine"
     else:
-        tutorialHeader({_player}, 6, "Start Mining", ("Blocks give Money, Dust and XP, and beacons hide in the mine." and "Level up for rewards: see &b/quests&7."))
+        tutorialHeader({_player}, 6, "Start Mining", ("Blocks give Money, Dust and XP. Level up for rewards &8(&b/quests&8)"))
         set {_waiting} to "blocks"
         set {_objective} to "Mine blocks"
     set {-tutorial::%{_player}%::waiting} to {_waiting}
@@ -220,8 +293,7 @@ function tutorialFinish(player: player):
     set {tutorial::%{_player}%} to now
     giveBeacons({_player}, 10, "finishing the tutorial")
     send "" to {_player}
-    send "&a&lYOU'RE ALL SET! &7Here are &b10 more beacons&7. Good luck!" to {_player}
-    send formatted " &8• &7Claim &b/daily&7, spin the &b/wheel&7, and see &b/help &7for more." to {_player}
+    send "&a&lYOU'RE ALL SET! &7+&b10 beacons&7. Next: &b/daily&7, &b/wheel&7, &b/help&7." to {_player}
     send "" to {_player}
     play sound "minecraft:ui.toast.challenge_complete" with volume 0.8 and pitch 1 to {_player}
     make {_player} execute command "/daily"
@@ -236,8 +308,8 @@ function tutorialRun(player: player):
     set title of {_bar} to formatted "&b&lTUTORIAL &8» &fWelcome to BEANS!"
     set progress of {_bar} to 0
     # combat, before anything else: the rules here are what gets new players killed
-    tutorialHeader({_player}, 1, "Welcome to BEANS!", ("Spawn is safe, but &cPvP is on &7everywhere outside of it." and "You start with &aPvP protection&7: nobody can hit you, and you can't hit anyone." and "It turns off when you leave spawn at &flevel 20&7, or now with &b/protection&7." and "A hit tags you for &f20s&7: logging out kills you, and spawn stays shut." and "Dying loses &f2%% &7of your money and some trophies to your killer."))
-    wait 10 seconds
+    tutorialHeader({_player}, 1, "Welcome to BEANS!", ("Spawn is safe. &cPvP is on &7everywhere else." and "You're &aprotected &7until level 20 &8(&b/protection &7ends it&8)" and "Dying costs &f2%% &7of your money."))
+    wait 6 seconds
 
     # each step waits right here (see tutorialTick for why it isn't in a function). tutorialStop
     # (leaving, /reset, starting over) deletes the step, which ends the loop
@@ -276,9 +348,6 @@ command /tutorial [<action: text>]:
 
 on quit:
     tutorialStop(player)
-
-on join:
-    hide {-tutorial arrows::*} from player
 
 # old tutorial, kept for reference
 ###
