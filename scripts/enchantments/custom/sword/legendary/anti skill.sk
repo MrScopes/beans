@@ -60,7 +60,7 @@ local function anti_skill(player: player, level: integer):
         else:
             draw (1 rgb(230, 230, 230) dust particle of size 1) at {_point}
             draw (1 rgb(180, 0, 0) dust particle of size 0.6) at {_point}
-            for {_entity} in all living entities in radius 1.5 around {_point}:
+            for {_entity} in all living entities in radius 2 around {_point}:
                 if {_hit} isn't set:
                     if enchantEnemy({_player}, {_entity}) is true:
                         set {_hit} to {_entity}
