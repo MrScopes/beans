@@ -1,0 +1,73 @@
+using reflection
+
+legendary sword enchantment:
+    id: "disarm"
+    display: "&f<sprite:blocks:block/tripwire_hook> <#FFB74D><bold>Disarm"
+    color: "#FFB74D"
+    max level: 5
+    priority: 0
+    item: tripwire hook
+    cost: "normal"
+
+    > "chance":
+        lvl. 1: 8%
+        lvl. 2: 9%
+        lvl. 3: 10%
+        lvl. 4: 11%
+        lvl. 5: 12%
+        ascended: 15%
+
+    # keeps two disarms from landing back to back
+    > "cooldown":
+        lvl. 1: 10 seconds
+        lvl. 2: 10 seconds
+        lvl. 3: 9 seconds
+        lvl. 4: 9 seconds
+        lvl. 5: 8 seconds
+        ascended: 7 seconds
+
+    > "mining fatigue":
+        lvl. 1: potion effect of mining fatigue 2 for 2 seconds
+        lvl. 2: potion effect of mining fatigue 2 for 2 seconds
+        lvl. 3: potion effect of mining fatigue 2 for 2 seconds
+        lvl. 4: potion effect of mining fatigue 2 for 2 seconds
+        lvl. 5: potion effect of mining fatigue 2 for 2 seconds
+        ascended: potion effect of mining fatigue 4 for 2 seconds
+
+local function getDescription(level: integer) :: string:
+    set {_mining fatigue} to "mining fatigue" of "disarm" at {_level}
+    return "knock your target's held item to a random hotbar slot &8(&f%effectDisplay({_mining fatigue})%&8)"
+
+# swaps the victim's held item with another hotbar slot (an item or nothing),
+# so they end up holding whatever was there
+local function onAttack(attacker: entity, sword: item, level: integer, victim: entity, damage: number) :: number:
+    # nothing to knock away: hand the cooldown back
+    if {_victim} is a player:
+        if enchantEnemy({_attacker}, {_victim}) is true:
+            set {_held slot} to {_victim}.getInventory().getHeldItemSlot()
+            set {_weapon} to slot {_held slot} of {_victim}'s inventory
+    if any:
+        {_weapon} isn't set
+        {_weapon} is air
+    then:
+        if {_attacker} is a player:
+            resetEnchantCooldown({_attacker}, "disarm")
+        return 0
+
+    # any hotbar slot but the held one
+    set {_new slot} to random integer between 0 and 7
+    if {_new slot} >= {_held slot}:
+        add 1 to {_new slot}
+
+    set {_swapped} to slot {_new slot} of {_victim}'s inventory
+    set slot {_held slot} of {_victim}'s inventory to {_swapped}
+    set slot {_new slot} of {_victim}'s inventory to {_weapon}
+
+    add ("mining fatigue" of "disarm" at {_level}) to {_victim}'s potion effects
+    send action bar "&c&lDISARMED" to {_victim}
+    playEnchantmentSound("combat", "minecraft:entity.item_frame.remove_item", 1, 0.8, location of {_victim}, all players)
+    playEnchantmentSound("combat", "minecraft:block.chain.break", 0.8, 1.4, location of {_victim}, all players)
+    set {_hand} to (location of {_victim}) ~ vector(0, 1.1, 0)
+    set {_spread} to vector(0.3, 0.2, 0.3)
+    draw ((10 crit particles) with a distribution of {_spread}) at {_hand}
+    return 0
