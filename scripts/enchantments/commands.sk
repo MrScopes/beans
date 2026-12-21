@@ -126,9 +126,7 @@ on right click:
     cancel event
     make player execute command "/upgrade"
 
-# made once and refilled after, never replaced: a reload must not swap the inventory out from under
-# someone looking at it (the click handlers would stop knowing it, and items could be taken out).
-# the type pages are refilled in place the same way (enchantmentGuiInventory)
+# made once and refilled in place: swapping it under someone looking at it would let items be taken
 on load:
     if {-all enchantments gui} isn't set:
         set {-all enchantments gui} to dropper inventory named "All Enchantments"
@@ -139,13 +137,7 @@ on load:
     set slot 4 of {-all enchantments gui} to allay spawn egg named "&5Website" with lore "&7Click to visit our website for a better experience."
     refreshEnchantmentGui()
 
-# The type menus are tabbed: one 6 row page per tier (ultimate, legendary, common), switched with
-# the tabs along the top. A black frame holds a 7x4 grid (28 per tier), centered, with the bottom
-# row in the tier's color. /enchantments <type> opens the ultimate page if that type has one.
-#   {-enchantments gui::tab::%type%::%tier%}   each page
-#   {-enchantments gui::%type%}                the page a type opens on
-#   {-voucher enchantments gui::%type%}        what a voucher opens: commons only, no tabs
-#   {-enchantments gui list::*}                every page, for the click and close handlers
+# type menus: one tabbed 6-row page per tier (ultimate, legendary, common)
 function refreshEnchantmentGui():
     for {_enchantment type} in "pickaxe", "sword", "armor", "bow":
         delete {_tiers::*} and {_counts::*}
@@ -178,9 +170,7 @@ function enchantmentTier(enchantment: text) :: text:
         return "legendary"
     return "common"
 
-# made once, then emptied in place on a rebuild (it's rebuilt whenever an ultimate changes hands), so
-# anyone looking at it keeps the same, still protected, inventory. not "clear": on a variable that
-# deletes it
+# emptied in place on rebuild so viewers keep the same protected inventory ("clear" would delete it)
 function enchantmentGuiInventory(key: text, title: text) :: inventory:
     if {-enchantments gui::%{_key}%} is set:
         set slots (integers between 0 and 53) of {-enchantments gui::%{_key}%} to air
@@ -402,10 +392,7 @@ function exportId(name: string) :: string:
     replace all " " with "_" in {_name}
     return {_name}
 
-# turns in-game description text into something a website can parse:
-#   <sprite:gui:mob_effect/speed>²  ->  {speed:2}
-#   <sprite:items:item/elytra><sprite:items:item/barrier>  ->  {elytra_disable}
-#   <sprite:gui:hud/heart/full>  ->  {heart}
+# turns description text into something the website can parse, like speed sprite -> {speed:2}
 function exportText(input: string) :: string:
     set {_s} to {_input}
 

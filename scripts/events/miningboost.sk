@@ -1,18 +1,5 @@
-# ---------------------------------------------------------------
-# Personal mining boost vouchers: right click for x money and dust
-# from mining for a set time. The time only counts down while the
-# player is online. A boss bar shows the time left.
-#
-#   {mining boost::%player%::multiplier}
-#   {mining boost::%player%::end}        unix timestamp (while online)
-#   {mining boost::%player%::length}     total seconds (for the bar)
-#   {mining boost::%player%::remaining}  seconds left (while offline)
-#
-# Make a voucher with miningBoostVoucher(multiplier, duration), e.g. (2, 30 minutes) (give it with
-# giveORvaultORdrop) and end a boost with endMiningBoost(player).
-# miningBoost(player) is the full mining multiplier: the server mining
-# event plus the player's own boost (additive).
-# ---------------------------------------------------------------
+# personal mining boost vouchers: x money and dust while online, with a boss bar
+# miningBoostVoucher(multiplier, duration) makes one, miningBoost(player) = event + their boost
 
 on load:
     for {_bar} in {-mining boost bar::*}:

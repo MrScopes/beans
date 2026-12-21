@@ -56,10 +56,7 @@ on load:
     # other procs-on-procs and the ultimates
     add "echo", "reroll", "chaos", "miracle", "overdrive", "fervor", "rift", "compound" to {-echo blocked::*}
 
-#
-# {-mining procs::%player%::*} = what procced on the block they just mined (events.sk)
-# {-echo ready::%player%} = when the next echo can go off
-#
+# {-mining procs::%player%::*} = what procced on their last block, {-echo ready::%player%} = next echo
 
 local function getDescription(level: integer) :: string:
     # the chance is already shown in front of it

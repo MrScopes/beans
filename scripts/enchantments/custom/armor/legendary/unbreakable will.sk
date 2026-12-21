@@ -30,10 +30,7 @@ local function getDescription(level: integer) :: string:
     set {_stacks} to "stacks" of "unbreakable_will" at {_level}
     return "disables on you last &f%{_reduction} * 100%%% &7shorter&8, &7after &f%{_stacks}% &7the next is &bblocked"
 
-# every disable that lands (elytra, firework, ability, passive) adds a stack,
-# shown on the effects bar. With full stacks the next one is blocked completely and they reset.
-#
-# {-unbreakable will::%entity%} = current stacks
+# each disable that lands adds a stack. at full stacks the next one's blocked and they reset
 
 on load:
     set {-effect::unbreakable will::display} to "<sprite:items:item/nether_star>"

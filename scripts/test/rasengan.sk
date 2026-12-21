@@ -2,9 +2,7 @@ function rasengan(player: player, duration: timespan):
     add potion effect of speed 3 for {_duration} to {_player}'s potion effects
     add potion effect of resistance 1 for {_duration} to {_player}'s potion effects
 
-    # -------------------------
-    # PARTICLES
-    # -------------------------
+    # particles
 
     set {_blue} to a light blue dust particle of size 0.8
     set {_white} to a white dust particle of size 0.55
@@ -14,9 +12,7 @@ function rasengan(player: player, duration: timespan):
         force: true
     set {_spark} to last created particle
 
-    # -------------------------
-    # RASENGAN SHAPES
-    # -------------------------
+    # rasengan shapes
 
     set {_core} to a sphere with radius 0.06
 
@@ -29,9 +25,7 @@ function rasengan(player: player, duration: timespan):
     set {_spark1} to a helix with radius 0.145, height 0.22, and winding rate of 6
     set {_spark2} to a helix with radius 0.135, height 0.21, and winding rate of 6
 
-    # -------------------------
-    # PARTICLE DENSITY
-    # -------------------------
+    # particle density
 
     set particle density of {_core} to 6
 
@@ -43,9 +37,7 @@ function rasengan(player: player, duration: timespan):
     set particle density of {_spark1} to 7
     set particle density of {_spark2} to 6
 
-    # -------------------------
-    # CENTER HELICES
-    # -------------------------
+    # center helices
 
     set offset vector of {_spiral1} to vector(0, -0.13, 0)
     set offset vector of {_spiral2} to vector(0, -0.13, 0)
@@ -55,9 +47,7 @@ function rasengan(player: player, duration: timespan):
     set offset vector of {_spark1} to vector(0, -0.11, 0)
     set offset vector of {_spark2} to vector(0, -0.105, 0)
 
-    # -------------------------
-    # SPIRAL PLANES
-    # -------------------------
+    # spiral planes
 
     rotate shape {_spiral2} around x axis by 90 degrees
     rotate shape {_spiral3} around z axis by 90 degrees
@@ -71,9 +61,7 @@ function rasengan(player: player, duration: timespan):
     rotate shape {_spark2} around z axis by 70 degrees
     rotate shape {_spark2} around x axis by -25 degrees
 
-    # -------------------------
-    # ASSIGN PARTICLES
-    # -------------------------
+    # assign particles
 
     set particle of {_core} to {_blue}
 
@@ -86,28 +74,20 @@ function rasengan(player: player, duration: timespan):
     set particle of {_spark1} to {_spark}
     set particle of {_spark2} to {_spark}
 
-    # -------------------------
-    # FORMING SOUND
-    # -------------------------
+    # forming sound
 
     play sound "block.beacon.power_select" with volume 1 and pitch 1.8 at {_player}
     play sound "entity.allay.ambient_with_item" with volume 0.6 and pitch 2 at {_player}
 
-    # -------------------------
-    # MOVEMENT TRACKING
-    # -------------------------
+    # movement tracking
 
     set {_lastLoc} to {_player}'s location
 
-    # -------------------------
-    # RASENGAN ANIMATION
-    # -------------------------
+    # rasengan animation
 
     loop (ticks of {_duration}) times:
 
-        # -------------------------
-        # ACTUAL PLAYER MOVEMENT
-        # -------------------------
+        # actual player movement
 
         set {_currentLoc} to {_player}'s location
 
@@ -122,18 +102,14 @@ function rasengan(player: player, duration: timespan):
 
         set {_lastLoc} to {_currentLoc}
 
-        # -------------------------
-        # PLAYER DIRECTION
-        # -------------------------
+        # player direction
 
         set {_forward} to vector from yaw {_player}'s yaw and pitch 0
 
         set {_fx} to x component of {_forward}
         set {_fz} to z component of {_forward}
 
-        # -------------------------
-        # LEFT HAND POSITION
-        # -------------------------
+        # left hand position
 
         set {_loc} to {_player}'s eye location
 
@@ -148,18 +124,14 @@ function rasengan(player: player, duration: timespan):
         # Hand height
         remove 0.67 from y coordinate of {_loc}
 
-        # -------------------------
-        # MOVEMENT COMPENSATION
-        # -------------------------
+        # movement compensation
 
         set {_prediction} to 2.5
 
         add ({_moveX} * {_prediction}) to x coordinate of {_loc}
         add ({_moveZ} * {_prediction}) to z coordinate of {_loc}
 
-        # -------------------------
-        # DRAW RASENGAN
-        # -------------------------
+        # draw rasengan
 
         draw shape {_core} at {_loc}
 
@@ -171,9 +143,7 @@ function rasengan(player: player, duration: timespan):
         draw shape {_spark1} at {_loc}
         draw shape {_spark2} at {_loc}
 
-        # -------------------------
-        # RASENGAN SOUND
-        # -------------------------
+        # rasengan sound
 
         if mod(loop-number, 1) = 0:
             play sound "entity.evoker_fangs.attack" with volume 0.02 and pitch 2 at {_loc}
@@ -184,34 +154,26 @@ function rasengan(player: player, duration: timespan):
         if mod(loop-number, 1) = 0:
             play sound "block.respawn_anchor.deplete" with volume 0.1 and pitch 2 at {_loc}
 
-        # -------------------------
-        # HIT DETECTION
-        # -------------------------
+        # hit detection
 
         set {_hit} to false
 
         loop living entities in radius 2 around {_loc}:
             if loop-entity is not {_player}:
 
-                # -------------------------
-                # DAMAGE + DEBUFFS
-                # -------------------------
+                # damage + debuffs
 
                 damage(loop-entity, {_player}, 5, "rasengan")
 
                 add potion effect of slowness 2 for 5 seconds to loop-entity's potion effects
                 add potion effect of blindness 1 for 1 second to loop-entity's potion effects
 
-                # -------------------------
-                # IMPACT LOCATION
-                # -------------------------
+                # impact location
 
                 set {_impact} to loop-entity's location
                 add 1 to y coordinate of {_impact}
 
-                # -------------------------
-                # IMPACT PARTICLES
-                # -------------------------
+                # impact particles
 
                 # Dense blue chakra burst
                 draw ((35 light blue dust particles) with a distribution of vector(0.45, 0.45, 0.45)) at {_impact}
@@ -228,15 +190,11 @@ function rasengan(player: player, duration: timespan):
                 # Small white fragments around the outside
                 draw ((10 white dust particles) with a distribution of vector(0.65, 0.45, 0.65)) at {_impact}
 
-                # -------------------------
-                # IMPACT SOUND
-                # -------------------------
+                # impact sound
 
                 play sound "entity.generic.explode" with volume 1 and pitch 2 at {_impact}
 
-                # -------------------------
-                # KNOCKBACK
-                # -------------------------
+                # knockback
 
                 set {_targetLoc} to loop-entity's location
                 set {_playerLoc} to {_player}'s location
@@ -257,25 +215,19 @@ function rasengan(player: player, duration: timespan):
                 set {_hit} to true
                 stop loop
 
-        # -------------------------
-        # END RASENGAN ON IMPACT
-        # -------------------------
+        # end rasengan on impact
 
         if {_hit} is true:
             stop loop
 
-        # -------------------------
-        # MAIN CHAKRA SWIRL
-        # -------------------------
+        # main chakra swirl
 
         rotate shape {_spiral1} around vector(0, 1, 0) by 44 degrees
         rotate shape {_spiral2} around vector(1, 0, 0) by -48 degrees
         rotate shape {_spiral3} around vector(0, 0, 1) by 52 degrees
         rotate shape {_spiral4} around vector(1, 1, 0) by -46 degrees
 
-        # -------------------------
-        # ELECTRIC ENERGY SWIRL
-        # -------------------------
+        # electric energy swirl
 
         rotate shape {_spark1} around vector(1, 0, 1) by 63 degrees
         rotate shape {_spark2} around vector(0, 1, 1) by -68 degrees

@@ -1,6 +1,4 @@
-# in spawn an entity only has its nametag. the health bar, health number and effects bar are made
-# when it leaves spawn and removed when it comes back (fewer displays for the tracker where
-# players crowd, and nobody fights there)
+# in spawn it's just the nametag: the bars get made when they leave spawn and removed when they come back
 function bar(entity: entity):
     canBeBarred({_entity}) is true
 

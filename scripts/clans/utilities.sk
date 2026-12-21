@@ -1,11 +1,7 @@
 options:
     default-max-members: 3
 
-# ---------- upgrades ----------
-#
-# {clans::%id%::upgrade::%key%} = purchased level of an upgrade (unset = 0)
-# {-clan upgrade::%key%::prices::*} = price of each level, so the max level is the size of this list
-#
+# upgrades: {clans::%id%::upgrade::%key%} = level, {-clan upgrade::%key%::prices::*} = one price per level
 
 on load:
     delete {-clan upgrade::*}

@@ -1,10 +1,7 @@
 using reflection
 
-# rolls an enchant's "chance" key, boosted by luck. no "chance" key means it isn't chance based
-# (miracle, grinder, cleave, ...: only cooldowns or their own rules hold them back), so it passes.
-# a chance of 0 never passes.
-# enchants with "manual chance" skip this in enchantCanRun and call it themselves once they know
-# a roll means something (echo only rolls when something it can repeat just procced)
+# rolls an enchant's "chance", boosted by luck. no chance key = always passes, 0 = never
+# "manual chance" enchants roll it themselves
 function enchantChanceRoll(enchantment: string, level: integer, luck: number = 0) :: boolean:
     set {_chance} to "chance" of {_enchantment} at {_level}
     if {_chance} isn't set:
@@ -17,9 +14,7 @@ function enchantChanceRoll(enchantment: string, level: integer, luck: number = 0
         return false
     return true
 
-# active = a bound ability (runAbilityBind), blocked by "ability disable".
-# everything else is passive, blocked by "passive disable".
-# {_player} can be any entity: mobs with enchanted gear (like /dummy) go through here too
+# active = bound ability (ability disable), everything else is passive (passive disable). works for mobs too
 function enchantCanRun(player: entity, enchantment: string, level: integer, luck: number = 0, active: boolean = false, ability: string = {_}) :: boolean:
     if {-ce::%{_enchantment}%::disabled} is true:
         if {_player} isn't a player:
@@ -60,9 +55,7 @@ function enchantCanRun(player: entity, enchantment: string, level: integer, luck
 
     return true
 
-# pickaxe enchants (onBreak) are rolled by the beans plugin (MiningEnchants) from the mining queue
-# (enchantments/queue.sk), a tick or so later, never inside the break event. it rolls them the
-# same way enchantCanRun and startEnchantCooldown above do, from the same variables
+# pickaxe enchants are rolled by the plugin (MiningEnchants) from the mining queue, same rules as above
 
 on entity shoot bow:
     location of shooter isn't within bound with id "spawn"

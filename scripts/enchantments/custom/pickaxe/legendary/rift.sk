@@ -72,9 +72,7 @@ legendary pickaxe enchantment:
         ascended: 15
 
 options:
-    # the leftover energy: how far it drifts each 2 ticks (0.5 = 5 blocks a second, keeps up with
-    # a flying miner), how close it comes, how often it mines (ticks), and its radius (part of
-    # the collapse radius, at least remnant-min)
+    # leftover energy: drift speed, how close it gets, mining rate and radius
     drift: 0.5
     gap: 1.5
     pulse: 6
@@ -96,18 +94,8 @@ on load:
     # healing off it
     add "blood_moon" to {-rift no proc::*}
 
-#
-# A rift opens where you mined and follows you, mining around itself. Hit it with your sword and
-# it grows (the damage it takes, after every sword enchant, is its power), then it collapses and
-# mines everything in its radius, and what's left keeps following you and mining.
-#
-# It's an invisible, frozen magma cube so hits on it are real melee hits: every sword enchant
-# runs on it like on any mob. Only the owner's melee hits land, everything else is cancelled,
-# and it's healed back to full after each one so it can't die.
-#
-# {-rift::%player%::*}: token, entity (the hitbox), core, label, at, level, power, until
-# {-rift owner::%entity%} = whose rift that hitbox is
-#
+# a rift follows you mining around itself. hit it with your sword to grow it, then it collapses
+# it's an invisible frozen magma cube so sword enchants work on it. only the owner's hits land
 
 local function getDescription(level: integer) :: string:
     set {_max} to "max radius" of "rift" at {_level}
@@ -370,9 +358,7 @@ local function riftClose(player: player, collapsed: boolean):
             playEnchantmentSound("mining", "minecraft:block.fire.extinguish", 0.6, 0.6, {-rift::%{_player}%::at}, all players, {_player})
     delete {-rift::%{_player}%::*}
 
-# only the owner's hits land on it: their melee, and their enchant damage (bats, chain
-# lightning, ...), which goes through damage() in combat.sk. that hit has no attacker and
-# a custom cause, but damage() sets the last attacker right before it
+# only the owner's hits land, including enchant damage (damage() sets the last attacker for those)
 on damage with priority lowest:
     set {_owner} to {-rift owner::%victim%}
     {_owner} is set

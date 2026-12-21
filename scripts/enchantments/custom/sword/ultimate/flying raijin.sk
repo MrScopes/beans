@@ -132,17 +132,8 @@ local function getDescription(level: integer) :: string:
     # one lore line per line (ultimates.sk splits it at nl)
     return "&e[<raijin_kunai>] &7throw a marked kunai &8(&f%{_kunai}% &7out&8, &f%timeFormat({_duration})%&8, &c%{_damage}%&f<sprite:gui:hud/heart/full>&8)%nl%&e[<raijin_flash>] &7flash to the kunai you look at &8(&f%{_range}%m&8)%nl%&7flash to one in a target&8: &f+%{_strike} * 100%%% &7on your next hit"
 
-# Throw Kunai: a kunai flies where you look. It sticks in the first block or enemy it hits (and
-# follows them), or hangs in the air where its flight ends. Flash: teleport to the kunai closest to
-# your crosshair, taking it back. Flashing to one in a target puts you behind them, and your next
-# hit within 2s strikes harder.
-#
-# {-raijin kunai::%owner uuid%::%id%} = id, every kunai they have out (oldest first)
-# {-raijin::%id%::owner / item / seal} = whose it is and its displays
-# {-raijin::%id%::point} = where it is, facing the way it flew
-# {-raijin::%id%::target / offset} = who it's stuck in, and where on them
-# {-raijin strike::%player%} = when they last flashed to a kunai in a target
-# {-raijin displays::*} = every display, cleaned up on reload
+# throw kunai, then flash to the one nearest your crosshair. flashing to one in a target puts you behind them
+# {-raijin*::*} = their kunai, where they are, and who they're stuck in
 
 local function raijin_kunai(player: player, level: integer):
     set {_uuid} to "%uuid of {_player}%"

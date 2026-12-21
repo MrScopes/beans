@@ -29,9 +29,7 @@ local function getDescription(level: integer) :: string:
     set {_delay} to "delay" of "barrier" at {_level}
     return "refill &e%{_absorption}%&f<sprite:gui:hud/heart/absorbing_full> &7absorption after &f%timeFormat({_delay})% &7without damage"
 
-# every hit restarts the wait (a new token), the last one standing refills.
-# no polling: something has to hurt you for it to start, and absorption only goes away by getting hurt.
-# {-barrier::%player%} = token of the wait that counts
+# every hit restarts the wait, the last one refills. {-barrier::%player%} = the token that counts
 
 local function onAttacked(victim: entity, armor: item, level: integer, attacker: entity = {_}, damage: number, damage cause: damage cause) :: number:
     if {_victim} is a player:

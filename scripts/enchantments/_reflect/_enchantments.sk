@@ -110,9 +110,7 @@ effect:
         set {_key} to {-current ce::level value key}
         set {-ce::%{_enchantment}%::%{_key}%::ascended} to expr-1
 
-# "<stat>" of <enchantment> at <level> is the beans plugin's (EnchantStats): it reads {-ce::*}
-# itself and works out ascended and above-max levels. Only a potion effect above max level comes
-# here, to be stretched the same way
+# "<stat>" of <enchant> at <level> is the plugin's (EnchantStats). only potion effects above max level fall back to here
 function enchantStatFallback(key: string, enchantment: string, level: integer) :: object:
     set {_value} to {-ce::%{_enchantment}%::%{_key}%::%{_level}%}
 

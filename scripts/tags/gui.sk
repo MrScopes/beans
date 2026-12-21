@@ -1,7 +1,4 @@
-# ---------------------------------------------------------------
-# /tags: pick which of your tags to show. Admins can also
-#   /tags add <player> <tag>  and  /tags remove <player> <tag>
-# ---------------------------------------------------------------
+# /tags: pick which tag to show. admins: /tags add|remove <player> <tag>
 
 options:
     admin-permission: beans.admin

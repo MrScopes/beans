@@ -42,14 +42,8 @@ local function getDescription(level: integer) :: string:
     # one lore line per line (ultimates.sk splits it at nl)
     return "on kill&8, &5devour &7their effects and passives%nl%&f%{_chance} * 100%%% &7chance for each&8, &7kept for &f%timeFormat({_duration})%"
 
-# Stolen enchantments never touch an item. They live in
-#   {-stolen enchantments::%player%::%type%::%enchantment%} = level
-#   {-stolen until::%player%::%type%::%enchantment%} = when it runs out
-# cacheEnchantments() lays them over the player's own (so every hook picks them up), and
-# updateLore() shows them as "- Stolen" on that player's items. Both go away on expiry, death and quit.
-#
-# Only passive enchantments can be taken: nothing with an ability (no binds to deal with) and
-# nothing that changes the item itself when applied (onApply/onUnapply, like armor).
+# stolen enchants never touch the item: they live in {-stolen enchantments/until::*} and get laid over the cache
+# only passives can be stolen
 
 on load:
     # bukkit keys

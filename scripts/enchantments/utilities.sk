@@ -168,9 +168,7 @@ function sortedEnchantments(item: item, player: entity = {_}) :: objects:
 
     return {_sorted::*}
 
-# true if an enchant from {_player} should hit {_entity}: a living thing that
-# isn't them, their clanmate, their own summon, an armor stand, or in spawn.
-# a summon fights for its owner: it spares them, their clan and their other summons
+# true if an enchant from {_player} should hit {_entity} (not them, clanmates, their summons, armor stands or spawn)
 function enchantEnemy(player: entity, entity: entity) :: boolean:
     if {-%{_player}%::owner} is set:
         set {_player} to {-%{_player}%::owner}
@@ -196,25 +194,18 @@ function miningActionBar(player: player):
     add "&7Proc rate &f%formatNumber(1 + ({-mining luck::%{_player}%} ? 0), "#.###")%x" to {_parts::*}
     send action bar join {_parts::*} with " &8| " to {_player}
 
-# money and dust a player just got from mining blocks. anything that wants to know (compound's
-# piggy bank, ...) sets {-mining earn hooks::%player%::%source%} to a function taking
-# (player, money, dust) while it's listening, and deletes it when it's done.
-# can run async (fastRadiusClear): hooks should only touch variables
+# mining earn hooks: set {-mining earn hooks::%player%::%source%} to a function to hear about earnings. can run async
 function miningEarned(player: player, money: number, dust: number):
     for {_hook} in {-mining earn hooks::%{_player}%::*}:
         run {_hook} with arguments ({_player}, {_money}, {_dust})
 
-# a summon is any entity with {-%entity%::owner} set (bats, creeper, ...). its owner can change
-# while it's alive (usurper takes them), so read it each time instead of keeping a copy. summonDamage hits for
-# the owner and leaves {-damage summon::%victim%} set during the hit so listeners know which summon it was
+# a summon is any entity with {-%entity%::owner}. read the owner each time, usurper can change it
 function summonDamage(victim: entity, summon: entity, damage: number, cause: string):
     set {-damage summon::%{_victim}%} to {_summon}
     damage({_victim}, {-%{_summon}%::owner}, {_damage}, {_cause})
     delete {-damage summon::%{_victim}%}
 
-# what a new summon's max health is multiplied by (1 = no bonus): every enchant the owner has with a
-# "summon health" stat adds its share (arise: +5% to +35%). anything that makes a summon applies it
-# when it spawns. a passive, so passive disable turns it off
+# summon max health multiplier from "summon health" stats (arise). it's a passive
 function summonHealthMultiplier(owner: entity) :: number:
     set {_multiplier} to 1
     if {_owner} isn't a player:
@@ -228,9 +219,7 @@ function summonHealthMultiplier(owner: entity) :: number:
             add ("summon health" of {_enchantment} at {_level}) ? 0 to {_multiplier}
     return {_multiplier}
 
-# some targets don't let certain enchants proc on them (a rift shouldn't charge atomic, build
-# momentum, etc.). they set {-no proc::%entity%::%enchantment id%} to true, and delete it when
-# they go away. checked for every hit enchant (onHit, onAttack) where they're the victim
+# {-no proc::%entity%::%enchantment%} stops that enchant procing on them (like rifts and atomic)
 function enchantBlockedOn(target: entity, enchantment: string) :: boolean:
     if {-no proc::%{_target}%::%{_enchantment}%} is set:
         return true

@@ -1,12 +1,4 @@
-#
-# clan display: the text shown as &8[ ... &8] next to members' names
-#
-# {clans::%id%::display} = sanitized display text (unset = the clan name, in white)
-# {clans::%id%::shadow enabled} = true if the owner turned the text shadow on (advanced styling)
-#
-# user input goes through the minimessage allowlist in _utilities/minimessage.sk. backslashes
-# (minimessage escapes) and &r / &x codes are rejected.
-#
+# clan display: the [ ... ] next to members' names. input goes through _utilities/minimessage.sk
 
 options:
     max-visible: 12

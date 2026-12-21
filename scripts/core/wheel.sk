@@ -2,10 +2,7 @@ options:
     # % chance a normal spin also wins a super spin
     super-chance: 1
 
-# Two reward pools: "normal" (a wheel spin, {wheel spins::%player%}) and "super" (a super spin,
-# {super spins::%player%}), picked with the buttons on the wheel ({-wheel pool::%player%}).
-# A normal spin has a small chance to win a super spin, saved for later (wheelLucky).
-# kind: "legendary", "ascended" or "ultimate" makes the chance go up during those events
+# two pools: normal spins and super spins. normal spins can win a super spin
 function addWheelReward(pool: text, chance: number, item: item stack, display: text, kind: text = ""):
     add 1 to {-wheel reward count::%{_pool}%}
     set {_id} to {-wheel reward count::%{_pool}%}

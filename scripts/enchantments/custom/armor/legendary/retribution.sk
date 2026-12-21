@@ -62,11 +62,8 @@ local function getDescription(level: integer) :: string:
     set {_recharge} to "recharge" of "retribution" at {_level}
     return "store &f%{_stored} * 100%%% &7of damage taken for &f%timeFormat({_window})%&8, &7then blast it out &8(&f%{_radius}%m&8, &7max &c%{_max}%&f<sprite:gui:hud/heart/full>&8, &f%timeFormat({_recharge})% &7cooldown&8)"
 
-# Shown on the effects bar as a timed custom effect: the number is the seconds until the
-# shockwave, the icon is 1 to 5 ping bars for how full the charge is.
-#
-# {-retribution::%player%} = damage stored so far (hearts), set while charging
-# {-retribution::%player%::max} = the most it can hold
+# shows on the effects bar: number = seconds till the shockwave, icon = how full the charge is
+# {-retribution::%player%} = stored damage, ::max = the cap
 
 local function onAttacked(victim: entity, armor: item, level: integer, attacker: entity = {_}, damage: number, damage cause: damage cause) :: number:
     if all:

@@ -1,27 +1,5 @@
-#
-# /trade: two players swap items, money and beacons from /beacons (never dust)
-#
-# How it stays scam-proof:
-#   - an offered item leaves your inventory right away and sits in escrow, so what the other side
-#     sees is exactly what they'll get. escrow is a saved variable: a crash or a quit returns it
-#     the next time you join (or respawn, if you died mid-trade)
-#   - money and beacons aren't taken until the trade goes through, and both balances are checked again then
-#   - any change to either offer unreadies both players, warns the other one, and locks ready for
-#     a couple of seconds so nobody can swap something and get a reflex "ready" click
-#   - once both are ready there's a countdown; any change, unready, close or quit stops it
-#
-# {-trade::%player%} = id of the trade they're in
-# {-trades::%id%::players::*} = the two players
-# {-trades::%id%::gui::%player%} = that player's view (their offer on the left, the other's on the right)
-# {-trades::%id%::money::%player%} = money offered
-# {-trades::%id%::beacons::%player%} = beacons offered (from {beacons::%player%})
-# {-trades::%id%::ready::%player%} = true when they've accepted the current offers
-# {-trades::%id%::changed at} = last time either offer changed
-# {-trades::%id%::countdown} / {-trades::%id%::countdown token} = the running countdown
-# {trade escrow::%player%::%1-20%} = items offered (saved)
-# {-trade requests::%target%::%sender%} = when sender asked target to trade
-# {-trade dialog::%player%} = set while they're typing a money or beacon amount (closing the gui is fine then)
-#
+# /trade: swap items, money and beacons (never dust). offered items go into saved escrow right away,
+# any change unreadies both and briefly locks ready, then there's a countdown once both are ready
 
 options:
     request-time: 60 seconds
@@ -29,9 +7,7 @@ options:
     countdown: 3
     slots: 20
 
-# ---------- layout ----------
-# 6 rows. your offer is columns 0-3 of rows 0-4, theirs is columns 5-8, column 4 divides them.
-# bottom row: 45 ready, 46 your money, 47 your beacons, 49 cancel, 51 their beacons, 52 their money, 53 their status
+# 6 rows: your offer on the left, theirs on the right, buttons on the bottom row
 
 function tradeSlot(index: integer, own: boolean) :: integer:
     set {_slot} to floor(({_index} - 1) / 4) * 9 + mod({_index} - 1, 4)

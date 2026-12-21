@@ -56,9 +56,7 @@ local function getDescription(level: integer) :: string:
     set {_gravity} to "gravity" of "skybreaker" at {_level}
     return "&f+%{_bonus} * 100%%% &7dmg to gliders and slams them down &8(&f%{_gravity} * 100%%% &7fall dmg&8)"
 
-# {-skybreaker::%victim%} = who slammed them
-# {-skybreaker gravity::%victim%} = their fall damage multiplier
-# {-skybreaker until::%victim%} = when the slam stops counting
+# {-skybreaker*::%victim%} = who slammed them, their fall multiplier, and until when
 
 local function onAttack(shooter: entity, victim: entity, projectile: entity, level: integer, force: number, damage: number) :: number:
     set {_bonus} to 0

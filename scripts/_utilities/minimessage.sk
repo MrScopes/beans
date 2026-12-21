@@ -1,10 +1,4 @@
-#
-# minimessage typed by players (clan displays, /rename)
-#
-# input is tokenized into text and <tags>. every tag must match a strict allowlist (colors, hex,
-# gradient, transition, rainbow, shadow, decorations), so click/hover/insert/font/etc. can never
-# get through. obfuscation (<obfuscated>, <obf>, &k) is never allowed, it makes the whole line shake.
-#
+# player-typed minimessage (clan displays, /rename): strict tag allowlist, never click/hover/obfuscated
 
 import:
     java.util.regex.Pattern as JavaPattern
@@ -25,9 +19,7 @@ on load:
     set {_names} to join {-style colors::*} with "|"
     set {-style color regex} to "(%{_names}%|grey|dark_grey)"
 
-# returns "colors" or "advanced" for an allowed tag, nothing for a tag that's never allowed.
-# opening tags must have valid arguments, otherwise minimessage would print them as
-# literal text, which would dodge a visible character limit
+# "colors" or "advanced" for an allowed tag, nothing if it's never allowed. bad args are rejected too
 function styleTagTier(tag: text) :: text:
     set {_tag} to lower case {_tag}
     set {_inner} to {_tag}.replaceAll("^</?|>$", "")

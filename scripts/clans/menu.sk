@@ -1,14 +1,4 @@
-#
-# /clan - one menu for everything the /clan subcommands do. Completions can only be hidden
-# by permission, so owner-only buttons show for every member and say why they're locked.
-#
-# {-clan menu::%player%} = the open menu inventory
-# {-clan menu page::%player%} = which page it shows: main, join, members or admin
-# {-clan menu rows::%player%} = its rows
-# {-clan menu action::%player%::%slot%} = what clicking that slot does
-# {-clan menu pending::%player%::key/time} = an action waiting for its confirm click
-# {-clan menu admin page::%player%} = the page of the admin clan list
-#
+# /clan menu: everything the subcommands do. {-clan menu*::%player%} track what's open and pending
 
 options:
     admin-permission: beans.admin

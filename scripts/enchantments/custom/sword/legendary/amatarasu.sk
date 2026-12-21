@@ -87,10 +87,7 @@ local function amatarasu(player: player, level: integer):
             wait 1 / {_per second} * 1 second
 
 
-# black flames on the target, made of particles: black dust stays black in any
-# light (even with night vision) and never hides the target. drawn each damage
-# tick: wide and thick at the feet, narrowing toward the head, dark red tips,
-# plus an ink blob and some smoke.
+# black flames from black dust (stays black even with night vision), drawn every damage tick
 local function amatarasuFlames(target: entity):
     set {_width} to {_target}.getWidth()
     set {_height} to {_target}.getHeight()

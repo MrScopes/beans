@@ -1,40 +1,7 @@
 using reflection
 
-#
-# effects bar: a row of effect icons above the nametag (spawned in bar(), see healthbar.sk)
-#
-# vanilla potion effects show their level as a small number (only if above 1).
-# custom effects have no level, so they show the seconds left instead:
-#   elytra disable   = elytra item cooldown
-#   firework disable = firework item cooldown, only while {-firework disable::%entity%} is set
-#                      (boosting also puts fireworks on cooldown, so the cooldown alone isn't enough)
-#   jump disable     = jump boost 100+ (quagmire uses jump boost 255), counting down to
-#                      {-jump disable::%entity%::*}: when quagmire's mud goes away
-#   ignite           = burning time
-#   ability disable  = can't use active abilities (bound enchant abilities)
-#   passive disable  = passive enchant effects don't run (on hit, on kill, mining, ...)
-#   anything else    = customEffect(entity, "name", duration) works for any name: it lasts until
-#                      {-custom effect::%name%::%entity%} ({-custom effects::%entity%::*} lists the
-#                      ones an entity has). register its icon as {-effect::%name%::display}
-#
-# any timed custom effect can swap its icon per entity with {-custom effect icon::%effect%::%entity%}
-#
-# armor enchants can change effects as they land: an onEffect(entity, armor, level, effect,
-# duration) :: timespan in the enchant returns the new duration (0 seconds blocks it)
-#
-# stacks: setEffectStacks(entity, "name", stacks) shows a count that isn't timed. whatever owns
-# the stacks sets them again when they change, and to 0 when they're gone
-#
-# nothing polls globally: the bar updates on events, and anything temporary on it (custom effects
-# and potion effects that will run out) keeps a countdown going for that one entity
-# (effectsBarCountdown), which stops by itself once nothing temporary is left.
-# potion effects count as temporary because skript's potion event doesn't fire when one runs out,
-# so the countdown is what notices it's gone.
-#
-# {-effects bar::%entity%} = the text display
-# {-effects text::%entity%} = last text sent, so unchanged bars aren't re-sent
-# {-effects countdown::%entity%} = id of that entity's running countdown, if any
-#
+# effects bar: icons above the nametag. potion effects show their level, custom ones their seconds left
+# customEffect(entity, name, duration) for timed ones, setEffectStacks for counts. it only ticks while something's timed
 
 options:
     # jump boost at or above this level is shown as jump disable
@@ -51,9 +18,7 @@ on load:
 
 # ---------- applying custom effects ----------
 
-# applies a custom effect and starts the bar's countdown for it.
-# {_add} adds to an elytra cooldown instead of replacing it.
-# {_since} (jump disable only) is when the duration started, if that wasn't now.
+# applies a custom effect and starts the bar countdown. add = stack elytra cooldown, since = jump disable start
 function customEffect(entity: entity, effect: text, duration: timespan, add: boolean = false, since: date = {_}):
     # armor enchants can change an effect as it lands: onEffect returns the new duration,
     # 0 seconds blocks it
@@ -127,9 +92,7 @@ function hasCustomEffect(entity: entity, effect: text) :: boolean:
         return true
     return false
 
-# keeps one entity's bar ticking while it has a timed effect. only one runs per entity.
-# each countdown has its own id, so an old one (from before a death/respawn) stops
-# as soon as a newer one takes over instead of both running or neither.
+# one countdown per entity, each with its own id so an old one stops when a new one takes over
 function effectsBarCountdown(entity: entity):
     if {-effects countdown::%{_entity}%} isn't set:
         set {_id} to "%random uuid%"

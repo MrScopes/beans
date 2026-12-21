@@ -60,9 +60,7 @@ local function getDescription(level: integer) :: string:
     set {_damage} to "damage" of "execution_sentence" at {_level}
     return "on hit&8, &7land &f%{_hits}% &7more within &f%timeFormat({_window})% &7to deal &c%{_damage}%&4<sprite:gui:hud/heart/full> &7true dmg"
 
-# {-sentence::%shooter%} = token of their sentence that counts (one at a time)
-# {-sentence victim::%shooter%} = who it's on
-# {-sentence hits::%shooter%} = hits landed since
+# {-sentence*::%shooter%} = their sentence's token, victim and hits
 
 local function onHit(shooter: entity, tool: item, projectile: entity, level: integer, force: number, victim: object):
     if {_victim} is a living entity:

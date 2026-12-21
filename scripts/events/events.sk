@@ -1,17 +1,4 @@
-# ---------------------------------------------------------------
-# Server events: timed multipliers started by an admin with /event.
-# Different event types can run at the same time. Starting a type
-# that's already running replaces it (new multiplier + duration).
-#
-#   {events::%key%::multiplier}  the multiplier (> 1)
-#   {events::%key%::end}         unix timestamp the event ends at
-#   {events::%key%::length}      total length in seconds (for the bar)
-#   {events::%key%::by}          who started it
-#
-# Read a multiplier anywhere with eventMultiplier("<key>") (1 = no event).
-# Each active event gets its own boss bar, updated by a ticker that only
-# runs while at least one event is active.
-# ---------------------------------------------------------------
+# server events: timed multipliers from /event. read one with eventMultiplier("<key>") (1 = none)
 
 options:
     admin-permission: beans.admin
@@ -224,9 +211,7 @@ function eventApply(player: player, nbt: nbt compound):
                 eventStart({_key}, {_mults::%{_key}%}, {_seconds}, "%{_player}%")
             eventDialog({_player}, "&aEvents updated.")
 
-# /event                                 the dialog
-# /event <event> <duration> [multiplier]  start one (2x unless given, no upper limit)
-# /event <event|all> end                  stop one, or every event
+# /event, /event <event> <duration> [multiplier], /event <event|all> end
 command /event [<event name: text> [<duration: text> [<multiplier: text>]]]:
     permission: {@admin-permission}
     suggestions:

@@ -117,9 +117,7 @@ function canBeApplied(enchantment: string, item: item) :: boolean:
 
         return true
 
-# ascended copies are numbered in the order they were made: "(2 of 5)". {ascended serials::%id%} is
-# how many there have been. a book carries data tag "serial", and once applied its item carries
-# "serial_%id%" (like special_). numbered when the book is made (createStoredCustomBook)
+# ascended copies are numbered "(2 of 5)" in the order they were made
 function ascendedSerial(enchantment: text) :: integer:
     add 1 to {ascended serials::%{_enchantment}%}
     return {ascended serials::%{_enchantment}%}
@@ -272,9 +270,7 @@ function cacheEnchantments(player: player):
             if ({-cached enchantments::%{_player}%::%{_type}%::%{_enchantment}%} ? 0) < {_level}:
                 set {-cached enchantments::%{_player}%::%{_type}%::%{_enchantment}%} to {_level}
 
-# the same cache for a mob, from what it's wearing and holding (helmet, main hand, offhand).
-# for bosses and /dummy: things that read the cache directly (unbreakable will, barrier, reaper with
-# merciless, ...) then work on them too. cleared when it dies
+# same cache for mobs (bosses, /dummy), from what they wear and hold. cleared on death
 function cacheMobEnchantments(entity: entity):
     delete {-cached enchantments::%{_entity}%::*}
     set {_helmet} to {_entity}'s helmet
@@ -286,9 +282,7 @@ function cacheMobEnchantments(entity: entity):
             if {-cached enchantments::%{_entity}%::%{_type}%::*} isn't set:
                 cacheItemEnchantments({_entity}, {_type}, {_item})
 
-# one item's enchantments into the cache. an ultimate only counts for its wielder (ultimateActive),
-# and only for a player: a mob wearing the real copy (an arise shadow in its dead owner's gear) doesn't
-# get it. a /dummy does: its gear is copies, and the "impossible" preset needs every ultimate to work
+# one item into the cache. ultimates only count for their wielder (dummies are the exception)
 function cacheItemEnchantments(entity: entity, type: text, item: item):
     set {-cached enchantments::%{_entity}%::%{_type}%::*} to custom enchantments of {_item}
     set {-cached enchantments::%{_entity}%::%{_type}%::vanilla::*} to keyed keyedVanillaEnchantments({_item})

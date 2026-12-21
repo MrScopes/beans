@@ -1,15 +1,4 @@
-# ---------------------------------------------------------------
-# Tags: small icons/labels players can show next to their name.
-#
-#   {-tag::%id%::display}        how the tag looks (minimessage/&codes)
-#   {-tag::%id%::description}    shown when hovering / in /tags
-#   {-tag order::*}              tag ids in the order they're defined
-#   {unlocked tags::%player%::*} tags the player has
-#   {tag::%player%}              the tag they've selected (shown in chat)
-#
-# Give/take tags in code with addTag(player, id) / removeTag(player, id).
-# The selected tag is shown by playerDisplay in core/core.sk.
-# ---------------------------------------------------------------
+# tags: little labels next to names. addTag/removeTag in code, {tag::%player%} = the selected one
 
 on load:
     delete {-tag::*}

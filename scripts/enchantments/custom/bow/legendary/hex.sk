@@ -60,9 +60,7 @@ local function getDescription(level: integer) :: string:
     set {_drain} to "drain" of "hex" at {_level}
     return "on hit&8, &7their cooldowns are &f%{_per stack} * 100%%% &7longer per stack &8(&7max &f%{_max}%&8, &f%timeFormat({_duration})%&8)&8, &7yours drop &f%{_drain} * 100%%%"
 
-# {-hex::%entity%} = stacks
-# {-hex multiplier::%entity%} = how much longer per stack (the strongest hex on them)
-# {-hex until::%entity%} = when the stacks run out
+# {-hex::%entity%} = stacks, plus how long per stack and when they run out
 
 local function onHit(shooter: entity, tool: item, projectile: entity, level: integer, force: number, victim: object):
     if {_victim} is a living entity:

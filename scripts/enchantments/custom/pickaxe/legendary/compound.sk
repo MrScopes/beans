@@ -48,17 +48,7 @@ options:
     # it floats after you, and catches up when you're further than this
     leash: 2.2
 
-#
-# A piggy bank floats after you. While it's out, a share of the money and dust you mine also goes
-# in it, and what's in it grows with interest every second. When its time is up it pops open and
-# pays out everything in it.
-#
-# The pig is a dozen block displays that all sit on the same spot with the same yaw, each moved
-# by its own translation, so they turn as one model.
-#
-# {-compound::%player%::*}: token, share, interest, until, money, dust, at (where it floats),
-#                           parts::*, label
-#
+# a piggy bank follows you, takes a share of what you mine, earns interest, then pops and pays out
 
 local function getDescription(level: integer) :: string:
     set {_save} to "save" of "compound" at {_level}

@@ -6,9 +6,7 @@ function cooldownMultiplier(entity: entity) :: number:
         set {_multiplier} to {_multiplier} * {_each}
     return {_multiplier}
 
-# an enchantment can have several abilities, each with its own cooldown, tracked under the
-# ability's id. one with the enchantment's id uses the "cooldown" stat (so the old single-ability
-# enchants are unchanged), any other uses "<ability> cooldown"
+# each ability has its own cooldown under its id: the enchant's own id uses "cooldown", others "<ability> cooldown"
 function abilityCooldownKey(ability: string) :: string:
     if {-ce ability::%{_ability}%::enchantment} is {_ability}:
         return "cooldown"

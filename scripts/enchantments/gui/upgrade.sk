@@ -166,9 +166,7 @@ function createCustomEnchantGuiItem(player: player, tool: item, enchantment: str
     return {_item}
 
 
-# ============================================================
-#  Click handler - Upgrade GUI
-# ============================================================
+# click handler: upgrade gui
 
 on inventory click:
     player's current inventory is {-upgrade gui::%player%}
@@ -209,9 +207,7 @@ on inventory click:
     clearApplyResult(player)
 
 
-# ============================================================
-#  Click handler - drag stored book onto item in inventory
-# ============================================================
+# click handler: drag a stored book onto an item
 
 on inventory click:
     player's current inventory isn't inventory of player
@@ -238,9 +234,7 @@ on inventory click:
         clearApplyResult(player)
 
 
-# ============================================================
-#  Sub-handlers
-# ============================================================
+# sub-handlers
 
 function handleCustomEnchantClick(player: player, guiItem: item, click: click type):
     set {_enchantment} to data tag "custom_enchantment" of {_guiItem}

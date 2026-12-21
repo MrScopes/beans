@@ -1,15 +1,5 @@
-#
-# donator ranks: three monthly subscriptions, all cosmetic. nothing that helps you play is for
-# sale: no beacons, spins, vaults or boosts. every rank gets the same perks: white chat, no chat
-# cooldown, /rename and unlimited auction listings (permission beans.donor). what the tiers differ
-# in is the name:
-#   supporter: an aqua name
-#   elite:     a decorated gold name
-#   mythic:    a bold gradient name, in a gradient they pick (/gradient)
-#
-# the store (CraftingStore) runs /purchase when someone subscribes and when a month runs out
-# unpaid:  purchase {player} rank <tier>   and   purchase {player} expire <tier>
-#
+# donator ranks: supporter, elite, mythic. all cosmetic (names), same perks (beans.donor)
+# the store runs /purchase {player} rank|expire <tier>
 
 options:
     store: https://beans2026.craftingstore.net/package/

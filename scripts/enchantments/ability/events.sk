@@ -6,12 +6,7 @@ on any right click with priority monitor:
     else:
         runAbilityBind(player, "right click", player's tool)
 
-# due to paper/mc limitations, we need to handle left click separately
-# dropping items calls left_click_air
-# we also need to restore the attack cooldown since canceling drop
-# is the same as the user attacking as far as attack cooldown
-# hacky, but works
-# we ARE NOT restoring attack cooldown for missed left clicks which trigger abilities
+# left click has to be handled separately (dropping fires left_click_air), so we restore the attack cooldown. hacky but works
 on any left click with priority monitor:
     if {-dropping::%player%} is set:
         attack cooldown of player is 1

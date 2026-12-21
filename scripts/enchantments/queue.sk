@@ -3,30 +3,8 @@ using reflection
 import:
     me.mrscopes.beans.mine.MiningEnchants
 
-# ---------------------------------------------------------------
-# Mining work queue. Breaking a block in the mine doesn't run its pickaxe enchants inside the
-# break event: the beans plugin (MiningEnchants) queues a roll, and every tick the queue runs for
-# at most {@budget} ms of main thread time, then leaves the rest for the next tick. A big chain
-# (reroll rolling every enchant again, miracle, overdrive, echo, ...) spreads over a few ticks
-# instead of freezing one, so combat never waits behind mining.
-#
-# Every player has their own queue and the tick takes turns between them, one job each, so a
-# player with a huge backlog only delays themselves: anyone else's blocks still roll right away.
-#
-# A job either rolls a player's pickaxe enchants for a block or runs one enchant's onBreak. Only
-# enchants with a "compensation" stat (the big area ones) get their own job: the rest are cheap
-# and run inside the roll. A block's roll always runs, so cooldowns always start. But if the
-# player's backlog made it wait over {@max wait} ticks, the area enchants it procs don't run
-# late: they pay compensation instead (miningCompensate), that many blocks of what was mined.
-#
-# The roll and the queue are Java, the rest is here and in the enchants: their stats, onBreak,
-# cooldowns, luck, effects and payouts are read from the same variables, so reloading any of it
-# works without a restart. zcache.sk tells the plugin when an enchant's definition changed.
-#   {-mining broken type::%player%} = the type of the block the running job is for. the block is
-#     usually air by then: enchants that care what was broken read minedType()
-#   {-mining procs::%player%::*} = what procced on {-mining procs block::%player%}, for echo
-#   {-mining compensated::%player%} = blocks paid as compensation since load
-# ---------------------------------------------------------------
+# mining work queue: the plugin queues pickaxe procs and runs them for at most {@budget} ms a tick,
+# taking turns between players. area enchants that waited too long pay compensation instead
 
 options:
     # main thread time the queue may use each tick, in milliseconds
@@ -50,16 +28,12 @@ function miningQueueClear(player: player):
 function miningQueueBlock(player: player, block: block, type: item type, rerolled: boolean = false):
     MiningEnchants.queueBlock({_player}, {_block}, {_type}, {_rerolled})
 
-# one enchant's proc, from a roll or an enchant that runs others (miracle, chaos, overdrive, echo).
-# enchants with compensation are queued (or compensated when the running job is stale), the rest
-# run right away. the type defaults to the block the running job is for
+# one enchant's proc: area enchants get queued (or compensated if stale), the rest run now
 function miningQueueProc(player: player, enchantment: string, level: integer, block: block, type: item type = {_}):
     set {_type} to {_type} ? {-mining broken type::%{_player}%} ? type of {_block}
     MiningEnchants.proc({_player}, {_enchantment}, {_level}, {_block}, {_type})
 
-# pays an area enchant's proc without running it: its "compensation" in blocks of {_type}
-# (stone if that isn't sellable, like a beacon), with fortune like nuke's blocks. it's paid with
-# the next mining payout (core/mine.sk), which applies the multipliers
+# pays an area proc as blocks instead of running it, with the next mining payout
 function miningCompensate(player: player, enchantment: string, level: integer, type: item type):
     set {_blocks} to "compensation" of {_enchantment} at {_level}
     {_blocks} is set

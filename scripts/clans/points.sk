@@ -1,18 +1,5 @@
-#
-# clan points: what members earn for their clan while they're in it
-#
-# {clan points::%id%} = the clan's points (the "clans" leaderboard sorts this): what it earned plus
-#   its members' trophies. trophies count the most, so a clan climbs by winning fights, not just
-#   by playing longer. recalculated every minute, since trophies change in fights and with members
-# {clans::%id%::earned} = points earned from kills and blocks
-# {clans::%id%::stats::kills|blocks} = everything its members did for it
-# {clans::%id%::contribution::%player%::points|kills|blocks} = what each member did for it.
-#   kept after they leave, so former members still show (and their points stay with the clan)
-# {-clan pending blocks::%player%} = blocks mined since the last flush. mining is too frequent to
-#   write the saved variables every block, so it's moved over every minute, on quit, before
-#   leaving the clan and on unload
-# {-clan kill cooldown::%killer%::%victim%} = when the killer last scored off that victim
-#
+# clan points = what members earned (kills, blocks) + their trophies, recalculated every minute
+# mined blocks pile up in {-clan pending blocks::%player%} and get flushed every minute
 
 options:
     # points for each trophy the clan's current members hold. trophies move between players in

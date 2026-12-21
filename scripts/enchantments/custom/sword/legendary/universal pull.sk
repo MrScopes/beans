@@ -60,9 +60,7 @@ local function universal_pull(player: player, level: integer):
     set particle density of {_sphere} to 0.15
     draw shape {_sphere} at location of {_player}
 
-    # a few hard tugs toward the player, faster the further away they are.
-    # the speed is capped by how far is left, so they land just in front of you instead of flying past,
-    # and anyone that gets there is stopped dead and let go
+    # a few hard tugs toward you, capped so they land in front of you instead of flying past
     set {_spread} to vector(0.3, 0.5, 0.3)
     loop 8 times:
         for {_i}, {_entity} in keyed {_pulled::*}:

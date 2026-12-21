@@ -1,23 +1,5 @@
-#
-# /dummy        opens a loadout gui: put in a helmet, sword, bow and/or pickaxe, close it, and a
-#               zombie spawns in front of you wearing/holding copies of them. your items come back.
-#               the last slot toggles whether it fights back (normal zombie ai) or just stands there.
-# /dummy <preset>  spawns one in a preset kit (see dummyPresetsLoad): helmet, sword and bow at that
-#               preset's tier, with random enchants from its pool, so each spawn tests a new mix.
-#               also the buttons on the gui's second row
-# /dummy clear  removes every dummy
-#
-# a dummy's enchantments are cached like a player's (cacheMobEnchantments), so every enchant hook
-# treats it like a geared player: armor enchants when you hit it, sword enchants when it hits you,
-# gluttony steals, etc.
-#
-# {-dummy::%entity%} = who spawned it, set while it's a dummy
-# {-dummies::*} = every dummy, for /dummy clear
-# {-dummy gui::%player%} = their open loadout gui
-# {-dummy attacks::%player%} = their toggle, remembered until restart
-# {-dummy pick::%player%} = the preset they clicked in the gui, spawned when it closes
-# {-dummy presets::*} = the preset names, in order. {-dummy preset::%name%::*} = how each is built
-#
+# /dummy: a zombie wearing copies of your loadout (or a preset), with enchants cached like a player's
+# /dummy <preset> for a random kit, /dummy clear removes them
 
 command /dummy [<text>]:
     permission: beans.admin
@@ -48,11 +30,7 @@ command /dummy [<text>]:
 
 # ---------- presets ----------
 
-# tier: the items' slot tier (tiers.sk). enchants: how many custom enchants (of the type's pool).
-# level: each one's level as a share of its max. legendaries: how many of them are legendary.
-# vanilla: vanilla enchant levels as a share of their max. "impossible" ignores all that: every
-# enchantment of the type, ascended where it can be, ultimates included (dummies' ultimates count,
-# see cacheItemEnchantments)
+# preset fields: tier, enchants, level (share of max), legendaries, vanilla. "impossible" = everything maxed
 on load:
     delete {-dummy presets::*}
     delete {-dummy preset::*}

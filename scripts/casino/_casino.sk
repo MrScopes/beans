@@ -212,12 +212,7 @@ function casinoHoverUpdate(player: player, game: text):
                 delete {-rlt::%{_player}%::hover spot}
             rltHoverInfo({_player})
 
-# ---------------------------------------------------------------
-# wipes everything casino for a player (used by reset() in core.sk):
-# ends any game in progress, removes their tables / machine, deletes
-# their stats, their open coinflip and any coinflip winnings still owed.
-# runs before reset() zeroes their money, so nothing paid out here sticks.
-# ---------------------------------------------------------------
+# wipes everything casino for a player (reset() in core.sk). runs before their money is zeroed
 function casinoReset(player: player):
     close {_player}'s inventory
 

@@ -40,9 +40,7 @@ on load:
     set {-dust::%("obsidian" parsed as item type)%} to 0.05
     set {-dust::%("beacon" parsed as item type)%} to 10.0
 
-# a mined block's rewards. the beans plugin (MiningRewards) cancels its drops and counts them up on
-# the break: the money, dust, blocks, levels and clan points are paid off the main thread every few
-# ticks (miningPayout), from {-sell::*} and {-dust::*} above as they are then
+# a mined block's rewards: the plugin (MiningRewards) counts them up and they're paid async every few ticks
 
 # the beans plugin runs this when someone breaks a beacon
 function miningBeaconFound(player: player):
@@ -61,10 +59,7 @@ function miningBeaconFound(player: player):
         if {_beacons} isn't greater than 8:
             make console execute command "mine"
 
-# pays what the plugin counted since last time (MiningRewards.drain): each player's blocks, level
-# progress, what their drops and broken blocks are worth, compensation (queue.sk) and boosts (money
-# boost, dust boost). multipliers are applied here, once per player. only touches variables, so it
-# runs async
+# pays what the plugin counted since last time, multipliers and all. only touches variables, so it runs async
 function miningPayout():
     for {_payout} in ...MiningRewards.drain():
         set {_player} to {_payout}.player()

@@ -1,9 +1,5 @@
-# Beacon summoning: right click a beacon to open the summoning display (summon.sk).
-# A summon rolls ultimate, legendary or common first, then a level. The tables are below, in %.
-#   random   = an enchantment of any type
-#   specific = one type the player picks (pickaxe, sword, armor, bow): worse legendary/ultimate odds
-# An ultimate (ultimates.sk) is one of a kind: it only rolls while one of that type is still in the
-# pool, is always level 1, and only the ultimate event boosts it. If none are left it rolls as usual instead.
+# beacon summoning: right click a beacon (summon.sk). rolls ultimate/legendary/common, then a level
+# ultimates only roll while one's still in the pool
 on load:
     delete {-beacon ultimate::*}
     set {-beacon legendary::random} to 1
@@ -50,9 +46,7 @@ function beaconTierName(tier: text) :: text:
         return "<gray>Level 1"
     return "<aqua>Level %{_tier}%"
 
-# the odds as display lines (MiniMessage + & codes, run through formatted). odds boosted by an
-# event get a purple star, and the events are listed at the bottom (short lines: the box is narrow)
-# type: "random" or the type picked, for how many ultimates are left
+# the odds as display lines. event-boosted odds get a purple star
 function beaconOddsLines(kind: text, type: text = "random") :: texts:
     set {_legendary} to beaconLegendaryChance({_kind})
     set {_ultimate} to beaconUltimateChance({_type})
@@ -116,9 +110,7 @@ function beaconTierLevel(enchantment: text, tier: text) :: integer:
         return {_max}
     return min({_max}, {_tier} parsed as integer)
 
-# true for an enchantment that's fully loaded and can be given out. a file that failed to load
-# (or the wrong one, reloaded with /reloadenchantment) can leave a half-registered entry behind:
-# an id with no book item or display, which would make an empty book
+# true if the enchant fully loaded (a broken reload can leave a half-registered one: empty book)
 function beaconCanRoll(enchantment: text) :: boolean:
     if all:
         {_enchantment} isn't "armor"

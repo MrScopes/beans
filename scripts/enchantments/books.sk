@@ -1,8 +1,6 @@
 using equippable components
 
-# ============================================================
-#  Book creation
-# ============================================================
+# book creation
 
 # serial: an ascended book's number (see ascendedSerial). 0 makes a new one, so only pass 0 for a
 # book that's really being given out, and the old number when remaking one
@@ -55,9 +53,7 @@ function createStoredVanillaBook(enchantment: string, level: integer, special: s
     return {_item}
 
 
-# ============================================================
-#  Apply result helpers
-# ============================================================
+# apply result helpers
 
 function clearApplyResult(player: player):
     delete {-apply result::%{_player}%::*}
@@ -69,9 +65,7 @@ function setApplyResult(player: player, status: text, item: item):
         tutorialDid({_player}, "apply")
 
 
-# ============================================================
-#  Apply logic
-# ============================================================
+# apply logic
 
 function tryApplyStoredBook(player: player, book: item, target: item):
     if {_player} isn't within bound with id "spawn":
@@ -238,9 +232,7 @@ function tryApplyStoredVanillaBook(player: player, book: item, target: item):
         setApplyResult({_player}, "applied", {_target})
 
 
-# ============================================================
-#  Misc helpers
-# ============================================================
+# misc helpers
 
 function enchantmentTypeFromItem(item: item type) :: string:
     if {_item} is a diamond pickaxe:
@@ -288,9 +280,7 @@ function dustSaleValue(enchantment: string, level: integer) :: number:
     return round({-ce::%{_enchantment}%::dust cost::%{_level}%} / 2)
 
 
-# ============================================================
-#  Prevent stored books from being used as tools/weapons
-# ============================================================
+# stored books can't be used as tools/weapons
 
 on right click:
     data tag "stored_level" of event-item is set
@@ -305,9 +295,7 @@ on damage:
     cancel event
 
 
-# ============================================================
-#  /sellenchantments
-# ============================================================
+# /sellenchantments
 
 command /quicksell:
     aliases: /sellenchantments

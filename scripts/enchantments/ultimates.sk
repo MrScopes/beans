@@ -4,33 +4,8 @@ import:
     org.bukkit.Bukkit
     java.util.UUID
 
-# Ultimate enchantments: there's only ONE of each on the whole server.
-#
-# Only an unclaimed one can be pulled (beacon or wheel, at odds below ascended); whoever pulls it
-# becomes its wielder. It starts at level 1, goes to 10 with /upgrade, and never ascends. The copy
-# can be traded, auctioned and sold like any item: whoever ends up with it becomes the wielder
-# (ultimateHandOver). Quick selling it puts it back in the pool. If the wielder doesn't log in for
-# 3 days it goes back into the pool for someone else to find, and their copy fades away. Linked
-# wielders get a Discord DM 24h, 12h, 8h, 1h and 10m before, and when it goes. If they come back
-# while it's still in the pool, it's theirs again (only after going for being away, not otherwise).
-#
-#   {ultimate::%id%::owner}         the wielder's uuid (not set = still in the pool)
-#   {ultimate::%id%::name}          their name, for /ultimates, lore and /enchantments
-#   {ultimate::%id%::token}         marks the real copy. books carry it as data tag "ultimate_token",
-#                                   items as "ultimate_token_%id%". a copy whose token doesn't match
-#                                   has faded (or is from before the enchantment became an ultimate)
-#                                   and is removed when it's next looked at
-#   {ultimate::%id%::since}         when they got it
-#   {ultimate::%id%::seen}          when the wielder was last online
-#   {ultimate::%id%::history::*}    everyone who has wielded it, oldest first
-#   {ultimate::%id%::warned}        the last "returns in" DM sent (24 hours, ..., 10 minutes)
-#   {ultimate::%id%::reclaim::*}    owner / name / token / since of whoever lost it for being away,
-#                                   so it's theirs again if they rejoin before anyone pulls it
-#   {ultimate compensation::%token%}  uuid of whoever lost that copy for being away. if it fades
-#                                   (someone else got the ultimate first) they're paid back once:
-#                                   a max legendary voucher and half of what its levels cost
-#   {ultimate faded::%uuid%::*}     ultimates someone lost while away (told on their next join)
-#   {ultimate last check}           the last inactivity check (server downtime doesn't count)
+# ultimates: only one of each on the server. whoever holds the real copy is the wielder,
+# and it goes back in the pool after 3 days offline (with DM warnings). {ultimate::%id%::*} tracks it
 
 options:
     inactive: 3 days
@@ -39,9 +14,7 @@ options:
     # how long someone has to repeat a sale or auction of an ultimate to confirm it
     confirm-time: 15 seconds
 
-# ---------------------------------------------------------------
 # lookups
-# ---------------------------------------------------------------
 
 function isUltimate(enchantment: text) :: boolean:
     if {-ce::%{_enchantment}%::ultimate} is true:
@@ -123,9 +96,7 @@ function ultimateOn(item: item) :: text:
         if isUltimate({_enchantment}) is true:
             return {_enchantment}
 
-# ---------------------------------------------------------------
 # claiming and releasing
-# ---------------------------------------------------------------
 
 function ultimateClaim(player: player, enchantment: text):
     set {ultimate::%{_enchantment}%::owner} to "%uuid of {_player}%"
@@ -310,9 +281,7 @@ function ultimateCompensate(player: player, enchantment: text, level: integer, t
     send formatted "&7Someone else found %ultimateName({_enchantment})% &7before you came back. You got a %name of legendaryVoucherItem(true)%&7, plus &f%{-money sprite}%%kNumber({_money})% &7and &f%{-dust sprite}%%kNumber({_dust})% &7(half of what its levels cost)." to {_player}
     send "[ultimates] paid %{_player}% for losing %{_enchantment}% %{_level}% while away: max legendary voucher, $%{_money}%, %{_dust}% dust" to console
 
-# ---------------------------------------------------------------
 # pulling (beacon + wheel voucher)
-# ---------------------------------------------------------------
 
 # a random free ultimate of that type, claimed for them, as a level 1 book. nothing if all are taken
 function ultimatePull(player: player, type: text = "random") :: item:
@@ -373,9 +342,7 @@ function ultimateRules(player: player, enchantment: text):
     send formatted "&8/ultimates to see every ultimate and who wields it." to {_player}
     send " " to {_player}
 
-# ---------------------------------------------------------------
 # lore
-# ---------------------------------------------------------------
 
 # its name without a level: a copy can be at any level, and a pull always starts at I
 function ultimateName(enchantment: text) :: text:
@@ -384,9 +351,7 @@ function ultimateName(enchantment: text) :: text:
 function ultimateColor(enchantment: text) :: text:
     return {-ce::%{_enchantment}%::color} ? "#FFFFFF"
 
-# a line in the ultimate's color with a gold shine, optionally with a label in the middle. no dark
-# ends: those vanish against chat and tooltips and look cut off. the plain line is as wide as a
-# labelled one (16 + 16 spaces at 4px, plus about 22 more for the bold label)
+# a line in the ultimate's color with a gold shine, optionally labelled. both versions are the same width
 function ultimateFrame(enchantment: text, label: text = "") :: text:
     set {_color} to ultimateColor({_enchantment})
     if {_label} is "":
@@ -480,9 +445,7 @@ function ultimateLore(enchantment: text, level: integer, player: player = {_}) :
     add ultimateFrame({_enchantment}) to {_lines::*}
     return {_lines::*}
 
-# ---------------------------------------------------------------
 # staying active
-# ---------------------------------------------------------------
 
 on load:
     # the "returns in" DMs, longest first
@@ -595,9 +558,7 @@ on quit:
     for {_enchantment} in ultimatesOf(player):
         set {ultimate::%{_enchantment}%::seen} to now
 
-# ---------------------------------------------------------------
 # /ultimates
-# ---------------------------------------------------------------
 
 # the list, with a hover on each one. viewer: the player asking (not set for the console)
 function ultimateListMessage(sender: command sender, viewer: player = {_}):
@@ -626,9 +587,7 @@ function ultimateListMessage(sender: command sender, viewer: player = {_}):
     if {_sender} has permission "beans.admin":
         send formatted "&8Admin: /ultimates reset <ultimate> puts one back in the pool." to {_sender}
 
-# Subcommands, not optional arguments: in 2.17 every optional argument becomes its own branch, so
-# [<a>] [<b>] [<c>] puts three string arguments side by side and the client loses track of which one
-# it's on (tab after a space jumped back to the first). Suggestions are skript's own
+# subcommands instead of optional args: in 2.17 optional args confuse tab completion
 command /ultimates:
     aliases: /ultimate
     trigger:

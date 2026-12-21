@@ -1,8 +1,4 @@
-# playEnchantmentSound(type, sound, volume, pitch, at, players, [origin player]) is the beans
-# plugin's (EnchantSounds): it plays an enchant's sound to whoever of the players is close enough to
-# hear it (16 blocks, or 16 x its volume when that's louder) and hasn't turned it off. "mining"
-# sounds follow "mining enchantment sounds" (origin player: whose enchant it is, for "Yours Only"),
-# "combat" ones "combat enchantment sounds", read from the settings here
+# playEnchantmentSound is the plugin's (EnchantSounds): plays to nearby players who haven't turned it off
 
 function playersWithSetting(setting: text, values: texts) :: players:
     for {_player} in all players:

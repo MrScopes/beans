@@ -26,11 +26,7 @@ local function getDescription(level: integer) :: string:
     set {_delayed} to "delayed" of "stagger" at {_level}
     return "&f%{_delayed} * 100%%% &7of damage taken drains over &f4s &7instead&8, &7kills clear it"
 
-# The delayed part is taken off the hit, then drained straight off health in small pulses:
-# no hurt flash, no knockback, no damage event. Only a pulse that would kill goes through as a
-# death, credited to whoever last hit you.
-#
-# {-stagger::%player%} = token. a kill or death swaps it, and every drain with the old one stops
+# the delayed part drains off health in small pulses (no flash, no knockback). {-stagger::%player%} = token
 
 local function onAttacked(victim: entity, armor: item, level: integer, attacker: entity = {_}, damage: number, damage cause: damage cause) :: number:
     if all:

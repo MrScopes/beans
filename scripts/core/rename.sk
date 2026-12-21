@@ -1,8 +1,4 @@
-#
-# /rename: donators (any rank, core/ranks.sk) or level 100 players name their tools with colors. minimessage tags or & codes, checked against
-# the allowlist in _utilities/minimessage.sk (colors, hex, gradients, rainbow, shadow, bold,
-# italic, underlined, strikethrough). no obfuscation, click, hover or anything else.
-#
+# /rename: donators or level 100. colors/gradients etc only, checked against _utilities/minimessage.sk
 
 options:
     max-visible: 32

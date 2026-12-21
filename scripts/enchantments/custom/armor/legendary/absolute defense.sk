@@ -68,9 +68,7 @@ local function getDescription(level: integer) :: string:
     set {_miss} to "effect miss" of "absolute_defense" at {_level}
     return "&7when hit, a &f%timeFormat({_duration})% &7aura&8: &f-%{_reduction} * 100%%% &7damage&8, &f%{_dodge} * 100%%% &7dodge&8, &f%{_miss} * 100%%% &7for debuffs to miss"
 
-# the aura is the custom effect "absolute defense" (healthbar/effects.sk), so it shows on the
-# effects bar and hasCustomEffect tells if it's up. a token loop per player draws it while it lasts.
-# {-absolute defense::%entity%} = token of the running aura loop
+# the aura is a custom effect so it shows on the bar. {-absolute defense::%entity%} = the loop's token
 
 on load:
     set {-effect::absolute defense::display} to "<sprite:items:item/netherite_chestplate>"

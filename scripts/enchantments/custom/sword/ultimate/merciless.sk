@@ -37,14 +37,8 @@ local function getDescription(level: integer) :: string:
     # one lore line per line (ultimates.sk splits it at nl)
     return "&cconsume &7targets you hit who turn and run%nl%&7below &f%{_health} * 100%%% &7hp&8, &7up to &f10s &7after your hit"
 
-# A passive devour: hitting a target puts it under watch for 10 seconds. If, while watched,
-# it's low enough, has its back to you and is getting further away (running), it dies on the
-# spot and its soul is taken. No hit needed for the kill.
-#
-# keyed by uuid so mobs of the same type don't share marks
-# {-merciless::%victim uuid%::%attacker uuid%} = when attacker last hit victim
-# {-merciless::%victim uuid%::%attacker uuid%::level} = attacker's merciless level at that hit
-# {-merciless watch::%victim uuid%::%attacker uuid%} = set while that pair's watch is running
+# hit a target and it's watched for 10s: if it's low and running away from you, it dies on the spot
+# {-merciless::<victim uuid>::<attacker uuid>} = last hit (keyed by uuid so mobs don't share marks)
 
 local function onAttack(attacker: entity, sword: item, level: integer, victim: entity, damage: number) :: number:
     if all:

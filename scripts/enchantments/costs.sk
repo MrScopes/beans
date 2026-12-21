@@ -5,10 +5,7 @@ function populateCosts(enchantment: string):
     set {_cost tier} to {-ce::%{_enchantment}%::cost}
     set {_legendary} to {-ce::%{_enchantment}%::legendary} ? false
 
-    # ========================================================
-    # ULTIMATE: one table for all of them, whatever their cost tier.
-    # around 6x a 10 level expensive legendary all the way up
-    # ========================================================
+    # ultimate: one table for all of them (~6x an expensive legendary)
 
     if {-ce::%{_enchantment}%::ultimate} is true:
         set {_money cost::*} to 300_000, 750_000, 2_000_000, 4_500_000, 9_000_000, 18_000_000, 30_000_000, 50_000_000, 80_000_000, 120_000_000
@@ -23,9 +20,7 @@ function populateCosts(enchantment: string):
             set {-ce::%{_enchantment}%::dust cost::%(loop-index parsed as integer) - {_skip}%} to loop-value
         stop
 
-    # ========================================================
-    # CHEAP
-    # ========================================================
+    # cheap
 
     if {_cost tier} is "cheap":
 
@@ -61,9 +56,7 @@ function populateCosts(enchantment: string):
                 set {_money cost::*} to 5_000,   10_000,  25_000,  50_000,   100_000,  175_000,    300_000,    450_000,    600_000,    750_000
                 set {_dust cost::*}  to 25,      50,      100,     250,      500,      1_000,      2_000,      3_000,      4_000,      5_000
 
-    # ========================================================
-    # NORMAL
-    # ========================================================
+    # normal
 
     else if {_cost tier} is "normal":
 
@@ -99,9 +92,7 @@ function populateCosts(enchantment: string):
                 set {_money cost::*} to 10_000,  20_000,   50_000,   100_000,  200_000,  400_000,    750_000,    1_200_000,  1_600_000,  2_000_000
                 set {_dust cost::*}  to 50,      100,      200,      400,      750,      1_500,      2_500,      4_000,      6_000,      7_500
 
-    # ========================================================
-    # EXPENSIVE
-    # ========================================================
+    # expensive
 
     else if {_cost tier} is "expensive":
 
@@ -137,9 +128,7 @@ function populateCosts(enchantment: string):
                 set {_money cost::*} to 25_000,  50_000,   100_000,  200_000,  400_000,    750_000,    1_500_000,  2_500_000,  3_500_000,   4_000_000
                 set {_dust cost::*}  to 100,     200,      400,      750,      1_500,      2_500,      4_000,      6_000,      8_000,       10_000
 
-    # ========================================================
-    # APPLY COSTS
-    # ========================================================
+    # apply costs
 
     loop {_money cost::*}:
         set {-ce::%{_enchantment}%::money cost::%loop-index%} to loop-value

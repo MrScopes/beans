@@ -34,9 +34,7 @@ local function getDescription(level: integer) :: string:
     set {_wither} to "wither" of "vengeful_spirit" at {_level}
     return "on death&8, &7haunt your killer for &f%timeFormat({_haunt})%&8, &7they glow and take &f%effectDisplay({_wither}, showDuration: false)%"
 
-# The spirit is a skull display circling the killer's head, not a mob: nothing can hit it,
-# target it, or give it a healthbar.
-# {-vengeful spirit::%killer%} = token of the haunt that counts (a newer one takes over)
+# the spirit is a skull display circling the killer, not a mob. {-vengeful spirit::%killer%} = token
 
 local function onDeath(victim: entity, armor: item, level: integer, attacker: entity = {_}):
     set {_killer} to {-last attacker::%{_victim}%} ? {_attacker}

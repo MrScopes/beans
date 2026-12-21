@@ -40,10 +40,7 @@ on load:
         set line width of display to 320
         set text of display to formatted holoAfkText()
 
-    # the rewards sit on their own clear display, left aligned, over the gap left for
-    # them in the board above. each line is 10px = 0.25 blocks and displays grow up from
-    # their origin, so lifting it by the 3 board lines under the gap lines them up.
-    # +z is toward the viewer, so the text draws in front of the board's background
+    # rewards get their own clear display, lifted 3 lines so it lines up with the gap in the board
     spawn text display at location(96.5, 51.5, 80.5):
         set data tag "holo" of display to true
         set billboard of display to center

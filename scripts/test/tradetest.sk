@@ -1,10 +1,4 @@
-#
-# /tradetest        a fake player (TradeDummy, see FakePlayers in the beans plugin) joins next to you
-#                   and opens a trade. it offers $100, a diamond and 3 beacons, and accepts whatever
-#                   is on the table once nothing has changed for 8 seconds (again after every change).
-#                   it leaves a few seconds after the trade ends.
-# /tradetest clear  takes every fake player off
-#
+# /tradetest: a fake player trades with you and accepts after 8s of no changes. /tradetest clear removes them
 
 import:
     me.mrscopes.beans.test.FakePlayers

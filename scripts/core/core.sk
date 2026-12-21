@@ -84,9 +84,7 @@ command /daily:
         if {_dif} < 24 hours:
             send "&7You must wait &b%timeFormat(24 hours - {_dif})% &7for your daily reward&7."        
         else:
-            # streak: claimed again within 48 hours of the last claim (24h cooldown + a day
-            # of grace) keeps it going. each day in a row is +1 wheel spin, up to +3
-            # only a real missed day resets it (no last claim time, e.g. it was cleared, doesn't)
+            # streak: claim again within 48h to keep it going (+1 spin per day, up to +3)
             if all:
                 {_dif} is set
                 {_dif} >= 48 hours

@@ -51,19 +51,7 @@ legendary pickaxe enchantment:
         lvl. 5: 4 seconds
         ascended: 5 seconds
 
-#
-# {-fervor::%player%} = stacks
-# {-fervor blocks::%player%} = blocks towards the next stack
-# {-fervor bonus::%player%} = the money and dust it adds right now, also set as its
-#                             {-mining bonus} (read by miningMoneyMultiplier
-#                             and miningDustMultiplier in events/miningboost.sk)
-# {-fervor luck::%player%} = the luck it added to {-mining luck}, taken back out exactly on reset
-# {-fervor last::%player%} = when they last mined a block
-# {-fervor grace::%player%} = how long they can stop for
-# {-fervor block::%player%} = the last block counted: reroll, miracle and overdrive run onBreak
-#                             again for the same block, which shouldn't count twice
-# {-fervor watch::%player%} = id of their running watcher
-#
+# {-fervor*::%player%} = stacks, progress, current bonus and luck, last mined, grace, and the watcher id
 
 local function getDescription(level: integer) :: string:
     set {_money} to "money" of "fervor" at {_level}

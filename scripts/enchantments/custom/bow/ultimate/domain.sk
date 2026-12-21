@@ -49,11 +49,7 @@ local function getDescription(level: integer) :: string:
     # one lore line per line (ultimates.sk splits it at nl)
     return "on hit&8, &7trap them in an inescapable &f%{_radius}%m &7domain for &f%timeFormat({_duration})%%nl%&7in adventure mode&8: &7no breaking or placing blocks to get out"
 
-# a personal world border around where they were hit, and adventure mode (survival players only)
-# for as long as it lasts. a new domain on someone already in one replaces it.
-#
-# {-domain::%player%::id}        the current domain, so an old one ending doesn't end a newer one
-# {-domain::%player%::gamemode}  the gamemode to give back (only set if it was survival)
+# a personal world border + adventure mode while it lasts. {-domain::%player%::*} = id and gamemode to restore
 local function onHit(shooter: entity, tool: item, projectile: entity, level: integer, force: number, victim: object):
     if {_victim} is a player:
         set {_duration} to "duration" of "domain" at {_level}

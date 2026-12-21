@@ -12,11 +12,8 @@ options:
     # mobs leave shadows too (with the default mannequin skin), for testing. false: players only
     mob-shadows: false
 
-# kill a player and their shadow lingers where they fell. raise it (the ability) and it gets up as
-# yours: a mannequin with their skin that follows you and fights whoever you fight, in copies of
-# their sword and armor that keep only some of their enchants. its hits do what their sword does.
-# one shadow at a time, raising another lets the old one go.
-# the walking and fighting is the beans plugin's puppets (plugin/.../puppet), this file is the rest
+# kill a player and their shadow lingers. raise it and it fights for you in copies of their gear
+# the walking/fighting is the plugin's puppets, this file is the rest
 ultimate sword enchantment:
     id: "arise"
     display: "&f<sprite:items:item/ink_sac> <gradient:#3C096C:#B388FF:#3C096C><bold>Arise"
@@ -192,10 +189,7 @@ function ariseLinger(owner: player, victim: entity, level: integer):
     {_body}.setImmovable(true)
     {_body}.setInvulnerable(true)
 
-    # lying down, its feet stay on its location and its head points (-cos yaw, sin yaw) away
-    # (how the client turns a sleeping body that has no bed). the middle of the body is 0.9 along
-    # its rotations are set to the same yaw so the client (which turns it by its head rotation
-    # when it spawns) lays it where the label is
+    # lying down: rotations all match the yaw so the client lays the body where the label is
     set {_yaw} to yaw of {_location}
     {_body}.setRotation({_yaw}, 0)
     {_body}.setBodyYaw({_yaw})
@@ -313,9 +307,7 @@ local function arise(player: player, level: integer):
     draw ((12 smoke particles) with a distribution of vector(0.35, 0.8, 0.35)) at ({_location} ~ vector(0, 1, 0))
     playEnchantmentSound("combat", "minecraft:entity.evoker.prepare_summon", 0.8, 0.6, {_location}, all players)
 
-    # their sword, and covered in black leather. the helmet is the one that matters: armor
-    # enchants live on it (and a mob's only count from a leather helmet, cacheMobEnchantments),
-    # so it keeps theirs and their helmet's protection. the rest is just for the look
+    # black leather plus their sword. the helmet matters (mob armor enchants come from it), the rest is looks
     set {_body}'s tool to {_gear::tool} if {_gear::tool} is set
     set {_black} to 1315864
     set {_body}'s helmet to Puppets.dyedArmor(({_gear::helmet} ? leather helmet), {_black}, true)
@@ -339,9 +331,7 @@ local function arise(player: player, level: integer):
     remove "beans.corpse" from scoreboard tags of {_body}
     bar({_body})
 
-# a copy of one of their items keeping only {_count} of its custom enchants: legendaries first,
-# then the rest. ultimates (one of a kind) and abilities (a shadow can't use binds) never stay.
-# vanilla enchants (sharpness, protection) all stay
+# a copy of one of their items keeping only {_count} custom enchants (legendaries first, no ultimates/abilities)
 function ariseCopy(source: item, count: integer) :: item:
     set {_copy} to {_source}
     set {_enchantments::*} to custom enchantments of {_copy}

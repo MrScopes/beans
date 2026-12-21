@@ -1,20 +1,5 @@
-#
-# {clan::%player%} = id of the clan the player is in
-# {clans::%id%::id} = id of the clan
-# {clans::%id%::name} = name of the clan
-# {clans::%id%::owner} = the owner of the clan
-# {clans::%id%::created at} = date of when the clan was created
-# {clans::%id%::name history::*} / {clans::%id%::name dates::*} = every name the clan has had and when
-#   it was set, oldest first. the first entry is the original name, dated at clan creation.
-# {clans::%id%::members::*} = members of the clan
-# {clans::%id%::display} / {clans::%id%::shadow enabled} = clan display (see display.sk)
-# {clans::%id%::upgrade::%key%} = purchased upgrade levels (see utilities.sk / shop.sk)
-# {clans::%id%::max members} = per-clan member cap override (admin), replaces the member slot upgrade
-# {clan-next-id} = next clan id to hand out (ids are never reused)
-#
-# {-clan names::%lowercase name%} = id, in-memory name index rebuilt on load
-# {-clan invites::%player%::%id%} = id, pending invites
-#
+# {clan::%player%} = their clan id, {clans::%id%::*} = the clan (name, owner, members, display, upgrades...)
+# {clan-next-id} = next id (never reused), {-clan names::*} / {-clan invites::*} live in memory
 
 options:
     admin-permission: beans.admin
@@ -520,10 +505,7 @@ function clanInvitableNames(player: player) :: texts:
             add {_online}'s name to {_names::*}
     return {_names::*}
 
-# ---------- command ----------
-# /clan alone opens the menu (menu.sk), which can do everything below. completions can
-# only be hidden by permission, so owner-only subcommands show for everyone and explain
-# themselves when used.
+# /clan alone opens the menu. owner-only subcommands show for everyone and explain themselves
 
 command /clan:
     trigger:

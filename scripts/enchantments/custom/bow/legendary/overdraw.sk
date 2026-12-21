@@ -44,9 +44,7 @@ local function getDescription(level: integer) :: string:
     set {_damage} to "damage" of "overdraw" at {_level}
     return "hold a full draw to charge &f{@stages} &7stages &8(&f%timeFormat({_stage time})% &7each&8)&8, &7each &f+%{_damage} * 100%%% &7dmg and knockback&8, &7the last pierces"
 
-# {-overdraw::%player%} = token of the charge loop that counts
-# {-overdraw stage::%player%} = stages charged on the draw they're holding
-# {-%arrow%::overdraw} = stages the arrow was shot with
+# {-overdraw::%player%} = charge loop token, stage = stages drawn, {-%arrow%::overdraw} = stages it was shot with
 
 on right click:
     type of player's tool is bow

@@ -36,11 +36,7 @@ local function getDescription(level: integer) :: string:
     set {_duration} to "duration" of "dead_end_rainbow" at {_level}
     return "take &f1/%{_fraction}% &cmax health &7away for &f%timeFormat({_duration})% &7or until hit&8, &7stacking down to &f1<sprite:gui:hud/heart/full>"
 
-# Lost max health is a temporary attribute modifier, one per stack. A stack ends when
-# its time is up, or early when the target hits whoever gave it to them.
-# Transient modifiers are never saved, so a crash or restart can't leave anyone with less max health.
-#
-# {-rainbow stacks::%victim%::%stack%} = who applied the stack (the effects bar shows the count)
+# lost max health is a transient modifier per stack (never saved, so a crash can't leave it)
 
 on load:
     set {-effect::dead end rainbow::display} to "<sprite:blocks:block/debug>"
