@@ -1,4 +1,11 @@
 # in spawn it's just the nametag: the bars get made when they leave spawn and removed when they come back
+
+# where a passenger of {_entity} sits (the top of its hitbox). the parts are spawned there, so the
+# client doesn't draw them sliding up from its feet when they start riding
+function barSpot(entity: entity) :: location:
+    set {_height} to {_entity}.getHeight()
+    return (location of {_entity}) ~ vector(0, {_height}, 0)
+
 function bar(entity: entity):
     canBeBarred({_entity}) is true
 
@@ -6,7 +13,7 @@ function bar(entity: entity):
     deleteBar({_entity})
 
     # nametag
-    spawn text display at {_entity}:
+    spawn text display at barSpot({_entity}):
         hide text display from {_entity}
         set {-nametag::%{_entity}%} to text display
         make text display not persistent
@@ -33,7 +40,7 @@ function barParts(entity: entity):
     {-healthbar::%{_entity}%} isn't set
 
     # healthbar
-    spawn text display at {_entity}:
+    spawn text display at barSpot({_entity}):
         hide text display from {_entity}
         set {-healthbar::%{_entity}%} to text display
         make text display not persistent
@@ -48,7 +55,7 @@ function barParts(entity: entity):
         set data tag "bar" of text display to true
 
     # health number
-    spawn text display at {_entity}:
+    spawn text display at barSpot({_entity}):
         hide text display from {_entity}
         set {-health number::%{_entity}%} to text display
         make text display not persistent
@@ -62,7 +69,7 @@ function barParts(entity: entity):
         set data tag "bar" of text display to true
 
     # effects bar (see effects.sk)
-    spawn text display at {_entity}:
+    spawn text display at barSpot({_entity}):
         hide text display from {_entity}
         set {-effects bar::%{_entity}%} to text display
         make text display not persistent
@@ -81,12 +88,14 @@ function barParts(entity: entity):
     updateHealthbar({_entity})
     effectsBarCountdown({_entity})
 
-# a player sees their own nametag, health bar, health number and effects bar only with "view own
-# bars" on (they all start hidden from them)
+# you only see your own bars with "view own bars" on, and never while gliding
 function barOwnView(entity: entity):
     {_entity} is a player
     set {_parts::*} to {-nametag::%{_entity}%}, {-healthbar::%{_entity}%}, {-health number::%{_entity}%} and {-effects bar::%{_entity}%}
-    if setting "view own bars" for {_entity} is "enabled":
+    if all:
+        setting "view own bars" for {_entity} is "enabled"
+        {_entity} isn't gliding
+    then:
         reveal {_parts::*} to {_entity}
     else:
         hide {_parts::*} from {_entity}

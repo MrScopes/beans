@@ -38,8 +38,12 @@ on teleport:
     else if {-healthbar::%entity%} isn't set:
         barParts(entity)
         updateVisibility(entity)
+    # the teleport can drop them: they're moved next to it first, so they don't fly over from where it was
+    set {_spot} to barSpot(entity)
     for {_part} in {-nametag::%entity%}, {-healthbar::%entity%}, {-health number::%entity%} and {-effects bar::%entity%}:
-        make {_part} ride entity
+        if {_part}'s vehicle isn't entity:
+            teleport {_part} to {_spot}
+            make {_part} ride entity
 
 on join:
     wait 1 tick
@@ -66,6 +70,15 @@ on entity potion effect:
         set {_invisibility} to true
     wait 1 tick
     healthbarQueue(entity, {_invisibility})
+
+# their own bars are hidden from them while they glide (barOwnView). A tick later, so it reads
+# what happened (another script can cancel the change)
+on gliding state change:
+    player is set
+    wait 1 tick
+    player is online
+    {-nametag::%player%} is set
+    barOwnView(player)
 
 on sneak toggle:
     wait 1 tick
