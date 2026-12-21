@@ -16,6 +16,8 @@ on load:
     set {-beacon level::max} to 1
     set {-beacon level::ascended} to 0.1
     set {-beacon tiers::*} to "1", "2", "3", "max" and "ascended"
+    # the plugin remembers the odds, pools and books: changed here, it works them out again
+    beaconRollsReload()
 
 # % chance of a legendary. the legendary event multiplies it (the extra comes out of common)
 function beaconLegendaryChance(kind: text) :: number:
@@ -25,7 +27,10 @@ function beaconLegendaryChance(kind: text) :: number:
 function beaconUltimateChance(type: text) :: number:
     if ultimateFree({_type}) isn't set:
         return 0
-    set {_kind} to ("random" if {_type} is "random", else "specific")
+    return beaconUltimateBaseChance(("random" if {_type} is "random", else "specific"))
+
+# the same, as if one were left (the plugin checks what's left itself)
+function beaconUltimateBaseChance(kind: text) :: number:
     return min(100, {-beacon ultimate::%{_kind}%} * eventMultiplier("ultimate"))
 
 # % chance of a level tier. the ascended event multiplies ascended (the extra comes out of level 1)
@@ -39,7 +44,7 @@ function beaconTierChance(tier: text) :: number:
 
 function beaconTierName(tier: text) :: text:
     if {_tier} is "ascended":
-        return "<rainbow><obf>!!</obf> <bold>Ascended</bold> <obf>!!</obf></rainbow>"
+        return "<rainbow>!! <bold>Ascended</bold> !!</rainbow>"
     else if {_tier} is "max":
         return "<gold><bold>Max Level"
     else if {_tier} is "1":
@@ -143,45 +148,7 @@ function beaconPool(type: text, legendary: boolean, ascended: boolean) :: texts:
                 add {_enchantment} to {_pool::*}
     return {_pool::*}
 
-# one summon: the book it gives. a roll that can't make a book (no enchantment to pick, or one
-# whose "item:" didn't load) is logged to console and rolled again. an ultimate is claimed for
-# the player right here, so two summons at once can't both get it
-function beaconRoll(type: text, player: player) :: item:
-    if random number between 0 and 100 < beaconUltimateChance({_type}):
-        set {_book} to ultimatePull({_player}, {_type})
-    set {_tries} to 0
-    while {_book} isn't set:
-        add 1 to {_tries}
-        set {_book} to beaconRollOnce({_type})
-        if {_book} isn't set:
-            if {_tries} >= 10:
-                send "[beacons] gave up rolling a %{_type}% book after 10 empty rolls" to console
-                stop loop
-    return {_book}
-
-function beaconRollOnce(type: text) :: item:
-    set {_kind} to ("random" if {_type} is "random", else "specific")
-    set {_legendary} to false
-    if random number between 0 and 100 < beaconLegendaryChance({_kind}):
-        set {_legendary} to true
-
-    set {_tier} to beaconRollTier()
-    set {_ascended} to false
-    if {_tier} is "ascended":
-        set {_ascended} to true
-    set {_pool::*} to beaconPool({_type}, {_legendary}, {_ascended})
-    # nothing of this type can ascend: it's a max level instead
-    if {_pool::*} isn't set:
-        set {_tier} to "max"
-        set {_pool::*} to beaconPool({_type}, {_legendary}, false)
-
-    set {_enchantment} to random element out of {_pool::*}
-    if {_enchantment} isn't set:
-        send "[beacons] nothing to roll: type %{_type}%, legendary %{_legendary}%, tier %{_tier}%" to console
-    else if {-ce::%{_enchantment}%::item} isn't set:
-        send "[beacons] %{_enchantment}% has no book item (its ""item:"" line didn't load)" to console
-    else:
-        return createStoredCustomBook({_enchantment}, beaconTierLevel({_enchantment}, {_tier}))
+# the plugin (BeaconRolls) does the rolling from these odds/pools, and re-reads them when this changes
 
 # "Ultimate", "Ascended", "Legendary", "Ultra Rare", "Rare" or "All" (for announcements)
 function beaconRarity(book: item) :: text:
@@ -216,17 +183,18 @@ function beaconRarityRank(rarity: text) :: number:
         return 1
     return 0
 
-# chat for the summoner (by their setting) and everyone else (by theirs)
-function beaconAnnounce(player: player, book: item):
+# summon chat, for the summoner and everyone else. the plugin (BeaconHandout) announces the same way
+function beaconAnnounce(player: player, book: item, rarity: text = ""):
     tutorialDid({_player}, "beacon")
-    set {_rarity} to beaconRarity({_book})
+    if {_rarity} is "":
+        set {_rarity} to beaconRarity({_book})
     # one of a kind: everyone hears it, whatever their settings
     if {_rarity} is "Ultimate":
         ultimateAnnounce({_player}, data tag "stored_custom_enchantment" of {_book})
         stop
     if shouldSeeBeaconAnnouncement({_player}, "beacon announcements", {_rarity}) is true:
         if {_rarity} is "Ascended":
-            send formatted "<rainbow><obf>!!</obf> <bold>ASCENDED!</bold> <obf>!!</obf>" to {_player}
+            send formatted "<rainbow>!! <bold>ASCENDED!</bold> !!" to {_player}
         else if {_rarity} is "Legendary":
             send formatted "<gold><bold>LEGENDARY!" to {_player}
         else if {_rarity} is "Ultra Rare":
@@ -234,7 +202,7 @@ function beaconAnnounce(player: player, book: item):
         send formatted "You summoned a %name of {_book}% &fenchantment book!" to {_player}
 
     if {_rarity} is "Ascended":
-        set {_message} to formatted "<rainbow><obf>!!</obf> <bold>ASCENDED!</bold> <obf>!!</obf> &f%{_player}% summoned a %name of {_book}% &fbook!"
+        set {_message} to formatted "<rainbow>!! <bold>ASCENDED!</bold> !! &f%{_player}% summoned a %name of {_book}% &fbook!"
     else if {_rarity} is "Legendary":
         set {_message} to formatted "<gold><bold>LEGENDARY! &f%{_player}% summoned a %name of {_book}% &fbook!"
     else if {_rarity} is "Ultra Rare":
@@ -256,9 +224,8 @@ function beaconAnnounce(player: player, book: item):
 
 # events call this when a multiplier changes: open summoning displays redraw their odds
 function beaconRenderGui():
-    for {_player} in all players:
-        if {-bsum::%{_player}%::origin} is set:
-            bsumRenderOdds({_player})
+    beaconRollsReloadOdds()
+    menusOddsChanged()
 
 function beaconItem() :: item:
     set {_item} to beacon named "&b&lBEACON" with lore "&7Right click to summon enchantments!"
@@ -292,10 +259,10 @@ on right click with beacon:
     cancel event
     data tag "stored_level" of event-item isn't set
     # with the display open, a click is a click on it (summon.sk)
-    if {-bsum::%player%::origin} is set:
-        bsumClick(player)
+    if beaconMenuIsOpen(player) is true:
+        beaconMenuClick(player)
     else:
-        bsumOpen(player)
+        beaconMenuOpen(player)
 
 command /beacons:
     trigger:
@@ -306,7 +273,7 @@ command /beacons:
     subcommand summon:
         trigger:
             # for beacons in the balance: the item opens it with a right click
-            bsumOpen(player)
+            beaconMenuOpen(player)
     subcommand balance:
         trigger:
             send "&7You have &b&l%formatNumber({beacons::%player%} ? 0)% BEACONS&7."

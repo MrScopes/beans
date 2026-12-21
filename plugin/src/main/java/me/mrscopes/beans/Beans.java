@@ -3,6 +3,8 @@ package me.mrscopes.beans;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import me.mrscopes.beans.command.Registry;
 import me.mrscopes.beans.display.PlayerDisplays;
+import me.mrscopes.beans.display.PrivateEntities;
+import me.mrscopes.beans.menu.Menus;
 import me.mrscopes.beans.mine.AsyncBlocks;
 import me.mrscopes.beans.mine.MiningEnchants;
 import me.mrscopes.beans.mine.MiningRewards;
@@ -50,6 +52,8 @@ public final class Beans extends JavaPlugin {
         mapManager = new MapManager(this);
         mineManager = new MineManager(this);
         PlayerDisplays.enable(this);
+        PrivateEntities.enable(this);
+        Menus.enable(this);
         AsyncBlocks.enable(this);
         MiningEnchants.enable(this);
         MiningRewards.enable(this);
@@ -72,6 +76,7 @@ public final class Beans extends JavaPlugin {
     public void onDisable() {
         me.mrscopes.beans.test.FakePlayers.removeAll();
         Puppets.disable();
+        Menus.disable();
         MiningEnchants.disable();
         AsyncBlocks.disable();
         if (mineManager != null) {

@@ -27,6 +27,7 @@ public class BeansSkript implements AddonModule {
         SecThread.register(skriptAddon.syntaxRegistry());
         BeansFunctions.register(skriptAddon);
         BeansFunctions.registerGear(skriptAddon);
+        MenuFunctions.register(skriptAddon);
     }
 
     @Override

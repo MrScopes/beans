@@ -57,7 +57,10 @@ public final class SkriptBridge {
     /** Like {@link #call}, returning the function's (first) return value, or null. */
     public static Object callValue(String function, Object... arguments) {
         Function<?> found = Functions.getGlobalFunction(function);
-        if (found == null) return null;
+        if (found == null) {
+            Bukkit.getLogger().warning("[beans] Skript function " + function + " isn't loaded");
+            return null;
+        }
         Object[][] parameters = new Object[arguments.length][];
         for (int i = 0; i < arguments.length; i++) {
             parameters[i] = arguments[i] == null ? null : new Object[]{arguments[i]};
@@ -70,6 +73,48 @@ public final class SkriptBridge {
             Bukkit.getLogger().log(Level.WARNING, "[beans] Skript function " + function + " failed", throwable);
             return null;
         }
+    }
+
+    /** Whether a global Skript function is loaded (scripts unload before this plugin stops) */
+    public static boolean has(String function) {
+        return Functions.getGlobalFunction(function) != null;
+    }
+
+    /** Like {@link #callValue}, with every value the function returned (a list), never null. */
+    public static Object[] callValues(String function, Object... arguments) {
+        Function<?> found = Functions.getGlobalFunction(function);
+        if (found == null) return new Object[0];
+        Object[][] parameters = new Object[arguments.length][];
+        for (int i = 0; i < arguments.length; i++) {
+            parameters[i] = arguments[i] == null ? null : new Object[]{arguments[i]};
+        }
+        try {
+            Object[] result = found.execute(parameters);
+            found.resetReturnValue();
+            return result == null ? new Object[0] : result;
+        } catch (Throwable throwable) {
+            Bukkit.getLogger().log(Level.WARNING, "[beans] Skript function " + function + " failed", throwable);
+            return new Object[0];
+        }
+    }
+
+    /** A function's (first) value as a number, or {@code fallback}. */
+    public static double callNumber(String function, double fallback, Object... arguments) {
+        return number(callValue(function, arguments), fallback);
+    }
+
+    /** A function's (first) value as text, or "". */
+    public static String callText(String function, Object... arguments) {
+        Object value = callValue(function, arguments);
+        return value == null ? "" : value instanceof String text ? text : Classes.toString(value);
+    }
+
+    /** A function's (first) value as an item, or null (an item type gives one of its items). */
+    public static org.bukkit.inventory.ItemStack callItem(String function, Object... arguments) {
+        Object value = callValue(function, arguments);
+        if (value instanceof org.bukkit.inventory.ItemStack item) return item;
+        if (value instanceof ch.njol.skript.aliases.ItemType type) return type.getRandom();
+        return null;
     }
 
     /** Runs a function reference a script stored (like {-ce::nuke::onBreak}). Errors are logged, never thrown. */

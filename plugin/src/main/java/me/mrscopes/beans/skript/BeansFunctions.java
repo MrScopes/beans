@@ -2,9 +2,11 @@ package me.mrscopes.beans.skript;
 
 import ch.njol.skript.lang.function.Functions;
 import me.mrscopes.beans.display.HiddenGear;
+import me.mrscopes.beans.display.PrivateEntities;
 import me.mrscopes.beans.enchantments.EnchantSounds;
 import me.mrscopes.beans.mine.MiningRewards;
 import org.bukkit.Location;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.skriptlang.skript.addon.SkriptAddon;
 import org.skriptlang.skript.common.function.DefaultFunction;
@@ -20,6 +22,16 @@ public final class BeansFunctions {
     private BeansFunctions() {}
 
     public static void register(SkriptAddon addon) {
+        // showOnlyTo(entities, player): see PrivateEntities. spawn them with setVisibleByDefault(false)
+        Functions.register(DefaultFunction.builder(addon, "showOnlyTo", Boolean.class)
+                .description("Only this player sees the entities (and they're forgotten again when removed).")
+                .parameter("entities", Entity[].class)
+                .parameter("player", Player.class)
+                .build(arguments -> {
+                    PrivateEntities.showOnlyTo(arguments.get("entities"), arguments.get("player"));
+                    return true;
+                }));
+
         // playEnchantmentSound(type, sound, volume, pitch, at, players, [origin player]): see EnchantSounds
         Functions.register(DefaultFunction.builder(addon, "playEnchantmentSound", Boolean.class)
                 .description("Plays an enchant's sound to whoever of the players is close enough and hasn't turned it off.")

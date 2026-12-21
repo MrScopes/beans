@@ -1,22 +1,7 @@
 using reflection
 
-# Enchant HUD: a text display riding each player that only they can see. Billboard center turns
-# it with their camera, and a display's translation is applied after that turn, so the
-# translation is in screen space: it stays at the same spot on their screen.
-# Shows the enchants that run for the held item (the worn helmet's when the held item has no
-# enchant type), each one's cooldown or "ready", ability binds, disables and stolen enchants.
-#
-# Placed with /settings hud: fov (match the game's FOV slider), x/y (% from the bottom left), size.
-#
-# {-enchant hud::%player%} = their display
-# {-enchant hud token::%player%} = token of the update loop that counts (a newer one takes over)
-# {-enchant hud text::%player%} / {-enchant hud place::%player%} = last text / placement, to skip
-#   sending the same thing again
-# {-enchant huds::*} = every hud, hidden from whoever joins
-# {-enchant hud order::%player%::%type%::*} = their sorted enchants per type, cleared by
-#   cacheEnchantments whenever their items change
-# {-enchant hud name::%enchantment%::%level%} / {-enchant hud cooldown::%enchantment%::%level%} =
-#   the name and whether it has something to track, the same for everyone. cleared on load
+# enchant hud: a text display riding each player, only they see it. placed with /settings hud
+# shows the held item's enchants with cooldowns, binds and disables
 
 options:
     # how often it updates, in ticks
@@ -95,6 +80,7 @@ function enchantHudSpawn(player: player) :: entity:
     spawn text display at {_player}:
         set {_hud} to display
         make display not persistent
+        display.setVisibleByDefault(false)
         set billboard of display to center
         set text alignment of display to left aligned
         set line width of display to {@width}
@@ -104,7 +90,7 @@ function enchantHudSpawn(player: player) :: entity:
         set brightness override of display to 15
         set teleport duration of display to 0 ticks
         set interpolation duration of display to 0 ticks
-    hide {_hud} from all players where [input isn't {_player}]
+    showOnlyTo({_hud}, {_player})
     add {_hud} to {-enchant huds::*}
     set {-enchant hud::%{_player}%} to {_hud}
     make {_hud} ride {_player}
@@ -276,7 +262,6 @@ on load:
         enchantHudStart({_player})
 
 on join:
-    hide {-enchant huds::*} from player
     wait 1 second
     enchantHudStart(player)
 
