@@ -256,7 +256,8 @@ command /punish <offline player>:
 			after_action: "close"
 			body:
 				add text body:
-					contents: "&3Punishment History for &b%{_target}%%nl%%nl%%{_history}%"
+					# formatted: staff names come from playerDisplay, which is minimessage
+					contents: formatted "&3Punishment History for &b%{_target}%%nl%%nl%%{_history}%"
 					width: 400
 			inputs:
 				add single option input:
