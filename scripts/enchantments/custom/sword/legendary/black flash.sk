@@ -1,0 +1,108 @@
+legendary sword enchantment:
+    id: "black_flash"
+    display: "&f<sprite:blocks:block/wither_rose> <#E0143C><bold>Black Flash"
+    color: "#E0143C"
+    max level: 5
+    shape: "xx / x / xx"
+    priority: 0
+    item: wither rose
+    cost: "normal"
+
+    # extra damage on the next hit
+    > "boost":
+        lvl. 1: 40%
+        lvl. 2: 50%
+        lvl. 3: 60%
+        lvl. 4: 70%
+        lvl. 5: 80%
+        ascended: 100%
+
+    # how long they have to look at it
+    > "window":
+        lvl. 1: 0.4 seconds
+        lvl. 2: 0.4 seconds
+        lvl. 3: 0.45 seconds
+        lvl. 4: 0.45 seconds
+        lvl. 5: 0.5 seconds
+        ascended: 0.55 seconds
+
+    > "cooldown":
+        lvl. 1: 8 seconds
+        lvl. 2: 7 seconds
+        lvl. 3: 7 seconds
+        lvl. 4: 6 seconds
+        lvl. 5: 5 seconds
+        ascended: 4 seconds
+
+options:
+    # blocks off its middle that still count (a little more with ping)
+    size: 0.2
+    # how far to the side it can be (a bit less up)
+    spread: 2.6
+    # how long the next hit stays charged
+    charged: 3 seconds
+    # landing one makes the next spark right away: each in a row has this much of the time and size, and is that much further out
+    chain-time: 0.88
+    chain-size: 0.92
+    chain-spread: 0.3
+    # never under this many ticks
+    chain-least: 5
+
+local function getDescription(level: integer) :: string:
+    set {_boost} to "boost" of "black_flash" at {_level}
+    set {_window} to "window" of "black_flash" at {_level}
+    return "look at a hit's spark within &f%timeFormat({_window})% &7for &f+%{_boost} * 100%%% &7dmg on your next, each in a row is harder"
+
+local function getStatus(player: entity, level: integer) :: string:
+    if {-black flash charged::%{_player}%} is set:
+        return "&cnext hit &f+%("boost" of "black_flash" at {_level}) * 100%%%"
+    if ({-black flash chain::%{_player}%} ? 0) > 0:
+        return "&c%{-black flash chain::%{_player}%}% in a row"
+    return ""
+
+local function onAttack(attacker: entity, sword: item, level: integer, victim: entity, damage: number) :: number:
+    if {_attacker} isn't a player:
+        return 0
+    set {_bonus} to 0
+    if {-black flash charged::%{_attacker}%} is set:
+        delete {-black flash charged::%{_attacker}%}
+        add 1 to {-black flash chain::%{_attacker}%}
+        set {-black flash last::%{_attacker}%} to now
+        enchantBlackFlashStrike({_attacker}, {_victim})
+        set {_bonus} to {_damage} * ("boost" of "black_flash" at {_level})
+    # who they were on died, and that was a while ago
+    else if {-black flash last::%{_attacker}%} is set:
+        if time since {-black flash last::%{_attacker}%} > 5 seconds:
+            blackFlashEnd({_attacker})
+
+    # no cooldown until they've missed one
+    resetEnchantCooldown({_attacker}, "black_flash")
+    if enchantEnemy({_attacker}, {_victim}) is true:
+        set {_chain} to {-black flash chain::%{_attacker}%} ? 0
+        set {_window} to (ticks of ("window" of "black_flash" at {_level})) * ({@chain-time} ^ {_chain})
+        set {-black flash level::%{_attacker}%} to {_level}
+        enchantBlackFlash({_attacker}, {_victim}, max({@chain-least}, round({_window})), {@size} * ({@chain-size} ^ {_chain}), {@spread} + {@chain-spread} * min({_chain}, 6))
+    return {_bonus}
+
+local function blackFlashEnd(player: entity):
+    delete {-black flash chain::%{_player}%}, {-black flash last::%{_player}%}
+
+function blackFlashAimed(player: player, hit: boolean):
+    set {_level} to {-black flash level::%{_player}%}
+    {_level} is set
+    if {_hit} is true:
+        set {_until} to {@charged} from now
+        set {-black flash charged::%{_player}%} to {_until}
+        playEnchantmentSound("combat", "minecraft:entity.lightning_bolt.thunder", 0.5, 2, location of {_player}, {_player})
+        playEnchantmentSound("combat", "minecraft:block.respawn_anchor.charge", 1, 1.6, location of {_player}, {_player})
+        wait {@charged}
+        {-black flash charged::%{_player}%} is {_until}
+        delete {-black flash charged::%{_player}%}
+    else:
+        playEnchantmentSound("combat", "minecraft:block.fire.extinguish", 0.4, 1.6, location of {_player}, {_player})
+    blackFlashEnd({_player})
+    startEnchantCooldown({_player}, "black_flash", {_level})
+
+on quit:
+    delete {-black flash charged::%player%}, {-black flash level::%player%}
+    blackFlashEnd(player)
