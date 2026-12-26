@@ -132,70 +132,9 @@ function miningAsyncPayout(player: player, job: object):
             add {_sell value} to {_total money}
             add {_dust value} to {_total dust}
 
-        add {_total blocks} to {blocks::%{_player}%}, {level progress::%{_player}%}, {total level progress::%{_player}%}
+        addEarnings({_player}, {_total blocks} ? 0, {_total money} ? 0, {_total dust} ? 0, {_total blocks} ? 0)
         clanPointsBlocks({_player}, {_total blocks} ? 0)
-        add {_total money} to {money::%{_player}%}
-        add {_total dust} to {dust::%{_player}%}
         miningEarned({_player}, {_total money} ? 0, {_total dust} ? 0)
-
-# {_player} can be any entity. players always use their cache. mobs use theirs if they have
-# one (cacheMobEnchantments, /dummy, bosses), otherwise the item they're holding/wearing
-function sortedEnchantments(item: item, player: entity = {_}) :: objects:
-    set {_type} to enchantmentTypeFromItem(type of {_item})
-    set {_cached} to false
-    if {_player} is a player:
-        set {_cached} to true
-    else if {_type} is set:
-        if {-cached enchantments::%{_player}%::%{_type}%::*} is set:
-            set {_cached} to true
-
-    if {_cached} is true:
-        set {_enchantments::*} to keyed {-cached enchantments::%{_player}%::%{_type}%::*}
-    else:
-        set {_enchantments::*} to custom enchantments of {_item}
-
-    for {_enchantment}, {_level} in {_enchantments::*}:
-        if {-ce::%{_enchantment}%::display} isn't set:
-            continue
-
-        if {-ce::%{_enchantment}%::priority} isn't set:
-            continue
-
-        add {_enchantment} to {_enabled enchantments::*}
-
-    sort {_enabled enchantments::*} in descending order by {-ce::%input%::priority}
-
-    loop {_enabled enchantments::*}:
-        set {_enchantment} to loop-value
-        set {_sorted::%{_enchantment}%} to {_enchantments::%{_enchantment}%}
-
-    return {_sorted::*}
-
-# true if an enchant from {_player} should hit {_entity} (not them, clanmates, their summons, armor stands or spawn)
-function enchantEnemy(player: entity, entity: entity) :: boolean:
-    if {-%{_player}%::owner} is set:
-        set {_player} to {-%{_player}%::owner}
-    if any:
-        {_entity} isn't alive
-        {_entity} isn't a living entity
-        {_entity} is {_player}
-        {_entity} is an armor stand
-        {-%{_entity}%::owner} is {_player}
-        {_entity} is within bound with id "spawn"
-    then:
-        return false
-    if {clan::%{_player}%} is set:
-        if {clan::%{_player}%} is {clan::%{_entity}%}:
-            return false
-    return true
-
-# the mining action bar. anything that stacks up while you mine (grinder, fervor, ...) sets its
-# own piece as {-mining bar::%player%::%source%} and deletes it when it's gone, then calls this
-function miningActionBar(player: player):
-    for {_piece} in {-mining bar::%{_player}%::*}:
-        add {_piece} to {_parts::*}
-    add "&7Proc rate &f%formatNumber(1 + ({-mining luck::%{_player}%} ? 0), "#.###")%x" to {_parts::*}
-    send action bar join {_parts::*} with " &8| " to {_player}
 
 # mining earn hooks: set {-mining earn hooks::%player%::%source%} to a function to hear about earnings. can run async
 function miningEarned(player: player, money: number, dust: number):
@@ -207,23 +146,3 @@ function summonDamage(victim: entity, summon: entity, damage: number, cause: str
     set {-damage summon::%{_victim}%} to {_summon}
     damage({_victim}, {-%{_summon}%::owner}, {_damage}, {_cause})
     delete {-damage summon::%{_victim}%}
-
-# summon max health multiplier from "summon health" stats (arise). it's a passive
-function summonHealthMultiplier(owner: entity) :: number:
-    set {_multiplier} to 1
-    if {_owner} isn't a player:
-        return {_multiplier}
-    if hasCustomEffect({_owner}, "passive disable") is true:
-        return {_multiplier}
-    for {_type} in "sword", "armor" and "bow":
-        for {_enchantment}, {_level} in keyed {-cached enchantments::%{_owner}%::%{_type}%::*}:
-            if {-ce::%{_enchantment}%::type} isn't set:
-                continue
-            add ("summon health" of {_enchantment} at {_level}) ? 0 to {_multiplier}
-    return {_multiplier}
-
-# {-no proc::%entity%::%enchantment%} stops that enchant procing on them (like rifts and atomic)
-function enchantBlockedOn(target: entity, enchantment: string) :: boolean:
-    if {-no proc::%{_target}%::%{_enchantment}%} is set:
-        return true
-    return false

@@ -26,7 +26,7 @@ import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Pickaxe enchant rolls and the mining work queue, the hot path of enchantments/events.sk and
+ * Pickaxe enchant rolls and the mining work queue, the hot path of the enchants and
  * enchantments/queue.sk. Everything that's ever tuned stays in Skript: the enchants themselves
  * ({-ce::*}: stats, onBreak), what a player has ({-cached enchantments::*}), cooldowns
  * ({-enchant cooldown::*}), luck, effects, multipliers and compensation payouts (miningCompensate).
@@ -122,12 +122,14 @@ public final class MiningEnchants implements Listener {
     public static void reload(String enchantment) {
         DEFINITIONS.remove(enchantment);
         EnchantStats.reload(enchantment);
+        me.mrscopes.beans.enchantments.Enchants.reload(enchantment);
     }
 
     /** zcache.sk loaded: every enchant may have changed. */
     public static void reloadAll() {
         DEFINITIONS.clear();
         EnchantStats.reloadAll();
+        me.mrscopes.beans.enchantments.Enchants.reloadAll();
     }
 
     // ------------------------------------------------------------------ roll
@@ -250,8 +252,7 @@ public final class MiningEnchants implements Listener {
     }
 
     private static boolean effectActive(String effect, String key) {
-        Object until = SkriptBridge.get("-custom effect::" + effect + "::" + key);
-        return until instanceof java.util.Date date && date.getTime() > System.currentTimeMillis();
+        return me.mrscopes.beans.bars.Effects.left(java.util.UUID.fromString(key), effect) > 0;
     }
 
     /**

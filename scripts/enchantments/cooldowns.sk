@@ -1,16 +1,6 @@
-# every cooldown that starts on this entity is multiplied by these (hex, ...). each source sets
-# {-cooldown multiplier::%entity%::%source%} and deletes it when it's done
-function cooldownMultiplier(entity: entity) :: number:
-    set {_multiplier} to 1
-    for {_each} in {-cooldown multiplier::%{_entity}%::*}:
-        set {_multiplier} to {_multiplier} * {_each}
-    return {_multiplier}
-
-# each ability has its own cooldown under its id: the enchant's own id uses "cooldown", others "<ability> cooldown"
-function abilityCooldownKey(ability: string) :: string:
-    if {-ce ability::%{_ability}%::enchantment} is {_ability}:
-        return "cooldown"
-    return "%{_ability}% cooldown"
+# they tried an ability while theirs are disabled (the plugin runs this). the hud already shows how long it lasts
+function abilitiesDisabledNotice(player: player, left: timespan):
+    playEnchantmentSound("combat", "minecraft:block.note_block.bass", 0.6, 0.5, location of {_player}, {_player})
 
 # its display: name, or the id in proper case
 function abilityName(ability: string) :: string:
@@ -21,63 +11,72 @@ function abilityName(ability: string) :: string:
     replace all "_" with " " in {_name}
     return proper case {_name}
 
-# ability: which of the enchantment's abilities was used (active ones only)
-function startEnchantCooldown(player: entity, enchantment: string, level: integer, active: boolean = false, ability: string = {_}):
-    set {_key} to {_enchantment}
-    set {_stat} to "cooldown"
-    if {_ability} is set:
-        set {_key} to {_ability}
-        set {_stat} to abilityCooldownKey({_ability})
-    set {_cooldown} to {_stat} of {_enchantment} at {_level}
-    set {_uses cooldown} to true
-    if {_active} isn't true:
-        if {-ce::%{_enchantment}%::abilities::*} is set:
-            set {_uses cooldown} to false
+# dying starts sword, bow and armor enchants over. pickaxe ones keep their cooldowns, and so does any
+# enchantment with "reset on death: false" (like tree of life)
+# a tick later: onDeath/onKill enchants and kill credit still read these in the same event
+on death of player with priority monitor:
+    event isn't cancelled
+    set {_player} to victim
+    wait 1 tick
+    resetCombatEnchants({_player})
 
-    if all:
-        {_uses cooldown} is true
-        {_cooldown} is set
-    then:
-        set {_cooldown} to {_cooldown} * cooldownMultiplier({_player})
-        set {-enchant cooldown::%{_player}%::%{_key}%} to now + {_cooldown}
-        set {-enchant cooldown::%{_player}%::%{_key}%::level} to {_level}
+# cooldowns, and the combos and buffs that don't clear themselves on death (the rest do, in their own scripts)
+function resetCombatEnchants(player: player):
+    for {_key} in indexes of {-enchant cooldown::%{_player}%::*}:
+        # an ability's cooldown is under its own id
+        set {_enchantment} to {-ce ability::%{_key}%::enchantment} ? {_key}
+        if all:
+            {-ce::%{_enchantment}%::type} isn't "pickaxe"
+            {-ce::%{_enchantment}%::reset on death} isn't false
+        then:
+            delete {-enchant cooldown::%{_player}%::%{_key}%::*}
+            delete {-enchant cooldown::%{_player}%::%{_key}%}
 
-function resetEnchantCooldown(player: player, enchantment: string = {_}):
-    if {_enchantment} isn't set:
-        delete {-enchant cooldown::%{_player}%::*}
-    else:
-        delete {-enchant cooldown::%{_player}%::%{_enchantment}%}
+    delete {-atomic hits::%{_player}%::*}
+    delete {-cleave::%{_player}%}
+    delete {-momentum::%{_player}%::*}
+    delete {-shots hit in a row::%{_player}%}
+    delete {-reaper empower::%{_player}%}
+    delete {-retaliate::%{_player}%}
+    # a parry (substitution) that was still open
+    delete {-parry::%{_player}%}, {-parry level::%{_player}%}
+    # an execution sentence they had on someone: its loop sees this and takes the mark down
+    delete {-sentence::%{_player}%}, {-sentence victim::%{_player}%}, {-sentence hits::%{_player}%}
+    # mark's extra damage on them
+    delete {-marked::%{_player}%}, {-marked level::%{_player}%}, {-marked multiplier::%{_player}%}
 
-function getRemainingEnchantCooldown(player: player, enchantment: string) :: timespan:
-    set {_expires} to {-enchant cooldown::%{_player}%::%{_enchantment}%}
 
-    if {_expires} is set:
-        return time remaining until {_expires}
+# what they have on cooldown, soonest first. admins can clear them: all of them, pickaxe ones too
+command /cooldowns:
+    aliases: /cooldown
+    trigger:
+        if sender isn't a player:
+            send "&cUsage: /cooldowns reset <player>"
+            stop
+        for {_key} in indexes of {-enchant cooldown::%player%::*}:
+            set {_left} to getRemainingEnchantCooldown(player, {_key})
+            if {_left} > 0 seconds:
+                set {_left::%{_key}%} to ceil((ticks of {_left}) / 20)
+        if {_left::*} isn't set:
+            send "&7Nothing is on cooldown."
+            stop
+        set {_keys::*} to indexes of {_left::*}
+        sort {_keys::*} by {_left::%input%}
+        send "&7Your cooldowns"
+        for {_key} in {_keys::*}:
+            set {_name} to {-ce::%{_key}%::display} ? "&f%abilityName({_key})%"
+            set {_time} to "%{_left::%{_key}%}% seconds" parsed as timespan
+            send formatted "&8• %{_name}%&r &7%timeFormat({_time})%"
 
-    return 0 seconds
-
-function reduceCooldown(player: player, flat: timespan = 0 seconds, percent: number = 0, enchantment: string = {_}):
-    if {_enchantment} isn't set:
-        loop indexes of {-enchant cooldown::%{_player}%::*}:
-            if loop-value does not contain "::":
-                reduceCooldown({_player}, flat: {_flat}, percent: {_percent}, enchantment: loop-value)
-    else:
-        set {_expires} to {-enchant cooldown::%{_player}%::%{_enchantment}%}
-
-        if {_expires} is set:
-            set {_remaining} to time remaining until {_expires}
-
-            if {_remaining} <= 0 seconds:
-                resetEnchantCooldown({_player}, {_enchantment})
+    subcommand reset [<target: player>]:
+        permission: beans.admin
+        trigger:
+            set {_target} to {_target} ? player
+            if {_target} isn't set:
+                send "&cUsage: /cooldowns reset <player>"
                 stop
-
-            set {_percent} to max(0, min(100, {_percent}))
-            set {_percent decimal} to {_percent} / 100
-
-            set {_percent reduction} to {_remaining} * {_percent decimal}
-            set {_total reduction} to {_flat} + {_percent reduction}
-
-            if {_total reduction} >= {_remaining}:
-                resetEnchantCooldown({_player}, {_enchantment})
+            resetEnchantCooldown({_target})
+            if {_target} is sender:
+                send "&7Your cooldowns are reset."
             else:
-                set {-enchant cooldown::%{_player}%::%{_enchantment}%} to {_expires} - {_total reduction}
+                send "&7Reset &f%{_target}'s name%&7's cooldowns."

@@ -13,5 +13,6 @@ public class Registry {
         new MineCommand(registrar);
         new TopCommand(registrar);
         new me.mrscopes.beans.disguise.DisguiseCommand(registrar);
+        me.mrscopes.beans.enchantments.BookEvents.commands(registrar);
     }
 }

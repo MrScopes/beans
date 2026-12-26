@@ -96,7 +96,7 @@ command /vault [<vault number: text> [<vault owner: text>]]:
                     stop
                 vaultOpen(player, {_owner}, {_vault})
 
-# fills a fresh inventory from the saved slots and opens it, then updates the items' lore (vaultRefresh)
+# fills a fresh inventory from the saved slots and opens it, then updates the items' lore
 function vaultOpen(viewer: player, owner: offline player, vault: integer):
     set {-vault busy::%{_owner}%::%{_vault}%} to "open"
     set {_inventory} to chest inventory with 6 rows named "%{_owner}%'s vault #%{_vault}%"
@@ -125,48 +125,7 @@ function vaultOpen(viewer: player, owner: offline player, vault: integer):
         delete {-vault busy::%{_owner}%::%{_vault}%}
         stop
 
-    vaultRefresh({_viewer}, {_inventory}, {_stored})
-
-# lore rebuilt async, put back only into slots that still hold the same stack (no dupes)
-function vaultRefresh(viewer: player, inventory: inventory, stored: object):
-    # waits its turn for a worker; gives up if the vault was closed meanwhile
-    while {-vault workers}.get() >= {@workers}:
-        wait 1 tick
-        if {-vault inventory::%{_viewer}%} isn't {_inventory}:
-            stop
-    if {-vault inventory::%{_viewer}%} isn't {_inventory}:
-        stop
-    {-vault workers}.incrementAndGet()
-    for {_slot} in integers between 0 and 53:
-        set {_stack} to {_stored}.get({_slot})
-        if {_stack} is set:
-            set {_items::%{_slot}%} to {_stack}
-    async:
-        for {_index}, {_item} in keyed {_items::*}:
-            if needsAscendedSerial({_item}) is true:
-                add {_index} to {_main thread::*}
-            else:
-                set {_rebuilt} to updatedItem({_item})
-                if {_rebuilt} is set:
-                    set {_rebuilt::%{_index}%} to {_rebuilt}
-        {-vault workers}.decrementAndGet()
-        sync:
-            # still open (not closed, or closed and opened again as a new inventory)
-            if {-vault inventory::%{_viewer}%} is {_inventory}:
-                # the rare item that gets a new ascended number
-                for {_index} in {_main thread::*}:
-                    set {_rebuilt} to updatedItem({_items::%{_index}%})
-                    if {_rebuilt} is set:
-                        set {_rebuilt::%{_index}%} to {_rebuilt}
-                for {_index}, {_rebuilt} in keyed {_rebuilt::*}:
-                    # a keyed loop's index is text
-                    set {_slot} to {_index} parsed as integer
-                    set {_now} to {_inventory}.getItem({_slot})
-                    if all:
-                        {_now} is set
-                        {_now}.equals({_stored}.get({_slot})) is true
-                    then:
-                        set slot {_slot} of {_inventory} to {_rebuilt}
+    updateInventory({_inventory})
 
 # writes the slots of {_current} that differ from {_stored} (both slot -> ItemStack). safe on any thread
 function vaultSave(owner: offline player, vault: integer, stored: object, current: object):

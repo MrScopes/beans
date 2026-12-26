@@ -18,6 +18,7 @@ import org.bukkit.entity.TNTPrimed;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import me.mrscopes.beans.enchantments.Enchants;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
@@ -157,7 +158,8 @@ public final class Puppets implements Listener {
         Puppet hurt = of(event.getEntity()), hitting = of(attacker);
         if (hurt != null && hurt.ownedBy(attacker)) event.setCancelled(true);
         else if (hitting != null && hitting.ownedBy(event.getEntity())) event.setCancelled(true);
-        else if (hurt != null && hitting != null && hurt.owner() != null && hurt.owner() == hitting.owner()) event.setCancelled(true);
+        // the owner's clanmates and their summons too
+        else if ((hurt != null || hitting != null) && Enchants.ally(attacker, event.getEntity())) event.setCancelled(true);
     }
 
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)

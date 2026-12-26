@@ -10,9 +10,13 @@ function customDamage(victim: entity, damage: number, attacker: entity = {_}) ::
     set {_damage} to {_damage} * (1 - ({_armor} * 0.02))
     return {_damage}
 
-# cause: what dealt it, an enchant's id like "atomic"
+# cause: what dealt it, an enchant's id like "atomic". allies (isAlly) take nothing
 function damage(victim: entity, attacker: entity, damage: number, cause: string, customDamage: boolean = true, calculateWithEffects: boolean = false) :: number:
+    if isAlly({_attacker}, {_victim}) is true:
+        return 0
     set {-last attacker::%{_victim}%} to {_attacker}
+    # for /damagereport
+    set {-damage raw::%{_victim}%} to {_damage}
     if {_customDamage} is true:
         if {_calculateWithEffects} is false:
             set {_damage} to customDamage({_victim}, {_damage})
@@ -23,7 +27,7 @@ function damage(victim: entity, attacker: entity, damage: number, cause: string,
     reset {_victim}'s no damage time
     damage {_victim} by {_damage}
     reset {_victim}'s no damage time
-    delete {-damage cause::%{_victim}%}
+    delete {-damage cause::%{_victim}%}, {-damage raw::%{_victim}%}
 
 on damage of player with priority lowest:
     if attacker is a player:
@@ -32,6 +36,7 @@ on damage of player with priority lowest:
             set damage to customDamage(victim, damage, attacker)
         else:
             set damage to customDamage(victim, damage)
+        damageStep(victim, "armor and effects", "victim")
     else if attacker is a mob:
         set {-last attacker::%victim%} to {-owner::%attacker%}
 

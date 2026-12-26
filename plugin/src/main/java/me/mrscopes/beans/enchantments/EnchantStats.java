@@ -60,7 +60,7 @@ public final class EnchantStats {
 
     private static Object resolve(Stats stats, String key, long level) {
         Map<String, Object> levels = stats.levels.computeIfAbsent(key,
-                ignored -> new HashMap<>(SkriptBridge.list("-ce::" + stats.name + "::" + key + "::*")));
+                ignored -> new HashMap<>(SkriptBridge.copy("-ce::" + stats.name + "::" + key + "::*")));
         long maxLevel = stats.maxLevel;
         Object value = levels.get(Long.toString(level));
         // ascended: the tuned value, or the old overlevel's extrapolation

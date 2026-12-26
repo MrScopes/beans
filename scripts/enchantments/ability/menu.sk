@@ -42,6 +42,7 @@ function bindSet(player: player, ability: string, bind: string):
     else:
         set ability bind of {_ability} for {_player} to {_bind}
         send "&7Ability bind for &f%abilityName({_ability})% &7has been set to &e[%bindText(ability bind of {_ability} for {_player})%]&8." to {_player}
+    enchantHudRefresh({_player})
     updateInventory({_player}'s inventory)
 
 # the list: one button per ability, showing its key

@@ -58,7 +58,7 @@ effect:
 
 effect:
     patterns:
-        (display:display|color:color|max level:max level|priority:priority|item:item|cost:cost)\: %object%
+        (display:display|color:color|max level:max level|priority:priority|item:item|cost:cost|shape:shape)\: %object%
     usable in:
         custom event "enchantment"
     parse:
@@ -74,6 +74,28 @@ effect:
             set {-ce ability::%{-current ce ability::name}%::display} to expr-1
             stop
         set {-ce::%{_enchantment}%::%{_key}%} to expr-1
+
+# optional, for sword, bow and armor enchantments. false: dying doesn't reset its cooldowns, its abilities'
+# included (resetCombatEnchants). without it they reset. pickaxe ones never do
+effect:
+    patterns:
+        reset on death\: %boolean%
+    usable in:
+        custom event "enchantment"
+    trigger:
+        set {-ce::%{-current ce::name}%::reset on death} to expr-1
+        if {-current ce::type} is "pickaxe":
+            send "Enchantment %{-current ce::name}% has 'reset on death', but pickaxe cooldowns never reset on death!" to ops and console
+
+# optional. true: the enchant hud keeps it with "Only Show Active Enchants" on, and shows an armor one while
+# holding a sword or bow too. false: the hud never lists it. (hud.sk has the rest)
+effect:
+    patterns:
+        shows in hud\: %boolean%
+    usable in:
+        custom event "enchantment"
+    trigger:
+        set {-ce::%{-current ce::name}%::shows in hud} to expr-1
 
 condition > %string%:
     check:

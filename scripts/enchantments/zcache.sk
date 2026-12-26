@@ -26,7 +26,6 @@ on load:
             if {-vanilla enchantment::%loop-value-1%::money cost::%loop-value-2%} is not set:
                 send "Vanilla enchantment %loop-value-1% level %loop-value-2% is missing a money cost!" to ops and console
 
-    refreshEnchantmentGui()
     # the mining roll and beacon summons (Java) cache what they read from {-ce::*}
     MiningEnchants.reloadAll()
     beaconRollsReload()
@@ -64,7 +63,7 @@ function cacheSpecificEnchantment(enchantment: string, broadcast: boolean = true
     else:
         set {_script} to script named "enchantments/custom/%{_type}%/%{_script name}%"
 
-    for {_function} in "onBreak", "onAttack", "onAttacked", "onDeath", "onApply", "onUnapply", "onShoot", "onHit", "onKill", "onEffect", "getDescription", "getCombo":
+    for {_function} in "onBreak", "onAttack", "onAbsorbed", "onAttacked", "onDeath", "onApply", "onUnapply", "onShoot", "onHit", "onKill", "onEffect", "onShotMove", "onShotHit", "onShotReturn", "onShotEnd", "onGuard", "getDescription", "getCombo", "getStatus":
         set {-ce::%{_enchantment}%::%{_function}%} to function named {_function} from {_script}
 
     for {_property} in "getDescription", "max level", "display", "type", "priority", "item":

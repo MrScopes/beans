@@ -25,6 +25,18 @@ public final class SkriptBridge {
         return Variables.getVariable(name, null, false);
     }
 
+    /** A copy of a list variable in its order, for reading off the main thread: the real one can change halfway. */
+    @SuppressWarnings("unchecked")
+    public static Map<String, Object> copy(String name) {
+        FastVariables.lock();
+        try {
+            Object value = Variables.getVariable(name, null, false);
+            return value instanceof Map<?, ?> map ? new java.util.LinkedHashMap<>((Map<String, Object>) map) : Collections.emptyMap();
+        } finally {
+            FastVariables.unlock();
+        }
+    }
+
     /** A list variable ("name::*") as index → value; nested lists are maps. Empty if unset. */
     @SuppressWarnings("unchecked")
     public static Map<String, Object> list(String name) {
@@ -63,7 +75,7 @@ public final class SkriptBridge {
         }
         Object[][] parameters = new Object[arguments.length][];
         for (int i = 0; i < arguments.length; i++) {
-            parameters[i] = arguments[i] == null ? null : new Object[]{arguments[i]};
+            parameters[i] = arguments[i] == null ? null : list(arguments[i]);
         }
         try {
             Object[] result = found.execute(parameters);
@@ -73,6 +85,20 @@ public final class SkriptBridge {
             Bukkit.getLogger().log(Level.WARNING, "[beans] Skript function " + function + " failed", throwable);
             return null;
         }
+    }
+
+    /** one value, or an array for a parameter that takes a list */
+    private static Object[] list(Object argument) {
+        return argument instanceof Object[] many ? many.length == 0 ? null : many : new Object[]{argument};
+    }
+
+    /** Adds to a number variable. Main thread, so nothing in between gets lost. Whole numbers stay whole, like in scripts. */
+    public static void add(String name, double amount) {
+        if (amount == 0 || Double.isNaN(amount)) return;
+        Object before = get(name);
+        double after = number(before, 0) + amount;
+        boolean whole = !(before instanceof Double || before instanceof Float) && amount == Math.rint(amount) && Math.abs(after) < 1L << 53;
+        set(name, whole ? (Object) (long) after : (Object) after);
     }
 
     /** Whether a global Skript function is loaded (scripts unload before this plugin stops) */
@@ -86,7 +112,7 @@ public final class SkriptBridge {
         if (found == null) return new Object[0];
         Object[][] parameters = new Object[arguments.length][];
         for (int i = 0; i < arguments.length; i++) {
-            parameters[i] = arguments[i] == null ? null : new Object[]{arguments[i]};
+            parameters[i] = arguments[i] == null ? null : list(arguments[i]);
         }
         try {
             Object[] result = found.execute(parameters);
@@ -119,11 +145,18 @@ public final class SkriptBridge {
 
     /** Runs a function reference a script stored (like {-ce::nuke::onBreak}). Errors are logged, never thrown. */
     public static void run(Object reference, Object... arguments) {
-        if (!(reference instanceof DynamicFunctionReference<?> function)) return;
+        runValue(reference, arguments);
+    }
+
+    /** Like {@link #run}, returning the function's (first) return value, or null. */
+    public static Object runValue(Object reference, Object... arguments) {
+        if (!(reference instanceof DynamicFunctionReference<?> function)) return null;
         try {
-            function.execute(null, arguments);
+            Object[] result = function.execute(null, arguments);
+            return result == null || result.length == 0 ? null : result[0];
         } catch (Throwable throwable) {
             Bukkit.getLogger().log(Level.WARNING, "[beans] Skript function " + function.name() + " failed", throwable);
+            return null;
         }
     }
 }
