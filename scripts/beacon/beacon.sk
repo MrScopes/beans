@@ -193,20 +193,21 @@ function beaconAnnounce(player: player, book: item, rarity: text = ""):
         ultimateAnnounce({_player}, data tag "stored_custom_enchantment" of {_book})
         stop
     if shouldSeeBeaconAnnouncement({_player}, "beacon announcements", {_rarity}) is true:
+        set {_wow} to ""
         if {_rarity} is "Ascended":
-            send formatted "<color:#B66BFF>✧</color> <gradient:#FF7AD9:#E07BFF:#B66BFF:#8F5CFF:#B66BFF:#E07BFF:#FF7AD9><bold>ASCENDED</bold></gradient><color:#FF7AD9><bold>!</bold></color>" to {_player}
+            set {_wow} to "<color:#B66BFF>✧</color> <gradient:#FF7AD9:#E07BFF:#B66BFF:#8F5CFF:#B66BFF:#E07BFF:#FF7AD9>Ascended!</gradient> "
         else if {_rarity} is "Legendary":
-            send formatted "<gold><bold>LEGENDARY!" to {_player}
+            set {_wow} to "&6Legendary! "
         else if {_rarity} is "Ultra Rare":
-            send "&b&lULTRA LUCKY!" to {_player}
-        send formatted "You summoned a %name of {_book}% &fenchantment book!" to {_player}
+            set {_wow} to "&bUltra lucky! "
+        send formatted "%{_wow}%&fYou summoned a %name of {_book}% &fenchantment book!" to {_player}
 
     if {_rarity} is "Ascended":
-        set {_message} to formatted "<color:#B66BFF>✧</color> <gradient:#FF7AD9:#E07BFF:#B66BFF:#8F5CFF:#B66BFF:#E07BFF:#FF7AD9><bold>ASCENDED</bold></gradient><color:#FF7AD9><bold>!</bold></color> &f%{_player}% summoned a %name of {_book}% &fbook!"
+        set {_message} to formatted "<color:#B66BFF>✧</color> <gradient:#FF7AD9:#E07BFF:#B66BFF:#8F5CFF:#B66BFF:#E07BFF:#FF7AD9>Ascended!</gradient> &f%{_player}% summoned a %name of {_book}% &fbook!"
     else if {_rarity} is "Legendary":
-        set {_message} to formatted "<gold><bold>LEGENDARY! &f%{_player}% summoned a %name of {_book}% &fbook!"
+        set {_message} to formatted "&6Legendary! &f%{_player}% summoned a %name of {_book}% &fbook!"
     else if {_rarity} is "Ultra Rare":
-        set {_message} to formatted "<aqua><bold>INSANELY LUCKY! &f%{_player}% summoned a %name of {_book}% &fbook!"
+        set {_message} to formatted "&bInsanely lucky! &f%{_player}% summoned a %name of {_book}% &fbook!"
     else if {_rarity} is "Rare":
         set {_message} to formatted "%{_player}% summoned a %name of {_book}% &fenchantment book!"
 
@@ -278,7 +279,7 @@ command /beacons:
             beaconMenuOpen(player)
     subcommand balance:
         trigger:
-            send "&7You have &b&l%formatNumber({beacons::%player%} ? 0)% BEACONS&7."
+            send "&7You have &b%formatNumber({beacons::%player%} ? 0)% beacons&7."
     subcommand pay [<target: text> [<amount: integer>]]:
         suggestions:
             set arg-1's suggestions to names of all players
@@ -301,8 +302,8 @@ command /beacons:
             else:
                 remove {_amount} from {beacons::%player%}
                 add {_amount} to {beacons::%{_receiver}%}
-                send "&7Paid &b&l%{_amount}% BEACONS &7to %{_receiver}%."
-                send "&7Received &b&l%{_amount}% BEACONS &7from %player%." to {_receiver}
+                send "&7Paid &b%{_amount}% beacons &7to %{_receiver}%."
+                send "&7Received &b%{_amount}% beacons &7from %player%." to {_receiver}
     subcommand withdraw [<amount: text>]:
         suggestions:
             set arg-1's suggestions to "all" and "%{beacons::%player%} ? 0%"
@@ -320,7 +321,7 @@ command /beacons:
             else:
                 remove {_count} from {beacons::%player%}
                 giveORvaultORdrop(player, {_count} of beaconItem())
-                send "&7Withdrew &b&l%{_count}% BEACONS &7for &b%{_count}% &7items."
+                send "&7Withdrew &b%{_count}% beacons &7for &b%{_count}% &7items."
     subcommand deposit [<amount: text>]:
         suggestions:
             set arg-1's suggestions to "all"
@@ -341,7 +342,7 @@ command /beacons:
             else if player has {_count} of beaconItem():
                 remove {_count} of beaconItem() from player's inventory
                 add {_count} to {beacons::%player%}
-                send "&7Deposited &b&l%{_count}% BEACONS &7from your inventory."
+                send "&7Deposited &b%{_count}% beacons &7from your inventory."
             else:
                 send "&cYou don't have that many beacon items."
     subcommand admin <target: text> [<amount: integer>]:
@@ -353,12 +354,12 @@ command /beacons:
             if {_receiver} isn't set:
                 send "&cThat player has never played."
             else if {_amount} isn't set:
-                send "&7%{_receiver}% has &b&l%formatNumber({beacons::%{_receiver}%} ? 0)% BEACONS&7."
+                send "&7%{_receiver}% has &b%formatNumber({beacons::%{_receiver}%} ? 0)% beacons&7."
             else if {_amount} < 0:
                 send "&c/beacons admin <player> [amount]"
             else:
                 set {beacons::%{_receiver}%} to {_amount}
-                send "&7%{_receiver}% now has &b&l%{_amount}% BEACONS&7."
+                send "&7%{_receiver}% now has &b%{_amount}% beacons&7."
 
 # {_reason} finishes "You got 2 beacons for ...", like "reaching level 25"
 function giveBeacons(player: player, amount: integer, reason: text = ""):

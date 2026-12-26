@@ -169,7 +169,7 @@ public final class BeaconRolls {
         return false;
     }
 
-    private static long maxLevel(String enchantment) {
+    static long maxLevel(String enchantment) {
         return MAX_LEVELS.computeIfAbsent(enchantment,
                 name -> (long) SkriptBridge.number(SkriptBridge.get("-ce::" + name + "::max level"), 1));
     }
@@ -187,7 +187,7 @@ public final class BeaconRolls {
         String key = enchantment + " " + level;
         Book book = BOOKS.get(key);
         if (book == null) {
-            book = made(SkriptBridge.callItem("createStoredCustomBook", enchantment, level));
+            book = made(me.mrscopes.beans.enchantments.Books.custom(enchantment, level, null, 0));
             if (book == null) return null;
             BOOKS.put(key, book);
         }
@@ -239,7 +239,7 @@ public final class BeaconRolls {
         else if (tier.equals("max")) level = max;
         else level = Math.min(max, parseLevel(tier));
         // ascended books are numbered: made fresh every time
-        if (ascended) return made(SkriptBridge.callItem("createStoredCustomBook", enchantment, level));
+        if (ascended) return made(me.mrscopes.beans.enchantments.Books.custom(enchantment, level, null, 0));
         Book book = book(enchantment, level);
         if (book == null) {
             Bukkit.getLogger().warning("[beacons] " + enchantment + " made no book (its \"item:\" line didn't load?)");

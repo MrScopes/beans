@@ -1,0 +1,44 @@
+# /summons: beacons summoned, wheels spun and super spins used, theirs and the whole server's
+# {beacons summoned::<uuid>}, {wheels spun::<uuid>}, {super spins spun::<uuid>} (also /top boards)
+# {summon total::<the same name>} is everyone's together, and stays when someone resets
+
+on load:
+    set {-summon stat::beacons summoned} to "&bBeacons summoned"
+    set {-summon stat::wheels spun} to "&eWheels spun"
+    set {-summon stat::super spins spun} to "&dSuper spins"
+    set {-summon stat board::beacons summoned} to "beacons"
+    set {-summon stat board::wheels spun} to "wheel"
+    set {-summon stat board::super spins spun} to "superspins"
+
+function summonCount(player: player, stat: text, amount: number):
+    add {_amount} to {%{_stat}%::%{_player}%}
+    add {_amount} to {summon total::%{_stat}%}
+
+function summonStatLine(stat: text, amount: number) :: text:
+    return "  %{-summon stat::%{_stat}%}%&8: &f%formatNumber({_amount} ? 0)%"
+
+command /summons [<offline player>]:
+    aliases: /summonstats
+    trigger:
+        set {_target} to arg-1
+        if sender is a player:
+            set {_target} to {_target} ? player
+        send ""
+        if {_target} is set:
+            if {_target} is sender:
+                send "&7Your summons"
+            else:
+                send "&f%{_target}'s name%&7's summons"
+            for {_stat} in "beacons summoned", "wheels spun" and "super spins spun":
+                set {_line} to summonStatLine({_stat}, {%{_stat}%::%{_target}%} ? 0)
+                set {_rank} to leaderboardRankOf({-summon stat board::%{_stat}%}, "%{_target}%")
+                if {_rank} > 0:
+                    set {_line} to "%{_line}% &8(#%{_rank}%)"
+                send {_line}
+            send ""
+        send "&7The whole server"
+        for {_stat} in "beacons summoned", "wheels spun" and "super spins spun":
+            send summonStatLine({_stat}, {summon total::%{_stat}%} ? 0)
+        send ""
+        send "&8/top beacons, /top wheel, /top superspins"
+        send ""

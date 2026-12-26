@@ -76,6 +76,24 @@ on load:
         set leaderboard display to "&evalue KDR"
         set leaderboard display function to function named "kdrDisplay"
 
+    create leaderboard named "beacons":
+        set leaderboard title to "Most Beacons Summoned"
+        set leaderboard variable to "beacons summoned"
+        set leaderboard display to "&bvalue beacons"
+        set leaderboard display function to function named "formatNum"
+
+    create leaderboard named "wheel":
+        set leaderboard title to "Most Wheels Spun"
+        set leaderboard variable to "wheels spun"
+        set leaderboard display to "&evalue spins"
+        set leaderboard display function to function named "formatNum"
+
+    create leaderboard named "superspins":
+        set leaderboard title to "Most Super Spins"
+        set leaderboard variable to "super spins spun"
+        set leaderboard display to "&dvalue super spins"
+        set leaderboard display function to function named "formatNum"
+
     # entries are clan ids, so rows are drawn by clans/points.sk's clanTopEntry, and a player's own
     # row is their clan's: {clan::<uuid>}
     create leaderboard named "clans":

@@ -1,5 +1,7 @@
 package me.mrscopes.beans.menu;
 
+import me.mrscopes.beans.enchantments.BookEvents;
+import me.mrscopes.beans.enchantments.DataTags;
 import me.mrscopes.beans.skript.SkriptBridge;
 import org.bukkit.Color;
 import org.bukkit.Location;
@@ -29,7 +31,8 @@ import java.util.Set;
  * </ul>
  * Look at something and click (either button). Sneak to close; while summoning, sneak skips the
  * animation instead (the books show up at once, then "until out" carries on, or it goes back to
- * the menu). "Auto skip" skips every summon and stays on the results.
+ * the menu). "Auto skip" skips every summon and stays on the results. "Auto sell" has its own
+ * screen: the kinds of books picked there are sold for what /quicksell gives instead of handed out.
  * <p>
  * beacon/summon.sk and beacon.sk keep everything that isn't drawing: counting and taking beacons,
  * rolling the books, their rarity and names, handing them out and announcing them, the odds.
@@ -41,13 +44,20 @@ final class BeaconMenu extends Menu {
     /** walking this far away closes it */
     static final double LEAVE = 4;
 
-    private enum State { MENU, SUMMON, RESULTS }
+    private enum State { MENU, SELL, SUMMON, RESULTS }
+
+    /** button backgrounds are solid: a see-through one can hide the panel behind it and show the world */
+    private static final Color OFF = argb(255, 40, 40, 58), ON = argb(255, 20, 80, 38);
 
     private record Button(FakeEntity entity, double x, double y, float scale) {}
 
     private Location origin;
+    /** the panel hangs 1.6 under its middle and eyes are 1.62 up: this keeps it off the ground */
+    private static final double LIFT = 0.35;
     private Vector right, forward;
     private double depth;
+    /** how far the panel's middle is above their eyes */
+    private double lift;
     private Location openedAt;
     private String type;
 
@@ -96,6 +106,24 @@ final class BeaconMenu extends Menu {
         SkriptBridge.set("bsum skip::" + SkriptBridge.key(player), on ? Boolean.TRUE : null);
     }
 
+    /** what auto sell can be on for: a rarity and a level. summons only give levels 1, 2, 3 and the max */
+    private static final String[] SELL_RARITIES = {"common", "legendary"}, SELL_LEVELS = {"low", "three", "max"};
+
+    /** auto sell for one kind, like "common low" (saved) */
+    private static boolean sells(Player player, String kind) {
+        return Boolean.TRUE.equals(SkriptBridge.get("bsum sell::" + SkriptBridge.key(player) + "::" + kind));
+    }
+
+    /** the kind a book is, null for ascended ones and ultimates: those are never sold */
+    private static String sellKind(BeaconRolls.Book book) {
+        if (book.rank() >= 4) return null;
+        String enchantment = DataTags.text(book.item(), "stored_custom_enchantment");
+        Long level = DataTags.number(book.item(), "stored_level");
+        if (enchantment == null || level == null) return null;
+        String height = level >= BeaconRolls.maxLevel(enchantment) ? "max" : level >= 3 ? "three" : "low";
+        return (book.rank() == 3 ? "legendary " : "common ") + height;
+    }
+
     // ---------- layout ----------
 
     private Location pos(double x, double y) {
@@ -109,7 +137,8 @@ final class BeaconMenu extends Menu {
      */
     private Location front(double x, double y) {
         double k = (depth - 0.35) / depth;
-        return pos(x * k, y * k).add(forward.clone().multiply(-0.35));
+        // their eyes are {@link #lift} under the panel's middle
+        return pos(x * k, (y + lift) * k - lift).add(forward.clone().multiply(-0.35));
     }
 
     private void build() {
@@ -117,19 +146,26 @@ final class BeaconMenu extends Menu {
         float yaw = player.getLocation().getYaw();
         forward = forward(yaw);
         right = rightOf(forward);
-        // a spot that doesn't clip into blocks (the odds panel sticks out to the left)
-        for (double distance : new double[]{4.2, 3.6, 3}) {
-            Location attempt = eye.clone().add(forward.clone().multiply(distance));
-            if (Menus.areaClear(attempt, forward, right, -3.5, 3.5, -1.7, 1.8, 1 - distance, 0.3)) {
-                origin = attempt;
-                depth = distance;
-                break;
+        // standing height even if they're sneaking, or it would sink into the ground
+        eye.setY(player.getLocation().getY() + 1.62);
+        // a spot that doesn't clip into blocks: off the ground, higher if the ground goes up
+        search:
+        for (double distance : new double[]{3, 2.6}) {
+            for (double raise : new double[]{LIFT, LIFT + 0.4, LIFT + 0.8}) {
+                Location attempt = eye.clone().add(forward.clone().multiply(distance)).add(0, raise, 0);
+                if (Menus.areaClear(attempt, forward, right, -3.5, 3.5, -1.7, 1.8, 1 - distance, 0.3)) {
+                    origin = attempt;
+                    depth = distance;
+                    lift = raise;
+                    break search;
+                }
             }
         }
         // no room anywhere: put it up anyway
         if (origin == null) {
-            origin = eye.clone().add(forward.clone().multiply(3));
             depth = 3;
+            lift = LIFT;
+            origin = eye.clone().add(forward.clone().multiply(depth)).add(0, lift, 0);
         }
         origin.setYaw(yaw + 180);
         origin.setPitch(0);
@@ -270,27 +306,32 @@ final class BeaconMenu extends Menu {
     /** Summon 1x / Nx (as many as they hold, up to 10: only with 2 or more, else 1x alone in the
      *  middle), the "until out" toggle (and Back on the results screen) */
     private void summonButtons(double y, boolean back, double center) {
-        // until out, auto skip (and back) on a row under the summon buttons
-        double autoX = back ? center - 1.05 : center - 0.55;
-        double skipX = back ? center + 0.05 : center + 0.55;
-        button("auto", text(autoX, y - 0.32, " ", 0.4f, argb(150, 0, 0, 0)), autoX, y - 0.27, 0.4f);
-        button("skip", text(skipX, y - 0.32, " ", 0.4f, argb(150, 0, 0, 0)), skipX, y - 0.27, 0.4f);
+        // until out, auto skip, auto sell (and back) on a row under the summon buttons. the menu has
+        // less width (the odds are beside them): auto sell gets its own row there
+        double autoX = back ? center - 1.5 : center - 0.55;
+        double skipX = back ? center - 0.5 : center + 0.55;
+        double sellX = back ? center + 0.5 : center;
+        double sellY = back ? y - 0.32 : y - 0.54;
+        button("sell", text(sellX, sellY, " ", 0.4f, OFF), sellX, sellY + 0.05, 0.4f);
+        button("auto", text(autoX, y - 0.32, " ", 0.4f, OFF), autoX, y - 0.27, 0.4f);
+        button("skip", text(skipX, y - 0.32, " ", 0.4f, OFF), skipX, y - 0.27, 0.4f);
         if (back) {
-            button("back", text(center + 0.95, y - 0.32, " &7Back ", 0.4f, argb(150, 0, 0, 0)), center + 0.95, y - 0.27, 0.4f);
+            button("back", text(center + 1.35, y - 0.32, " &7Back ", 0.4f, OFF), center + 1.35, y - 0.27, 0.4f);
         }
         renderAuto();
         renderSkip();
+        renderSell();
         int many = many();
         if (many < 2) {
             // greyed out with none to summon with (clicking it still says why)
             FakeEntity one = many < 1
-                    ? text(center, y, " &8SUMMON 1x ", 0.5f, argb(150, 30, 30, 30))
-                    : text(center, y, " &f&lSUMMON &b&l1x ", 0.5f, argb(190, 20, 70, 100));
+                    ? text(center, y, " &8SUMMON 1x ", 0.5f, argb(255, 26, 26, 32))
+                    : text(center, y, " &f&lSUMMON &b&l1x ", 0.5f, argb(255, 20, 60, 85));
             button("summon 1", one, center, y + 0.07, 0.5f);
             return;
         }
-        button("summon 1", text(center - 0.6, y, " &f&lSUMMON &b&l1x ", 0.5f, argb(190, 20, 70, 100)), center - 0.6, y + 0.07, 0.5f);
-        button("summon many", text(center + 0.6, y, " &f&lSUMMON &d&l" + many + "x ", 0.5f, argb(190, 70, 30, 100)), center + 0.6, y + 0.07, 0.5f);
+        button("summon 1", text(center - 0.6, y, " &f&lSUMMON &b&l1x ", 0.5f, argb(255, 20, 60, 85)), center - 0.6, y + 0.07, 0.5f);
+        button("summon many", text(center + 0.6, y, " &f&lSUMMON &d&l" + many + "x ", 0.5f, argb(255, 60, 28, 85)), center + 0.6, y + 0.07, 0.5f);
     }
 
     /** "summon until out": keep summoning until out of beacons (like the wheel's "spin until out") */
@@ -299,10 +340,10 @@ final class BeaconMenu extends Menu {
         if (button == null) return;
         if (auto(player)) {
             button.entity.text(" &fUntil out  &8[&a&lON&8] ");
-            button.entity.background(argb(190, 20, 90, 40));
+            button.entity.background(ON);
         } else {
             button.entity.text(" &7Until out  &8[&7OFF&8] ");
-            button.entity.background(argb(150, 0, 0, 0));
+            button.entity.background(OFF);
         }
     }
 
@@ -311,10 +352,59 @@ final class BeaconMenu extends Menu {
         if (button == null) return;
         if (autoSkip(player)) {
             button.entity.text(" &fAuto skip  &8[&a&lON&8] ");
-            button.entity.background(argb(190, 20, 90, 40));
+            button.entity.background(ON);
         } else {
             button.entity.text(" &7Auto skip  &8[&7OFF&8] ");
-            button.entity.background(argb(150, 0, 0, 0));
+            button.entity.background(OFF);
+        }
+    }
+
+    /** opens the auto sell screen, with how many kinds are on */
+    private void renderSell() {
+        Button button = buttons.get("sell");
+        if (button == null) return;
+        int on = 0;
+        for (String rarity : SELL_RARITIES) for (String level : SELL_LEVELS) if (sells(player, rarity + " " + level)) on++;
+        if (on > 0) {
+            button.entity.text(" &fAuto sell  &8[&a&l" + on + " ON&8] ");
+            button.entity.background(ON);
+        } else {
+            button.entity.text(" &7Auto sell  &8[&7OFF&8] ");
+            button.entity.background(OFF);
+        }
+    }
+
+    // ---------- auto sell ----------
+
+    /** commons on the left, legendaries on the right, a toggle for each level */
+    private void sellScreen() {
+        clearParts();
+        state = State.SELL;
+        text(0, 1.25, "&b&lAUTO SELL", 0.7f, CLEAR);
+        for (int column = 0; column < SELL_RARITIES.length; column++) {
+            String rarity = SELL_RARITIES[column];
+            double x = column == 0 ? -1.1 : 1.1;
+            text(x, 0.62, rarity.equals("common") ? "&fCommons" : "&6Legendaries", 0.6f, CLEAR);
+            for (int row = 0; row < SELL_LEVELS.length; row++) {
+                double y = 0.2 - row * 0.4;
+                String id = "sell " + rarity + " " + SELL_LEVELS[row];
+                button(id, text(x, y, " ", 0.5f, OFF), x, y + 0.07, 0.5f);
+                renderKind(id);
+            }
+        }
+        button("back", text(0, -1.2, " &7Back ", 0.5f, OFF), 0, -1.13, 0.5f);
+    }
+
+    private void renderKind(String id) {
+        Button button = buttons.get(id);
+        if (button == null) return;
+        String name = id.endsWith("low") ? "Level 1-2" : id.endsWith("three") ? "Level 3" : "Max level";
+        if (sells(player, id.substring(5))) {
+            button.entity.text(" &f" + name + "  &8[&a&lSELL&8] ");
+            button.entity.background(ON);
+        } else {
+            button.entity.text(" &7" + name + "  &8[&7KEEP&8] ");
+            button.entity.background(OFF);
         }
     }
 
@@ -407,6 +497,19 @@ final class BeaconMenu extends Menu {
             if (on) sound("minecraft:block.stone_button.click_on", 0.8f, 1.3f);
             else sound("minecraft:block.stone_button.click_off", 0.8f, 1);
             renderSkip();
+        } else if (id.equals("sell")) {
+            // from the results this also stops "until out"'s next summon
+            anim++;
+            cancelTasks();
+            sellScreen();
+            sound("minecraft:block.note_block.hat", 0.8f, 1.4f);
+        } else if (id.startsWith("sell ")) {
+            String kind = id.substring(5);
+            boolean on = !sells(player, kind);
+            SkriptBridge.set("bsum sell::" + SkriptBridge.key(player) + "::" + kind, on ? Boolean.TRUE : null);
+            if (on) sound("minecraft:block.stone_button.click_on", 0.8f, 1.3f);
+            else sound("minecraft:block.stone_button.click_off", 0.8f, 1);
+            renderKind(id);
         } else if (id.equals("back")) {
             anim++;
             cancelTasks();
@@ -598,8 +701,9 @@ final class BeaconMenu extends Menu {
     }
 
     private void shown(int token, int rank, FakeEntity title, int i, BeaconRolls.Book book, double x, double y, double labelY, float labelScale) {
-        String name = book.label();
-        got.add(name);
+        String sold = give(i - 1);
+        String name = book.label() + (sold == null ? "" : "\n&8Sold &f" + sold);
+        got.add(book.label() + (sold == null ? "" : " &8(sold)"));
         FakeEntity label = text(x, labelY, name, labelScale, CLEAR);
         label.lineWidth(150);
         int bookRank = book.rank();
@@ -608,35 +712,42 @@ final class BeaconMenu extends Menu {
             dust(pos(x, y), rankColor(bookRank, i), 1.2f, 15, 0.25);
             if (bookRank >= 3) sound("minecraft:block.beacon.power_select", 0.7f, 1.6f);
         }
-        give(i - 1);
         if (count > 1 && !skipped) later(4, () -> reveal(token, rank, title, i + 1));
         else reveal(token, rank, title, i + 1);
     }
 
-    /** hands out pending book {@code index} (once: closing early can't give it twice) */
-    private void give(int index) {
+    /** hands out pending book {@code index} (once: closing early can't give it twice). sold instead: what for, else null */
+    private String give(int index) {
         BeaconRolls.Book book = pending.get(index);
-        if (book == null) return;
+        if (book == null) return null;
         pending.set(index, null);
         // the scripts are gone while the server stops: straight into their inventory then
-        if (SkriptBridge.has("giveORvaultORdrop")) BeaconHandout.give(player, book);
-        else giveDirectly(book.item());
+        if (!SkriptBridge.has("giveORvaultORdrop")) giveDirectly(book.item());
+        else {
+            String kind = sellKind(book);
+            if (kind != null && sells(player, kind)) {
+                BeaconHandout.tutorial(player);
+                return BookEvents.sellOne(player, book.item());
+            }
+            BeaconHandout.give(player, book);
+        }
+        return null;
     }
 
     private void finish(int token, int rank, FakeEntity title) {
         soundsFor("beacon sounds", -1);
         String header;
-        if (rank >= 5) header = "<gradient:#ff3b3b:#ffd54f:#ff3b3b><bold>✦ ULTIMATE ✦";
-        else if (rank >= 4) header = "<color:#B66BFF>✧</color> <gradient:#FF7AD9:#E07BFF:#B66BFF:#8F5CFF:#B66BFF:#E07BFF:#FF7AD9><bold>ASCENDED</bold></gradient><color:#FF7AD9><bold>!</bold></color>";
-        else if (rank == 3) header = "<gold><bold>LEGENDARY!";
-        else if (rank == 2) header = "&b&lINSANELY LUCKY!";
-        else if (rank == 1) header = "&b&lLUCKY!";
-        else header = "&f&lSUMMONED";
+        if (rank >= 5) header = "<gradient:#ff3b3b:#ffd54f:#ff3b3b>✦ Ultimate ✦</gradient>";
+        else if (rank >= 4) header = "<color:#B66BFF>✧</color> <gradient:#FF7AD9:#E07BFF:#B66BFF:#8F5CFF:#B66BFF:#E07BFF:#FF7AD9>Ascended!</gradient>";
+        else if (rank == 3) header = "&6Legendary!";
+        else if (rank == 2) header = "&bInsanely lucky!";
+        else if (rank == 1) header = "&bLucky!";
+        else header = "&fSummoned";
         title.text(header);
 
         // skipped without "until out": back to the menu, with what they got in chat
         if (skipped && !skippedByToggle && !auto(player)) {
-            if (!got.isEmpty()) message(header + " &8» &f" + String.join("&8, &f", got));
+            if (!got.isEmpty()) message(header + "&8: &f" + String.join("&8, &f", got));
             menu();
             return;
         }

@@ -1,5 +1,6 @@
 # beacon summon display: the plugin (BeaconMenu) draws it with fake entities, this file is the rest
 # {bsum type::%player%} = the type they picked last
+# {bsum sell::%player%::<common or legendary> <low, three or max>} = auto sell: those books are sold, not handed out
 
 function bsumTypeItem(type: text) :: item:
     if {_type} is "pickaxe":
@@ -44,6 +45,7 @@ function bsumHand(player: player) :: number:
 
 # takes from the /beacons balance first, then from wherever they are in the inventory
 function bsumTake(player: player, count: integer):
+    summonCount({_player}, "beacons summoned", {_count})
     set {_left} to {_count}
     set {_balance} to min({_left}, ({beacons::%{_player}%} ? 0))
     if {_balance} > 0:

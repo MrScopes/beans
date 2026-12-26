@@ -31,12 +31,17 @@ final class BeaconHandout {
 
     static Plugin plugin;
 
+    /** they summoned: the tutorial may be waiting on it */
+    static void tutorial(Player player) {
+        if ("beacon".equals(SkriptBridge.get("-tutorial::" + SkriptBridge.key(player) + "::waiting"))) {
+            SkriptBridge.call("tutorialDid", player, "beacon");
+        }
+    }
+
     static void give(Player player, BeaconRolls.Book book) {
         ItemStack item = book.item();
         String key = SkriptBridge.key(player);
-        if ("beacon".equals(SkriptBridge.get("-tutorial::" + key + "::waiting"))) {
-            SkriptBridge.call("tutorialDid", player, "beacon");
-        }
+        tutorial(player);
         if (book.rank() >= 5) {
             SkriptBridge.call("giveORvaultORdrop", player, item);
             SkriptBridge.call("beaconAnnounce", player, item, book.rarity());
@@ -52,20 +57,20 @@ final class BeaconHandout {
         String rarity = book.rarity();
         Component name = book.name();
         if (shouldSee(key, "beacon announcements", rarity)) {
-            switch (rarity) {
-                case "Ascended" -> player.sendMessage(Texts.parse("<color:#B66BFF>✧</color> <gradient:#FF7AD9:#E07BFF:#B66BFF:#8F5CFF:#B66BFF:#E07BFF:#FF7AD9><bold>ASCENDED</bold></gradient><color:#FF7AD9><bold>!</bold></color>"));
-                case "Legendary" -> player.sendMessage(Texts.parse("<gold><bold>LEGENDARY!"));
-                case "Ultra Rare" -> player.sendMessage(Texts.parse("&b&lULTRA LUCKY!"));
-                default -> {}
-            }
-            player.sendMessage(Component.textOfChildren(Texts.parse("You summoned a "), name,
+            String wow = switch (rarity) {
+                case "Ascended" -> "<color:#B66BFF>✧</color> <gradient:#FF7AD9:#E07BFF:#B66BFF:#8F5CFF:#B66BFF:#E07BFF:#FF7AD9>Ascended!</gradient> ";
+                case "Legendary" -> "&6Legendary! ";
+                case "Ultra Rare" -> "&bUltra lucky! ";
+                default -> "";
+            };
+            player.sendMessage(Component.textOfChildren(Texts.parse(wow + "&fYou summoned a "), name,
                     Texts.parse(" &fenchantment book!")));
         }
 
         String before = switch (rarity) {
-            case "Ascended" -> "<color:#B66BFF>✧</color> <gradient:#FF7AD9:#E07BFF:#B66BFF:#8F5CFF:#B66BFF:#E07BFF:#FF7AD9><bold>ASCENDED</bold></gradient><color:#FF7AD9><bold>!</bold></color> ";
-            case "Legendary" -> "<gold><bold>LEGENDARY!</bold></gold> ";
-            case "Ultra Rare" -> "<aqua><bold>INSANELY LUCKY!</bold></aqua> ";
+            case "Ascended" -> "<color:#B66BFF>✧</color> <gradient:#FF7AD9:#E07BFF:#B66BFF:#8F5CFF:#B66BFF:#E07BFF:#FF7AD9>Ascended!</gradient> ";
+            case "Legendary" -> "<gold>Legendary!</gold> ";
+            case "Ultra Rare" -> "<aqua>Insanely lucky!</aqua> ";
             case "Rare" -> "";
             default -> null;
         };
