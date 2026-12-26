@@ -1,0 +1,69 @@
+legendary sword enchantment:
+    id: "aegis"
+    display: "&f<sprite:items:item/heart_of_the_sea> <#5CE1E6><bold>Aegis"
+    color: "#5CE1E6"
+    max level: 5
+    shape: " xx /xxxx"
+    priority: 0
+    item: heart of the sea
+    cost: "normal"
+
+    ability:
+        id: "aegis"
+        bind: "sneak offhand"
+
+        > "cooldown":
+            lvl. 1: 40 seconds
+            lvl. 2: 37 seconds
+            lvl. 3: 34 seconds
+            lvl. 4: 30 seconds
+            lvl. 5: 26 seconds
+            ascended: 22 seconds
+
+        > "radius":
+            lvl. 1: 3
+            lvl. 2: 3.25
+            lvl. 3: 3.5
+            lvl. 4: 3.75
+            lvl. 5: 4
+            ascended: 4.5
+
+        > "duration":
+            lvl. 1: 3 seconds
+            lvl. 2: 3.5 seconds
+            lvl. 3: 4 seconds
+            lvl. 4: 4.5 seconds
+            lvl. 5: 5 seconds
+            ascended: 6.5 seconds
+
+local function getDescription(level: integer) :: string:
+    set {_radius} to "radius" of "aegis" at {_level}
+    set {_duration} to "duration" of "aegis" at {_level}
+    return "&e[<aegis>] &7put up a barrier for &f%timeFormat({_duration})% &7that stops enemy enchantment projectiles and arrows &8(&f%{_radius}%m&8)"
+
+# it stays where it was put. anything let off inside it (yours, or an enemy's who walked in) goes out freely
+local function aegis(player: player, level: integer):
+    set {_radius} to "radius" of "aegis" at {_level}
+    set {_center} to (location of {_player}) ~ vector(0, 1, 0)
+    set {_guard} to enchantGuard("aegis", {_player}, {_level}, {_center}, {_radius}, "duration" of "aegis" at {_level})
+    playEnchantmentSound("combat", "minecraft:block.beacon.activate", 1, 1.6, {_center}, all players)
+    playEnchantmentSound("combat", "minecraft:block.conduit.activate", 1, 1.4, {_center}, all players)
+
+    set {_shell} to a sphere with radius {_radius}
+    set particle of {_shell} to rgb(92, 225, 230) dust particle of size 0.9
+    set particle density of {_shell} to 0.35
+    set {_floor} to a circle with radius {_radius}
+    set particle of {_floor} to rgb(200, 250, 255) dust particle of size 1.1
+    set particle density of {_floor} to 1.5
+    while guardAlive({_guard}) is true:
+        draw shape {_shell} at {_center}
+        draw shape {_floor} at ({_center} ~ vector(0, -0.9, 0))
+        wait 4 ticks
+    playEnchantmentSound("combat", "minecraft:block.beacon.deactivate", 0.8, 1.6, {_center}, all players)
+
+# a ripple where it stopped something
+local function onGuard(guard: number, player: entity, level: integer, at: location, what: string, thrower: entity):
+    playEnchantmentSound("combat", "minecraft:item.shield.block", 1, 1.2, {_at}, all players)
+    playEnchantmentSound("combat", "minecraft:block.amethyst_block.hit", 1, 0.8, {_at}, all players)
+    draw ((14 rgb(200, 250, 255) dust particles of size 1.3) with a distribution of vector(0.35, 0.35, 0.35)) at {_at}
+    draw ((6 end rod particles) with a distribution of vector(0.2, 0.2, 0.2)) at {_at}

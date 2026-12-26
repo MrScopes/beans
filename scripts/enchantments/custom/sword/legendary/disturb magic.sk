@@ -1,0 +1,87 @@
+legendary sword enchantment:
+    id: "disturb_magic"
+    display: "&f<sprite:items:item/ender_eye> <#B39DDB><bold>Disturb Magic"
+    color: "#B39DDB"
+    max level: 5
+    shape: "x x/ xx/x"
+    priority: 0
+    item: ender eye
+    cost: "normal"
+
+    ability:
+        id: "disturb_magic"
+        bind: "sneak offhand"
+
+        > "cooldown":
+            lvl. 1: 30 seconds
+            lvl. 2: 28 seconds
+            lvl. 3: 26 seconds
+            lvl. 4: 23 seconds
+            lvl. 5: 20 seconds
+            ascended: 16 seconds
+
+        > "duration":
+            lvl. 1: 2 seconds
+            lvl. 2: 2.25 seconds
+            lvl. 3: 2.5 seconds
+            lvl. 4: 2.75 seconds
+            lvl. 5: 3 seconds
+            ascended: 4 seconds
+
+        > "radius":
+            lvl. 1: 20
+            lvl. 2: 20
+            lvl. 3: 20
+            lvl. 4: 20
+            lvl. 5: 20
+            ascended: 24
+
+local function getDescription(level: integer) :: string:
+    set {_duration} to "duration" of "disturb_magic" at {_level}
+    set {_radius} to "radius" of "disturb_magic" at {_level}
+    return "&e[<disturb_magic>] &7for &f%timeFormat({_duration})%&7, enemy abilities near you fizzle out but still go on cooldown &8(&f%{_radius}%m&8)"
+
+local function getStatus(player: entity, level: integer) :: string:
+    if {-disturb magic::%{_player}%::until} is set:
+        if {-disturb magic::%{_player}%::until} is in the future:
+            return "&ddisturbing"
+    return ""
+
+# only they see and hear it
+local function disturb_magic(player: player, level: integer):
+    set {-disturb magic::%{_player}%::caster} to {_player}
+    set {-disturb magic::%{_player}%::radius} to "radius" of "disturb_magic" at {_level}
+    set {-disturb magic::%{_player}%::until} to ("duration" of "disturb_magic" at {_level}) from now
+    set {_until} to {-disturb magic::%{_player}%::until}
+    playEnchantmentSound("combat", "minecraft:block.amethyst_block.resonate", 0.6, 0.6, location of {_player}, {_player})
+    while {-disturb magic::%{_player}%::until} is {_until}:
+        if {_player} isn't online:
+            stop loop
+        if {_until} is in the past:
+            stop loop
+        draw ((3 witch particles) with a distribution of vector(0.4, 0.6, 0.4)) at ((location of {_player}) ~ vector(0, 1, 0)) for {_player}
+        wait 4 ticks
+    if {-disturb magic::%{_player}%::until} is {_until}:
+        delete {-disturb magic::%{_player}%::*}
+
+# the plugin asks this when anyone uses an ability, once its cooldown has started. true: nothing else happens
+function magicDisturbed(player: player, ability: string) :: boolean:
+    for {_key} in indexes of {-disturb magic::*}:
+        set {_caster} to {-disturb magic::%{_key}%::caster}
+        if all:
+            {-disturb magic::%{_key}%::until} is in the future
+            {_caster} is online
+            {_caster} is alive
+            world of {_caster} is world of {_player}
+            distance between {_caster} and {_player} <= {-disturb magic::%{_key}%::radius}
+            enchantEnemy({_caster}, {_player}) is true
+        then:
+            set {_at} to (location of {_player}) ~ vector(0, 1.1, 0)
+            draw ((16 smoke particles) with a distribution of vector(0.3, 0.4, 0.3)) at {_at}
+            draw ((14 rgb(179, 157, 219) dust particles of size 1.2) with a distribution of vector(0.4, 0.5, 0.4)) at {_at}
+            playEnchantmentSound("combat", "minecraft:block.fire.extinguish", 0.8, 1.4, {_at}, all players)
+            playEnchantmentSound("combat", "minecraft:block.amethyst_cluster.break", 1, 0.6, {_at}, all players)
+            playEnchantmentSound("combat", "minecraft:entity.experience_orb.pickup", 0.6, 0.7, location of {_caster}, {_caster})
+            enchantHudNote({_player}, {_ability}, "&dfizzled out")
+            return true
+    return false

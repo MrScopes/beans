@@ -1,0 +1,197 @@
+options:
+    # how far the flare flies, and how far it moves each step (3 steps a tick)
+    range: 22
+    step: 0.4
+    # how long the ball of flame hangs there after it bursts
+    hold: 30
+    # how long the black flames burn on whoever was caught in it
+    burn: 5 seconds
+
+legendary sword enchantment:
+    id: "hell_flare"
+    display: "&f<sprite:items:item/fire_charge> <#9B4DFF><bold>Hell Flare"
+    color: "#9B4DFF"
+    max level: 5
+    shape: " x/xxx/x x"
+    priority: 0
+    item: fire charge
+    cost: "normal"
+
+    ability:
+        id: "hell_flare"
+        bind: "right click"
+
+        # hearts when the ball bursts on them
+        > "damage":
+            lvl. 1: 2.5
+            lvl. 2: 3
+            lvl. 3: 3.5
+            lvl. 4: 4
+            lvl. 5: 4.5
+            ascended: 5.5
+
+        # hearts a second while the flames burn
+        > "burn":
+            lvl. 1: 0.3
+            lvl. 2: 0.35
+            lvl. 3: 0.4
+            lvl. 4: 0.45
+            lvl. 5: 0.5
+            ascended: 0.6
+
+        > "radius":
+            lvl. 1: 3
+            lvl. 2: 3.25
+            lvl. 3: 3.5
+            lvl. 4: 3.75
+            lvl. 5: 4
+            ascended: 4.5
+
+        > "cooldown":
+            lvl. 1: 35 seconds
+            lvl. 2: 32 seconds
+            lvl. 3: 29 seconds
+            lvl. 4: 26 seconds
+            lvl. 5: 23 seconds
+            ascended: 20 seconds
+
+local function getDescription(level: integer) :: string:
+    set {_damage} to "damage" of "hell_flare" at {_level}
+    set {_burn} to "burn" of "hell_flare" at {_level}
+    set {_radius} to "radius" of "hell_flare" at {_level}
+    return "&e[<hell_flare>] &7throw a flare that bursts into &5black flames &8(&f%{_radius}%m&8, &c%{_damage}%&f<sprite:gui:hud/heart/full>&8) &7and burns them &8(&c%{_burn}%&f<sprite:gui:hud/heart/full>&8/&fs &7for &f%timeFormat({@burn})%&8)"
+
+# the flare flies until it touches an enemy or a block, then bursts there. a miss still costs the cooldown
+local function hell_flare(player: player, level: integer):
+    set {_from} to (eye location of {_player}) ~ vector(0, -0.2, 0)
+    set {_direction} to vector from yaw ({_player}'s yaw) and pitch ({_player}'s pitch)
+    playEnchantmentSound("combat", "minecraft:entity.blaze.shoot", 0.9, 0.5, {_from}, all players)
+    playEnchantmentSound("combat", "minecraft:item.firecharge.use", 0.8, 0.6, {_from}, all players)
+    enchantShoot("hell_flare", {_player}, {_level}, {_from}, {_direction}, ({@step} * 3), {@range}, size: 0.4, step: {@step})
+
+# a small dark core in a violet glow, with flame peeling off behind it
+local function onShotMove(shot: number, owner: entity, level: integer, at: location):
+    set {_spread} to vector(0.1, 0.1, 0.1)
+    draw ((2 rgb(30, 0, 50) dust particles of size 1.8) with a distribution of {_spread}) at {_at}
+    draw ((1 rgb(176, 92, 255) dust particle of size 1.1) with a distribution of {_spread}) at {_at}
+    draw ((1 soul fire flame particle) with a distribution of {_spread}) at {_at}
+    add 1 to {-shot::%{_shot}%::steps}
+    if mod({-shot::%{_shot}%::steps}, 2) is 0:
+        draw ((1 reverse portal particle) with a distribution of {_spread}) at {_at}
+
+# the burst does the damage. nothing here, but a shot only stops at someone when its enchant has this
+local function onShotHit(shot: number, owner: entity, level: integer, at: location, victim: entity):
+    set {-shot::%{_shot}%::hit} to {_victim}
+
+local function onShotEnd(shot: number, owner: entity, level: integer, at: location, reason: string):
+    set {_power} to shotPower({_shot})
+    if {_reason} is "hit":
+        hellFlareBurst({_owner}, {_at}, {_level}, {_power})
+    else if {_reason} is "landed":
+        # off the wall a bit
+        set {_back} to vector from yaw (yaw of {_at}) and pitch (pitch of {_at})
+        hellFlareBurst({_owner}, ({_at} ~ ({_back} * -0.45)), {_level}, {_power})
+    else if {_reason} is "blocked":
+        draw ((12 soul fire flame particles) with a distribution of vector(0.3, 0.3, 0.3)) at {_at}
+
+# the ball: it swells out, hurts and sets alight everyone inside, hangs there a moment, then folds in
+local function hellFlareBurst(player: entity, center: location, level: integer, power: number):
+    set {_radius} to "radius" of "hell_flare" at {_level}
+    set {_damage} to ("damage" of "hell_flare" at {_level}) * {_power}
+
+    playEnchantmentSound("combat", "minecraft:entity.generic.explode", 1, 0.5, {_center}, all players)
+    playEnchantmentSound("combat", "minecraft:entity.wither.shoot", 0.7, 0.5, {_center}, all players)
+    playEnchantmentSound("combat", "minecraft:block.respawn_anchor.deplete", 1, 0.5, {_center}, all players)
+
+    for {_enemy} in all living entities in radius {_radius} around {_center}:
+        if all:
+            enchantEnemy({_player}, {_enemy}) is true
+            enchantShielded({_center}, {_enemy}, {_player}) is false
+        then:
+            damage({_enemy}, {_player}, {_damage}, "hell_flare")
+            # (waits on its own: doesn't hold this up)
+            hellFlareBurn({_enemy}, {_player}, {_level})
+
+    # swell out
+    for {_frame} in integers between 1 and 6:
+        hellFlareBall({_center}, {_radius} * ({_frame} / 6), true)
+        wait 1 tick
+    # hang there, roiling
+    set {_frame} to 0
+    while {_frame} < {@hold}:
+        add 2 to {_frame}
+        hellFlareBall({_center}, {_radius}, false)
+        if mod({_frame}, 10) is 0:
+            playEnchantmentSound("combat", "minecraft:block.fire.ambient", 1, 0.5, {_center}, all players)
+        wait 2 ticks
+    # fold in
+    playEnchantmentSound("combat", "minecraft:block.beacon.deactivate", 0.8, 0.5, {_center}, all players)
+    for {_frame} in integers between 1 and 5:
+        hellFlareBall({_center}, ({_radius} * (1 - ({_frame} / 5))) + 0.2, false)
+        wait 1 tick
+    draw ((25 large smoke particles) with a distribution of vector(({_radius} / 3), ({_radius} / 3), ({_radius} / 3))) at {_center}
+
+# one frame of the ball: a dark shell, a violet inner layer, and black flame licking up through it
+local function hellFlareBall(center: location, radius: number, swelling: boolean):
+    set {_shell} to a sphere with radius {_radius}
+    set particle of {_shell} to rgb(20, 0, 35) dust particle of size 2.2
+    set particle density of {_shell} to 0.9
+    draw shape {_shell} at {_center}
+
+    set {_inner} to a sphere with radius ({_radius} * 0.8)
+    set particle of {_inner} to rgb(150, 60, 240) dust particle of size 1.4
+    set particle density of {_inner} to 0.35
+    draw shape {_inner} at {_center}
+
+    set {_band} to a circle with radius ({_radius} * 1.05)
+    set particle of {_band} to soul fire flame particle
+    set particle density of {_band} to 1.2
+    draw shape {_band} at {_center}
+
+    set {_fill} to vector(({_radius} * 0.5), ({_radius} * 0.5), ({_radius} * 0.5))
+    draw ((10 soul fire flame particles) with a distribution of {_fill}) at {_center}
+    draw ((6 reverse portal particles) with a distribution of {_fill}) at {_center}
+    if {_swelling} is true:
+        draw (1 sonic boom particle) at {_center}
+
+# black-violet flames on them for a while (looks only: plain damage over time)
+local function hellFlareBurn(target: entity, attacker: entity, level: integer):
+    set {_dps} to "burn" of "hell_flare" at {_level}
+    set {_ends} to {@burn} from now
+    set {-hell flare ends::%{_target}%} to {_ends}
+    set {_per second} to 5
+    set {_ticks} to {_per second} * ((ticks of {@burn}) / 20)
+    loop {_ticks} times:
+        if any:
+            {_target} is dead
+            {-hell flare ends::%{_target}%} isn't {_ends}
+        then:
+            # dead, or a newer burn took over
+            stop loop
+        damage({_target}, {_attacker}, ({_dps} / {_per second}), "hell_flare")
+        hellFlareFlames({_target})
+        wait 4 ticks
+    if {-hell flare ends::%{_target}%} is {_ends}:
+        delete {-hell flare ends::%{_target}%}
+
+# like amatarasu's, in black and violet: thick at the feet, thinning and glowing as it climbs
+local function hellFlareFlames(target: entity):
+    set {_width} to {_target}.getWidth()
+    set {_height} to {_target}.getHeight()
+    set {_base} to location of {_target}
+    loop 12 times:
+        set {_up} to (random number between 0 and 1) ^ 1.6
+        set {_angle} to random number between 0 and 360
+        set {_reach} to {_width} * 0.55 * (1 - ({_up} * 0.7)) * (random number between 0.6 and 1)
+        set {_at} to {_base} ~ vector(({_reach} * cos({_angle})), ({_up} * {_height} * 1.05), ({_reach} * sin({_angle})))
+        set {_size} to 1.8 - {_up}
+        if {_up} > 0.55:
+            draw (1 rgb(25, 0, 40) dust particle of size {_size} that transitions to rgb(176, 92, 255)) at {_at}
+        else:
+            draw (1 rgb(15, 0, 25) dust particle of size {_size}) at {_at}
+    set {_center} to {_base} ~ vector(0, ({_height} * 0.4), 0)
+    set {_spread} to vector(({_width} / 4), ({_height} / 4), ({_width} / 4))
+    draw ((1 soul fire flame particle) with a distribution of {_spread}) at {_center}
+
+on death:
+    delete {-hell flare ends::%victim%}

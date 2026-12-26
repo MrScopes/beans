@@ -1,0 +1,219 @@
+options:
+    # after pressing its bind, how long they have to start sneaking (else the cooldown goes back)
+    arm-time: 5 seconds
+    # what an uncharged shot has of a full one's damage, size and speed
+    least: 0.25
+    # at full charge: blocks a tick, how long the stalactite is, and how thick for its length (only the look)
+    speed: 3.4
+    size: 2.2
+    thick: 1.9
+    range: 60
+    # degrees it turns each tick, from the start to full charge (much more than this and it starts to wobble)
+    slow: 6
+    fast: 36
+
+legendary sword enchantment:
+    id: "stone_cannon"
+    display: "&f<sprite:items:item/pointed_dripstone> <#C9A27E><bold>Stone Cannon"
+    color: "#C9A27E"
+    max level: 5
+    shape: "xxxx/ xx"
+    priority: 0
+    item: pointed dripstone
+    cost: "normal"
+
+    ability:
+        id: "stone_cannon"
+        bind: "drop"
+
+        > "cooldown":
+            lvl. 1: 30 seconds
+            lvl. 2: 28 seconds
+            lvl. 3: 26 seconds
+            lvl. 4: 23 seconds
+            lvl. 5: 20 seconds
+            ascended: 16 seconds
+
+        # at full charge
+        > "damage":
+            lvl. 1: 4
+            lvl. 2: 4.5
+            lvl. 3: 5
+            lvl. 4: 5.75
+            lvl. 5: 6.5
+            ascended: 8
+
+        # how long a full charge takes
+        > "charge time":
+            lvl. 1: 3.5 seconds
+            lvl. 2: 3.25 seconds
+            lvl. 3: 3 seconds
+            lvl. 4: 2.75 seconds
+            lvl. 5: 2.5 seconds
+            ascended: 2 seconds
+
+local function getDescription(level: integer) :: string:
+    set {_damage} to "damage" of "stone_cannon" at {_level}
+    set {_time} to "charge time" of "stone_cannon" at {_level}
+    return "&e[<stone_cannon>] &7then hold &fsneak &7to spin up a stone spike&8, &7let go to fire &8(&7up to &c%{_damage}%&f<sprite:gui:hud/heart/full> &7after &f%timeFormat({_time})%&8, &7bigger and faster too&8)"
+
+# {-stone cannon::%player%} = the shot being charged (its token), ::charge = 0 to 1, nothing before they sneak
+
+local function getStatus(player: entity, level: integer) :: string:
+    if {-stone cannon::%{_player}%} is set:
+        set {_charge} to {-stone cannon::%{_player}%::charge}
+        if {_charge} is set:
+            return "&7charge &f%floor({_charge} * 100)%%%"
+        return "&ehold sneak"
+    return ""
+
+local function stone_cannon(player: player, level: integer):
+    set {_token} to "%random uuid%"
+    stoneCannonClear({_player})
+    set {-stone cannon::%{_player}%} to {_token}
+    playEnchantmentSound("combat", "minecraft:block.grindstone.use", 0.6, 0.6, location of {_player}, all players)
+
+    set {_ends} to {@arm-time} from now
+    while {_player} isn't sneaking:
+        if any:
+            {_ends} is in the past
+            stoneCannonHeld({_player}, {_token}) is false
+        then:
+            if {-stone cannon::%{_player}%} is {_token}:
+                stoneCannonClear({_player})
+                resetEnchantCooldown({_player}, "stone_cannon")
+            stop
+        wait 1 tick
+
+    set {_stone} to stoneCannonDisplay(stoneCannonAt({_player}, 0))
+    set {_spin} to 0
+    set {_time} to ticks of ("charge time" of "stone_cannon" at {_level})
+    set {_ticks} to 0
+    while {_player} is sneaking:
+        set {_charge} to min({_ticks} / {_time}, 1)
+        set {-stone cannon::%{_player}%::charge} to {_charge}
+        set {_spin} to mod({_spin} + {@slow} + ({_charge} * ({@fast} - {@slow})), 360)
+        stoneCannonTurn({_stone}, {_charge}, {_spin})
+        set {_at} to stoneCannonAt({_player}, {_charge})
+        teleport {_stone} to {_at}
+        draw ((1 pointed dripstone block particle) with a distribution of vector(0.25, 0.25, 0.25)) at {_at}
+        # the faster it turns, the quicker and higher it whirs
+        if {_ticks} >= {_next sound} ? 0:
+            set {_next sound} to {_ticks} + 6 - ({_charge} * 4)
+            playEnchantmentSound("combat", "minecraft:block.grindstone.use", 0.25, 0.7 + ({_charge} * 1.2), {_at}, all players)
+        if {_charge} is 1:
+            if {_full} isn't set:
+                set {_full} to true
+                playEnchantmentSound("combat", "minecraft:block.anvil.place", 0.5, 1.6, {_at}, all players)
+        add 1 to {_ticks}
+        wait 1 tick
+        if stoneCannonHeld({_player}, {_token}) is false:
+            delete entity within {_stone}
+            if {-stone cannon::%{_player}%} is {_token}:
+                stoneCannonClear({_player})
+            stop
+
+    stoneCannonClear({_player})
+    set {_part} to stoneCannonPart({_charge})
+    set {_direction} to vector from yaw ({_player}'s yaw) and pitch ({_player}'s pitch)
+    set {_from} to (eye location of {_player}) ~ ({_direction} * 0.8)
+    set {_shot} to enchantShoot("stone_cannon", {_player}, {_level}, {_from}, {_direction}, {@speed} * {_part}, {@range}, size: ({@size} * {_part} * 0.4), gravity: 0.005, display: {_stone})
+    set {-shot::%{_shot}%::part} to {_part}
+    set {-shot::%{_shot}%::stone} to {_stone}
+    set {-shot::%{_shot}%::charge} to {_charge}
+    set {-shot::%{_shot}%::spin} to {_spin}
+    playEnchantmentSound("combat", "minecraft:entity.generic.explode", 0.5 + ({_part} * 0.5), 1.6 - ({_part} * 0.5), {_from}, all players)
+    playEnchantmentSound("combat", "minecraft:item.trident.throw", 1, 0.6, {_from}, all players)
+    draw ((10 large smoke particles) with a distribution of vector(0.3, 0.3, 0.3)) at {_from}
+
+# of a full shot, for a charge from 0 to 1
+local function stoneCannonPart(charge: number) :: number:
+    return {@least} + ({_charge} * (1 - {@least}))
+
+# still charging it: alive, the sword in hand and not in spawn
+local function stoneCannonHeld(player: player, token: string) :: boolean:
+    if any:
+        {_player} isn't online
+        {_player} isn't alive
+        {-stone cannon::%{_player}%} isn't {_token}
+        enchantmentTypeFromItem(type of {_player}'s tool) isn't "sword"
+        {_player} is within bound with id "spawn"
+    then:
+        return false
+    return true
+
+local function stoneCannonClear(player: player):
+    delete {-stone cannon::%{_player}%::*}
+    delete {-stone cannon::%{_player}%}
+
+# in front of their hand, pointing where they look. further out as it grows, so it's never in their face
+local function stoneCannonAt(player: player, charge: number) :: location:
+    set {_yaw} to {_player}'s yaw
+    set {_out} to (vector from yaw {_yaw} and pitch ({_player}'s pitch)) * (1.4 + ({_charge} * 0.7))
+    set {_side} to (vector from yaw ({_yaw} + 90) and pitch 0) * (0.6 + ({_charge} * 0.7))
+    set {_at} to (eye location of {_player}) ~ {_out} ~ {_side} ~ vector(0, -0.3, 0)
+    set yaw of {_at} to {_yaw}
+    set pitch of {_at} to {_player}'s pitch
+    return {_at}
+
+local function stoneCannonDisplay(at: location) :: entity:
+    spawn block display at {_at}:
+        set {_stone} to display
+        make display not persistent
+        set billboard of display to fixed
+        set block data of display to pointed_dripstone[vertical_direction=up;thickness=tip]
+        set teleport duration of display to 1 ticks
+        set interpolation duration of display to 1 tick
+    stoneCannonTurn({_stone}, 0, 0)
+    return {_stone}
+
+# its size, and turned {_spin} degrees around the way it points
+local function stoneCannonTurn(stone: entity, charge: number, spin: number):
+    set {_long} to {@size} * stoneCannonPart({_charge})
+    set {_wide} to {_long} * {@thick}
+    set display scale of {_stone} to vector({_wide}, {_long}, {_wide})
+    # laid down so its tip is in front, then spun
+    set {_c} to cos({_spin} / 2) * 0.707107
+    set {_s} to sin({_spin} / 2) * 0.707107
+    set left transformation rotation of {_stone} to quaternion({_c}, {_c}, {_s}, {_s})
+    # a block display turns around its corner: back to the middle, or it would swing around
+    set {_x} to (cos({_spin}) + sin({_spin})) * {_wide} / -2
+    set {_y} to (cos({_spin}) - sin({_spin})) * {_wide} / 2
+    set display translation of {_stone} to vector({_x}, {_y}, ({_long} * -0.35))
+    set interpolation delay of {_stone} to 0 ticks
+
+local function onShotMove(shot: number, owner: entity, level: integer, at: location):
+    draw ((2 cloud particles) with a distribution of vector(0.1, 0.1, 0.1)) at {_at}
+    # still spinning
+    if {-shot::%{_shot}%::stone} is set:
+        set {_charge} to {-shot::%{_shot}%::charge}
+        set {_spin} to mod({-shot::%{_shot}%::spin} + {@slow} + ({_charge} * ({@fast} - {@slow})), 360)
+        set {-shot::%{_shot}%::spin} to {_spin}
+        stoneCannonTurn({-shot::%{_shot}%::stone}, {_charge}, {_spin})
+
+local function onShotHit(shot: number, owner: entity, level: integer, at: location, victim: entity):
+    set {_part} to {-shot::%{_shot}%::part} ? 1
+    set {_push} to vector from yaw (yaw of {_at}) and pitch 0
+    damage({_victim}, {_owner}, ("damage" of "stone_cannon" at {_level}) * {_part} * shotPower({_shot}), "stone_cannon")
+    set {_push} to {_push} * (1.4 * {_part})
+    set y component of {_push} to 0.35
+    set velocity of {_victim} to {_push}
+
+local function onShotEnd(shot: number, owner: entity, level: integer, at: location, reason: string):
+    if any:
+        {_reason} is "hit"
+        {_reason} is "landed"
+        {_reason} is "blocked"
+    then:
+        set {_part} to {-shot::%{_shot}%::part} ? 1
+        playEnchantmentSound("combat", "minecraft:block.pointed_dripstone.land", 1, 0.6, {_at}, all players)
+        playEnchantmentSound("combat", "minecraft:item.mace.smash_ground", {_part}, 0.7, {_at}, all players)
+        set {_spread} to vector(({_part} * 0.6), ({_part} * 0.6), ({_part} * 0.6))
+        draw ((30 pointed dripstone block particles) with a distribution of {_spread}) at {_at}
+        draw ((8 cloud particles) with a distribution of {_spread}) at {_at}
+
+on quit:
+    stoneCannonClear(player)
+
+on death of player:
+    stoneCannonClear(victim)
