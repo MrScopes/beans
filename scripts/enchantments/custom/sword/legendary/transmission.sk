@@ -1,43 +1,53 @@
 options:
-    # how often a running transmission refreshes its effects and checks its gear's time
+    # how often a running transmission refreshes its effects, spins its cog and checks its gear's time
     check-rate: 10 ticks
     # how long each refresh of the effects lasts (a little over the check rate, so they never blink out)
     effect-ticks: 30
 
-ultimate sword enchantment:
+legendary sword enchantment:
     id: "transmission"
-    display: "&f<sprite:items:item/clock_00> <gradient:#5A6470:#D8DEE6:#5A6470><bold>Transmission"
+    display: "&f<sprite:items:item/clock_00> <#C0C8D2><bold>Transmission"
     color: "#C0C8D2"
-    max level: 10
+    max level: 5
+    shape: "xx/ xx/  x"
     priority: 0
     item: clock
     cost: "normal"
 
-    # the highest gear it can shift into (the hud shows the gear out of this)
+    # the highest gear it can shift into. shifting into it kicks down (the shockwave)
     > "max combo":
-        lvl. 1: 3
+        lvl. 1: 2
         lvl. 2: 3
-        lvl. 3: 4
+        lvl. 3: 3
         lvl. 4: 4
         lvl. 5: 4
-        lvl. 6: 5
-        lvl. 7: 5
-        lvl. 8: 5
-        lvl. 9: 6
-        lvl. 10: 7
+        ascended: 5
 
     # how long a gear holds without a hit before it drops to the one below
     > "gear time":
-        lvl. 1: 3 seconds
-        lvl. 2: 3.25 seconds
-        lvl. 3: 3.5 seconds
-        lvl. 4: 3.75 seconds
-        lvl. 5: 4 seconds
-        lvl. 6: 4.25 seconds
-        lvl. 7: 4.5 seconds
-        lvl. 8: 4.75 seconds
-        lvl. 9: 5 seconds
-        lvl. 10: 5.5 seconds
+        lvl. 1: 2.5 seconds
+        lvl. 2: 2.75 seconds
+        lvl. 3: 3 seconds
+        lvl. 4: 3.25 seconds
+        lvl. 5: 3.5 seconds
+        ascended: 4 seconds
+
+    # the kickdown: damage (hearts) to every enemy around when it hits top gear, and how far it reaches
+    > "kick damage":
+        lvl. 1: 1
+        lvl. 2: 1.25
+        lvl. 3: 1.5
+        lvl. 4: 2
+        lvl. 5: 2.5
+        ascended: 3
+
+    > "kick radius":
+        lvl. 1: 3
+        lvl. 2: 3
+        lvl. 3: 3.5
+        lvl. 4: 3.5
+        lvl. 5: 4
+        ascended: 4.5
 
     # what each GEAR gives (here "lvl." is the gear, not the enchant's level). leave a gear out
     # for none of that effect. the duration doesn't matter: a gear's effects last while it's in
@@ -47,27 +57,17 @@ ultimate sword enchantment:
         lvl. 3: potion effect of speed 1
         lvl. 4: potion effect of speed 2
         lvl. 5: potion effect of speed 2
-        lvl. 6: potion effect of speed 2
-        lvl. 7: potion effect of speed 3
 
     > "gear haste":
         lvl. 2: potion effect of haste 1
         lvl. 3: potion effect of haste 1
         lvl. 4: potion effect of haste 1
         lvl. 5: potion effect of haste 2
-        lvl. 6: potion effect of haste 3
-        lvl. 7: potion effect of haste 3
 
     > "gear strength":
         lvl. 3: potion effect of strength 1
         lvl. 4: potion effect of strength 1
         lvl. 5: potion effect of strength 1
-        lvl. 6: potion effect of strength 2
-        lvl. 7: potion effect of strength 2
-
-    # gear 7 is overdrive, only level 10 gets there
-    > "gear resistance":
-        lvl. 7: potion effect of resistance 1
 
 on load:
     # brass orange: stands out next to the potion icons
@@ -76,11 +76,13 @@ on load:
 local function getDescription(level: integer) :: string:
     set {_max gear} to "max combo" of "transmission" at {_level}
     set {_gear time} to "gear time" of "transmission" at {_level}
+    set {_kick} to "kick damage" of "transmission" at {_level}
+    set {_radius} to "kick radius" of "transmission" at {_level}
     # what the top gear gives, as effect icons
     for {_effect} in transmissionGearEffects({_max gear}):
-        add effectDisplay({_effect}, 1, {_}, true, false) to {_top::*}
-    # one lore line per line (ultimates.sk splits it at nl)
-    return "&7each full hit shifts up a &fgear &8(&7max &f%{_max gear}%&8)&7, each gear adds&8:%nl%&7speed&8, &7haste&8, &7strength &8(&7top gear&8: &f%join {_top::*} with " "%&8)%nl%&7getting hit drops a gear&8, &7each gear holds &f%timeFormat({_gear time})%"
+        add "&f%effectDisplay({_effect}, 1, {_}, true, false)%" to {_top::*}
+    # one line: legendaries show a line per level
+    return "&7full hits shift &fgears &8(&7max &f%{_max gear}%&8: %join {_top::*} with " "%&8)&7, top gear &6kicks down &c%{_kick}%&f<sprite:gui:hud/heart/full> &f%{_radius}%m &8(&7each holds &f%timeFormat({_gear time})%&8)"
 
 # shown by the hud after the enchant's name
 local function getCombo(player: entity, level: integer) :: number:
@@ -100,7 +102,9 @@ local function onAttack(attacker: entity, sword: item, level: integer, victim: e
     set {-transmission::%{_attacker}%::shifted} to now
     if {_gear} < {_max gear}:
         transmissionShift({_attacker}, {_gear} + 1)
-        transmissionUpshiftEffect({_attacker}, {_gear} + 1)
+        transmissionUpshiftEffect({_attacker}, {_gear} + 1, {_max gear})
+        if {_gear} + 1 >= {_max gear}:
+            transmissionKickdown({_attacker}, {_level})
     else:
         # already in top gear: make sure its loop is still going
         transmissionRun({_attacker})
@@ -146,14 +150,26 @@ local function transmissionRun(player: entity):
             transmissionDownshiftEffect({_player})
         else:
             transmissionApply({_player}, {_gear})
+            transmissionCog({_player}, {_gear})
     # only its own flag: a loop that took over keeps going
     if {-transmission::%{_player}%::running} is {_id}:
         delete {-transmission::%{_player}%::running}
 
+# a brass cog turning around their waist: one tooth pair per gear, and it turns a bit every check
+local function transmissionCog(player: entity, gear: number):
+    add 1 to {-transmission::%{_player}%::spin}
+    set {_turn} to ({-transmission::%{_player}%::spin} ? 0) * 17
+    set {_center} to (location of {_player}) ~ vector(0, 0.9, 0)
+    set {_teeth} to {_gear} * 2
+    for {_tooth} in integers between 1 and {_teeth}:
+        set {_angle} to {_turn} + ({_tooth} * 360 / {_teeth})
+        draw (1 orange dust particle) at ({_center} ~ vector(cos({_angle}) * 0.75, 0, sin({_angle}) * 0.75))
+        draw (1 gray dust particle) at ({_center} ~ vector(cos({_angle} + 180 / {_teeth}) * 0.6, 0, sin({_angle} + 180 / {_teeth}) * 0.6))
+
 # a gear's effects ("gear speed", "gear haste", "gear strength" at that gear)
 local function transmissionGearEffects(gear: number) :: objects:
     {_gear} > 0
-    for {_stat} in "gear speed", "gear haste", "gear strength" and "gear resistance":
+    for {_stat} in "gear speed", "gear haste" and "gear strength":
         set {_effect} to {_stat} of "transmission" at {_gear}
         if {_effect} is set:
             add {_effect} to {_effects::*}
@@ -179,36 +195,53 @@ local function transmissionClearEffects(player: entity, gear: number):
             if ticks of (duration of {_effect}) <= {@effect-ticks}:
                 remove {_type} from {_player}'s potion effects
 
-local function transmissionUpshiftEffect(player: entity, gear: number):
+# hitting top gear: a shockwave that shoves everyone around back and hurts them
+local function transmissionKickdown(player: entity, level: integer):
+    set {_damage} to "kick damage" of "transmission" at {_level}
+    set {_radius} to "kick radius" of "transmission" at {_level}
+    set {_at} to (location of {_player}) ~ vector(0, 0.2, 0)
+    playEnchantmentSound("combat", "minecraft:entity.generic.explode", 0.4, 1.6, {_at}, all players)
+    playEnchantmentSound("combat", "minecraft:block.anvil.land", 0.35, 1.8, {_at}, all players)
+    # the ring rolls outward over a few ticks
+    for {_step} in integers between 1 and 4:
+        set {_reach} to {_radius} * {_step} / 4
+        for {_tooth} in integers between 1 and 20:
+            set {_angle} to {_tooth} * 18
+            draw (1 electric spark particle) at ({_at} ~ vector(cos({_angle}) * {_reach}, 0, sin({_angle}) * {_reach}))
+        draw ((3 flame particles) with a distribution of vector({_reach} / 2, 0.1, {_reach} / 2)) at {_at}
+        if {_step} is 1:
+            for {_enemy} in all living entities in radius {_radius} around {_at}:
+                {_enemy} isn't {_player}
+                enchantEnemy({_player}, {_enemy}) is true
+                enchantShielded({_at}, {_enemy}, {_player}) is false
+                damage({_enemy}, {_player}, {_damage}, "transmission")
+                set {_push} to vector from (location of {_player}) to (location of {_enemy})
+                if vector length of {_push} > 0.01:
+                    set vector length of {_push} to 0.9
+                set y component of {_push} to 0.35
+                set velocity of {_enemy} to {_push}
+        wait 1 tick
+
+local function transmissionUpshiftEffect(player: entity, gear: number, top: number):
     set {_at} to (location of {_player}) ~ vector(0, 1, 0)
     playEnchantmentSound("combat", "minecraft:block.piston.extend", 0.35, 0.8 + {_gear} * 0.12, {_at}, all players)
     playEnchantmentSound("combat", "minecraft:block.chain.place", 0.5, 0.9 + {_gear} * 0.1, {_at}, all players)
     draw ((6 electric spark particles) with a distribution of vector(0.3, 0.4, 0.3)) at {_at}
-    if {_gear} >= 7:
-        playEnchantmentSound("combat", "minecraft:entity.blaze.shoot", 0.5, 1.4, {_at}, all players)
-        draw ((12 flame particles) with a distribution of vector(0.4, 0.5, 0.4)) at {_at}
     if {_player} is a player:
-        if {_gear} >= 7:
-            send action bar "<#FFA62B>⚙ &6&lOVERDRIVE" to {_player}
-        else:
-            send action bar "&7⚙ &f&lGEAR %{_gear}%" to {_player}
+        if {_gear} >= {_top}:
+            enchantHudNote({_player}, "transmission", "<#FFA62B>⚙ kickdown", 1.5 seconds)
 
 local function transmissionDownshiftEffect(player: entity):
     set {_at} to (location of {_player}) ~ vector(0, 1, 0)
     playEnchantmentSound("combat", "minecraft:block.piston.contract", 0.3, 0.6, {_at}, all players)
     draw ((4 smoke particles) with a distribution of vector(0.25, 0.3, 0.25)) at {_at}
-    if {_player} is a player:
-        set {_gear} to {-transmission::%{_player}%::gear} ? 0
-        if {_gear} > 0:
-            send action bar "&7⚙ &8gear %{_gear}%" to {_player}
-        else:
-            send action bar "&7⚙ &8neutral" to {_player}
 
 # getting hit by someone drops a gear: not falling, fire, ... and melee needs a fully charged swing
 on damage of player:
     {-transmission::%victim%::gear} is set
     attacker is set
     attacker isn't victim
+    isAlly(attacker, victim) isn't true
     if damage cause is attack:
         set {_charge} to {-pre attack cooldown::%attacker%} ? 1
         {_charge} >= 1
