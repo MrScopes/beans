@@ -1,0 +1,123 @@
+ultimate sword enchantment:
+    id: "megiddo"
+    display: "&f<sprite:items:item/heart_of_the_sea> <gradient:#3FA9F5:#FFF4BE:#3FA9F5><bold>Megiddo"
+    color: "#8FD8FF"
+    max level: 10
+    shape: "xxx/ x/xxx"
+    priority: 0
+    item: heart of the sea
+    cost: "normal"
+
+    # how far around you it finds enemies
+    > "radius":
+        lvl. 1: 16
+        lvl. 2: 16
+        lvl. 3: 16
+        lvl. 4: 16
+        lvl. 5: 20
+        lvl. 6: 20
+        lvl. 7: 20
+        lvl. 8: 20
+        lvl. 9: 20
+        lvl. 10: 24
+
+    # beams each enemy gets, one after another
+    > "beams":
+        lvl. 1: 6
+        lvl. 2: 6
+        lvl. 3: 6
+        lvl. 4: 6
+        lvl. 5: 8
+        lvl. 6: 8
+        lvl. 7: 8
+        lvl. 8: 8
+        lvl. 9: 8
+        lvl. 10: 10
+
+    # hearts a beam
+    > "damage":
+        lvl. 1: 0.5
+        lvl. 2: 0.55
+        lvl. 3: 0.6
+        lvl. 4: 0.65
+        lvl. 5: 0.7
+        lvl. 6: 0.75
+        lvl. 7: 0.8
+        lvl. 8: 0.85
+        lvl. 9: 0.9
+        lvl. 10: 1
+
+    # how long each beam sets them on fire
+    > "burn":
+        lvl. 1: 2 seconds
+        lvl. 2: 2 seconds
+        lvl. 3: 2 seconds
+        lvl. 4: 2 seconds
+        lvl. 5: 3 seconds
+        lvl. 6: 3 seconds
+        lvl. 7: 3 seconds
+        lvl. 8: 3 seconds
+        lvl. 9: 3 seconds
+        lvl. 10: 4 seconds
+
+    > "slowness":
+        lvl. 1: potion effect of slowness 2 for 2 seconds
+        lvl. 2: potion effect of slowness 2 for 2 seconds
+        lvl. 3: potion effect of slowness 2 for 2 seconds
+        lvl. 4: potion effect of slowness 2 for 2 seconds
+        lvl. 5: potion effect of slowness 2 for 3 seconds
+        lvl. 6: potion effect of slowness 2 for 3 seconds
+        lvl. 7: potion effect of slowness 2 for 3 seconds
+        lvl. 8: potion effect of slowness 2 for 3 seconds
+        lvl. 9: potion effect of slowness 2 for 3 seconds
+        lvl. 10: potion effect of slowness 2 for 4 seconds
+
+    ability:
+        id: "megiddo"
+        bind: "sneak right click"
+
+        > "cooldown":
+            lvl. 1: 90 seconds
+            lvl. 2: 87 seconds
+            lvl. 3: 84 seconds
+            lvl. 4: 81 seconds
+            lvl. 5: 78 seconds
+            lvl. 6: 75 seconds
+            lvl. 7: 72 seconds
+            lvl. 8: 69 seconds
+            lvl. 9: 66 seconds
+            lvl. 10: 55 seconds
+
+options:
+    # ticks: gathering the light, then between the beams
+    charge: 50
+    gap: 10
+
+local function getDescription(level: integer) :: string:
+    set {_radius} to "radius" of "megiddo" at {_level}
+    set {_beams} to "beams" of "megiddo" at {_level}
+    set {_damage} to "damage" of "megiddo" at {_level}
+    set {_burn} to "burn" of "megiddo" at {_level}
+    set {_slowness} to "slowness" of "megiddo" at {_level}
+    return "&e[<megiddo>] &7lenses of water gather the sunlight over you for &f%{@charge} / 20%s%nl%&7then pierce every enemy within &f%{_radius}%m &7with &f%{_beams}% &7beams &8(&c%{_damage}%&f<sprite:gui:hud/heart/full> &7each&8)%nl%&7each one burns them &8(&f%{-effect::ignite::display}% %timeFormat({_burn})%&8) &7and slows them &8(&f%effectDisplay({_slowness})%&8)%nl%&7walls and roofs block them"
+
+function megiddoHit(victim: entity, owner: entity, level: integer):
+    set {_damage} to "damage" of "megiddo" at {_level}
+    set {_burn} to "burn" of "megiddo" at {_level}
+    set {_slowness} to "slowness" of "megiddo" at {_level}
+    damage({_victim}, {_owner}, {_damage}, "megiddo")
+    {_victim} is alive
+    add {_slowness} to {_victim}'s potion effects
+    # only whole seconds on top of what's left: lighting them again hurts right away, so it'd burn twice as fast
+    set {_left} to max(0, (ticks of {_victim}'s burning time) ? 0)
+    set {_more} to floor(((ticks of {_burn}) - {_left}) / 20) * 20
+    {_more} > 0
+    customEffect({_victim}, "ignite", ({_left} + {_more}) * 1 tick)
+
+local function megiddo(player: player, level: integer):
+    set {_radius} to "radius" of "megiddo" at {_level}
+    set {_beams} to "beams" of "megiddo" at {_level}
+    if enchantMegiddo({_player}, {_level}, {_radius}, {@charge}, {_beams}, {@gap}) isn't true:
+        # spawn, or no room overhead
+        resetEnchantCooldown({_player}, "megiddo")
+        playEnchantmentSound("combat", "minecraft:block.note_block.bass", 0.8, 0.6, location of {_player}, {_player})
