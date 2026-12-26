@@ -1,16 +1,26 @@
 on load:
     set {-vanilla enchantment::protection::display} to "Protection"
     
-    set {-vanilla enchantment::protection::max level} to 5
+    set {-vanilla enchantment::protection::max level} to 10
 
     set {-vanilla enchantment::protection::dust cost::1} to 5
     set {-vanilla enchantment::protection::dust cost::2} to 50
     set {-vanilla enchantment::protection::dust cost::3} to 150
     set {-vanilla enchantment::protection::dust cost::4} to 500
     set {-vanilla enchantment::protection::dust cost::5} to 1_000
+    set {-vanilla enchantment::protection::dust cost::6} to 3_000
+    set {-vanilla enchantment::protection::dust cost::7} to 5_500
+    set {-vanilla enchantment::protection::dust cost::8} to 9_000
+    set {-vanilla enchantment::protection::dust cost::9} to 14_000
+    set {-vanilla enchantment::protection::dust cost::10} to 20_000
 
-    set {-vanilla enchantment::protection::money cost::1} to 1500
-    set {-vanilla enchantment::protection::money cost::2} to 5000
-    set {-vanilla enchantment::protection::money cost::3} to 15000
-    set {-vanilla enchantment::protection::money cost::4} to 30000
-    set {-vanilla enchantment::protection::money cost::5} to 75000
+    set {-vanilla enchantment::protection::money cost::1} to 1_500
+    set {-vanilla enchantment::protection::money cost::2} to 5_000
+    set {-vanilla enchantment::protection::money cost::3} to 15_000
+    set {-vanilla enchantment::protection::money cost::4} to 30_000
+    set {-vanilla enchantment::protection::money cost::5} to 75_000
+    set {-vanilla enchantment::protection::money cost::6} to 250_000
+    set {-vanilla enchantment::protection::money cost::7} to 600_000
+    set {-vanilla enchantment::protection::money cost::8} to 1_200_000
+    set {-vanilla enchantment::protection::money cost::9} to 2_500_000
+    set {-vanilla enchantment::protection::money cost::10} to 5_000_000

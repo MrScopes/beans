@@ -8,11 +8,11 @@ on load:
     set {-vanilla enchantment::fortune::dust cost::3} to 50
     set {-vanilla enchantment::fortune::dust cost::4} to 150
     set {-vanilla enchantment::fortune::dust cost::5} to 350
-    set {-vanilla enchantment::fortune::dust cost::6} to 600
-    set {-vanilla enchantment::fortune::dust cost::7} to 1_000
-    set {-vanilla enchantment::fortune::dust cost::8} to 1_500
-    set {-vanilla enchantment::fortune::dust cost::9} to 2_750
-    set {-vanilla enchantment::fortune::dust cost::10} to 4_000
+    set {-vanilla enchantment::fortune::dust cost::6} to 2_000
+    set {-vanilla enchantment::fortune::dust cost::7} to 3_500
+    set {-vanilla enchantment::fortune::dust cost::8} to 6_000
+    set {-vanilla enchantment::fortune::dust cost::9} to 10_000
+    set {-vanilla enchantment::fortune::dust cost::10} to 15_000
 
     set {-vanilla enchantment::fortune::money cost::1} to 1500
     set {-vanilla enchantment::fortune::money cost::2} to 12000
