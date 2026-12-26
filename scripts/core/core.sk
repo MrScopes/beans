@@ -98,9 +98,9 @@ command /daily:
             set {_spins} to 5
             add {_spins} + {_bonus} to {wheel spins::%player%}
             send "&bYou received your daily reward."
-            send "&a&l+%{_spins}% WHEEL SPINS!"
+            send "&a+%{_spins}% wheel spins"
             if {_bonus} > 0:
-                send "&6&lSTREAK BONUS &8» &e&l+%{_bonus}% WHEEL SPIN%"S" if {_bonus} > 1, else ""%! &7(%{daily streak::%player%}% days in a row)"
+                send "&e+%{_bonus}% wheel spin%"s" if {_bonus} > 1, else ""% &7for your &6%{daily streak::%player%}% day streak"
             else:
                 send "&7Claim again tomorrow to start a &6daily streak &7for bonus wheel spins!"
             if {_bonus} >= 3:
@@ -200,6 +200,7 @@ function reset(player: player):
     delete {beacons::%{_player}%}
     delete {wheel spins::%{_player}%}
     delete {super spins::%{_player}%}
+    delete {beacons summoned::%{_player}%}, {wheels spun::%{_player}%} and {super spins spun::%{_player}%}
     delete {vault::%{_player}%::*}
     delete {unlocked vaults::%{_player}%}
     delete {cached playtime::%{_player}%}
@@ -211,7 +212,7 @@ function reset(player: player):
     wait 1 second
 
     send "" to {_player}
-    send " &bWelcome to &lBEANS&b, &f%{_player}'s name%&b!" to {_player}
+    send " &bWelcome to &lbeans&b, &f%{_player}'s name%&b!" to {_player}
     send " &bto get started, use &f/tutorial&b!" to {_player}
     send " &bit's optional, but you get a massive head start." to {_player}
     send "" to {_player}
@@ -256,7 +257,7 @@ command /help <integer=1> [<integer=7>]:
     trigger:
         # getting started
         add "help:Shows this message." to {_commands::*}
-        add "tutorial:Beans tutorial." to {_commands::*}
+        add "tutorial:beans tutorial." to {_commands::*}
         add "rules:View the server rules." to {_commands::*}
         add "changelog:See what's new." to {_commands::*}
         add "settings:Your settings, like the enchant HUD and sounds." to {_commands::*}
@@ -280,11 +281,13 @@ command /help <integer=1> [<integer=7>]:
         add "kit:Grab the starter kit." to {_commands::*}
         add "quests:View available quests." to {_commands::*}
         add "beacons:View and trade your beacons." to {_commands::*}
+        add "summons:How many beacons and spins you and the server have used." to {_commands::*}
 
         # enchants
         add "enchantments:View all enchantments." to {_commands::*}
         add "upgrade:Upgrade the item you're holding." to {_commands::*}
         add "bind:Bind your enchant abilities." to {_commands::*}
+        add "cooldowns:See what's on cooldown." to {_commands::*}
         add "ultimates:See every ultimate and who wields it." to {_commands::*}
         add "quicksell:Sell enchant books for dust." to {_commands::*}
         add "update:Refresh the lore on your items." to {_commands::*}
@@ -303,6 +306,7 @@ command /help <integer=1> [<integer=7>]:
         add "top:View which players have the highest of a certain stat." to {_commands::*}
 
         # pvp
+        add "koth:When and where the next hill is." to {_commands::*}
         add "protection:Toggle starter PVP protection." to {_commands::*}
         add "ct:Check your combat tag." to {_commands::*}
         add "bounty:View and manage bounties." to {_commands::*}
@@ -320,6 +324,7 @@ command /help <integer=1> [<integer=7>]:
         add "coinflip:Bet money on a coinflip against another player." to {_commands::*}
         add "roulette:Play roulette." to {_commands::*}
         add "slots:Play the slot machine." to {_commands::*}
+        add "minesweeper:Dig up tiles and dodge the bombs for money." to {_commands::*}
 
         if sender has permission "beans.mod":
             add "punish:Punish a player (with their history)." to {_commands::*}
@@ -328,7 +333,8 @@ command /help <integer=1> [<integer=7>]:
             add "ban:Ban a player." to {_commands::*}
             add "unban:Unban a player." to {_commands::*}
             add "mute:Mute a player (chat and voice)." to {_commands::*}
-            add "unmute:Unmute a player." to {_commands::*}
+            add "unmute:Unmute a player (chat and voice)." to {_commands::*}
+
             add "kick:Kick a player." to {_commands::*}
             add "staffchat:Talk in staff chat." to {_commands::*}
             add "broadcast:Broadcast a message." to {_commands::*}
@@ -371,7 +377,7 @@ command /help <integer=1> [<integer=7>]:
             send "&3&lCommands &8(&fPage &b%arg 1%&8/&b%{_page max}%&8)"
             if arg 1 is 1:
                 send formatted " &d✦ &fShow your enchants and cooldowns on screen: &7turn on the experimental <click:run_command:'/settings hud'><hover:show_text:'<gray>Open the HUD settings'>&b&nEnchant HUD</hover></click> &7in /settings."
-                send formatted " &d✦ &fBeans supports <click:open_url:'https://modrinth.com/plugin/simple-voice-chat'><hover:show_text:'<gray>Get Simple Voice Chat on Modrinth'>&b&nSimple Voice Chat</hover></click>&f: &7install the mod to talk in proximity voice."
+                send formatted " &d✦ &fbeans supports <click:open_url:'https://modrinth.com/plugin/simple-voice-chat'><hover:show_text:'<gray>Get Simple Voice Chat on Modrinth'>&b&nSimple Voice Chat</hover></click>&f: &7install the mod to talk in proximity voice."
             set {_start} to (arg 1 - 1) * {_page size} + 1
             set {_end} to arg 1 * {_page size}
             loop {_names::*}:
@@ -469,7 +475,7 @@ on consume of cooked beef:
 
 command /github:
     trigger:
-        send formatted "<click:open_url:'https://github.com/MrScopes/beans'>&bVisit the GitHub repository &lHERE! &bContributions welcome."
+        send formatted "<click:open_url:'https://github.com/MrScopes/beans'>&bVisit the GitHub repository &nhere&b! Contributions welcome."
 
 on load:
     set {-spawn speed} to potion effect of speed 2 for 2 seconds:

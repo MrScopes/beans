@@ -260,7 +260,7 @@ function clanDoInvite(player: player, name: text = ""):
     else:
         set {-clan invites::%{_target}%::%{_id}%} to {_id}
         send formatted "&7You have invited %playerDisplay({_target})% &7to your clan." to {_player}
-        send formatted "%playerDisplay({_player})% &7has invited you to join their clan. <click:run_command:'/clan join %{clans::%{_id}%::name}%'>&b&l[JOIN]</click> &7or see it in &f/clan&7." to {_target}
+        send formatted "%playerDisplay({_player})% &7has invited you to join their clan. <click:run_command:'/clan join %{clans::%{_id}%::name}%'>&b[Join]</click> &7or see it in &f/clan&7." to {_target}
 
 # kick or transfer: the target has to be someone else in the owner's clan
 function clanOwnedTarget(player: player, action: text, name: text) :: offline player:
@@ -450,7 +450,7 @@ function clanChat(player: player, message: text):
         send punishmentMessage("&6You are Muted", {_player}, {mute::%{_player}%::reason}, {_muted}, {mute::%{_player}%::punished at}, {mute::%{_player}%::punished by}) to {_player}
     # a clean message gives nothing back, not false
     else if badMessage({_player}, {_message}) isn't true:
-        set {_prefix} to formatted "&3&lCLAN &8» %playerDisplay({_player}, "[prefix][player]")%&8: &b"
+        set {_prefix} to formatted "&3Clan &8| %playerDisplay({_player}, "[prefix][player]")%&8: &b"
         for {_member} in {clans::%{_id}%::members::*}:
             if {_member} is online:
                 send merge components ({_prefix}, text component of {_message}) to {_member}

@@ -15,14 +15,14 @@ options:
     chevron-off: &6&l>
 
 # the other scripts call this when someone does something a step can wait for:
-# beacon (beaconAnnounce), apply (setApplyResult), upgrade (openUpgradeGui)
+# beacon (beaconAnnounce), apply and upgrade (the plugin: books and the upgrade grid)
 function tutorialDid(player: player, action: text):
     if {-tutorial::%{_player}%::waiting} is {_action}:
         set {-tutorial::%{_player}%::done} to true
 
 function tutorialHeader(player: player, step: number, title: text, lines: texts):
     send "" to {_player}
-    send "&b&lTUTORIAL &8(&f%{_step}%&8/&f{@steps}&8) &8» &f%{_title}%" to {_player}
+    send "&b%{_title}% &8(&7step &f%{_step}%&8/&f{@steps}&8)" to {_player}
     for {_line} in {_lines::*}:
         send formatted " &8• &7%{_line}%" to {_player}
     if {_step} > 1:
@@ -226,14 +226,14 @@ function tutorialBegin(player: player, step: number):
         set {_waiting} to "beacon"
         set {_objective} to "Right click your beacon"
     else if {_step} is 3:
-        tutorialHeader({_player}, 3, "Enchant Your Pickaxe", ("Drag your free &fMoney Boost &7and &fDust Boost &7books onto your pickaxe."))
+        tutorialHeader({_player}, 3, "Enchant Your Pickaxe", ("Drag your free &fMoney Boost &7and &fDust Boost &7books onto your pickaxe." and "Each enchant takes up a &fshape &7on your item's grid."))
         if tutorialGift({_player}, "books") is true:
             giveORvaultORdrop({_player}, createStoredCustomBook("dust_boost", 1))
             giveORvaultORdrop({_player}, createStoredCustomBook("money_boost", 1))
         set {_waiting} to "apply"
         set {_objective} to "Drag a book onto your pickaxe"
     else if {_step} is 4:
-        tutorialHeader({_player}, 4, "Upgrade It", ("Hold your pickaxe and &fShift + Right Click&7." and "&eLeft click &7upgrades an enchant, &eright click &7takes it off."))
+        tutorialHeader({_player}, 4, "Upgrade It", ("Hold your pickaxe and &fShift + Right Click &7to open its board." and "Click an enchant, then &eUpgrade&7. Books go on from the tray &8(&7scroll to turn them&8)" and "&6Upgrade Tier &7makes the grid bigger, for more enchants."))
         set {_waiting} to "upgrade"
         set {_objective} to "Shift + Right Click your pickaxe"
     else if {_step} is 5:
@@ -278,7 +278,7 @@ function tutorialTick(player: player, step: number, start: number):
         set {_title} to "%{_objective}% &8(&f%{_mined}%&8/&f{@blocks}&8)"
         if {_mined} >= {@blocks}:
             set {-tutorial::%{_player}%::done} to true
-    set title of {-tutorial::%{_player}%::bar} to formatted "&b&lTUTORIAL &8» &f%{_title}%"
+    set title of {-tutorial::%{_player}%::bar} to formatted "&bTutorial &8| &f%{_title}%"
     set progress of {-tutorial::%{_player}%::bar} to (({_step} - 1) + {_part}) / {@steps}
 
 # ends it without the reward: they left, were reset, or it finished
@@ -293,7 +293,7 @@ function tutorialFinish(player: player):
     set {tutorial::%{_player}%} to now
     giveBeacons({_player}, 10, "finishing the tutorial")
     send "" to {_player}
-    send "&a&lYOU'RE ALL SET! &7+&b10 beacons&7. Next: &b/wheel&7, &b/help&7." to {_player}
+    send "&aYou're all set! &7+&b10 beacons&7. Next: &b/wheel&7, &b/help&7." to {_player}
     send "" to {_player}
     play sound "minecraft:ui.toast.challenge_complete" with volume 0.8 and pitch 1 to {_player}
     make {_player} execute command "/daily"
@@ -305,10 +305,10 @@ function tutorialRun(player: player):
     add {_player} to viewers of {_bar}
 
     set {-tutorial::%{_player}%::step} to 1
-    set title of {_bar} to formatted "&b&lTUTORIAL &8» &fWelcome to BEANS!"
+    set title of {_bar} to formatted "&bTutorial &8| &fWelcome to beans!"
     set progress of {_bar} to 0
     # combat, before anything else: the rules here are what gets new players killed
-    tutorialHeader({_player}, 1, "Welcome to BEANS!", ("Spawn is safe. &cPvP is on &7everywhere else." and "You're &aprotected &7until level 20 &8(&b/protection &7ends it&8)" and "Dying costs &f2%% &7of your money."))
+    tutorialHeader({_player}, 1, "Welcome to beans!", ("Spawn is safe. &cPvP is on &7everywhere else." and "You're &aprotected &7until level 20 &8(&b/protection &7ends it&8)" and "Dying costs &f2%% &7of your money."))
     wait 6 seconds
 
     # each step waits right here (see tutorialTick for why it isn't in a function). tutorialStop

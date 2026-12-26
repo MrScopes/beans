@@ -69,7 +69,7 @@ function clanPointsKill(killer: player, victim: player):
         then:
             set {-clan kill cooldown::%{_killer}%::%{_victim}%} to now
             clanPointsAdd({_id}, {_killer}, "kills", 1, {@kill-points})
-            send formatted "&3&lCLAN &8» &a+{@kill-points}%{-clan points sprite}% &7for %clanDisplay({_id})%" to {_killer}
+            send formatted "&a+{@kill-points}%{-clan points sprite}% &7for %clanDisplay({_id})%" to {_killer}
 
 every minute:
     for {_id} in indexes of {clans::*}:

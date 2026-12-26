@@ -63,7 +63,7 @@ function miningBoostUpdate(player: player) :: boolean:
     if {_left} <= 0:
         delete {mining boost::%{_player}%::*}
         miningBoostHideBar({_player})
-        send "&7Your &a&lMining Boost &7has ended." to {_player}
+        send "&7Your &aMining Boost &7has ended." to {_player}
         play sound "minecraft:block.beacon.deactivate" with volume 0.7 and pitch 1.2 to {_player}
         return false
 
@@ -72,7 +72,7 @@ function miningBoostUpdate(player: player) :: boolean:
         set color of {-mining boost bar::%{_player}%} to green
         add {_player} to viewers of {-mining boost bar::%{_player}%}
     set {_bar} to {-mining boost bar::%{_player}%}
-    set title of {_bar} to formatted "&a&lYOUR MINING BOOST &f%{mining boost::%{_player}%::multiplier}%x &8| &7Ends in &f%eventTimeLeft({_left})%"
+    set title of {_bar} to formatted "&aYour Mining Boost &f%{mining boost::%{_player}%::multiplier}%x &8| &7Ends in &f%eventTimeLeft({_left})%"
     set progress of {_bar} to min(1, max(0, {_left} / {mining boost::%{_player}%::length}))
     return true
 
@@ -141,5 +141,5 @@ function endMiningBoost(player: offline player) :: boolean:
     for {_online} in all players:
         if {_online} is {_player}:
             miningBoostHideBar({_online})
-            send "&7Your &a&lMining Boost &7has ended." to {_online}
+            send "&7Your &aMining Boost &7has ended." to {_online}
     return true

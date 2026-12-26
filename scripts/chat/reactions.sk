@@ -54,7 +54,7 @@ function chatReaction():
 	else if {_difficulty} is "hard":
 		set {_chat reaction players::*} to playersWithSetting("chat reactions", ("All", "Big Rewards"))
 
-	send "", " &b&lCHAT REACTION!", "" to {_chat reaction players::*}
+	send "", " &bChat reaction!", "" to {_chat reaction players::*}
 	if {_job} is "type":
 		send "&7Type the following:" to {_chat reaction players::*}
 		send "%{-chat reaction::required}%" to {_chat reaction players::*}
@@ -74,15 +74,15 @@ function chatReaction():
 
 		if {-chat reaction::reward::beacon} is set:
 			if {-chat reaction::reward::beacon} is 1:
-				add "&b&lBEACON" to {_rewards::*}
+				add "&b1 beacon" to {_rewards::*}
 			else:
-				add "&b&l%{-chat reaction::reward::beacon}% BEACONS" to {_rewards::*}
+				add "&b%{-chat reaction::reward::beacon}% beacons" to {_rewards::*}
 
 		if {-chat reaction::reward::wheel} is set:
 			if {-chat reaction::reward::wheel} is 1:
-				add "&a&lWHEEL SPIN" to {_rewards::*}
+				add "&a1 wheel spin" to {_rewards::*}
 			else:
-				add "&a&l%{-chat reaction::reward::wheel}% WHEEL SPINS" to {_rewards::*}
+				add "&a%{-chat reaction::reward::wheel}% wheel spins" to {_rewards::*}
 
 		if {-chat reaction::reward::dust} is set:
 			set {_dust} to round({-chat reaction::reward::dust} + ({_level} * 1.5))
@@ -124,7 +124,7 @@ function isChatReaction(player: player, message: text component) :: boolean:
 		giveBeacons({_player}, {-chat reaction::reward::beacon}, "winning the chat reaction")
 	if {-chat reaction::reward::wheel} is set:
 		add {-chat reaction::reward::wheel} to {wheel spins::%{_player}%}
-		send "&a&l+%{-chat reaction::reward::wheel}% WHEEL SPINS!" to {_player}
+		send "&a+%{-chat reaction::reward::wheel}% wheel spin%"s" if {-chat reaction::reward::wheel} > 1, else ""%" to {_player}
 	broadcast formatted "%playerDisplay({_player}, "[prefix][player]")%&r &fhas completed the chat reaction in %timeFormat(difference between now and {-chat reaction::start})%!"
 	# best times for words and sentences. none for math: every equation is new
 	if {-chat reaction::job} isn't "solve":

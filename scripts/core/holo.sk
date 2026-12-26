@@ -70,7 +70,7 @@ function holoWelcomeText() :: string:
     set {_divider} to "      <gradient:#0E3A5C:#55FFFF:#0E3A5C><strikethrough>                              </strikethrough></gradient>      "
     add "" to {_lines::*}
     add "<#2E9BFF>✦</#2E9BFF> <gray>Welcome to</gray> <#2E9BFF>✦</#2E9BFF>" to {_lines::*}
-    add "<shadow:#08304F:1><bold><gradient:#55FFFF:#2E9BFF>BEANS</gradient></bold></shadow>" to {_lines::*}
+    add "<shadow:#08304F:1><bold><gradient:#55FFFF:#2E9BFF>beans</gradient></bold></shadow>" to {_lines::*}
     add {_divider} to {_lines::*}
     if {_online} is 1:
         add " <gray>There is <aqua>1</aqua> player online</gray> " to {_lines::*}

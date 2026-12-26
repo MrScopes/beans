@@ -748,7 +748,7 @@ public final class Disguises implements Listener {
     // ---------- /disguises ----------
 
     static void sendList(CommandSender sender) {
-        sender.sendMessage(LEGACY.deserialize("&d&lDISGUISES"));
+        sender.sendMessage(LEGACY.deserialize("&dDisguises"));
         int shown = 0;
         for (Map.Entry<UUID, Profiles.Owner> entry : Profiles.owners().entrySet()) {
             Profiles.Owner owner = entry.getValue();

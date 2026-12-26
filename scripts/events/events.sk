@@ -7,11 +7,11 @@ on load:
     delete {-event types::*}
     delete {-event::*}
 
-    eventType("legendary", "&6&lLEGENDARY ODDS", "Legendary enchantment odds (beacon + wheel)", yellow, 10, 0.5)
-    eventType("ultimate", "&c&l✦ ULTIMATE ODDS", "Ultimate enchantment odds (beacon + wheel)", red, 10, 0.5)
-    eventType("ascended", "&5&lASCENDED ODDS", "Ascended enchantment odds (beacon + wheel)", purple, 10, 0.5)
-    eventType("mining", "&a&lMINING BOOST", "Money and dust from mining", green, 5, 0.25)
-    eventType("super_wheel", "&d&lSUPER SPIN ODDS", "Chance of a /wheel spin also winning a super spin", blue, 10, 0.5)
+    eventType("legendary", "&6Legendary Odds", "Legendary enchantment odds (beacon + wheel)", yellow, 10, 0.5)
+    eventType("ultimate", "&c✦ Ultimate Odds", "Ultimate enchantment odds (beacon + wheel)", red, 10, 0.5)
+    eventType("ascended", "&5Ascended Odds", "Ascended enchantment odds (beacon + wheel)", purple, 10, 0.5)
+    eventType("mining", "&aMining Boost", "Money and dust from mining", green, 5, 0.25)
+    eventType("super_wheel", "&dSuper Spin Odds", "Chance of a /wheel spin also winning a super spin", blue, 10, 0.5)
 
     # remove bars left over from before the reload; the ticker makes new ones
     for {_bar} in {-event bar::*}:
@@ -63,7 +63,7 @@ function eventStart(key: text, multiplier: number, seconds: number, by: text):
     set {events::%{_key}%::by} to {_by}
 
     broadcast ""
-    broadcast formatted "<gradient:#ff55ff:#55ffff><bold>EVENT STARTED</bold></gradient> &8» %{-event::%{_key}%::name}% &f%{_multiplier}%x"
+    broadcast formatted "<gradient:#ff55ff:#55ffff>Event started:</gradient> %{-event::%{_key}%::name}% &f%{_multiplier}%x"
     broadcast "&7%{-event::%{_key}%::description}% for &f%eventTimeLeft({_seconds})%&7!"
     broadcast ""
     play sound "minecraft:ui.toast.challenge_complete" with volume 0.7 and pitch 1.2 to all players

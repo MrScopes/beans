@@ -24,7 +24,7 @@ command /tpa <target: player>:
         send "&aTpa request sent to %{_target}%."
         send "&eYou can cancel this request with /tpacancel."
         send "&e%player% has requested to teleport to you." to {_target}
-        send formatted "<click:run_command:'/tpaccept %player%'>&a&l[ACCEPT] <click:run_command:'/tpdeny %player%'>&c&l[DENY]" to {_target}
+        send formatted "<click:run_command:'/tpaccept %player%'>&a[Accept] <click:run_command:'/tpdeny %player%'>&c[Deny]" to {_target}
 
 command /tpahere <target: player>:
     trigger:
@@ -52,7 +52,7 @@ command /tpahere <target: player>:
         send "&aTpahere request sent to %{_target}%."
         send "&eYou can cancel this request with /tpacancel."
         send "&e%player% has requested that you teleport to them." to {_target}
-        send formatted "<click:run_command:'/tpaccept %player%'>&a&l[ACCEPT] <click:run_command:'/tpdeny %player%'>&c&l[DENY]" to {_target}
+        send formatted "<click:run_command:'/tpaccept %player%'>&a[Accept] <click:run_command:'/tpdeny %player%'>&c[Deny]" to {_target}
 
 command /tpaccept [<target: player>]:
     suggestions:

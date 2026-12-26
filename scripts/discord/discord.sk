@@ -4,11 +4,11 @@ on bot loaded:
     set {-discord::beans} to guild with id "538205671712358450"
     set {-discord::linked role} to role with id "1504290363442073630"
     
-    sendToServerChat("Beans is online!")
+    sendToServerChat("beans is online!")
     updatePresence()
 
 on skript stop:
-    sendToServerChat("Beans is offline!")
+    sendToServerChat("beans is offline!")
         
 function sendToServerChat(message: text):
     post {_message} to {-discord::server chat channel}
