@@ -7,6 +7,8 @@ import:
 options:
     # how close you have to be to a lingering shadow to raise it
     reach: 16
+    # the most hearts a shadow can have: a player's
+    max-hearts: 10
     # how often a lingering shadow smokes
     linger-rate: 4 ticks
     # mobs leave shadows too (with the default mannequin skin), for testing. false: players only
@@ -19,6 +21,7 @@ ultimate sword enchantment:
     display: "&f<sprite:items:item/ink_sac> <gradient:#3C096C:#B388FF:#3C096C><bold>Arise"
     color: "#9D4EDD"
     max level: 10
+    shape: "x x x/xxxxx"
     priority: 0
     item: 1 of ink sac
     cost: "normal"
@@ -49,18 +52,18 @@ ultimate sword enchantment:
         lvl. 9: 55 seconds
         lvl. 10: 60 seconds
 
-    # a raised shadow's health
+    # a raised shadow's hearts. never more than max-hearts, "summon health" included
     > "health":
-        lvl. 1: 16
-        lvl. 2: 18
-        lvl. 3: 20
-        lvl. 4: 22
-        lvl. 5: 24
-        lvl. 6: 26
-        lvl. 7: 29
-        lvl. 8: 32
-        lvl. 9: 35
-        lvl. 10: 40
+        lvl. 1: 4
+        lvl. 2: 4.5
+        lvl. 3: 5
+        lvl. 4: 5.5
+        lvl. 5: 6
+        lvl. 6: 6.5
+        lvl. 7: 7
+        lvl. 8: 8
+        lvl. 9: 9
+        lvl. 10: 10
 
     # how many custom enchants each copied item (sword, armor) keeps: legendaries first, never
     # ultimates or abilities. vanilla enchants (sharpness, protection) all stay
@@ -77,7 +80,7 @@ ultimate sword enchantment:
         lvl. 10: 4
 
     # passive: every summon you make (bats, creeper, shadows) gets this much more health
-    # (summonHealthMultiplier in enchantments/utilities.sk reads it)
+    # (summonHealthMultiplier, in the beans plugin, reads it)
     > "summon health":
         lvl. 1: 5%
         lvl. 2: 8%
@@ -115,6 +118,12 @@ local function getDescription(level: integer) :: string:
     set {_summon health} to "summon health" of "arise" at {_level}
     # one lore line per line (ultimates.sk splits it at nl)
     return "&7kills leave a shadow &8(&f%timeFormat({_linger})%&8)&8, &5[<arise>] &7raises it &8(&f%timeFormat({_lifespan})%&8, &c%{_health}%&f<sprite:gui:hud/heart/full>&8)%nl%&7it wears their gear&8, &7keeping &f%{_copies}% &7enchants per item%nl%&7passive&8: &7your summons get &f+%{_summon health} * 100%%% &7health"
+
+# a shadow is lying there, waiting to be raised
+local function getStatus(player: entity, level: integer) :: string:
+    if {-arise corpse::%uuid of {_player}%} is set:
+        return "<#B388FF>shadow waiting"
+    return ""
 
 local function onKill(attacker: entity, item: item, level: integer, victim: entity):
     if all:
@@ -218,7 +227,6 @@ function ariseLinger(owner: player, victim: entity, level: integer):
     draw ((16 rgb(45, 15, 80) dust particles of size 1.3) with a distribution of vector(0.5, 0.15, 0.5)) at ({_center} ~ vector(0, 0.3, 0))
     draw ((5 sculk soul particles) with a distribution of vector(0.4, 0.1, 0.4)) at ({_center} ~ vector(0, 0.2, 0))
     playEnchantmentSound("combat", "minecraft:entity.warden.sonic_charge", 0.5, 0.5, {_location}, all players)
-    send action bar formatted "<#B388FF>%{_name}%'s shadow lingers... <dark_gray>[<#D7B8FF>%{_bind}%<dark_gray>]" to {_owner}
 
     set {_until} to now + ("linger" of "arise" at {_level})
     while {-arise corpse::%{_uuid}%} is {_body}:
@@ -259,7 +267,7 @@ local function arise(player: player, level: integer):
     if {_near} is false:
         # nothing to raise: no cooldown for trying
         delete {-enchant cooldown::%{_player}%::arise}
-        send action bar "&cThere's no shadow close enough to raise." to {_player}
+        enchantHudNote({_player}, "arise", "&cno shadow close enough")
         playEnchantmentSound("combat", "minecraft:block.note_block.bass", 0.6, 0.5, location of {_player}, {_player})
         stop
 
@@ -326,7 +334,9 @@ local function arise(player: player, level: integer):
 
     set {_lifespan} to "lifespan" of "arise" at {_level}
     set {_puppet} to Puppets.control({_body}, {_player})
-    {_puppet}.health(("health" of "arise" at {_level}) * summonHealthMultiplier({_player})).damage(3).lifespan(ticks of {_lifespan}).filter("enchantEnemy").onEnd("ariseEnd").aura(50, 18, 90, 1.1)
+    set {_hearts} to min({@max-hearts}, ("health" of "arise" at {_level}) * summonHealthMultiplier({_player}))
+    # the puppet counts in half hearts
+    {_puppet}.health({_hearts} * 2).damage(3).lifespan(ticks of {_lifespan}).filter("enchantEnemy").onEnd("ariseEnd").aura(50, 18, 90, 1.1)
 
     # standing now: a health bar and nametag like any fighter (made after its health is set)
     remove "beans.corpse" from scoreboard tags of {_body}
@@ -372,7 +382,7 @@ function ariseEnd(body: entity, reason: text):
         {_owner} is a player
         {_reason} is "expired"
     then:
-        send action bar "&5Your shadow sinks back into the dark." to {_owner}
+        enchantHudNote({_owner}, "arise", "&5your shadow faded")
 
 on quit:
     ariseFade("%uuid of player%", false)
