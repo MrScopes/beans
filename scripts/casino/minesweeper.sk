@@ -1,0 +1,28 @@
+# minesweeper: 25 tiles, every safe one is worth more. game is in the plugin (casino/Minesweeper.java), it reads the
+# settings below on open
+
+on load:
+    set {-minesweeper bets::*} to 10, 50, 100, 500, 1000, 5000, 10000, 50000, 100000, 500000, 1000000
+    # bet someone starts with (index into the list above)
+    set {-minesweeper default bet} to 3
+
+    # how many bombs they can pick from, and the one they start with (index)
+    set {-minesweeper bombs::*} to 3, 5, 8, 12
+    set {-minesweeper default bombs} to 2
+
+    # safe tiles that only pay the bet back, the multiplier starts after them
+    set {-minesweeper warmup} to 2
+    # what comes back to players on average, and the highest multiplier (it cashes out there)
+    set {-minesweeper payback} to 0.95
+    set {-minesweeper most} to 1000
+
+command /minesweeper [<text>]:
+    aliases: /mines
+    trigger:
+        player is set
+        if arg-1 is set:
+            set {_bet} to casinoParseBet(player, arg-1)
+            if {_bet} > 0:
+                minesweeperOpen(player, {_bet})
+        else:
+            minesweeperOpen(player, 0)

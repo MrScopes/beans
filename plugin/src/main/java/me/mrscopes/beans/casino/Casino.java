@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The casino (slots, blackjack, roulette, coinflip): the games, their chest menus and their tables
+ * The casino (slots, blackjack, roulette, coinflip, minesweeper): the games, their chest menus and their tables
  * in the world (made of packets, see {@link Table}). The scripts in scripts/casino keep the settings
  * (odds, payouts, bets), the commands and the money ({money::<uuid>}); this runs the games.
  * Main thread only.
@@ -54,6 +54,7 @@ public final class Casino {
         Blackjack.closeAll();
         Roulette.closeAll();
         Coinflip.closeAll();
+        Minesweeper.closeAll();
     }
 
     /** reset() in core.sk: every game of theirs ends the way logging off ends it */
@@ -63,6 +64,7 @@ public final class Casino {
         Blackjack.quit(player);
         Blackjack.forgetShoe(player);
         Roulette.quit(player);
+        Minesweeper.quit(player);
     }
 
     private static void tick() {

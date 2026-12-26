@@ -62,18 +62,20 @@ command /casino [<offline player>]:
         player is set
         set {_target} to arg-1 ? player
         send ""
-        send "&6&lCASINO"
+        send "&6Casino"
         send "&e/coinflip <amount> &8- &7post a 50/50 flip for someone to match"
         send "&e/coinflip &8- &7browse open coinflips"
         send "&e/blackjack <bet> &8- &7play blackjack against the dealer"
         send "&e/roulette &8- &7spin the roulette wheel"
         send "&e/slots [bet] &8- &7play the slot machine"
+        send "&e/minesweeper [bet] &8- &7dig up tiles and dodge the bombs"
         send ""
         send "&7Stats for &b%name of {_target}%&7:"
         send casinoStatLine({_target}, "coinflip", "&eCoinflip")
         send casinoStatLine({_target}, "blackjack", "&6Blackjack")
         send casinoStatLine({_target}, "roulette", "&cRoulette")
         send casinoStatLine({_target}, "slots", "&dSlots")
+        send casinoStatLine({_target}, "minesweeper", "&aMinesweeper")
         send ""
 
 # wipes everything casino for a player (reset() in core.sk). runs before their money is zeroed

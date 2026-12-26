@@ -17,7 +17,7 @@ final class CasinoEvents implements Listener {
     @EventHandler
     public void onUseUnknown(PlayerUseUnknownEntityEvent event) {
         Table table = Table.byBox(event.getPlayer(), event.getEntityId());
-        if (table != null) table.clicked(event.getEntityId());
+        if (table != null) table.clicked();
     }
 
     @EventHandler(priority = EventPriority.LOW)
@@ -47,5 +47,6 @@ final class CasinoEvents implements Listener {
         Blackjack.forgetShoe(player);
         Roulette.quit(player);
         Coinflip.quit(player);
+        Minesweeper.quit(player);
     }
 }

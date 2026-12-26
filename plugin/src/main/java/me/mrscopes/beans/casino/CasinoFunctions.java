@@ -21,6 +21,16 @@ public final class CasinoFunctions {
                     return true;
                 }));
 
+        Functions.register(DefaultFunction.builder(addon, "minesweeperOpen", Boolean.class)
+                .description("/minesweeper: the board in front of them, wherever they are. bet: a custom bet (0 for none).")
+                .parameter("player", Player.class)
+                .parameter("bet", Number.class)
+                .build(arguments -> {
+                    Number bet = arguments.get("bet");
+                    Minesweeper.open(arguments.get("player"), bet == null ? 0 : bet.doubleValue());
+                    return true;
+                }));
+
         Functions.register(DefaultFunction.builder(addon, "slotsAuto", Boolean.class)
                 .description("With slots open: like clicking auto spin (turns it on and spins, or off).")
                 .parameter("player", Player.class)
