@@ -1,0 +1,143 @@
+legendary bow enchantment:
+    id: "dunk"
+    display: "&f<sprite:items:item/fire_charge> <#FF8A1F><bold>Dunk"
+    color: "#FF8A1F"
+    max level: 5
+    shape: "xxx/x x/ x"
+    priority: 0
+    item: fire charge
+    cost: "normal"
+
+    # hearts
+    > "damage":
+        lvl. 1: 3
+        lvl. 2: 3.5
+        lvl. 3: 4
+        lvl. 4: 4.5
+        lvl. 5: 5
+        ascended: 6
+
+    # no elytra, jumping or abilities after
+    > "disable":
+        lvl. 1: 2 seconds
+        lvl. 2: 2 seconds
+        lvl. 3: 3 seconds
+        lvl. 4: 3 seconds
+        lvl. 5: 4 seconds
+        ascended: 5 seconds
+
+    > "slowness":
+        lvl. 1: potion effect of slowness 3 for 2 seconds
+        lvl. 2: potion effect of slowness 3 for 2 seconds
+        lvl. 3: potion effect of slowness 3 for 3 seconds
+        lvl. 4: potion effect of slowness 3 for 3 seconds
+        lvl. 5: potion effect of slowness 3 for 4 seconds
+        ascended: potion effect of slowness 3 for 5 seconds
+
+    # the court, when it misses
+    > "radius":
+        lvl. 1: 2
+        lvl. 2: 2
+        lvl. 3: 2.5
+        lvl. 4: 2.5
+        lvl. 5: 3
+        ascended: 3.5
+
+    # how long that waits for someone
+    > "stays":
+        lvl. 1: 8 seconds
+        lvl. 2: 8 seconds
+        lvl. 3: 10 seconds
+        lvl. 4: 10 seconds
+        lvl. 5: 12 seconds
+        ascended: 14 seconds
+
+    ability:
+        id: "dunk"
+        bind: "left click"
+
+        > "cooldown":
+            lvl. 1: 30 seconds
+            lvl. 2: 28 seconds
+            lvl. 3: 26 seconds
+            lvl. 4: 23 seconds
+            lvl. 5: 20 seconds
+            ascended: 16 seconds
+
+options:
+    # how long they have to shoot it
+    armed: 10 seconds
+
+local function getDescription(level: integer) :: string:
+    set {_damage} to "damage" of "dunk" at {_level}
+    set {_disable} to "disable" of "dunk" at {_level}
+    set {_slowness} to "slowness" of "dunk" at {_level}
+    set {_radius} to "radius" of "dunk" at {_level}
+    set {_stays} to "stays" of "dunk" at {_level}
+    set {_effects} to "&f%effectDisplay("elytra disable", showAmplifier: false, showDuration: false)% %effectDisplay("jump disable", showAmplifier: false, showDuration: false)% %effectDisplay("ability disable", showAmplifier: false, showDuration: false)% %effectDisplay({_slowness})%"
+    return "&e[<dunk>] &7your next arrow dunks on who it hits &8(&c%{_damage}%&f<sprite:gui:hud/heart/full>&8, %{_effects}%&8)&7, a miss leaves a hoop for &f%timeFormat({_stays})% &8(&f%{_radius}%m&8)"
+
+local function getStatus(player: entity, level: integer) :: string:
+    if {-dunk armed::%{_player}%} is set:
+        return "&6shoot it!"
+    return ""
+
+local function dunk(player: player, level: integer):
+    if inSpawn({_player}) is true:
+        resetEnchantCooldown({_player}, "dunk")
+        stop
+    set {_until} to {@armed} from now
+    set {-dunk armed::%{_player}%} to {_until}
+    enchantDunkHold({_player}, ticks of ({@armed}))
+    playEnchantmentSound("combat", "minecraft:entity.firework_rocket.launch", 0.6, 0.7, location of {_player}, all players)
+
+    # never shot: the cooldown goes back
+    wait {@armed}
+    {-dunk armed::%{_player}%} is {_until}
+    delete {-dunk armed::%{_player}%}
+    resetEnchantCooldown({_player}, "dunk")
+
+local function onShoot(shooter: entity, bow: item, projectile: entity, level: integer, force: number):
+    {-dunk armed::%{_shooter}%} is set
+    delete {-dunk armed::%{_shooter}%}
+    set {_ball} to uuid of {_projectile}
+    set {-dunk balls::%{_ball}%} to true
+    if {_shooter} is a player:
+        enchantDunkHold({_shooter}, 0)
+    enchantDunkBall({_projectile})
+    playEnchantmentSound("combat", "minecraft:entity.breeze.shoot", 1, 0.8, location of {_shooter}, all players)
+    wait 30 seconds
+    delete {-dunk balls::%{_ball}%}
+
+local function onHit(shooter: entity, bow: item, projectile: entity, level: integer, force: number, victim: object = {_}):
+    set {_ball} to uuid of {_projectile}
+    {-dunk balls::%{_ball}%} is set
+    delete {-dunk balls::%{_ball}%}
+    set {_at} to location of {_projectile}
+    set {_radius} to "radius" of "dunk" at {_level}
+    set {_stays} to ticks of ("stays" of "dunk" at {_level})
+    set {_hit} to false
+    if {_victim} is a living entity:
+        if enchantEnemy({_shooter}, {_victim}) is true:
+            set {_hit} to true
+    if {_hit} is true:
+        set {_done} to enchantDunkHoop({_shooter}, {_level}, {_at}, {_radius}, {_stays}, {_victim})
+    else:
+        set {_done} to enchantDunkHoop({_shooter}, {_level}, {_at}, {_radius}, {_stays})
+    if {_done} isn't true:
+        if {_shooter} is a player:
+            resetEnchantCooldown({_shooter}, "dunk")
+
+function dunkHit(victim: entity, owner: entity, level: integer):
+    damage({_victim}, {_owner}, "damage" of "dunk" at {_level}, "dunk")
+    {_victim} is alive
+    set {_disable} to "disable" of "dunk" at {_level}
+    customEffect({_victim}, "elytra disable", {_disable})
+    customEffect({_victim}, "jump disable", {_disable})
+    customEffect({_victim}, "ability disable", {_disable})
+    add ("slowness" of "dunk" at {_level}) to {_victim}'s potion effects
+    if {_victim} is a player:
+        send title "" with subtitle "&6you got dunked on" to {_victim} for 1 second
+
+on quit:
+    delete {-dunk armed::%player%}
