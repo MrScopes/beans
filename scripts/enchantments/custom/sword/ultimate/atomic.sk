@@ -1,0 +1,188 @@
+ultimate sword enchantment:
+    id: "atomic"
+    display: "&f<sprite:celestials:end_flash> <gradient:#7B2FFF:#FFA6FF:#7B2FFF><bold>Atomic"
+    color: "#D98CFF"
+    max level: 10
+    shape: "xxx/xxx/ x"
+    priority: 0
+    item: sea lantern
+    cost: "normal"
+
+    > "required combo":
+        lvl. 1: 5
+        lvl. 2: 5
+        lvl. 3: 5
+        lvl. 4: 5
+        lvl. 5: 5
+        lvl. 6: 5
+        lvl. 7: 4
+        lvl. 8: 4
+        lvl. 9: 4
+        lvl. 10: 4
+
+    > "hit window":
+        lvl. 1: 25 seconds
+        lvl. 2: 25 seconds
+        lvl. 3: 25 seconds
+        lvl. 4: 25 seconds
+        lvl. 5: 25 seconds
+        lvl. 6: 25 seconds
+        lvl. 7: 25 seconds
+        lvl. 8: 25 seconds
+        lvl. 9: 25 seconds
+        lvl. 10: 30 seconds
+
+    > "percentage":
+        lvl. 1: 60%
+        lvl. 2: 62%
+        lvl. 3: 64%
+        lvl. 4: 66%
+        lvl. 5: 68%
+        lvl. 6: 70%
+        lvl. 7: 72%
+        lvl. 8: 74%
+        lvl. 9: 76%
+        lvl. 10: 80%
+
+    > "radius":
+        lvl. 1: 26
+        lvl. 2: 26
+        lvl. 3: 26
+        lvl. 4: 26
+        lvl. 5: 28
+        lvl. 6: 28
+        lvl. 7: 28
+        lvl. 8: 28
+        lvl. 9: 28
+        lvl. 10: 30
+
+    > "poison":
+        lvl. 1: potion effect of poison 1 for 4 seconds
+        lvl. 2: potion effect of poison 1 for 4 seconds
+        lvl. 3: potion effect of poison 1 for 4 seconds
+        lvl. 4: potion effect of poison 1 for 4 seconds
+        lvl. 5: potion effect of poison 1 for 5 seconds
+        lvl. 6: potion effect of poison 1 for 5 seconds
+        lvl. 7: potion effect of poison 1 for 5 seconds
+        lvl. 8: potion effect of poison 1 for 5 seconds
+        lvl. 9: potion effect of poison 1 for 5 seconds
+        lvl. 10: potion effect of poison 2 for 5 seconds
+
+    > "blindness":
+        lvl. 1: potion effect of blindness 1 for 3 seconds
+        lvl. 2: potion effect of blindness 1 for 3 seconds
+        lvl. 3: potion effect of blindness 1 for 3 seconds
+        lvl. 4: potion effect of blindness 1 for 3 seconds
+        lvl. 5: potion effect of blindness 1 for 4 seconds
+        lvl. 6: potion effect of blindness 1 for 4 seconds
+        lvl. 7: potion effect of blindness 1 for 4 seconds
+        lvl. 8: potion effect of blindness 1 for 4 seconds
+        lvl. 9: potion effect of blindness 1 for 4 seconds
+        lvl. 10: potion effect of blindness 1 for 5 seconds
+
+options:
+    # hits on mobs count too, for testing. false: only hits on players
+    count-mobs: true
+    # how far it reaches at first, then ticks: charging and between the hits, and how many hits
+    start: 4
+    charge: 80
+    gap: 4
+    hits: 5
+
+local function getDescription(level: integer) :: string:
+    set {_required combo} to "required combo" of "atomic" at {_level}
+    set {_window} to "hit window" of "atomic" at {_level}
+    set {_percentage} to "percentage" of "atomic" at {_level}
+    set {_radius} to "radius" of "atomic" at {_level}
+    set {_poison} to "poison" of "atomic" at {_level}
+    set {_blindness} to "blindness" of "atomic" at {_level}
+
+    return "&f%{_required combo}% &7full hits in &f%timeFormat({_window})% &7without being hit set it off%nl%&7after &f%{@charge} / 20%s &7a pillar of light deals &c%{_percentage} * 100%%% &7max hp damage &8(&f%{_radius}%m&8)%nl%&7and leaves &f%effectDisplay({_poison})% &7and &f%effectDisplay({_blindness})%"
+
+# combo = hits landed within the last {_window}; older hits fall off
+local function getCombo(player: entity, level: integer) :: number:
+    set {_window} to "hit window" of "atomic" at {_level}
+    for {_time hit} in {-atomic hits::%{_player}%::*}:
+        if difference between {_time hit} and now is greater than {_window}:
+            delete {-atomic hits::%{_player}%::%{_time hit}%}
+    return size of {-atomic hits::%{_player}%::*}
+
+local function onAttack(attacker: entity, sword: item, level: integer, victim: entity, damage: number) :: number:
+    set {_count mobs} to {@count-mobs}
+    if {_count mobs} isn't true:
+        {_victim} is a player
+
+    set {_required combo} to "required combo" of "atomic" at {_level}
+    add now to {-atomic hits::%{_attacker}%::*}
+
+    if getCombo({_attacker}, {_level}) >= {_required combo}:
+        delete {-atomic hits::%{_attacker}%::*}
+        atomic({_attacker}, {_level})
+
+# only a player hitting them breaks it: not their summons, falling, fire, ...
+# melee needs a fully charged swing: spam clicks don't break it
+on damage of player:
+    attacker is a player
+    attacker isn't victim
+    isAlly(attacker, victim) isn't true
+    set {_level} to {-cached enchantments::%victim%::sword::atomic}
+    {_level} is set
+    if damage cause is attack:
+        set {_charge} to {-pre attack cooldown::%attacker%} ? 1
+        {_charge} >= 1
+
+    delete {-atomic hits::%victim%::*}
+
+on quit:
+    delete {-atomic hits::%player%::*}
+    delete {-atomic active::%player%}
+
+on bound enter with id "spawn":
+    delete {-atomic hits::%player%::*}
+    delete {-atomic active::%player%}
+
+on load:
+    delete {-atomic active::*}
+
+function atomic(player: player, level: integer):
+    {-atomic active::%{_player}%} isn't set
+    set {-atomic active::%{_player}%} to true
+
+    set {_percentage} to "percentage" of "atomic" at {_level}
+    set {_radius} to "radius" of "atomic" at {_level}
+    set {_poison} to "poison" of "atomic" at {_level}
+    set {_blindness} to "blindness" of "atomic" at {_level}
+
+    set {_origin} to location of {_player}
+    enchantAtomic({_player}, {_origin}, {@start}, {_radius}, {@charge}, {@gap} * {@hits})
+
+    set {_ticks} to 0
+    while {_ticks} < {@charge}:
+        wait 2 ticks
+        add 2 to {_ticks}
+
+        # they left, or went into spawn
+        if {-atomic active::%{_player}%} isn't set:
+            enchantAtomicStop({_player})
+            stop
+
+        set {_reach} to {@start} + (({_radius} - {@start}) * {_ticks} / {@charge})
+        delete {_affected::*}
+        loop all living entities in radius {_reach} around {_origin}:
+            enchantEnemy({_player}, loop-entity) is true
+            add loop-entity to {_affected::*}
+            add potion effect of slowness 1 for 1 second to loop-entity's potion effects
+            send title "" with subtitle "DANGER!" to loop-entity for 2 ticks
+
+    loop {@hits} times:
+        wait {@gap} ticks
+        for {_affected} in {_affected::*}:
+            {_affected} is alive
+            set {_max hp} to {_affected}'s max health
+            set {_damage} to clamp(({_max hp} * {_percentage}) / {@hits}, 0, {_max hp})
+            damage({_affected}, {_player}, {_damage}, "atomic")
+            loop-iteration-1 is {@hits}
+            add {_poison} to {_affected}'s potion effects
+            add {_blindness} to {_affected}'s potion effects
+
+    delete {-atomic active::%{_player}%}
