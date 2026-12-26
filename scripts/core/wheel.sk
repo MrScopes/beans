@@ -49,7 +49,7 @@ function legendaryVoucherItem(max: boolean) :: item:
         set data tag "ultimate_enchantment" of {_item} to 1
     return {_item}
 
-# gives back the voucher of someone who left the choose gui without picking
+# gives back the voucher of someone who left the menu without choosing one
 function refundEnchantVoucher(player: player):
     if {choosing custom enchantment::%{_player}%} is set:
         if {choosing custom enchantment::%{_player}%} is "max":
@@ -128,8 +128,10 @@ function wheelSpend(player: player, pool: text) :: boolean:
         return false
     if {_pool} is "super":
         remove 1 from {super spins::%{_player}%}
+        summonCount({_player}, "super spins spun", 1)
     else:
         remove 1 from {wheel spins::%{_player}%}
+        summonCount({_player}, "wheels spun", 1)
     set {-wheel pool::%{_player}%} to {_pool}
     set {-wheel last pool::%{_player}%} to {_pool}
     return true
@@ -177,9 +179,9 @@ function wheelSuperEffects(player: player):
         play sound "minecraft:entity.firework_rocket.large_blast" with volume 1 and pitch 1 to {_player}
         play sound "minecraft:ui.toast.challenge_complete" with volume 0.8 and pitch 1.2 to {_player}
     play ((60 totem of undying particles) with particle speed of 0.5) at location of {_player}'s head
-    send title formatted "<light_purple><bold>+1 SUPER SPIN" with subtitle formatted "<white>Spin it from /wheel" to {_player} for 2 seconds
-    send formatted "<light_purple><bold>+1 SUPER SPIN!</bold></light_purple> &7Spin it from &f/wheel &8(&f%{super spins::%{_player}%}% &7saved&8)" to {_player}
-    broadcast formatted "<light_purple><bold>SUPER SPIN</bold></light_purple> &8» &f%{_player}% &7won a super spin!"
+    send title formatted "<light_purple>+1 super spin" with subtitle formatted "<white>Spin it from /wheel" to {_player} for 2 seconds
+    send formatted "<light_purple>+1 super spin!</light_purple> &7Spin it from &f/wheel &8(&f%{super spins::%{_player}%}% &7saved&8)" to {_player}
+    broadcast formatted "&f%{_player}% &7won a <light_purple>super spin</light_purple>&7!"
     wait 4 ticks
     launch flickering large ball colored light purple and yellow fading to white at {_loc} ~ vector(0, 1.5, 0) timed 0
     if {_sounds} is true:
@@ -304,10 +306,14 @@ function giveWheelReward(player: player):
 
     set {-wheel paid::%{_player}%} to true
     set {_pool} to wheelPool({_player})
-    give {_reward} to {_player}
+    # an ultimate is pulled right here instead of handing them a voucher for one
+    if data tag "ultimate_voucher" of {_reward} is set:
+        ultimateRedeem({_player})
+    else:
+        give {_reward} to {_player}
     send "&eYou won: &f%item amount of {_reward}%x %name of {_reward}%&e! &7(%wheelSpinsOf({_player}, {_pool})% %wheelSpinsName({_pool})% left)" to {_player}
     if {_pool} is "super":
-        broadcast formatted "<light_purple><bold>SUPER SPIN</bold></light_purple> &8» &f%{_player}% &7won &f%item amount of {_reward}%x %name of {_reward}%&7!"
+        broadcast formatted "&f%{_player}% &7won &f%item amount of {_reward}%x %name of {_reward}% &7from a <light_purple>super spin</light_purple>&7!"
     else:
         wheelLucky({_player})
 
@@ -545,7 +551,7 @@ on right click:
     set {_voucher} to data tag "enchantment_voucher" of event-item
     {_voucher} is set
 
-    # already choosing: don't use another voucher, just reopen the gui
+    # already choosing: don't use another voucher, just show the menu again
     if all:
         {_voucher} is 1 or -1 or -2
         {choosing custom enchantment::%player%} is set
@@ -603,49 +609,7 @@ on right click:
         set {choosing custom enchantment::%player%} to "legendary"
         make player execute command "/enchantments"
 
-on any inventory click:
-    {choosing custom enchantment::%player%} is set
-    isEnchantmentGui(event-inventory) is true
-
-    set {_enchantment} to data tag "custom_enchantment" of event-item
-    {_enchantment} is set
-    {-ce::%{_enchantment}%::ultimate} isn't set
-    set {_choosing} to {choosing custom enchantment::%player%}
-    # legendary vouchers pick legendaries, the others commons
-    if {_choosing} starts with "legendary":
-        {-ce::%{_enchantment}%::legendary} is true
-    else:
-        {-ce::%{_enchantment}%::legendary} isn't set
-
-    if {_choosing} is "level 1":
-        set {_level} to 1
-    else if {_choosing} is "max" or "legendary max":
-        set {_level} to {-ce::%{_enchantment}%::max level}
-    else:
-        set {_level} to beaconTierLevel({_enchantment}, beaconRollTier(false))
-
-    set {_item} to createStoredCustomBook({_enchantment}, {_level})
-    give player 1 of {_item}
-    if {_choosing} starts with "legendary":
-        broadcast formatted "%player% chose %name of {_item}%&f!"
-
-    delete {choosing custom enchantment::%player%}
-    set {-enchantments gui exit::%player%} to true
-    close player's inventory
-    send formatted "You chose %name of {_item}%&f!"
-
 # left while choosing (quit / restart): give the voucher back
 on join:
     refundEnchantVoucher(player)
 
-# closing a category gui goes back to the main one, so closing the main one means they left
-on inventory close:
-    event-inventory is {-all enchantments gui}
-    {choosing custom enchantment::%player%} is set
-    wait 2 ticks
-    if all:
-        player is online
-        player's current inventory isn't {-all enchantments gui}
-        isEnchantmentGui(player's current inventory) is false
-    then:
-        refundEnchantVoucher(player)

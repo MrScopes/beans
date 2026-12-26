@@ -460,7 +460,7 @@ final class WheelMenu extends Menu {
         if (meta != null && meta.hasDisplayName()) name = meta.displayName();
         if (name == null) name = Component.text("reward");
         hub.text(Component.empty()
-                .append(Texts.parse(" &e&lYOU WON "))
+                .append(Texts.parse(" &eYou won "))
                 .appendNewline()
                 .append(Texts.parse(" &f" + reward.getAmount() + "x ").append(name.colorIfAbsent(NamedTextColor.WHITE)))
                 .append(Component.text(" ")));
