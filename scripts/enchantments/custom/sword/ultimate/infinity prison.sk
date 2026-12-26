@@ -10,6 +10,7 @@ ultimate sword enchantment:
     display: "&f<sprite:items:item/ender_eye> <gradient:#3A1C71:#B388FF:#3A1C71><bold>Infinity Prison"
     color: "#B388FF"
     max level: 10
+    shape: "xxx/x x/xxx"
     priority: 0
     item: crying obsidian
     cost: "normal"
@@ -25,7 +26,7 @@ ultimate sword enchantment:
         lvl. 7: 9
         lvl. 8: 8
         lvl. 9: 8
-        lvl. 10: 8
+        lvl. 10: 7
 
     # how long a stack holds without a hit before one falls off
     > "stack time":
@@ -35,23 +36,10 @@ ultimate sword enchantment:
         lvl. 4: 3 seconds
         lvl. 5: 3.25 seconds
         lvl. 6: 3.5 seconds
-        lvl. 7: 3.5 seconds
+        lvl. 7: 3.75 seconds
         lvl. 8: 3.75 seconds
         lvl. 9: 4 seconds
-        lvl. 10: 4 seconds
-
-    # after a prison lands
-    > "recharge":
-        lvl. 1: 90 seconds
-        lvl. 2: 85 seconds
-        lvl. 3: 80 seconds
-        lvl. 4: 75 seconds
-        lvl. 5: 70 seconds
-        lvl. 6: 65 seconds
-        lvl. 7: 60 seconds
-        lvl. 8: 55 seconds
-        lvl. 9: 50 seconds
-        lvl. 10: 45 seconds
+        lvl. 10: 4.5 seconds
 
     # what each STACK does to the target (here "lvl." is the stack). leave one out for none
     > "prison slowness":
@@ -81,11 +69,10 @@ on load:
 local function getDescription(level: integer) :: string:
     set {_required} to "required combo" of "infinity_prison" at {_level}
     set {_stack time} to "stack time" of "infinity_prison" at {_level}
-    set {_recharge} to "recharge" of "infinity_prison" at {_level}
     # the last stack before the seal, as effect icons
     for {_effect} in prisonStackEffects({_required} - 1):
         add effectDisplay({_effect}, 1, {_}, true, false) to {_worst::*}
-    return "&7full hits on a player build a &5prison &7around them&8, &7each stack slows them more &8(&7at &f%{_required} - 1%&8: &f%join {_worst::*} with " "%&8)%nl%&7at &f%{_required}% &7they shrink into &5imaginary space &7and die &8(&7recharge &f%timeFormat({_recharge})%&8)%nl%&7getting hit drops a stack&8, &7each stack holds &f%timeFormat({_stack time})%"
+    return "&7full hits on a player build a &5prison &7around them&8, &7each stack slows them more &8(&7at &f%{_required} - 1%&8: &f%join {_worst::*} with " "%&8)%nl%&7at &f%{_required}% &7they shrink into &5imaginary space &7and die%nl%&7getting hit drops a stack&8, &7each stack holds &f%timeFormat({_stack time})%"
 
 local function getCombo(player: entity, level: integer) :: number:
     return {-prison::%{_player}%::stacks} ? 0
@@ -93,7 +80,7 @@ local function getCombo(player: entity, level: integer) :: number:
 # {-prison::%attacker%::*} = target, stacks, last hit and the loop. {-prisoned::%victim%} = being sealed right now
 
 local function onAttack(attacker: entity, sword: item, level: integer, victim: entity, damage: number) :: number:
-    # TEMP: mobs too for testing, put back {_victim} is a player when done
+    {_victim} is a player
     enchantEnemy({_attacker}, {_victim}) is true
     {-prisoned::%{_victim}%} isn't set
     set {_charge} to {-pre attack cooldown::%{_attacker}%} ? 1
@@ -108,7 +95,6 @@ local function onAttack(attacker: entity, sword: item, level: integer, victim: e
     set {_stacks} to ({-prison::%{_attacker}%::stacks} ? 0) + 1
     if {_stacks} >= "required combo" of "infinity_prison" at {_level}:
         prisonSet({_attacker}, 0)
-        set {-enchant cooldown::%{_attacker}%::infinity_prison} to now + ("recharge" of "infinity_prison" at {_level})
         prisonSeal({_attacker}, {_victim})
     else:
         prisonSet({_attacker}, {_stacks})
@@ -204,6 +190,7 @@ on damage of player:
     {-prison::%victim%::stacks} is set
     attacker is set
     attacker isn't victim
+    isAlly(attacker, victim) isn't true
     if damage cause is attack:
         set {_charge} to {-pre attack cooldown::%attacker%} ? 1
         {_charge} >= 1
@@ -222,7 +209,7 @@ function prisonSeal(attacker: entity, victim: entity):
     if {_attacker} is a player:
         send title "" with subtitle formatted "<#B388FF>∞ <gradient:#B388FF:#3A1C71>sealed away" to {_attacker} for 1 second
     if {_victim} is a player:
-        send title formatted "<gradient:#3A1C71:#B388FF:#3A1C71><bold>INFINITY PRISON" with subtitle formatted "&7you've been sealed in &5imaginary space" to {_victim} for 2 seconds
+        send title formatted "<gradient:#3A1C71:#B388FF:#3A1C71>Infinity Prison" with subtitle formatted "&7you've been sealed in &5imaginary space" to {_victim} for 2 seconds
 
     # the shrink: fast, then faster
     loop 8 times:
