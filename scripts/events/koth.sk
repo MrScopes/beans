@@ -1,0 +1,176 @@
+# king of the hill, at the top of every hour. the plugin (Koth.java) builds the arena and works out who holds it,
+# this file is when it runs, what it pays and what it says
+
+options:
+    prefix: <gradient:##FFB300:##FFE082>KOTH</gradient> &8|&f
+    # online for it to start by itself
+    min-players: 2
+    # how long it runs, how long a side has to be alone in the zone to take the hill, what taking it puts the time
+    # left back up to, and the longest it can go on while it's fought over (seconds)
+    length: 300
+    claim: 3
+    extend: 90
+    most: 900
+
+on load:
+    delete {-koth tiers::*}
+    #        players online, beacons, wheel spins (for each member of the winning clan who's online)
+    kothTier(1, 5, 0)
+    kothTier(10, 5, 1)
+    kothTier(25, 5, 2)
+    kothTier(51, 5, 3)
+
+    set {-koth hour} to floor((unix timestamp of now) / 3600)
+    if {-koth bar} is set:
+        remove all players from viewers of {-koth bar}
+        delete {-koth bar}
+
+local function kothTier(players: integer, beacons: integer, spins: integer):
+    add 1 to {-koth tiers::count}
+    set {-koth tiers::%{-koth tiers::count}%::players} to {_players}
+    set {-koth tiers::%{-koth tiers::count}%::beacons} to {_beacons}
+    set {-koth tiers::%{-koth tiers::count}%::spins} to {_spins}
+
+every second:
+    set {_now} to unix timestamp of now
+    # 5 minutes before
+    if mod({_now}, 3600) >= 3300:
+        if {-koth warned} isn't floor({_now} / 3600):
+            set {-koth warned} to floor({_now} / 3600)
+            if size of all players >= {@min-players}:
+                broadcast formatted "{@prefix} The next hill comes up in &e5 minutes&f."
+    if {-koth hour} isn't floor({_now} / 3600):
+        set {-koth hour} to floor({_now} / 3600)
+        if size of all players >= {@min-players}:
+            kothBegin()
+
+# the rewards go by how many are online when it starts
+function kothBegin() :: boolean:
+    if kothStart({@length}, {@claim}, {@extend}, {@most}) isn't true:
+        return false
+    set {_online} to size of all players
+    loop {-koth tiers::count} times:
+        if {_online} >= {-koth tiers::%loop-number%::players}:
+            set {-koth beacons} to {-koth tiers::%loop-number%::beacons}
+            set {-koth spins} to {-koth tiers::%loop-number%::spins}
+    broadcast ""
+    broadcast formatted "{@prefix} A hill is up at %kothSpot()%&f!"
+    broadcast formatted " &7Hold it when time runs out to win %kothReward()% &7for everyone online in your clan."
+    broadcast ""
+    play sound "minecraft:event.raid.horn" with volume 100 and pitch 1 to all players
+    return true
+
+function kothSpot() :: text:
+    set {_at} to kothLocation()
+    return "&e%floor(x coordinate of {_at})%&7, &e%floor(z coordinate of {_at})%"
+
+function kothReward() :: text:
+    if {-koth beacons} > 0:
+        add "&b%{-koth beacons}% beacon%"s" if {-koth beacons} > 1, else ""%" to {_rewards::*}
+    if {-koth spins} > 0:
+        add "&e%{-koth spins}% wheel spin%"s" if {-koth spins} > 1, else ""%" to {_rewards::*}
+    return join {_rewards::*} with " &7and "
+
+# ---------- for the plugin ----------
+
+# what a player's side is called
+function kothName(player: player) :: text:
+    if {clan::%{_player}%} is set:
+        return clanDisplay({clan::%{_player}%})
+    return playerDisplay({_player}, "[player]")
+
+# every second and whenever something changes. state: "free", "claiming" (name is about to take it), "held" (name
+# has it) or "contested" (name has it, if anyone). returns the text over the zone
+function kothUpdate(state: text, name: text, left: integer, length: integer) :: text:
+    set {_time} to "&f%eventTimeLeft({_left})%"
+    if {_left} <= 0:
+        set {_time} to "&cOvertime"
+    if {_state} is "claiming":
+        set {_status} to "&f%{_name}% &7is taking it"
+        set {_color} to yellow
+    else if {_state} is "contested":
+        set {_status} to "&cContested"
+        if {_name} isn't "":
+            set {_status} to "&f%{_name}% &8(&ccontested&8)"
+        set {_color} to red
+    else if {_state} is "held":
+        set {_status} to "&f%{_name}% &7has it"
+        set {_color} to yellow
+    else:
+        set {_status} to "&bFree to take"
+        set {_color} to blue
+
+    if {-koth bar} isn't set:
+        set {-koth bar} to a new boss bar
+    set title of {-koth bar} to formatted "{@prefix} %{_status}% &8| %{_time}% &8| %kothSpot()%"
+    set color of {-koth bar} to {_color}
+    set progress of {-koth bar} to min(1, max(0, {_left} / {_length}))
+    add all players to viewers of {-koth bar}
+    # the spaces and empty lines are its padding
+    return " %nl%  %{_status}%  %nl%  %{_time}%  %nl% "
+
+# their side just took the hill
+function kothTaken(player: player):
+    if {clan::%{_player}%} is set:
+        set {_side::*} to {clans::%{clan::%{_player}%}%::members::*}
+    else:
+        set {_side::*} to {_player}
+    for {_member} in {_side::*}:
+        if {_member} is online:
+            send title "" with subtitle formatted "&eYou have the hill&7, keep someone on it" to {_member} for 2 seconds
+
+# in the zone with starter pvp protection on: they don't count
+function kothProtected(player: player):
+    send action bar "&7Turn off your &f/protection &7to take the hill" to {_player}
+
+function kothWon(player: player):
+    kothHideBar()
+    set {_name} to kothName({_player})
+    broadcast ""
+    broadcast formatted "{@prefix} %{_name}% &fwon the hill! &8(%kothReward()%&8)"
+    broadcast ""
+    play sound "minecraft:ui.toast.challenge_complete" with volume 0.7 and pitch 1 to all players
+    if {clan::%{_player}%} is set:
+        set {_side::*} to {clans::%{clan::%{_player}%}%::members::*}
+    else:
+        set {_side::*} to {_player}
+    for {_member} in {_side::*}:
+        if {_member} is online:
+            if {-koth beacons} > 0:
+                giveBeacons({_member}, {-koth beacons}, "winning the hill")
+            if {-koth spins} > 0:
+                giveWheelSpins({_member}, {-koth spins}, "winning the hill")
+
+function kothNobody():
+    kothHideBar()
+    broadcast formatted "{@prefix} Nobody held the hill this time."
+
+# the arena is gone
+function kothGone():
+    kothHideBar()
+
+function kothHideBar():
+    if {-koth bar} is set:
+        remove all players from viewers of {-koth bar}
+        delete {-koth bar}
+
+command /koth:
+    trigger:
+        if kothOpen() is true:
+            send formatted "{@prefix} There's a hill at %kothSpot()%&f. The winner gets %kothReward()%&f."
+        else:
+            send formatted "{@prefix} The next hill comes up in &e%eventTimeLeft(3600 - mod(unix timestamp of now, 3600))%&f."
+
+    subcommand start:
+        permission: beans.admin
+        trigger:
+            if kothBegin() isn't true:
+                send "&cThere's one up already, or there's no room for one."
+
+    subcommand stop:
+        permission: beans.admin
+        trigger:
+            if kothStop() is true:
+                broadcast formatted "{@prefix} This one was called off."
+            else:
+                send "&cThere isn't one."
