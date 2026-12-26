@@ -1,212 +1,509 @@
-# /changelog. versions are posts in the discord changelog channel, read on load and on /changelog release
-# {changelog seen::<uuid>} = newest version they've opened
+# /changelog. patches are written and released on the website (Changelog > New patch, admins only): that
+# saves it, posts the embed in discord and tells everyone in game. nothing is read back from the channel
+# {patches::<number>} = true, {patch::<number>::*}: title, body (discord markdown), released (unix), message
+#   (the discord post), window (seconds to claim the rewards, 0 for no limit), last reward (highest id used)
+# {patch::<number>::rewards::<id>} = true, {patch::<number>::rewards::<id>::*}: beacons, spins, super spins,
+#   and what it takes to claim that one: level, enchantment (id)
+# {patch seen::<uuid>} = newest patch they've opened, {patch claimed::<number>::<uuid>::<reward id>}
+# {patch missing::<number>::<reward id>::<uuid>} = what they didn't have when they were checked: "" (they
+#   qualify), "level", "enchantment" or both. checked once, so nobody can get it afterwards and claim
 
 options:
-    # posts here that start with a version (**v1.2** or **v1.2 - Winter update**)
+    # where patches are posted
     channel: 1512915951652438046
-    # ticks after joining before the new version is mentioned (after the welcome messages)
+    # ticks after joining before the new patch is mentioned (after the welcome messages)
     join delay: 100
     # width of the text in the dialogs
     width: 320
 
-# newest post of a version wins, so editing or reposting one updates it. tells whoever's on about a new one
-function changelogRelease(by: command sender = console):
-    set {_channel} to text channel with id "{@channel}"
-    if {_channel} isn't set:
-        send "&cThe changelog channel isn't reachable (is the bot online?)." to {_by}
-        stop
-    retrieve last 100 messages from {_channel} and store them in {_messages::*}
-    delete {-changelog versions::*}
-    delete {-changelog::*}
-    for {_message} in {_messages::*}:
-        set {_content} to discord message content of {_message}
-        set {_version} to changelogVersionOf({_content})
-        if all:
-            {_version} is set
-            {-changelog::%{_version}%::body} isn't set
-        then:
-            add {_version} to {-changelog versions::*}
-            set {-changelog::%{_version}%::date} to (creation date of {_message}) formatted as "MMMM d, yyyy"
-            set {-changelog::%{_version}%::title} to changelogTitleOf({_content})
-            set {-changelog::%{_version}%::body} to changelogFormat({_content})
-    changelogSort()
-    send "&aChangelog loaded: &f%size of {-changelog versions::*}% &aversion(s), newest &fv%changelogCurrent() ? "none"%&a." to {_by}
-    for {_player} in all players:
-        changelogNotify({_player})
+# ---------- patches ----------
 
-# on a restart the bot isn't up yet when this loads: bot loaded picks it up then
-on load:
-    text channel with id "{@channel}" is set
-    changelogRelease()
+# oldest first
+function patchNumbers() :: numbers:
+    for {_index} in indexes of {patches::*}:
+        add ({_index} parsed as integer) to {_numbers::*}
+    sort {_numbers::*}
+    return {_numbers::*}
 
-on bot loaded:
-    changelogRelease()
+# 0 when there are none
+function patchCurrent() :: number:
+    set {_numbers::*} to patchNumbers()
+    return (last element out of {_numbers::*}) ? 0
 
-# below 0: a is older than b. Compared part by part as numbers, so 1.10 is newer than 1.9
-function changelogCompare(a: text, b: text) :: number:
-    set {_a parts::*} to {_a} split at "."
-    set {_b parts::*} to {_b} split at "."
-    for {_part} in integers between 1 and max(size of {_a parts::*}, size of {_b parts::*}):
-        set {_a number} to ({_a parts::%{_part}%} parsed as integer) ? 0
-        set {_b number} to ({_b parts::%{_part}%} parsed as integer) ? 0
-        if {_a number} isn't {_b number}:
-            return {_a number} - {_b number}
-    return 0
+function patchDate(number: number) :: text:
+    set {_date} to unix date of {patch::%{_number}%::released}
+    return {_date} formatted as "MMMM d, yyyy"
 
-# oldest first, however they were written
-function changelogSort():
-    set {_unsorted::*} to {-changelog versions::*}
-    delete {-changelog versions::*}
-    while size of {_unsorted::*} > 0:
-        delete {_oldest index}
-        for {_index} in indexes of {_unsorted::*}:
-            if any:
-                {_oldest index} isn't set
-                changelogCompare({_unsorted::%{_index}%}, {_unsorted::%{_oldest index}%}) < 0
-            then:
-                set {_oldest index} to {_index}
-        add {_unsorted::%{_oldest index}%} to {-changelog versions::*}
-        delete {_unsorted::%{_oldest index}%}
-
-# the newest version
-function changelogCurrent() :: text:
-    return last element out of {-changelog versions::*}
-
-function changelogKnown(version: text) :: boolean:
-    if {-changelog versions::*} contains {_version}:
-        return true
-    return false
-
-# versions newer than the one they last opened, up to the current one
-function changelogUnseen(player: player) :: number:
-    set {_seen} to {changelog seen::%{_player}%}
-    set {_current} to changelogCurrent()
+# newer than the one they last opened
+function patchUnseen(player: player) :: number:
+    set {_seen} to {patch seen::%{_player}%} ? 0
     set {_count} to 0
-    for {_version} in {-changelog versions::*}:
-        changelogCompare({_version}, {_current}) <= 0
-        if any:
-            {_seen} isn't set
-            changelogCompare({_version}, {_seen}) > 0
-        then:
+    for {_number} in patchNumbers():
+        if {_number} > {_seen}:
             add 1 to {_count}
     return {_count}
 
-function changelogAcknowledge(player: player):
-    set {changelog seen::%{_player}%} to changelogCurrent()
+# ---------- rewards ----------
 
-# every version, newest first
+# in the order they were added
+function patchRewards(number: number) :: texts:
+    set {_ids::*} to indexes of {patch::%{_number}%::rewards::*}
+    return {_ids::*}
+
+# "5 beacons, 1 super spin"
+function patchGives(beacons: number, spins: number, super: number) :: text:
+    if {_beacons} > 0:
+        add "&b%{_beacons}% beacon%"s" if {_beacons} isn't 1, else ""%" to {_lines::*}
+    if {_spins} > 0:
+        add "&e%{_spins}% wheel spin%"s" if {_spins} isn't 1, else ""%" to {_lines::*}
+    if {_super} > 0:
+        add "&d%{_super}% super spin%"s" if {_super} isn't 1, else ""%" to {_lines::*}
+    return join {_lines::*} with "&7, "
+
+function patchRewardGives(number: number, id: text) :: text:
+    set {_base} to "patch::%{_number}%::rewards::%{_id}%"
+    return patchGives({%{_base}%::beacons} ? 0, {%{_base}%::spins} ? 0, {%{_base}%::super spins} ? 0)
+
+# "stone_cannon" is "Stone Cannon": plain, so it can be green or red (and for discord)
+function patchEnchantmentName(enchantment: text) :: text:
+    replace all "_" with " " in {_enchantment}
+    return proper case {_enchantment}
+
+# what a reward takes, green for what they had and red for what they didn't (white if they never got checked)
+function patchRewardNeeds(player: player, number: number, id: text) :: text:
+    set {_base} to "patch::%{_number}%::rewards::%{_id}%"
+    set {_missing} to {patch missing::%{_number}%::%{_id}%::%{_player}%}
+    if ({%{_base}%::level} ? 0) > 0:
+        add "%patchNeedColor({_missing} ? "?", "level")%Level %{%{_base}%::level}%" to {_needs::*}
+    if {%{_base}%::enchantment} is set:
+        add "%patchNeedColor({_missing} ? "?", "enchantment")%%patchEnchantmentName({%{_base}%::enchantment})%" to {_needs::*}
+    if {_needs::*} isn't set:
+        return "&7No requirements"
+    return "&7Requires %join {_needs::*} with " &7and "%"
+
+function patchNeedColor(missing: text, need: text) :: text:
+    if {_missing} is "?":
+        return "&f"
+    if {_missing} contains {_need}:
+        return "&c"
+    return "&a"
+
+# every enchantment they have: on them, on their cursor or in a vault, on an item or as a book
+function patchOwned(player: player) :: texts:
+    add items in {_player}'s inventory to {_items::*}
+    add cursor slot of {_player} to {_items::*}
+    for {_vault} in integers between 1 and vaultAmountPlayer({_player}):
+        add {vault::%{_player}%::%{_vault}%::*} to {_items::*}
+    # one they have open is only saved once it's closed
+    if {-open vault owner::%{_player}%} is {_player}:
+        add items in {-vault inventory::%{_player}%} to {_items::*}
+    {_items::*} is set
+    set {_found::*} to customEnchantsAmong({_items::*})
+    return {_found::*}
+
+# checks them for every reward they haven't been checked for yet: when it's released, or as they join
+function patchCheck(player: player):
+    for {_number} in patchNumbers():
+        if patchClaimLeft({_number}) is 0:
+            continue
+        for {_id} in patchRewards({_number}):
+            if {patch missing::%{_number}%::%{_id}%::%{_player}%} is set:
+                continue
+            set {_base} to "patch::%{_number}%::rewards::%{_id}%"
+            set {_missing} to ""
+            if ({level::%{_player}%} ? 0) < ({%{_base}%::level} ? 0):
+                set {_missing} to "level"
+            if {%{_base}%::enchantment} is set:
+                # one scan for all of them
+                if {_scanned} isn't set:
+                    set {_scanned} to true
+                    set {_owned::*} to patchOwned({_player})
+                if {_owned::*} doesn't contain {%{_base}%::enchantment}:
+                    set {_missing} to "%{_missing}% enchantment"
+            set {patch missing::%{_number}%::%{_id}%::%{_player}%} to {_missing}
+
+# one reward: "claimed", "over" (too late), "missed" (they didn't have what it takes), or "" when they can claim it
+function patchRewardState(player: player, number: number, id: text) :: text:
+    if {patch claimed::%{_number}%::%{_player}%::%{_id}%} is set:
+        return "claimed"
+    if patchClaimLeft({_number}) is 0:
+        return "over"
+    if {patch missing::%{_number}%::%{_id}%::%{_player}%} isn't set:
+        patchCheck({_player})
+    if {patch missing::%{_number}%::%{_id}%::%{_player}%} isn't "":
+        return "missed"
+    return ""
+
+# the ones they can claim right now
+function patchClaimable(player: player, number: number) :: texts:
+    for {_id} in patchRewards({_number}):
+        if patchRewardState({_player}, {_number}, {_id}) is "":
+            add {_id} to {_ids::*}
+    return {_ids::*}
+
+# seconds left to claim, -1 for no limit
+function patchClaimLeft(number: number) :: number:
+    if ({patch::%{_number}%::window} ? 0) <= 0:
+        return -1
+    return max(0, {patch::%{_number}%::released} + {patch::%{_number}%::window} - (unix timestamp of now))
+
+# every reward they qualify for, handed out together
+function patchClaim(player: player, number: number):
+    set {_ids::*} to patchClaimable({_player}, {_number})
+    {_ids::*} is set
+    for {_id} in {_ids::*}:
+        # marked before anything is given, so it can't be claimed twice
+        set {patch claimed::%{_number}%::%{_player}%::%{_id}%} to true
+        for {_key} in "beacons", "spins" and "super spins":
+            add ({patch::%{_number}%::rewards::%{_id}%::%{_key}%} ? 0) to {_total::%{_key}%}
+    if {_total::beacons} > 0:
+        giveBeacons({_player}, {_total::beacons}, "Patch %{_number}% compensation")
+    if {_total::spins} > 0:
+        giveWheelSpins({_player}, {_total::spins}, "Patch %{_number}% compensation")
+    if {_total::super spins} > 0:
+        giveSuperSpins({_player}, {_total::super spins}, "Patch %{_number}% compensation")
+    play sound "ui.toast.challenge_complete" with volume 0.5 and pitch 1.2 to {_player}
+
+# the newest patch with something they can claim right now, 0 for none
+function patchToClaim(player: player) :: number:
+    set {_found} to 0
+    for {_number} in patchNumbers():
+        set {_ids::*} to patchClaimable({_player}, {_number})
+        if {_ids::*} is set:
+            set {_found} to {_number}
+    return {_found}
+
+# every reward with what it takes, for the dialog
+function patchRewardText(player: player, number: number) :: text:
+    set {_text} to "&e&lRewards"
+    set {_over} to false
+    for {_id} in patchRewards({_number}):
+        set {_state} to patchRewardState({_player}, {_number}, {_id})
+        set {_line} to "&e✦ %patchRewardGives({_number}, {_id})%"
+        if {_state} is "claimed":
+            set {_line} to "&a✔ %patchRewardGives({_number}, {_id})% &8· &aClaimed"
+        else if {_state} is "missed":
+            set {_line} to "&c✘ %patchRewardGives({_number}, {_id})% &8· &cNot eligible"
+        else if {_state} is "over":
+            set {_over} to true
+        set {_text} to "%{_text}%%nl%%{_line}%%nl%   %patchRewardNeeds({_player}, {_number}, {_id})%"
+    if {_over} is true:
+        set {_text} to "%{_text}%%nl%&8The time to claim them is over."
+    else if patchClaimLeft({_number}) > 0:
+        set {_text} to "%{_text}%%nl%&7Claim within &f%eventTimeLeft(patchClaimLeft({_number}))%"
+    return {_text}
+
+# ---------- in game ----------
+
+# every patch, newest first
 function changelogList(player: player):
-    set {_versions::*} to reversed {-changelog versions::*}
-    set {_current} to changelogCurrent()
+    set {_numbers::*} to patchNumbers()
+    set {_numbers::*} to reversed {_numbers::*}
+    set {_current} to patchCurrent()
     open multi action dialog to {_player}:
         title: "&6&lChangelog"
         columns: 1
-        after_action: "close"
+        after_action: "none"
         body:
             add text body:
-                contents: formatted "&7Every update, newest first. Pick one to read it."
+                contents: formatted "&7Every patch, newest first. Pick one to read it."
                 width: {@width}
         actions:
-            for {_version} in {_versions::*}:
-                set {_date} to {-changelog::%{_version}%::date}
-                set {_label} to "&f&lv%{_version}% &8· &7%{_date}%"
-                if {_version} is {_current}:
-                    set {_label} to "&a&lv%{_version}% &8· &7%{_date}% &a(latest)"
-                if {-changelog::%{_version}%::title} is set:
-                    set {_label} to "%{_label}% &8· &f%{-changelog::%{_version}%::title}%"
+            for {_number} in {_numbers::*}:
+                set {_label} to "&f&lPatch %{_number}% &8· &7%patchDate({_number})%"
+                if {_number} is {_current}:
+                    set {_label} to "&a&lPatch %{_number}% &8· &7%patchDate({_number})% &a(latest)"
+                if ({patch::%{_number}%::title} ? "") isn't "":
+                    set {_label} to "%{_label}% &8· &f%changelogInline({patch::%{_number}%::title})%"
+                set {_tooltip} to "&7Released %patchDate({_number})%"
+                set {_claimable::*} to patchClaimable({_player}, {_number})
+                if {_claimable::*} is set:
+                    set {_label} to "%{_label}% &e✦"
+                    set {_tooltip} to "%{_tooltip}%%nl%&eRewards to claim"
                 add callback action button:
-                    label: {_label}
-                    tooltip: formatted "&7Released %{_date}%"
-                    width: 250
+                    label: formatted {_label}
+                    tooltip: formatted {_tooltip}
+                    width: 280
                     trigger:
-                        changelogShow({_player}, {_version})
+                        changelogShow({_player}, {_number})
         exit_action:
             add callback action button:
                 label: "Close"
-                width: 250
+                width: 280
                 trigger:
-                    stop
+                    {_player}.closeDialog()
 
-# one version. Opening the current one counts as having seen it
-function changelogShow(player: player, version: text):
-    set {_current} to changelogCurrent()
-    if {_version} is {_current}:
-        set {_missed} to changelogUnseen({_player}) - 1
-        changelogAcknowledge({_player})
+# one patch. Opening the current one counts as having seen it
+function changelogShow(player: player, number: number):
+    set {_current} to patchCurrent()
+    if {_number} is {_current}:
+        set {_missed} to patchUnseen({_player}) - 1
+        set {patch seen::%{_player}%} to {_current}
     # dialogs center each line: padding them to one width keeps the list lined up on the left
-    set {_lines} to changelogAlign({-changelog::%{_version}%::body})
+    set {_text} to changelogFormat({patch::%{_number}%::body})
+    set {_ids::*} to patchRewards({_number})
+    if {_ids::*} is set:
+        set {_text} to "%{_text}%%nl%%nl%%patchRewardText({_player}, {_number})%"
+    set {_lines} to changelogAlign({_text})
     set {_width} to min(1024, max({@width}, changelogWidth({_lines}) + 10))
-    set {_body} to "&7%{-changelog::%{_version}%::date}%%nl%%nl%%{_lines}%"
-    if {-changelog::%{_version}%::title} is set:
-        set {_body} to "&e&l%{-changelog::%{_version}%::title}%%nl%%{_body}%"
-    if {_version} is {_current}:
+    set {_body} to "&7%patchDate({_number})%%nl%%nl%%{_lines}%"
+    if ({patch::%{_number}%::title} ? "") isn't "":
+        set {_body} to "&e&l%changelogInline({patch::%{_number}%::title})%%nl%%{_body}%"
+    set {_claimable::*} to patchClaimable({_player}, {_number})
+    if {_number} is {_current}:
         if {_missed} > 0:
-            set {_body} to "%{_body}%%nl%%nl%&8You missed %{_missed}% more update%"s" if {_missed} > 1, else ""%: see All versions."
+            set {_body} to "%{_body}%%nl%%nl%&8You missed %{_missed}% more patch%"es" if {_missed} > 1, else ""%: see All patches."
     open multi action dialog to {_player}:
-        title: formatted "&6&lChangelog &8- &fv%{_version}%"
+        title: formatted "&6&lPatch %{_number}%"
         columns: 2
-        after_action: "close"
+        after_action: "none"
         body:
             add text body:
                 contents: formatted {_body}
                 width: {_width}
         actions:
+            if {_claimable::*} is set:
+                add callback action button:
+                    label: "&e&lClaim rewards"
+                    width: 150
+                    trigger:
+                        patchClaim({_player}, {_number})
+                        changelogShow({_player}, {_number})
             add callback action button:
-                label: "All versions"
+                label: "All patches"
                 width: 150
                 trigger:
                     changelogList({_player})
+        exit_action:
             add callback action button:
                 label: "Close"
                 width: 150
                 trigger:
-                    stop
+                    {_player}.closeDialog()
 
 command /changelog:
-    aliases: /changes, /updates
+    aliases: /changes, /updates, /patches
     # no "executable by: players": Skript turns it into a requirement the client reads as
     # "needs elevated permissions", and the chat link would ask to confirm before running
     trigger:
         if sender isn't a player:
             send "&cOnly players can open the changelog."
-        else if {-changelog versions::*} is set:
+        else if patchCurrent() > 0:
             changelogList(player)
         else:
             send "&7There's no changelog yet."
 
-    # rereads the discord channel
-    subcommand release:
-        permission: beans.admin
-        trigger:
-            send "&7Reading the changelog channel..."
-            changelogRelease(sender)
-
-    subcommand <version: text>:
+    subcommand <patch: text>:
         suggestions:
-            set arg-1's suggestions to reversed {-changelog versions::*}
+            for {_number} in patchNumbers():
+                add "%{_number}%" to {_shown::*}
+            set arg-1's suggestions to reversed {_shown::*}
         trigger:
             if sender isn't a player:
                 send "&cOnly players can open the changelog."
                 stop
-            replace first "v" with "" in {_version}
-            if changelogKnown({_version}) is true:
-                changelogShow(player, {_version})
+            set {_number} to {_patch} parsed as integer
+            if {patches::%{_number}%} is set:
+                changelogShow(player, {_number})
             else:
-                send "&cThere's no version %{_version}%. &7Type &f/changelog &7to see them all."
+                send "&cThere's no Patch %{_patch}%. &7Type &f/changelog &7to see them all."
 
-# the chat notice of a version they haven't opened, with a click that opens it
+# the chat notice of a patch they haven't opened (or haven't claimed), with a click that opens it
 # (not for someone who turned off "changelog notifications" in /settings)
 function changelogNotify(player: player):
     setting "changelog notifications" for {_player} isn't "disabled"
-    {-changelog versions::*} is set
-    changelogUnseen({_player}) > 0
-    set {_version} to changelogCurrent()
-    send formatted "&6&lUPDATE &8» &7Version &fv%{_version}% &7is out! <click:run_command:'/changelog %{_version}%'><hover:show_text:'<gray>See what changed in v%{_version}%'>&e&l[SEE WHAT'S NEW]</hover></click>" to {_player}
+    set {_number} to patchCurrent()
+    {_number} > 0
+    if patchUnseen({_player}) > 0:
+        send formatted "&6Patch &f%{_number}% &6is out! <click:run_command:'/changelog %{_number}%'><hover:show_text:'<gray>See what changed in Patch %{_number}%'>&e[See what's new]</hover></click>" to {_player}
+        for {_id} in patchRewards({_number}):
+            send "&e✦ %patchRewardGives({_number}, {_id})% &8· %patchRewardNeeds({_player}, {_number}, {_id})%" to {_player}
+    else:
+        set {_number} to patchToClaim({_player})
+        if {_number} > 0:
+            send formatted "&7You still have rewards from Patch %{_number}%. <click:run_command:'/changelog %{_number}%'><hover:show_text:'<gray>Open Patch %{_number}%'>&e[Claim]</hover></click>" to {_player}
+
+# before anything else can hand them an enchantment
+on join with priority lowest:
+    patchCheck(player)
 
 on join:
     if player hasn't played before:
-        changelogAcknowledge(player)
+        set {patch seen::%player%} to patchCurrent()
         stop
     wait {@join delay} ticks
     player is online
     changelogNotify(player)
+
+# ---------- releasing (from the website) ----------
+
+# a whole number from a form, 0 when it's left empty, nothing when it isn't one
+function patchFormNumber(input: text) :: integer:
+    set {_trimmed} to {_input}.trim()
+    if {_trimmed} is "":
+        return 0
+    set {_value} to {_trimmed} parsed as integer
+    if {_value} >= 0:
+        return {_value}
+
+# the website's editor sent {-patch form::*}, all text as it was typed: number, title, body, window, and
+# rewards::<n>::* (id when it's already out, beacons, spins, super spins, level, enchantment).
+# saves and announces it: "" when it worked, or what's wrong with it
+function patchRelease(editing: boolean) :: text:
+    set {_number} to ({-patch form::number} ? "") parsed as integer
+    if {_number} isn't set:
+        return "The patch number has to be a whole number, like 32."
+    if {_number} < 1:
+        return "The patch number has to be a whole number, like 32."
+    if {_editing} is true:
+        if {patches::%{_number}%} isn't set:
+            return "Patch %{_number}% isn't out."
+    else if {patches::%{_number}%} is set:
+        return "Patch %{_number}% is already out. Edit that one, or use another number."
+    set {_title} to ({-patch form::title} ? "").trim()
+    set {_body} to ({-patch form::body} ? "").trim()
+    if {_body} is "":
+        return "Write what changed first."
+    # what fits in a discord embed
+    if length of {_title} > 200:
+        return "The title is too long (200 letters at most)."
+    if length of {_body} > 4000:
+        return "The text is too long for Discord: %length of {_body}% of 4000 letters."
+    set {_window} to 0
+    set {_typed} to ({-patch form::window} ? "").trim()
+    if {_typed} isn't "":
+        set {_span} to duration({_typed})
+        if {_span} isn't a timespan:
+            return "The time to claim has to be like 7d or 12h (empty for no limit)."
+        set {_window} to (ticks of {_span}) / 20
+
+    # nothing is saved until all of it is fine
+    set {_last} to {patch::%{_number}%::last reward} ? 0
+    set {_n} to 0
+    for {_index} in indexes of {-patch form::rewards::*}:
+        add 1 to {_n}
+        set {_form} to "-patch form::rewards::%{_index}%"
+        # one that's out keeps its id, so whoever claimed it stays that way
+        set {_id} to {%{_form}%::id} ? ""
+        if any:
+            {patch::%{_number}%::rewards::%{_id}%} isn't set
+            {_rewards::%{_id}%} is set
+        then:
+            add 1 to {_last}
+            set {_id} to "%{_last}%"
+        set {_rewards::%{_id}%} to true
+        set {_total} to 0
+        for {_key} in "beacons", "spins", "super spins" and "level":
+            set {_value} to patchFormNumber({%{_form}%::%{_key}%} ? "")
+            if {_value} isn't set:
+                return "Reward %{_n}%: %{_key}% has to be a whole number."
+            set {_rewards::%{_id}%::%{_key}%} to {_value}
+            if {_key} isn't "level":
+                add {_value} to {_total}
+        if {_total} is 0:
+            return "Reward %{_n}% doesn't give anything."
+        # "Stone Cannon" or "stone_cannon"
+        set {_wanted} to lower case ({%{_form}%::enchantment} ? "").trim()
+        replace all " " and "-" with "_" in {_wanted}
+        if {_wanted} isn't "":
+            if {-ce::%{_wanted}%::max level} isn't set:
+                return "Reward %{_n}%: there's no enchantment called %{%{_form}%::enchantment}%."
+            set {_rewards::%{_id}%::enchantment} to {_wanted}
+
+    set {_base} to "patch::%{_number}%"
+    # one that takes something else now gets checked again
+    for {_id} in indexes of {_rewards::*}:
+        if any:
+            ({%{_base}%::rewards::%{_id}%::level} ? 0) isn't {_rewards::%{_id}%::level}
+            ({%{_base}%::rewards::%{_id}%::enchantment} ? "") isn't ({_rewards::%{_id}%::enchantment} ? "")
+        then:
+            delete {patch missing::%{_number}%::%{_id}%::*}
+    delete {%{_base}%::rewards::*}
+    for {_id} in indexes of {_rewards::*}:
+        set {%{_base}%::rewards::%{_id}%} to true
+        for {_key} in "beacons", "spins", "super spins", "level" and "enchantment":
+            set {%{_base}%::rewards::%{_id}%::%{_key}%} to {_rewards::%{_id}%::%{_key}%}
+    set {%{_base}%::last reward} to {_last}
+    set {%{_base}%::title} to {_title}
+    set {%{_base}%::body} to {_body}
+    set {%{_base}%::window} to {_window}
+    if {_editing} is false:
+        set {%{_base}%::released} to unix timestamp of now
+        set {patches::%{_number}%} to true
+    for {_player} in all players:
+        patchCheck({_player})
+        if {_editing} is false:
+            changelogNotify({_player})
+    patchPost({_number})
+    return ""
+
+# takes a patch back, with its discord post and everything kept about it: "" when it worked, or what's wrong
+function patchDelete(input: text) :: text:
+    set {_number} to {_input} parsed as integer
+    if {patches::%{_number}%} isn't set:
+        return "Patch %{_input}% isn't out."
+    set {_message} to {patch::%{_number}%::message}
+    delete {patches::%{_number}%}, {patch::%{_number}%::*}, {patch claimed::%{_number}%::*} and {patch missing::%{_number}%::*}
+    # whoever had read up to it goes back to the one before, so a new patch with its number is new to them
+    set {_before} to 0
+    for {_other} in patchNumbers():
+        if {_other} < {_number}:
+            set {_before} to {_other}
+    for {_uuid} in indexes of {patch seen::*}:
+        if {patch seen::%{_uuid}%} is {_number}:
+            set {patch seen::%{_uuid}%} to {_before}
+    if {_message} is set:
+        patchUnpost("%{_message}%")
+    return ""
+
+function patchUnpost(message: text):
+    set {_channel} to text channel with id "{@channel}"
+    {_channel} is set
+    retrieve message with id {_message} from {_channel} and store it in {_sent}
+    {_sent} is set
+    destroy {_sent}
+
+# the discord post
+function patchMessage(number: number) :: object:
+    set {_base} to "patch::%{_number}%"
+    set {_title} to "Patch %{_number}%"
+    if ({%{_base}%::title} ? "") isn't "":
+        set {_title} to "%{_title}% · %{%{_base}%::title}%"
+    set {_ids::*} to patchRewards({_number})
+    make embed and store it in {_embed}:
+        set title of embed to {_title}
+        set description of embed to {%{_base}%::body}
+        set embed color of embed to orange
+        for {_id} in {_ids::*}:
+            set {_reward} to "%{_base}%::rewards::%{_id}%"
+            delete {_needs::*}
+            if ({%{_reward}%::level} ? 0) > 0:
+                add "**Level %{%{_reward}%::level}%**" to {_needs::*}
+            if {%{_reward}%::enchantment} is set:
+                add "**%patchEnchantmentName({%{_reward}%::enchantment})%**" to {_needs::*}
+            set {_value} to "No requirements"
+            if {_needs::*} is set:
+                set {_value} to "Requires %join {_needs::*} with " and "%"
+            add field named "✦ %uncolored patchRewardGives({_number}, {_id})%" with value {_value} to fields of embed
+        if {_ids::*} is set:
+            set {_value} to "In game with **/changelog**"
+            if ({%{_base}%::window} ? 0) > 0:
+                set {_value} to "%{_value}%, until <t:%floor({%{_base}%::released} + {%{_base}%::window})%:f>"
+            add field named "Claim" with value {_value} to fields of embed
+    create a new message and store it in {_message}:
+        add {_embed} to the embeds of message
+    return {_message}
+
+# posts a new patch, or redraws the post of one that's out
+function patchPost(number: number):
+    set {_channel} to text channel with id "{@channel}"
+    {_channel} is set
+    set {_message} to patchMessage({_number})
+    if {patch::%{_number}%::message} is set:
+        retrieve message with id "%{patch::%{_number}%::message}%" from {_channel} and store it in {_sent}
+        {_sent} is set
+        edit {_sent} to show {_message}
+    else:
+        post {_message} to {_channel} and store it in {_sent}
+        {_sent} is set
+        set {patch::%{_number}%::message} to discord id of {_sent}

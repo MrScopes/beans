@@ -17,36 +17,21 @@ import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Turns a changelog posted in discord (markdown) into Skript formatted text for changelog/changelog.sk. */
+/** Turns a patch written in discord (markdown) into Skript formatted text for changelog/changelog.sk. */
 public final class ChangelogFunctions {
 
     private ChangelogFunctions() {}
 
-    // first line: **v1.2** or # v1.2 - Winter update
-    private static final Pattern HEADER = Pattern.compile("^v?(\\d+(?:\\.\\d+)*)\\s*(?:[-–—:|·]\\s*)?(.*)$", Pattern.CASE_INSENSITIVE);
     private static final Pattern BULLET = Pattern.compile("^(\\s*)[-*+]\\s+(.*)$");
     private static final Pattern NUMBERED = Pattern.compile("^(\\s*)(\\d+)[.)]\\s+(.*)$");
     private static final Pattern HEADING = Pattern.compile("^(#{1,3})\\s+(.*)$");
 
     public static void register(SkriptAddon addon) {
-        // changelogVersionOf(content of message): "1.2", or none when it isn't a changelog
-        Functions.register(DefaultFunction.builder(addon, "changelogVersionOf", String.class)
-                .description("The version a discord changelog post starts with (**v1.2**), or none.")
-                .parameter("content", String.class)
-                .build(arguments -> {
-                    Matcher header = header(arguments.get("content"));
-                    return header == null ? null : header.group(1);
-                }));
-
-        // the words after the version, "Winter update" in **v1.2 - Winter update**
-        Functions.register(DefaultFunction.builder(addon, "changelogTitleOf", String.class)
-                .description("The title after the version on a changelog post's first line, or none.")
-                .parameter("content", String.class)
-                .build(arguments -> {
-                    Matcher header = header(arguments.get("content"));
-                    if (header == null || header.group(2).isBlank()) return null;
-                    return inline(header.group(2).trim());
-                }));
+        // a patch's title
+        Functions.register(DefaultFunction.builder(addon, "changelogInline", String.class)
+                .description("One line of discord markdown as formatted text.")
+                .parameter("text", String.class)
+                .build(arguments -> inline(arguments.get("text"))));
 
         // dialogs center every line: padding each to the widest one's width lines them up on the left
         Functions.register(DefaultFunction.builder(addon, "changelogAlign", String.class)
@@ -64,56 +49,44 @@ public final class ChangelogFunctions {
                 }));
 
         Functions.register(DefaultFunction.builder(addon, "changelogFormat", String.class)
-                .description("A changelog post's lines after the version, as formatted text joined by new lines.")
+                .description("A patch's text (discord markdown) as formatted text joined by new lines.")
                 .parameter("content", String.class)
                 .build(arguments -> format(arguments.get("content"))));
     }
 
-    private static String strip(String line) {
-        return line.replaceAll("^#{1,3}\\s+", "").replaceAll("[*_~`]", "").trim();
-    }
-
-    private static Matcher header(String content) {
-        if (content == null) return null;
-        for (String line : content.split("\\R")) {
-            if (line.isBlank()) continue;
-            Matcher matcher = HEADER.matcher(strip(line));
-            return matcher.matches() ? matcher : null;
-        }
-        return null;
-    }
-
     static String format(String content) {
         List<String> out = new ArrayList<>();
-        boolean headerSkipped = false;
+        // how far each open list level is indented (site.js does the same)
+        java.util.ArrayDeque<Integer> levels = new java.util.ArrayDeque<>(List.of(0));
         for (String raw : content.split("\\R")) {
-            if (!headerSkipped) {
-                if (!raw.isBlank()) headerSkipped = true;
-                continue;
-            }
             String line = raw.stripTrailing();
             if (line.isBlank()) {
+                levels = new java.util.ArrayDeque<>(List.of(0));
                 // one blank line between groups, however many were typed
                 if (!out.isEmpty() && !out.getLast().isEmpty()) out.add("");
                 continue;
             }
-            out.add(line(line));
+            out.add(line(line, levels));
         }
         while (!out.isEmpty() && out.getLast().isEmpty()) out.removeLast();
         return String.join("\n", out);
     }
 
-    private static String line(String line) {
+    private static String line(String line, java.util.ArrayDeque<Integer> levels) {
         Matcher matcher;
-        // discord nests a list item at 2+ spaces (or a tab)
         if ((matcher = BULLET.matcher(line)).matches()) {
-            if (nested(matcher.group(1))) return "   &8◦ &7" + inline(matcher.group(2));
+            int depth = depth(matcher.group(1), levels);
+            if (depth > 0) return "   ".repeat(depth) + "&8◦ &7" + inline(matcher.group(2));
             return "&b• &f" + inline(matcher.group(2));
         }
         if ((matcher = NUMBERED.matcher(line)).matches()) {
-            if (nested(matcher.group(1))) return "   &8" + matcher.group(2) + ". &7" + inline(matcher.group(3));
+            int depth = depth(matcher.group(1), levels);
+            if (depth > 0) return "   ".repeat(depth) + "&8" + matcher.group(2) + ". &7" + inline(matcher.group(3));
             return "&b" + matcher.group(2) + ". &f" + inline(matcher.group(3));
         }
+        // any other line ends the list
+        levels.clear();
+        levels.push(0);
         String trimmed = line.trim();
         if (trimmed.startsWith("-# ")) return "&8" + inline(trimmed.substring(3));
         if ((matcher = HEADING.matcher(trimmed)).matches()) {
@@ -186,8 +159,12 @@ public final class ChangelogFunctions {
         };
     }
 
-    private static boolean nested(String indent) {
-        return indent.contains("\t") || indent.length() >= 2;
+    /** how deep a list item is: 2+ spaces (or a tab) further in than the last starts another level, like discord */
+    private static int depth(String spaces, java.util.ArrayDeque<Integer> levels) {
+        int indent = spaces.replace("\t", "    ").length();
+        while (levels.size() > 1 && indent < levels.peek()) levels.pop();
+        if (indent >= levels.peek() + 2) levels.push(indent);
+        return levels.size() - 1;
     }
 
     // stand-ins for text that markdown shouldn't touch, swapped back at the end
