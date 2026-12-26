@@ -1,0 +1,131 @@
+ultimate bow enchantment:
+    id: "ultra_big_ball_rasenshuriken"
+    display: "&f<sprite:blocks:block/sunflower_front> <gradient:#FF9A1F:#FFF27A:#B14DFF><bold>Ultra Big Ball Rasenshuriken"
+    color: "#FFC52E"
+    max level: 10
+    shape: "xx/xxx/ xx"
+    priority: 0
+    item: sunflower
+    cost: "normal"
+
+    # the big ball
+    > "radius":
+        lvl. 1: 4
+        lvl. 2: 4
+        lvl. 3: 4
+        lvl. 4: 4
+        lvl. 5: 6
+        lvl. 6: 6
+        lvl. 7: 6
+        lvl. 8: 6
+        lvl. 9: 6
+        lvl. 10: 8
+
+    # hearts when it blows up
+    > "blast":
+        lvl. 1: 4
+        lvl. 2: 4
+        lvl. 3: 4
+        lvl. 4: 4
+        lvl. 5: 4
+        lvl. 6: 6
+        lvl. 7: 6
+        lvl. 8: 6
+        lvl. 9: 6
+        lvl. 10: 8
+
+    # hearts a second in the ball before that
+    > "grind":
+        lvl. 1: 0.5
+        lvl. 2: 0.55
+        lvl. 3: 0.6
+        lvl. 4: 0.65
+        lvl. 5: 0.7
+        lvl. 6: 0.75
+        lvl. 7: 0.8
+        lvl. 8: 0.85
+        lvl. 9: 0.9
+        lvl. 10: 1.25
+
+    # how long they can't use abilities after the blast
+    > "seal":
+        lvl. 1: 2 seconds
+        lvl. 2: 2 seconds
+        lvl. 3: 2 seconds
+        lvl. 4: 2 seconds
+        lvl. 5: 3 seconds
+        lvl. 6: 3 seconds
+        lvl. 7: 3 seconds
+        lvl. 8: 3 seconds
+        lvl. 9: 3 seconds
+        lvl. 10: 4 seconds
+
+    > "wither":
+        lvl. 1: potion effect of wither 2 for 2 seconds
+        lvl. 2: potion effect of wither 2 for 2 seconds
+        lvl. 3: potion effect of wither 2 for 2 seconds
+        lvl. 4: potion effect of wither 2 for 2 seconds
+        lvl. 5: potion effect of wither 2 for 3 seconds
+        lvl. 6: potion effect of wither 2 for 3 seconds
+        lvl. 7: potion effect of wither 2 for 3 seconds
+        lvl. 8: potion effect of wither 2 for 3 seconds
+        lvl. 9: potion effect of wither 2 for 3 seconds
+        lvl. 10: potion effect of wither 2 for 4 seconds
+
+    ability:
+        id: "ultra_big_ball_rasenshuriken"
+        bind: "sneak left click"
+
+        > "cooldown":
+            lvl. 1: 90 seconds
+            lvl. 2: 87 seconds
+            lvl. 3: 84 seconds
+            lvl. 4: 81 seconds
+            lvl. 5: 78 seconds
+            lvl. 6: 75 seconds
+            lvl. 7: 72 seconds
+            lvl. 8: 69 seconds
+            lvl. 9: 66 seconds
+            lvl. 10: 55 seconds
+
+options:
+    # ticks before it throws, then blocks a tick and how far they fly
+    charge: 50
+    speed: 1.6
+    range: 80
+    # seconds the ball stays before it blows up
+    seconds: 3
+    # each second in it: no elytra, and slowness
+    held: 2 seconds
+    slowness: potion effect of slowness 2 for 2 seconds
+
+local function getDescription(level: integer) :: string:
+    set {_radius} to "radius" of "ultra_big_ball_rasenshuriken" at {_level}
+    set {_blast} to "blast" of "ultra_big_ball_rasenshuriken" at {_level}
+    set {_grind} to "grind" of "ultra_big_ball_rasenshuriken" at {_level}
+    set {_seal} to "seal" of "ultra_big_ball_rasenshuriken" at {_level}
+    set {_wither} to "wither" of "ultra_big_ball_rasenshuriken" at {_level}
+    set {_held} to "&f%effectDisplay("elytra disable", customDuration: {@held}, showAmplifier: false)%&8, &f%effectDisplay({@slowness})%"
+    set {_after} to "&f%effectDisplay("ability disable", customDuration: {_seal}, showAmplifier: false)%&8, &f%effectDisplay({_wither})%"
+    return "&e[<ultra_big_ball_rasenshuriken>] &7a nine tailed fox throws two rasenshuriken &8(&f%{@charge} / 20%s&8, &f{@range}m&8)%nl%&7they carry enemies along and crash into a &f%{_radius}%m &7ball that grinds them &8(&c%{_grind}%&f<sprite:gui:hud/heart/full>&8/&fs &7for &f{@seconds}s&8, %{_held}%&8)%nl%&7then it blows up for &c%{_blast}%&f<sprite:gui:hud/heart/full> &8(%{_after}%&8)"
+
+local function ultra_big_ball_rasenshuriken(player: player, level: integer):
+    if enchantRasenshuriken({_player}, {_level}, {@charge}, {@speed}, {@range}) isn't true:
+        resetEnchantCooldown({_player}, "ultra_big_ball_rasenshuriken")
+
+local function onShotEnd(shot: number, owner: entity, level: integer, at: location, reason: string):
+    {_reason} is "landed" or "range"
+    set {_radius} to "radius" of "ultra_big_ball_rasenshuriken" at {_level}
+    set {_power} to shotPower({_shot})
+    set {_grind} to ("grind" of "ultra_big_ball_rasenshuriken" at {_level}) * {_power}
+    set {_blast} to ("blast" of "ultra_big_ball_rasenshuriken" at {_level}) * {_power}
+    enchantRasenshurikenBurst({_owner}, {_level}, {_at}, {_radius}, {_grind}, {@seconds}, {_blast})
+
+# blast: when it blows up, otherwise a second in the ball
+function rasenshurikenHit(victim: entity, level: integer, blast: boolean):
+    if {_blast} is true:
+        customEffect({_victim}, "ability disable", "seal" of "ultra_big_ball_rasenshuriken" at {_level})
+        add ("wither" of "ultra_big_ball_rasenshuriken" at {_level}) to {_victim}'s potion effects
+    else:
+        customEffect({_victim}, "elytra disable", {@held})
+        add ({@slowness}) to {_victim}'s potion effects
