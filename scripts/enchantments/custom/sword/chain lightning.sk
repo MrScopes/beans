@@ -2,6 +2,7 @@ sword enchantment:
     id: "chain_lightning"
     display: "&f<sprite:blocks:block/lightning_rod> &eChain Lightning"
     max level: 5
+    shape: "x/xx/ x"
     priority: 0
     item: lightning rod
     cost: "normal"
@@ -67,7 +68,7 @@ local function chain_lightning(player: player, level: integer):
         enchantEnemy({_player}, {_target}) is false
     then:
         resetEnchantCooldown({_player}, "chain_lightning")
-        send action bar "&cNo target to strike." to {_player}
+        enchantHudNote({_player}, "chain_lightning", "&cno target")
     else:
         set {_damage} to "damage" of "chain_lightning" at {_level}
         set {_jumps} to "jumps" of "chain_lightning" at {_level}
@@ -77,10 +78,27 @@ local function chain_lightning(player: player, level: integer):
         set {_from} to location of {_player}'s head
         set {_current} to {_target}
         set {_hit} to 0
+        set {_lightning} to enchantBeam("chain_lightning", {_player}, {_level})
         while {_current} is set:
             add {_current} to {_struck::*}
             set {_to} to (location of {_current}) ~ vector(0, 1, 0)
             chainLightningArc({_from}, {_to})
+            # a guard stopped it, or sent it back: then it's theirs, and starts over at who they look at or whoever is closest
+            if enchantBeamTo({_lightning}, {_from}, {_to}) is false:
+                stop
+            set {_owner} to shotOwner({_lightning})
+            if {_owner} isn't {_player}:
+                set {_damage} to {_damage} * shotPower({_lightning})
+                set {_from} to eye location of {_owner}
+                set {_aimed} to {_owner}'s target entity
+                if enchantEnemy({_owner}, {_aimed}) isn't true:
+                    set {_aimed} to {_player}
+                delete {_struck::*}
+                set {_player} to {_owner}
+                set {_current} to {_aimed}
+                set {_hit} to 0
+                wait 3 ticks
+                continue
             strike lightning effect at location of {_current}
             damage({_current}, {_player}, {_damage}, "chain_lightning")
 
@@ -103,6 +121,7 @@ local function chain_lightning(player: player, level: integer):
             set {_current} to {_next}
             if {_current} is set:
                 wait 3 ticks
+        shotEnd({_lightning})
 
 # a jagged line of sparks between two points
 local function chainLightningArc(from: location, to: location):

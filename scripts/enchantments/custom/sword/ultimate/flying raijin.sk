@@ -19,6 +19,7 @@ ultimate sword enchantment:
     display: "&f<sprite:items:item/trident> <gradient:#FFB300:#FFF4B0:#FFB300><bold>Flying Raijin"
     color: "#FFD23F"
     max level: 10
+    shape: "xx/ xx/  xxx"
     priority: 0
     # "1 of": a bare trident is read as the trident damage type, not the item
     item: 1 of trident
@@ -156,47 +157,43 @@ local function raijin_kunai(player: player, level: integer):
 
     playEnchantmentSound("combat", "minecraft:item.trident.throw", 1, 1.5, {_start}, all players)
     playEnchantmentSound("combat", "minecraft:entity.breeze.shoot", 0.5, 1.8, {_start}, all players)
-    raijinFly({_player}, {_id}, ({_direction} * {@speed}), {_level})
+    set {_shot} to enchantShoot("flying_raijin", {_player}, {_level}, {_start}, {_direction}, {@speed}, {@speed} * {@flight}, size: 0.25, gravity: {@gravity})
+    set {-shot::%{_shot}%::kunai} to {_id}
+    set {-raijin::%{_id}%::shot} to {_shot}
 
-# flies a tick at a time, in 6 small steps so it can't pass through thin walls or players
-local function raijinFly(player: player, id: number, velocity: vector, level: integer):
-    set {_point} to {-raijin::%{_id}%::point}
-    loop {@flight} times:
-        wait 1 tick
-        if {-raijin::%{_id}%::owner} isn't set:
+# how it flies (Shots checks its whole path, so it can't pass through thin walls or players)
+local function onShotMove(shot: number, owner: entity, level: integer, at: location):
+    set {_id} to {-shot::%{_shot}%::kunai}
+    raijinPlace({_id}, {_at})
+    draw (1 electric spark particle) at {_at}
+    draw (1 rgb(255, 214, 64) dust particle of size 0.7) at {_at}
+
+local function onShotHit(shot: number, owner: entity, level: integer, at: location, victim: entity):
+    set {_id} to {-shot::%{_shot}%::kunai}
+    damage({_victim}, {_owner}, ("kunai damage" of "flying_raijin" at {_level}) * shotPower({_shot}), "flying raijin")
+    playEnchantmentSound("combat", "minecraft:item.trident.hit", 1, 1.3, {_at}, all players)
+    # one that was sent back is nobody's to flash to: onShotEnd takes it away
+    if {-raijin::%{_id}%::owner} is "%uuid of {_owner}%":
+        set {-raijin::%{_id}%::target} to {_victim}
+        set {-raijin::%{_id}%::offset} to vector from (location of {_victim}) to {_at}
+        raijinLand({_id}, {_at})
+        raijinIdle({_owner}, {_id}, {_level})
+
+local function onShotEnd(shot: number, owner: entity, level: integer, at: location, reason: string):
+    set {_id} to {-shot::%{_shot}%::kunai}
+    if {-raijin::%{_id}%::owner} is "%uuid of {_owner}%":
+        if {_reason} is "landed":
+            raijinLand({_id}, {_at})
+            raijinIdle({_owner}, {_id}, {_level})
             stop
-        set {_step} to ({_velocity} * (1 / 6))
-        loop 6 times:
-            set {_next} to ({_point} ~ {_step})
-            if {_next} is within bound with id "spawn":
-                raijinRemove({_id})
-                stop
-            if block at {_next} is solid:
-                raijinLand({_id}, {_point})
-                raijinIdle({_player}, {_id}, {_level})
-                stop
-            # anyone whose hitbox (a little bigger) it's inside. the radius only finds who's near:
-            # it's measured to their feet, so it can't tell a hit on its own
-            for {_entity} in all living entities in radius 3 around {_next}:
-                if all:
-                    {_entity}.getBoundingBox().expand(0.25).contains(x coordinate of {_next}, y coordinate of {_next}, z coordinate of {_next}) is true
-                    enchantEnemy({_player}, {_entity}) is true
-                then:
-                    damage({_entity}, {_player}, ("kunai damage" of "flying_raijin" at {_level}), "flying raijin")
-                    set {-raijin::%{_id}%::target} to {_entity}
-                    set {-raijin::%{_id}%::offset} to vector from (location of {_entity}) to {_next}
-                    raijinLand({_id}, {_next})
-                    playEnchantmentSound("combat", "minecraft:item.trident.hit", 1, 1.3, {_next}, all players)
-                    raijinIdle({_player}, {_id}, {_level})
-                    stop
-            set {_point} to {_next}
-        set {_velocity} to ({_velocity} + vector(0, (0 - {@gravity}), 0))
-        set {_point} to raijinFacing({_point}, {_velocity})
-        raijinPlace({_id}, {_point})
-        draw (1 electric spark particle) at {_point}
-        draw (1 rgb(255, 214, 64) dust particle of size 0.7) at {_point}
-    # flew out: it hangs where it stopped
-    raijinIdle({_player}, {_id}, {_level})
+        # flew out: it hangs where it stopped
+        if {_reason} is "range":
+            raijinPlace({_id}, {_at})
+            raijinIdle({_owner}, {_id}, {_level})
+            stop
+        if {_reason} is "hit":
+            stop
+    raijinRemove({_id})
 
 local function raijinLand(id: number, point: location):
     raijinPlace({_id}, {_point})
@@ -259,7 +256,7 @@ local function raijin_flash(player: player, level: integer):
 
     if {_best} isn't set:
         resetEnchantCooldown({_player}, "raijin_flash")
-        send action bar "&eLook at one of your kunai to flash to it." to {_player}
+        enchantHudNote({_player}, "raijin_flash", "&elook at a kunai")
         stop
 
     set {_target} to {-raijin::%{_best}%::target}
@@ -277,7 +274,7 @@ local function raijin_flash(player: player, level: integer):
         set {_to} to raijinLanding({-raijin::%{_best}%::point})
         if {_to} isn't set:
             resetEnchantCooldown({_player}, "raijin_flash")
-            send action bar "&cThere's no room to land there." to {_player}
+            enchantHudNote({_player}, "raijin_flash", "&cno room to land")
             stop
         set yaw of {_to} to yaw of {_player}
         set pitch of {_to} to pitch of {_player}
@@ -432,6 +429,7 @@ local function raijinFlashEffect(location: location):
 
 function raijinRemove(id: number):
     set {_owner} to {-raijin::%{_id}%::owner}
+    set {_shot} to {-raijin::%{_id}%::shot}
     set {_point} to {-raijin::%{_id}%::point}
     if {_owner} is set:
         delete {-raijin kunai::%{_owner}%::%{_id}%}
@@ -439,13 +437,23 @@ function raijinRemove(id: number):
         remove {_display} from {-raijin displays::*}
         kill {_display}
     delete {-raijin::%{_id}%::*}
+    # still in the air
+    if {_shot} is set:
+        shotEnd({_shot})
     if {_point} is set:
         draw ((4 smoke particles) with a distribution of vector(0.1, 0.1, 0.1)) at {_point}
 
 on quit:
-    for {_id} in {-raijin kunai::%uuid of player%::*}:
+    raijinClear(player)
+
+# their cooldowns reset too (cooldowns.sk): a kunai left behind would take them right back into the fight
+on death of player:
+    raijinClear(victim)
+
+local function raijinClear(player: player):
+    for {_id} in {-raijin kunai::%uuid of {_player}%::*}:
         raijinRemove({_id})
-    delete {-raijin strike::%player%}
+    delete {-raijin strike::%{_player}%}
 
 on load:
     kill {-raijin displays::*}

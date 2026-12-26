@@ -3,6 +3,7 @@ legendary sword enchantment:
     display: "&f<sprite:items:item/phantom_membrane> <#B39DDB><bold>Phantom Blades"
     color: "#B39DDB"
     max level: 5
+    shape: "x  x/xxxx"
     priority: 0
     item: phantom membrane
     cost: "normal"
@@ -126,18 +127,21 @@ local function phantomBladeFire(player: entity, blade: entity, victim: entity, l
     if all:
         {_blade} is valid
         {_victim} is alive
+        world of {_victim} is world of {_start}
     then:
-        set teleport duration of {_blade} to 3 ticks
-        teleport {_blade} to (location of {_victim}) ~ vector(0, 1, 0)
+        set teleport duration of {_blade} to 1 tick
         playEnchantmentSound("combat", "minecraft:item.trident.throw", 0.8, 1.5, {_start}, all players)
-        wait 3 ticks
-        if {_victim} is alive:
-            damage({_victim}, {_player}, "damage" of "phantom_blades" at {_level}, "phantom_blades")
-            playEnchantmentSound("combat", "minecraft:item.trident.hit", 1, 1.3, location of {_victim}, all players)
-            set {_at} to (location of {_victim}) ~ vector(0, 1, 0)
-            set {_spread} to vector(0.3, 0.5, 0.3)
-            draw ((8 crit particles) with a distribution of {_spread}) at {_at}
-    delete entity within {_blade}
+        # after them, there in about 3 ticks
+        set {_way} to vector from {_start} to ((location of {_victim}) ~ vector(0, 1, 0))
+        set {_far} to vector length of {_way}
+        enchantShoot("phantom_blades", {_player}, {_level}, {_start}, {_way}, max(0.6, {_far} / 3), ({_far} * 2) + 10, size: 0.2, walls: false, display: {_blade}, target: {_victim})
+    else:
+        delete entity within {_blade}
+
+local function onShotHit(shot: number, owner: entity, level: integer, at: location, victim: entity):
+    playEnchantmentSound("combat", "minecraft:item.trident.hit", 1, 1.3, {_at}, all players)
+    draw ((8 crit particles) with a distribution of vector(0.3, 0.5, 0.3)) at {_at}
+    damage({_victim}, {_owner}, ("damage" of "phantom_blades" at {_level}) * shotPower({_shot}), "phantom_blades")
 
 function phantomBladesClear(player: player):
     delete entities within {-phantom::%{_player}%::blades::*}

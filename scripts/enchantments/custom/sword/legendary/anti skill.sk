@@ -3,6 +3,7 @@ legendary sword enchantment:
     display: "&f<sprite:items:item/barrier> <#90A4AE><bold>Anti-Skill"
     color: "#90A4AE"
     max level: 5
+    shape: "x x/xxx"
     priority: 0
     item: barrier
     cost: "normal"
@@ -38,42 +39,27 @@ legendary sword enchantment:
 local function getDescription(level: integer) :: string:
     set {_duration} to "duration" of "anti_skill" at {_level}
     set {_range} to "range" of "anti_skill" at {_level}
-    return "&e[<anti_skill>] &7seal the first enemy within &f%{_range}%m&8, &7apply &f%effectDisplay("ability disable", customDuration: {_duration}, showAmplifier: false)%"
+    return "&e[<anti_skill>] &7fire a projectile that seals the first enemy it hits &8(&f%{_range}%m&8)&7, applying &f%effectDisplay("ability disable", customDuration: {_duration}, showAmplifier: false)%"
 
 # a beam that stops at the first enemy (like snatch)
 local function anti_skill(player: player, level: integer):
+    set {_from} to eye location of {_player}
+    set {_direction} to vector from yaw ({_player}'s yaw) and pitch ({_player}'s pitch)
+    playEnchantmentSound("combat", "minecraft:block.beacon.deactivate", 1, 1.6, {_from}, all players)
+    enchantShoot("anti_skill", {_player}, {_level}, {_from}, {_direction}, 1, "range" of "anti_skill" at {_level}, size: 0.9, step: 0.25)
+
+local function onShotMove(shot: number, owner: entity, level: integer, at: location):
+    draw (1 rgb(230, 230, 230) dust particle of size 1) at {_at}
+    draw (1 rgb(180, 0, 0) dust particle of size 0.6) at {_at}
+
+local function onShotHit(shot: number, owner: entity, level: integer, at: location, victim: entity):
     set {_duration} to "duration" of "anti_skill" at {_level}
-    set {_range} to "range" of "anti_skill" at {_level}
-    set {_origin} to location of {_player}'s head
-    set {_direction} to vector from yaw {_player}'s yaw and pitch {_player}'s pitch
-
-    playEnchantmentSound("combat", "minecraft:block.beacon.deactivate", 1, 1.6, {_origin}, all players)
-
-    set {_step} to 0
-    while {_step} < {_range} * 4:
-        add 1 to {_step}
-        if mod({_step}, 4) is 0:
-            wait 1 tick
-        set {_point} to {_origin} ~ ({_direction} * ({_step} / 4))
-        if block at {_point} is solid:
-            set {_step} to {_range} * 4
-        else:
-            draw (1 rgb(230, 230, 230) dust particle of size 1) at {_point}
-            draw (1 rgb(180, 0, 0) dust particle of size 0.6) at {_point}
-            for {_entity} in all living entities in radius 2 around {_point}:
-                if {_hit} isn't set:
-                    if enchantEnemy({_player}, {_entity}) is true:
-                        set {_hit} to {_entity}
-            if {_hit} is set:
-                set {_step} to {_range} * 4
-
-    if {_hit} is set:
-        customEffect({_hit}, "ability disable", {_duration})
-        playEnchantmentSound("combat", "minecraft:block.anvil.land", 0.8, 0.6, location of {_hit}, all players)
-        playEnchantmentSound("combat", "minecraft:block.chain.break", 1, 0.5, location of {_hit}, all players)
-        set {_ring} to a circle with radius 0.8
-        set particle of {_ring} to rgb(230, 230, 230) dust particle of size 1.2
-        set particle density of {_ring} to 3
-        draw shape {_ring} at ((location of {_hit}) ~ vector(0, 1, 0))
-        if {_hit} is a player:
-            send title "" with subtitle "&c&lSEALED &8» &7abilities disabled for &f%timeFormat({_duration})%" to {_hit} for 2 seconds
+    customEffect({_victim}, "ability disable", {_duration})
+    playEnchantmentSound("combat", "minecraft:block.anvil.land", 0.8, 0.6, location of {_victim}, all players)
+    playEnchantmentSound("combat", "minecraft:block.chain.break", 1, 0.5, location of {_victim}, all players)
+    set {_ring} to a circle with radius 0.8
+    set particle of {_ring} to rgb(230, 230, 230) dust particle of size 1.2
+    set particle density of {_ring} to 3
+    draw shape {_ring} at ((location of {_victim}) ~ vector(0, 1, 0))
+    if {_victim} is a player:
+        send title "" with subtitle "&cYour abilities are sealed &7for &f%timeFormat({_duration})%" to {_victim} for 2 seconds

@@ -2,6 +2,7 @@ sword enchantment:
     id: "snatch"
     display: "&f<sprite:items:item/ominous_bottle> &5Snatch"
     max level: 5
+    shape: "xx/x"
     priority: 0
     item: ominous bottle
     cost: "normal"
@@ -40,31 +41,23 @@ local function getDescription(level: integer) :: string:
     return "&e[<snatch>] &7pull in a target within &f%{_distance}%m&8, &7applying &f%effectDisplay("elytra disable", customDuration: {_disable duration}, showAmplifier: false)%"
 
 local function snatch(player: player, level: integer):
-    set {_origin} to location of {_player}'s head
-    set {_direction} to vector from yaw {_player}'s yaw and pitch {_player}'s pitch
-    set {_distance} to "distance" of "snatch" at {_level}
-    set {_steps} to {_distance} * 4
+    set {_direction} to vector from yaw ({_player}'s yaw) and pitch ({_player}'s pitch)
+    enchantShoot("snatch", {_player}, {_level}, eye location of {_player}, {_direction}, 1, "distance" of "snatch" at {_level}, size: 0.9, step: 0.25, walls: false)
 
-    loop {_steps} times:
-        if {_stop} is set:
-            stop loop
+local function onShotMove(shot: number, owner: entity, level: integer, at: location):
+    draw (2 blue dust particle) at {_at}
 
-        if mod(loop-iteration, 4) is 0:
-            wait 1 tick
-        set {_vector} to {_direction}
-        set vector length of {_vector} to loop-value / 4
-        set {_bullet} to {_origin} ~ {_vector}
-
-        draw (2 blue dust particle) at {_bullet}
-        loop all living entities in radius 2 around {_bullet}:
-            if loop-entity is not {_player}:
-                customEffect(loop-entity, "elytra disable", 3 seconds)
-                delete {_bullet}
-                while distance between loop-entity and {_player} > 2.5:
-                    wait 1 tick
-                    add 1 to {_ticks}
-                    if {_ticks} > 60:
-                        set {_stop} to true
-                        stop loop
-                    push loop-entity towards {_player} with speed 0.25
-                set {_stop} to true
+# pulled to whoever it belongs to now
+local function onShotHit(shot: number, owner: entity, level: integer, at: location, victim: entity):
+    customEffect({_victim}, "elytra disable", "disable duration" of "snatch" at {_level})
+    loop 60 times:
+        if any:
+            {_victim} isn't alive
+            {_owner} isn't alive
+            world of {_victim} isn't world of {_owner}
+        then:
+            stop
+        if distance between {_victim} and {_owner} <= 2.5:
+            stop
+        push {_victim} towards {_owner} with speed 0.25
+        wait 1 tick

@@ -2,6 +2,7 @@ sword enchantment:
     id: "flamethrower"
     display: "&f<sprite:items:item/blaze_powder> &6Flamethrower"
     max level: 5
+    shape: "xxxx"
     priority: 0
     item: blaze powder
     cost: "expensive"
@@ -73,43 +74,36 @@ local function flamethrower(player: player, level: integer):
     set {_damage} to "damage" of "flamethrower" at {_level}
     set {_iterations} to "iterations" of "flamethrower" at {_level}
 
-    loop 6 times:
-        set {_markers::%loop-number%} to marker({_player}'s eye, {_player}, "flamethrower")
+    # the flames down the middle. sent back, the rest of them come out of whoever did it, where they look
+    set {_flames} to enchantBeam("flamethrower", {_player}, {_level})
 
     loop {_iterations} times:
         wait 1 tick
-
-        for {_marker} in {_markers::*}:
-            if {_marker} isn't alive:
-                delete entities within {_markers::*}
-                set {_stop} to true
-
-        if {_stop} is true:
+        if {_player} isn't alive:
             stop loop
 
         set {_starting location} to {_player}'s eye ~ vector(0, -0.35, 0)
         set {_direction} to vector from yaw {_player}'s yaw and pitch {_player}'s pitch
-
-        for {_marker} in {_markers::*}:
-            set {_marker direction} to {_direction}
-            set {_index} to loop-index parsed as number
-            set {_distance} to {_range} * {_index} / size of {_markers::*}
-            set vector length of {_marker direction} to {_distance}
-
-            set {_marker location} to {_starting location} ~ {_marker direction}
-            teleport {_marker} to {_marker location}
+        if enchantBeamTo({_flames}, {_starting location}, ({_starting location} ~ ({_direction} * {_range}))) is false:
+            stop loop
+        set {_owner} to shotOwner({_flames})
+        if {_owner} isn't {_player}:
+            set {_player} to {_owner}
+            set {_damage} to {_damage} * shotPower({_flames})
+            set {_starting location} to {_player}'s eye ~ vector(0, -0.35, 0)
 
         drawConeFilled({_starting location}, {_range}, {_angle}, 16)
 
         for {_entity} in all living entities in radius ({_range} * 2) around {_player}:
-            {_entity} is not {_player} or an armor stand
+            enchantEnemy({_player}, {_entity}) is true
             if coneHit({_player}, {_entity}, {_range}, {_angle} * 1.25, 10) is true:
+                enchantShielded({_starting location}, {_entity}, {_player}) is false
                 customEffect({_entity}, "ignite", 2 seconds)
                 damage({_entity}, {_player}, {_damage}, "flamethrower")
 
         add {_addrange} to {_range}
 
-    delete entities within {_markers::*}
+    shotEnd({_flames})
 
 local function drawConeFilled(origin: location, range: number, coneAngle: number, spokes: number):
     set {_half} to {_coneAngle} / 2
