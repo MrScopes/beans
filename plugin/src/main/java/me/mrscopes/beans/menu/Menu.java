@@ -204,6 +204,15 @@ abstract class Menu {
 
     // ---------- directions ----------
 
+    /**
+     * The nearest yaw the client can be told: entities spawn with theirs in 256 steps, rounded down. A board
+     * laid out along any other yaw has every piece turned up to 1.4 degrees off it, enough for a wide
+     * backing to cover the buttons on one side.
+     */
+    static float snapped(float yaw) {
+        return Math.round(yaw / 1.40625f) * 1.40625f;
+    }
+
     /** the way a yaw faces, level */
     static Vector forward(float yaw) {
         double radians = Math.toRadians(yaw);

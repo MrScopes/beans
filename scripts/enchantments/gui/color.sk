@@ -1,38 +1,7 @@
-function openColorGui(player: player):
-    if {_player}'s tool isn't a leather helmet:
-        send "&cYou can only change the color of helmets!" to {_player}
-
-    set {-color gui::%{_player}%} to chest inventory with 3 rows named ""
-    loop colors:
-        set {_item} to leather helmet named "&fChange to <%loop-value%>%loop-value%" with lore "&7Click to change helmet color to %loop-value%."
-        dye {_item} loop-value
-        set item flags of {_item} to hide dye and hide attributes
-        set data tag "color" of {_item} to "%loop-value%"
-        add {_item} to {-color gui::%{_player}%}
-    
-    set {_item} to beacon named "Custom Color" with lore "&7Click to choose a custom color."
-    set data tag "color" of {_item} to "custom"
-    add {_item} to {-color gui::%{_player}%}
-
-    open {-color gui::%{_player}%} to {_player}
-
-on inventory click:
-    player's current inventory is {-color gui::%player%}
-    cancel event
-
-    set {_color} to data tag "color" of event-item
-    if {_color} is set:
-        if player's tool isn't a leather helmet:
-            send "&cYou can only change the color of helmets!"
-        else:
-            set {_parsed} to {_color} parsed as color
-            if {_parsed} is set:
-                dye player's tool {_parsed}
-                send "&aChanged helmet color to %{_color}%!"
-            else:
-                send "Choose your color. Example, you can type ""green"" or ""0,255,0"" to get green color." 
-                set {-choosing color::%player%} to 10 seconds from now
-                close player's inventory
+# the color and trim picks live in the upgrade HUD (java). this is just its "Custom" button: type a color in chat
+function startCustomColor(player: player):
+    send "&7Type a color in chat: a name like &fgreen &7or &f0,255,0&7." to {_player}
+    set {-choosing color::%{_player}%} to now
 
 on chat:
     if difference between {-choosing color::%player%} and now < 20 seconds:

@@ -1,5 +1,6 @@
 package me.mrscopes.beans.menu;
 
+import com.mojang.datafixers.util.Pair;
 import io.netty.buffer.Unpooled;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
@@ -8,7 +9,9 @@ import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundBundlePacket;
 import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
+import net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket;
 import net.minecraft.network.protocol.game.ClientboundSetPassengersPacket;
+import net.minecraft.network.protocol.game.ClientboundUpdateAttributesPacket;
 import net.minecraft.network.protocol.game.ClientboundTeleportEntityPacket;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerPlayer;
@@ -16,6 +19,7 @@ import net.minecraft.world.entity.PositionMoveRotation;
 import net.minecraft.world.phys.Vec3;
 import org.bukkit.Location;
 import org.bukkit.craftbukkit.entity.CraftPlayer;
+import org.bukkit.craftbukkit.inventory.CraftItemStack;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Interaction;
 import org.bukkit.entity.ItemDisplay;
@@ -73,6 +77,12 @@ public final class FakeScene {
     public FakeEntity block(Location at) {
         org.bukkit.entity.BlockDisplay display = at.getWorld().createEntity(at, org.bukkit.entity.BlockDisplay.class);
         return add(display);
+    }
+
+    /** for showing armor as it's worn (an item display only shows its icon, no trim) */
+    public FakeEntity armorStand(Location at) {
+        org.bukkit.entity.ArmorStand stand = at.getWorld().createEntity(at, org.bukkit.entity.ArmorStand.class);
+        return add(stand);
     }
 
     public FakeEntity interaction(Location at) {
@@ -174,6 +184,13 @@ public final class FakeScene {
                         handle.getType(), 0, Vec3.ZERO, entity.yaw));
                 List<SynchedEntityData.DataValue<?>> values = data.getNonDefaultValues();
                 if (values != null) packets.add(new ClientboundSetEntityDataPacket(handle.getId(), values));
+                // its scale is an attribute, not data
+                if (handle instanceof net.minecraft.world.entity.LivingEntity living) {
+                    var attributes = living.getAttributes().getSyncableAttributes();
+                    if (!attributes.isEmpty()) packets.add(new ClientboundUpdateAttributesPacket(handle.getId(), attributes));
+                }
+                if (entity.helmet != null) packets.add(equipment(entity));
+                entity.equipmentChanged = false;
                 // everything is out now: the next flush only sends what changes after this
                 data.packDirty();
                 entity.sent = true;
@@ -182,6 +199,10 @@ public final class FakeScene {
             }
             List<SynchedEntityData.DataValue<?>> dirty = data.packDirty();
             if (dirty != null) packets.add(new ClientboundSetEntityDataPacket(handle.getId(), dirty));
+            if (entity.equipmentChanged) {
+                entity.equipmentChanged = false;
+                packets.add(equipment(entity));
+            }
             if (entity.moved) {
                 entity.moved = false;
                 packets.add(new ClientboundTeleportEntityPacket(handle.getId(),
@@ -195,6 +216,12 @@ public final class FakeScene {
             packets.add(passengers(viewer));
         }
         send(packets);
+    }
+
+    private static ClientboundSetEquipmentPacket equipment(FakeEntity entity) {
+        net.minecraft.world.item.ItemStack helmet = entity.helmet == null
+                ? net.minecraft.world.item.ItemStack.EMPTY : CraftItemStack.asNMSCopy(entity.helmet);
+        return new ClientboundSetEquipmentPacket(entity.id(), List.of(Pair.of(net.minecraft.world.entity.EquipmentSlot.HEAD, helmet)));
     }
 
     private void send(List<Packet<? super ClientGamePacketListener>> packets) {

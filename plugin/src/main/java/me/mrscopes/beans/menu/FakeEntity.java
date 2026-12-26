@@ -49,6 +49,10 @@ public final class FakeEntity {
 
     private String lastText;
 
+    /** what it wears on its head (armor stands), sent apart from its data */
+    ItemStack helmet;
+    boolean equipmentChanged;
+
     FakeEntity(Entity bukkit) {
         this.bukkit = bukkit;
         this.handle = ((CraftEntity) bukkit).getHandle();
@@ -132,6 +136,13 @@ public final class FakeEntity {
 
     public ItemStack item() {
         return ((ItemDisplay) bukkit).getItemStack();
+    }
+
+    // ---------- armor stands ----------
+
+    public void helmet(ItemStack item) {
+        helmet = item == null ? null : item.clone();
+        equipmentChanged = true;
     }
 
     // ---------- block displays ----------
