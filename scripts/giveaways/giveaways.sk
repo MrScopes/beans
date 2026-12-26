@@ -1,0 +1,773 @@
+# giveaways, in game and in the discord giveaways channel. entering needs a linked account (/link), so
+# an entry from either side is the same minecraft account and nobody enters twice
+# {giveaways::<id>::*}: title, host, ends (unix), winners, money, beacons, spins, super spins, dust,
+# item, other, message (discord), entrants::<uuid>, ended, won::*
+# {giveaways active::<id>} while it's running
+
+options:
+    channel: 1584792111662899361
+    permission: beans.admin
+    max winners: 10
+
+# ---------- prizes ----------
+
+# what each winner gets, colored, one per line ("" when there's nothing)
+function giveawayPrizeLines(id: text) :: texts:
+    set {_money} to {giveaways::%{_id}%::money} ? 0
+    if {_money} > 0:
+        add "&a$%formatNumber({_money})%" to {_lines::*}
+    for {_kind} in "beacons", "spins", "super spins" and "dust":
+        set {_amount} to {giveaways::%{_id}%::%{_kind}%} ? 0
+        if {_amount} > 0:
+            if {_kind} is "beacons":
+                add "&b%{_amount}% beacon%"s" if {_amount} isn't 1, else ""%" to {_lines::*}
+            else if {_kind} is "spins":
+                add "&e%{_amount}% wheel spin%"s" if {_amount} isn't 1, else ""%" to {_lines::*}
+            else if {_kind} is "super spins":
+                add "&d%{_amount}% super spin%"s" if {_amount} isn't 1, else ""%" to {_lines::*}
+            else:
+                add "&3%formatNumber({_amount})% dust" to {_lines::*}
+    if {giveaways::%{_id}%::other} is set:
+        add "&f%{giveaways::%{_id}%::other}%" to {_lines::*}
+    return {_lines::*}
+
+# the item goes to the first winner drawn
+function giveawayItemName(id: text) :: text:
+    set {_item} to {giveaways::%{_id}%::item}
+    {_item} is set
+    set {_name} to name of {_item} ? "%type of {_item}%"
+    if item amount of {_item} > 1:
+        return "%item amount of {_item}%x %{_name}%"
+    return {_name}
+
+# what you'd see hovering it: its name (with the amount), then its lore
+function giveawayItemTooltip(item: item) :: texts:
+    set {_type} to "%type of {_item}%"
+    set {_name} to name of {_item} ? "&f%proper case {_type}%"
+    if item amount of {_item} > 1:
+        set {_name} to "&f%item amount of {_item}%x %{_name}%"
+    add {_name} to {_lines::*}
+    add lore of {_item} to {_lines::*}
+    return {_lines::*}
+
+# the tooltip as a hover on its name (quotes would end the hover early)
+function giveawayItemHover(item: item) :: text:
+    set {_lines::*} to giveawayItemTooltip({_item})
+    set {_hover} to join {_lines::*} with "<newline>"
+    replace all "'" with "’" in {_hover}
+    set {_shown} to first element of ({_hover} split at "<newline>")
+    return "<hover:show_text:'%{_hover}%'>%{_shown}%</hover>"
+
+# lore for discord: no colors, effect icons as their name, other sprites gone
+function giveawayDiscordText(text: text) :: text:
+    set {_plain} to uncolored {_text}
+    set {_plain} to {_plain}.replaceAll("§.?", "")
+    set {_plain} to {_plain}.replaceAll("\[mob_effect/([a-z_]+)@[^\]\s]*\]", "$1")
+    set {_plain} to {_plain}.replaceAll("\[[^\]\s]*@[^\]\s]*\]\s?", "")
+    set {_plain} to {_plain}.replace("_", " ").trim()
+    return {_plain}
+
+function giveawayPrizeSummary(id: text) :: text:
+    set {_lines::*} to giveawayPrizeLines({_id})
+    if giveawayItemName({_id}) is set:
+        add "&f%giveawayItemName({_id})%" to {_lines::*}
+    return join {_lines::*} with "&7, "
+
+function giveawayEntries(id: text) :: number:
+    return size of indexes of {giveaways::%{_id}%::entrants::*}
+
+function giveawaySecondsLeft(id: text) :: number:
+    return ({giveaways::%{_id}%::ends} ? 0) - (unix timestamp of now)
+
+# ---------- discord ----------
+
+function giveawayMessage(id: text) :: object:
+    set {_title} to {giveaways::%{_id}%::title}
+    set {_ends} to floor({giveaways::%{_id}%::ends})
+    for {_line} in giveawayPrizeLines({_id}):
+        add "• %uncolored {_line}%" to {_prizes::*}
+    set {_description} to ""
+    if {_prizes::*} is set:
+        set {_description} to "**Prizes%" (each winner)" if {giveaways::%{_id}%::winners} > 1, else ""%**%nl%%join {_prizes::*} with nl%%nl%%nl%"
+    if {giveaways::%{_id}%::item} is set:
+        set {_tooltip::*} to giveawayItemTooltip({giveaways::%{_id}%::item})
+        set {_description} to "%{_description}%**Item%" (first winner)" if {giveaways::%{_id}%::winners} > 1, else ""%:** %giveawayDiscordText({_tooltip::1})%%nl%"
+        for {_lore line} in lore of {giveaways::%{_id}%::item}:
+            set {_line} to giveawayDiscordText({_lore line})
+            if {_line} isn't "":
+                set {_description} to "%{_description}%> %{_line}%%nl%"
+        set {_description} to "%{_description}%%nl%"
+    if {giveaways::%{_id}%::ended} is set:
+        set {_description} to "%{_description}%Ended <t:%{_ends}%:R>%nl%"
+        for {_uuid} in {giveaways::%{_id}%::won::*}:
+            set {_winner} to offlineplayer({_uuid}, false)
+            if {discord linked account.%{_winner}%} is set:
+                add "<@%{discord linked account.%{_winner}%}%> (%{_winner}'s name%)" to {_names::*}
+            else:
+                add "%{_winner}'s name%" to {_names::*}
+        if {_names::*} is set:
+            set {_description} to "%{_description}%**Winner%"s" if size of {_names::*} > 1, else ""%:** %join {_names::*} with ", "%%nl%"
+        else:
+            set {_description} to "%{_description}%Nobody entered, so nobody won.%nl%"
+    else:
+        set {_description} to "%{_description}%Ends <t:%{_ends}%:R> (<t:%{_ends}%:f>)%nl%"
+    set {_description} to "%{_description}%Winners: **%{giveaways::%{_id}%::winners}%** · Entries: **%giveawayEntries({_id})%** · Hosted by %{giveaways::%{_id}%::host}%"
+
+    make embed and store it in {_embed}:
+        set title of embed to "🎉 %uncolored {_title}%"
+        set description of embed to {_description}
+        if {giveaways::%{_id}%::ended} is set:
+            set embed color of embed to grey
+            set footer of embed to "Giveaway #%{_id}% · ended"
+        else:
+            set embed color of embed to purple
+            set footer of embed to "Giveaway #%{_id}% · link your account with /link in game to enter"
+    create a new message and store it in {_message}:
+        add {_embed} to the embeds of message
+        if {giveaways::%{_id}%::ended} is set:
+            add new disabled secondary button with id "giveaway:%{_id}%" named "Ended" to the rows of message
+        else:
+            # one row, so they sit side by side
+            set {_enter} to new success button with id "giveaway:%{_id}%" named "🎉 Enter"
+            set {_leave} to new secondary button with id "giveawayleave:%{_id}%" named "Leave"
+            add new components row with buttons {_enter} and {_leave} to the rows of message
+    return {_message}
+
+function giveawayDiscordPost(id: text):
+    set {_channel} to text channel with id "{@channel}"
+    {_channel} is set
+    post giveawayMessage({_id}) to {_channel} and store it in {_sent}
+    {_sent} is set
+    set {giveaways::%{_id}%::message} to discord id of {_sent}
+
+# redraws the posted message (entries, the end, winners)
+function giveawayDiscordUpdate(id: text):
+    set {_channel} to text channel with id "{@channel}"
+    # no bot yet: stays dirty, so it's tried again
+    {_channel} is set
+    delete {-giveaway dirty::%{_id}%}
+    {giveaways::%{_id}%::message} is set
+    retrieve message with id "%{giveaways::%{_id}%::message}%" from {_channel} and store it in {_sent}
+    {_sent} is set
+    edit {_sent} to show giveawayMessage({_id})
+
+function giveawayDiscordWinners(id: text):
+    set {_channel} to text channel with id "{@channel}"
+    {_channel} is set
+    for {_uuid} in {giveaways::%{_id}%::won::*}:
+        set {_winner} to offlineplayer({_uuid}, false)
+        if {discord linked account.%{_winner}%} is set:
+            add "<@%{discord linked account.%{_winner}%}%>" to {_mentions::*}
+        else:
+            add "**%{_winner}'s name%**" to {_mentions::*}
+    if {_mentions::*} is set:
+        post "🎉 Congratulations %join {_mentions::*} with ", "%! You won **%uncolored {giveaways::%{_id}%::title}%**. Your prizes are waiting in game." to {_channel}
+
+on button clicked:
+    clicked id starts with "giveaway:"
+    set {_id} to clicked id
+    replace first "giveaway:" with "" in {_id}
+    set {_uuid} to {discord linked uuid.%discord id of event-user%}
+    if {giveaways active::%{_id}%} isn't set:
+        reply with hidden "That giveaway is over."
+    else if {_uuid} isn't set:
+        reply with hidden "Link your Minecraft account first: run **/link** in game and sign in with Discord. Then click Enter again."
+    else if {giveaways::%{_id}%::entrants::%{_uuid}%} is set:
+        reply with hidden "You're already entered as **%offlineplayer({_uuid}, false)'s name%**. Good luck!"
+    else:
+        giveawayEnter({_id}, offlineplayer({_uuid}, false))
+        reply with hidden "You're in as **%offlineplayer({_uuid}, false)'s name%**! Entries: %giveawayEntries({_id})%. Good luck!"
+
+on button clicked:
+    clicked id starts with "giveawayleave:"
+    set {_id} to clicked id
+    replace first "giveawayleave:" with "" in {_id}
+    set {_uuid} to {discord linked uuid.%discord id of event-user%}
+    if {_uuid} isn't set:
+        reply with hidden "You aren't in this giveaway."
+    else:
+        set {_result} to giveawayLeave({_id}, offlineplayer({_uuid}, false))
+        if {_result} is "ok":
+            reply with hidden "You left the giveaway. Click Enter to join again any time before it ends."
+        else:
+            reply with hidden {_result}
+
+# ---------- entering ----------
+
+function giveawayEnter(id: text, player: offline player):
+    set {giveaways::%{_id}%::entrants::%{_player}'s uuid%} to true
+    set {-giveaway dirty::%{_id}%} to true
+    if {_player} is online:
+        send formatted "&d&l✦ &7You entered &f%{giveaways::%{_id}%::title}%&7! &8(%giveawayEntries({_id})% entries, ends in %eventTimeLeft(giveawaySecondsLeft({_id}))%) %giveawayLeaveButton({_id})%" to {_player}
+        play sound "entity.experience_orb.pickup" with volume 0.6 and pitch 1.4 to {_player}
+
+function giveawayLeaveButton(id: text) :: text:
+    return "<click:run_command:'/giveaway leave %{_id}%'><hover:show_text:'<gray>Leave giveaway #%{_id}%'>&c[LEAVE]</hover></click>"
+
+# takes them out (from any side): "ok", or why not. they can enter again while it runs
+function giveawayLeave(id: text, player: offline player) :: text:
+    if {giveaways active::%{_id}%} isn't set:
+        return "That giveaway is over."
+    if {giveaways::%{_id}%::entrants::%{_player}'s uuid%} isn't set:
+        return "You aren't in this giveaway."
+    delete {giveaways::%{_id}%::entrants::%{_player}'s uuid%}
+    set {-giveaway dirty::%{_id}%} to true
+    if {_player} is online:
+        send formatted "&7You left &f%{giveaways::%{_id}%::title}%&7. <click:run_command:'/giveaway join %{_id}%'><hover:show_text:'<gray>Enter again'>&a[REJOIN]</hover></click>" to player("%{_player}'s uuid%")
+    return "ok"
+
+# the website's enter button (it's already checked they're signed in, so linked): what to tell them
+function giveawayEnterWeb(id: text, player: offline player) :: text:
+    if {giveaways active::%{_id}%} isn't set:
+        return "That giveaway is over."
+    if {giveaways::%{_id}%::entrants::%{_player}'s uuid%} is set:
+        return "You're already in. Good luck!"
+    giveawayEnter({_id}, {_player})
+    return "ok"
+
+# the in game join, from the chat click or /giveaway join
+function giveawayJoin(player: player, id: text):
+    if {giveaways active::%{_id}%} isn't set:
+        send "&cThat giveaway is over." to {_player}
+    else if {discord linked account.%{_player}%} isn't set:
+        send "&cLink your Discord to enter giveaways: run &f/link&c." to {_player}
+    else if {giveaways::%{_id}%::entrants::%{_player}'s uuid%} is set:
+        send formatted "&7You're already in &f%{giveaways::%{_id}%::title}%&7. Good luck! %giveawayLeaveButton({_id})%" to {_player}
+    else:
+        giveawayEnter({_id}, {_player})
+
+# the chat notice with a click that enters
+function giveawayNotice(id: text, players: players, heading: text = "&dGiveaway"):
+    set {_left} to eventTimeLeft(giveawaySecondsLeft({_id}))
+    set {_winners} to {giveaways::%{_id}%::winners}
+    send "" to {_players}
+    send formatted "%{_heading}%&8: &f%{giveaways::%{_id}%::title}%" to {_players}
+    set {_prizes::*} to giveawayPrizeLines({_id})
+    if {_prizes::*} is set:
+        send formatted "&7Prize%"s" if size of {_prizes::*} > 1, else ""%: %join {_prizes::*} with "&7, "%" to {_players}
+    if {giveaways::%{_id}%::item} is set:
+        send formatted "&7Item%" (first winner)" if {_winners} > 1, else ""%: %giveawayItemHover({giveaways::%{_id}%::item})% &8(hover to see it)" to {_players}
+    send formatted "&7Ends in &f%{_left}% &8· &f%{_winners}% &7winner%"s" if {_winners} isn't 1, else ""% &8· &f%giveawayEntries({_id})% &7entries" to {_players}
+    send formatted "<click:run_command:'/giveaway join %{_id}%'><hover:show_text:'<gray>Enter giveaway #%{_id}% (needs a linked Discord)'>&a&l[CLICK TO ENTER]</hover></click> &8(or the button in our Discord)" to {_players}
+    send "" to {_players}
+
+# ---------- starting and ending ----------
+
+function giveawayStart(host: player) :: text:
+    add 1 to {giveaway next id}
+    set {_id} to "%{giveaway next id}%"
+    set {giveaways::%{_id}%::title} to {-giveaway draft::%{_host}%::title}
+    set {giveaways::%{_id}%::host} to name of {_host}
+    set {giveaways::%{_id}%::winners} to {-giveaway draft::%{_host}%::winners}
+    set {giveaways::%{_id}%::ends} to (unix timestamp of now) + {-giveaway draft::%{_host}%::seconds}
+    for {_kind} in "money", "beacons", "spins", "super spins" and "dust":
+        if ({-giveaway draft::%{_host}%::%{_kind}%} ? 0) > 0:
+            set {giveaways::%{_id}%::%{_kind}%} to {-giveaway draft::%{_host}%::%{_kind}%}
+    if {-giveaway draft::%{_host}%::other} isn't "":
+        set {giveaways::%{_id}%::other} to {-giveaway draft::%{_host}%::other}
+    # the item comes out of their hand now, so it can't be both given away and kept
+    if {-giveaway draft::%{_host}%::item} is true:
+        set {giveaways::%{_id}%::item} to {_host}'s tool
+        set {_host}'s tool to air
+        # an ultimate stays the host's while it's up, without fading for them being away. the winner takes it over
+        set {_ultimate} to ultimateIn({giveaways::%{_id}%::item})
+        if {_ultimate} is set:
+            set {giveaways::%{_id}%::ultimate} to {_ultimate}
+            set {ultimate::%{_ultimate}%::giveaway} to {_id}
+    delete {-giveaway draft::%{_host}%::*}
+    set {giveaways active::%{_id}%} to true
+    giveawayNotice({_id}, all players)
+    giveawayDiscordPost({_id})
+    return {_id}
+
+function giveawayEnd(id: text, reroll: boolean = false):
+    if {_reroll} is false:
+        {giveaways active::%{_id}%} is set
+    delete {giveaways active::%{_id}%}
+    set {giveaways::%{_id}%::ended} to true
+    # a reroll draws from who entered, minus whoever won before
+    set {_pool::*} to indexes of {giveaways::%{_id}%::entrants::*}
+    for {_previous} in {giveaways::%{_id}%::won::*}:
+        remove {_previous} from {_pool::*}
+    delete {giveaways::%{_id}%::won::*}
+    loop {giveaways::%{_id}%::winners} times:
+        if {_pool::*} is set:
+            set {_pick} to random element out of {_pool::*}
+            remove {_pick} from {_pool::*}
+            add {_pick} to {giveaways::%{_id}%::won::*}
+    set {_first} to true
+    for {_uuid} in {giveaways::%{_id}%::won::*}:
+        giveawayAward({_id}, offlineplayer({_uuid}, false), {_first})
+        set {_first} to false
+        add (offlineplayer({_uuid}, false)'s name) to {_names::*}
+    if {_names::*} is set:
+        send "" to all players
+        send formatted "&7The giveaway &d%{giveaways::%{_id}%::title}% &7is over!" to all players
+        send formatted "&7Winner%"s" if size of {_names::*} > 1, else ""%: &a%join {_names::*} with "&7, &a"%" to all players
+        send "" to all players
+    else:
+        send formatted "&7The giveaway &d%{giveaways::%{_id}%::title}% &7ended with no entries." to all players
+        # nobody to give the item to: back to whoever put it up
+        if {giveaways::%{_id}%::item} is set:
+            giveawayUltimateOut({_id})
+            set {_host} to offlineplayer({giveaways::%{_id}%::host}, false)
+            if {_host} is set:
+                giveORvaultORdrop({_host}, {giveaways::%{_id}%::item})
+            delete {giveaways::%{_id}%::item}
+    giveawayDiscordUpdate({_id})
+    giveawayDiscordWinners({_id})
+
+# the item left the giveaway: its ultimate (if any) counts time away again
+function giveawayUltimateOut(id: text):
+    set {_ultimate} to {giveaways::%{_id}%::ultimate}
+    {_ultimate} is set
+    if {ultimate::%{_ultimate}%::giveaway} is {_id}:
+        delete {ultimate::%{_ultimate}%::giveaway}
+    delete {giveaways::%{_id}%::ultimate}
+
+# straight onto their balances, so an offline winner gets it too (told when they join)
+function giveawayAward(id: text, winner: offline player, first: boolean):
+    set {_title} to {giveaways::%{_id}%::title}
+    add ({giveaways::%{_id}%::money} ? 0) to {money::%{_winner}%}
+    add ({giveaways::%{_id}%::dust} ? 0) to {dust::%{_winner}%}
+    set {_player} to player("%{_winner}'s uuid%")
+    if {_player} is set:
+        if ({giveaways::%{_id}%::beacons} ? 0) > 0:
+            giveBeacons({_player}, {giveaways::%{_id}%::beacons}, "winning a giveaway")
+        if ({giveaways::%{_id}%::spins} ? 0) > 0:
+            giveWheelSpins({_player}, {giveaways::%{_id}%::spins}, "winning a giveaway")
+        if ({giveaways::%{_id}%::super spins} ? 0) > 0:
+            giveSuperSpins({_player}, {giveaways::%{_id}%::super spins}, "winning a giveaway")
+    else:
+        add ({giveaways::%{_id}%::beacons} ? 0) to {beacons::%{_winner}%}
+        add ({giveaways::%{_id}%::spins} ? 0) to {wheel spins::%{_winner}%}
+        add ({giveaways::%{_id}%::super spins} ? 0) to {super spins::%{_winner}%}
+    # once: a reroll draws new winners but there's only the one item
+    if all:
+        {_first} is true
+        {giveaways::%{_id}%::item} is set
+        {giveaways::%{_id}%::item given} isn't set
+    then:
+        set {giveaways::%{_id}%::item given} to true
+        giveawayUltimateOut({_id})
+        # giving it hands the ultimate over: the winner is its wielder now
+        giveORvaultORdrop({_winner}, {giveaways::%{_id}%::item})
+    else:
+        set {_first} to false
+    set {_summary} to giveawayPrizeSummary({_id})
+    if {_first} isn't true:
+        set {_summary} to join giveawayPrizeLines({_id}) with "&7, "
+    if {_player} is set:
+        send formatted "&dYou won! &7The giveaway &f%{_title}% &7got you: %{_summary}%" to {_player}
+        play sound "ui.toast.challenge_complete" with volume 0.7 to {_player}
+    else:
+        add "&dYou won! &7While you were away, the giveaway &f%{_title}% &7got you: %{_summary}%" to {giveaway won notice::%{_winner}%::*}
+
+# puts the item back and drops it, without drawing anyone
+function giveawayCancel(id: text):
+    {giveaways active::%{_id}%} is set
+    delete {giveaways active::%{_id}%}
+    set {giveaways::%{_id}%::ended} to true
+    if {giveaways::%{_id}%::item} is set:
+        giveawayUltimateOut({_id})
+        set {_host} to offlineplayer({giveaways::%{_id}%::host}, false)
+        if {_host} is set:
+            giveORvaultORdrop({_host}, {giveaways::%{_id}%::item})
+        delete {giveaways::%{_id}%::item}
+    send formatted "&7The giveaway &d%{giveaways::%{_id}%::title}% &7was cancelled." to all players
+    giveawayDiscordUpdate({_id})
+
+every 5 seconds:
+    for {_id} in indexes of {giveaways active::*}:
+        set {_left} to giveawaySecondsLeft({_id})
+        if {_left} <= 0:
+            giveawayEnd({_id})
+        else:
+            # one reminder at 10 minutes (when it ran longer than that) and one at a minute
+            for {_mark} in 600 and 60:
+                if all:
+                    {_left} <= {_mark}
+                    {giveaways::%{_id}%::reminded::%{_mark}%} isn't set
+                then:
+                    set {giveaways::%{_id}%::reminded::%{_mark}%} to true
+                    if {_left} > {_mark} - 10:
+                        set {_heading} to "&dGiveaway &8(&f%eventTimeLeft({_mark})% left&8)"
+                        giveawayNotice({_id}, all players where [{giveaways::%{_id}%::entrants::%input's uuid%} isn't set], {_heading})
+
+# after a reload or restart the posted messages can be out of date (text, buttons): redraw them.
+# on a restart the bot isn't up at load, so they stay dirty until it is
+on load:
+    giveawayRedrawAll()
+
+on bot loaded:
+    giveawayRedrawAll()
+
+function giveawayRedrawAll():
+    for {_id} in indexes of {giveaways active::*}:
+        set {-giveaway dirty::%{_id}%} to true
+
+# entries change the discord message at most every 15 seconds
+every 15 seconds:
+    for {_id} in indexes of {-giveaway dirty::*}:
+        giveawayDiscordUpdate({_id})
+
+on join:
+    wait 120 ticks
+    player is online
+    for {_line} in {giveaway won notice::%player%::*}:
+        send formatted {_line}
+    delete {giveaway won notice::%player%::*}
+    for {_id} in indexes of {giveaways active::*}:
+        if {giveaways::%{_id}%::entrants::%player's uuid%} isn't set:
+            giveawayNotice({_id}, player)
+
+# ---------- the builder ----------
+
+function giveawayDraftDefaults(player: player):
+    {-giveaway draft::%{_player}%::title} isn't set
+    set {-giveaway draft::%{_player}%::title} to "Giveaway"
+    set {-giveaway draft::%{_player}%::duration} to "1h"
+    set {-giveaway draft::%{_player}%::winners} to 1
+    for {_kind} in "money", "beacons", "spins", "super spins" and "dust":
+        set {-giveaway draft::%{_player}%::%{_kind}%} to 0
+    set {-giveaway draft::%{_player}%::other} to ""
+    set {-giveaway draft::%{_player}%::item} to false
+
+function giveawayBuilder(player: player, message: text = ""):
+    giveawayDraftDefaults({_player})
+    add "&7Each winner gets the money, beacons, spins and dust. The item (from your hand) goes to the first winner drawn." to {_lines::*}
+    if {_player}'s tool isn't air:
+        set {_tooltip::*} to giveawayItemTooltip({_player}'s tool)
+        add "&7In your hand: %{_tooltip::1}%" to {_lines::*}
+        for {_lore line} in lore of {_player}'s tool:
+            add "   &8│ &r%{_lore line}%" to {_lines::*}
+    else:
+        add "&8(Nothing in your hand to put up as an item.)" to {_lines::*}
+    if {_message} isn't "":
+        add "" and {_message} to {_lines::*}
+    open multi action dialog to {_player}:
+        title: formatted "&d&lNew Giveaway"
+        columns: 2
+        after_action: "none"
+        body:
+            add text body:
+                contents: formatted join {_lines::*} with nl
+                width: 340
+        inputs:
+            add text input:
+                key: "title"
+                label: "&fTitle"
+                initial: {-giveaway draft::%{_player}%::title}
+                max_length: 48
+                width: 300
+            add text input:
+                key: "duration"
+                label: "&fDuration &7(e.g. 30m, 2h, 1d12h)"
+                initial: {-giveaway draft::%{_player}%::duration}
+                max_length: 16
+                width: 300
+            add number range input:
+                key: "winners"
+                label: "&fWinners"
+                width: 300
+                start: 1
+                end: {@max winners}
+                step: 1
+                initial: {-giveaway draft::%{_player}%::winners}
+            add text input:
+                key: "money"
+                label: "&aMoney &7(each winner)"
+                initial: "%{-giveaway draft::%{_player}%::money}%"
+                max_length: 20
+                width: 300
+            add number range input:
+                key: "beacons"
+                label: "&bBeacons"
+                width: 300
+                start: 0
+                end: 64
+                step: 1
+                initial: {-giveaway draft::%{_player}%::beacons}
+            add number range input:
+                key: "spins"
+                label: "&eWheel spins"
+                width: 300
+                start: 0
+                end: 50
+                step: 1
+                initial: {-giveaway draft::%{_player}%::spins}
+            add number range input:
+                key: "super_spins"
+                label: "&dSuper spins"
+                width: 300
+                start: 0
+                end: 25
+                step: 1
+                initial: {-giveaway draft::%{_player}%::super spins}
+            add text input:
+                key: "dust"
+                label: "&3Dust"
+                initial: "%{-giveaway draft::%{_player}%::dust}%"
+                max_length: 20
+                width: 300
+            add text input:
+                key: "other"
+                label: "&fOther prize &7(shown only, you hand it out)"
+                initial: {-giveaway draft::%{_player}%::other}
+                max_length: 64
+                width: 300
+            add boolean input:
+                key: "item"
+                label: "&fPut up the item in my hand"
+                initial: {-giveaway draft::%{_player}%::item}
+                on_true: "true"
+                on_false: "false"
+        actions:
+            add callback action button:
+                label: "&a&lStart"
+                tooltip: "&7Announce it in game and in Discord"
+                width: 150
+                trigger:
+                    giveawayBuilderSubmit({_player}, event-nbt)
+            add callback action button:
+                label: "&cCancel"
+                width: 150
+                trigger:
+                    delete {-giveaway draft::%{_player}%::*}
+                    close {_player}'s inventory
+
+# keeps what they typed, then starts it, or reopens the builder saying what's wrong
+function giveawayBuilderSubmit(player: player, nbt: nbt compound):
+    {_player} has permission "{@permission}"
+    set {_title} to string tag "title" of {_nbt}
+    set {-giveaway draft::%{_player}%::title} to {_title}
+    set {-giveaway draft::%{_player}%::duration} to string tag "duration" of {_nbt}
+    set {-giveaway draft::%{_player}%::winners} to round(float tag "winners" of {_nbt})
+    set {-giveaway draft::%{_player}%::beacons} to round(float tag "beacons" of {_nbt})
+    set {-giveaway draft::%{_player}%::spins} to round(float tag "spins" of {_nbt})
+    set {-giveaway draft::%{_player}%::super spins} to round(float tag "super_spins" of {_nbt})
+    set {-giveaway draft::%{_player}%::other} to string tag "other" of {_nbt}
+    set {-giveaway draft::%{_player}%::item} to (boolean tag "item" of {_nbt}) ? false
+    set {_money} to unformatted number (string tag "money" of {_nbt})
+    set {_dust} to unformatted number (string tag "dust" of {_nbt})
+    set {-giveaway draft::%{_player}%::money} to {_money} ? 0
+    set {-giveaway draft::%{_player}%::dust} to {_dust} ? 0
+
+    set {_span} to duration(string tag "duration" of {_nbt})
+    set {_seconds} to 0
+    if {_span} is a timespan:
+        set {_seconds} to (ticks of {_span}) / 20
+    set {-giveaway draft::%{_player}%::seconds} to {_seconds}
+
+    set {_prizes} to whether {-giveaway draft::%{_player}%::other} isn't ""
+    for {_kind} in "money", "beacons", "spins", "super spins" and "dust":
+        if {-giveaway draft::%{_player}%::%{_kind}%} > 0:
+            set {_prizes} to true
+    if all:
+        {-giveaway draft::%{_player}%::item} is true
+        {_player}'s tool isn't air
+    then:
+        set {_prizes} to true
+
+    if any:
+        {_title} isn't set
+        {_title} is ""
+    then:
+        giveawayBuilder({_player}, "&cGive it a title.")
+    else if ({_seconds} ? 0) < 10:
+        giveawayBuilder({_player}, "&cThat isn't a duration. Try 30m, 2h or 1d12h.")
+    else if any:
+        {_money} isn't set
+        {_dust} isn't set
+        {_money} < 0
+        {_dust} < 0
+    then:
+        giveawayBuilder({_player}, "&cMoney and dust have to be numbers (like 250000 or 250k).")
+    else if all:
+        {-giveaway draft::%{_player}%::item} is true
+        {_player}'s tool is air
+    then:
+        giveawayBuilder({_player}, "&cYou aren't holding anything to put up.")
+    else if {_prizes} isn't true:
+        giveawayBuilder({_player}, "&cAdd at least one prize.")
+    else:
+        close {_player}'s inventory
+        set {_id} to giveawayStart({_player})
+        send "&aStarted giveaway #%{_id}%. &7End it early with &f/giveaway end %{_id}%&7." to {_player}
+
+# ---------- commands ----------
+
+function giveawayList(sender: command sender):
+    if {giveaways active::*} isn't set:
+        send "&7No giveaways right now. Keep an eye on chat and our Discord (&f/discord&7)!" to {_sender}
+        stop
+    for {_id} in indexes of {giveaways active::*}:
+        if {_sender} is a player:
+            giveawayNotice({_id}, {_sender})
+        else:
+            send "#%{_id}% %{giveaways::%{_id}%::title}%: %giveawayEntries({_id})% entries, %eventTimeLeft(giveawaySecondsLeft({_id}))% left" to {_sender}
+
+# ---------- the menu ----------
+
+# every running giveaway, a button each (and create, for whoever can)
+function giveawayMenu(player: player):
+    set {_intro} to "&7No giveaways right now. Keep an eye on chat and our Discord!"
+    if {giveaways active::*} is set:
+        set {_intro} to "&7Pick a giveaway to see its prizes and enter."
+    open multi action dialog to {_player}:
+        title: "&d&lGiveaways"
+        columns: 1
+        after_action: "close"
+        body:
+            add text body:
+                contents: formatted {_intro}
+                width: 300
+        actions:
+            for {_id} in indexes of {giveaways active::*}:
+                set {_label} to "&f%{giveaways::%{_id}%::title}% &8· &7%eventTimeLeft(giveawaySecondsLeft({_id}))% left"
+                if {giveaways::%{_id}%::entrants::%{_player}'s uuid%} is set:
+                    set {_label} to "%{_label}% &a✔"
+                add callback action button:
+                    label: formatted {_label}
+                    tooltip: formatted "&7%giveawayPrizeSummary({_id})%"
+                    width: 280
+                    trigger:
+                        giveawayShow({_player}, {_id})
+            if {_player} has permission "{@permission}":
+                add callback action button:
+                    label: formatted "&a+ Create a giveaway"
+                    width: 280
+                    trigger:
+                        giveawayBuilder({_player})
+        exit_action:
+            add callback action button:
+                label: "Close"
+                width: 280
+                trigger:
+                    stop
+
+# one giveaway: what's up for grabs, and enter or leave
+function giveawayShow(player: player, id: text):
+    if {giveaways active::%{_id}%} isn't set:
+        send "&cThat giveaway is over." to {_player}
+        giveawayMenu({_player})
+        stop
+    set {_entered} to whether {giveaways::%{_id}%::entrants::%{_player}'s uuid%} is set
+    set {_linked} to whether {discord linked account.%{_player}%} is set
+    set {_winners} to {giveaways::%{_id}%::winners}
+    set {_prizes::*} to giveawayPrizeLines({_id})
+    if {_prizes::*} is set:
+        add "&7Prize%"s" if size of {_prizes::*} > 1, else ""%%" (each winner)" if {_winners} > 1, else ""%" to {_lines::*}
+        add {_prizes::*} to {_lines::*}
+    if {giveaways::%{_id}%::item} is set:
+        if {_prizes::*} is set:
+            add "" to {_lines::*}
+        add "&7Item%" (first winner)" if {_winners} > 1, else ""%" to {_lines::*}
+        add giveawayItemTooltip({giveaways::%{_id}%::item}) to {_lines::*}
+    add "" to {_lines::*}
+    add "&7Ends in &f%eventTimeLeft(giveawaySecondsLeft({_id}))% &8· &f%{_winners}% &7winner%"s" if {_winners} isn't 1, else ""% &8· &f%giveawayEntries({_id})% &7entries" to {_lines::*}
+    add "&7Hosted by &f%{giveaways::%{_id}%::host}%" to {_lines::*}
+    add "" to {_lines::*}
+    if {_entered} is true:
+        add "&a✔ You're in. Good luck!" to {_lines::*}
+    else if {_linked} isn't true:
+        add "&cLink your Discord to enter: run &f/link&c." to {_lines::*}
+    open multi action dialog to {_player}:
+        title: formatted "&d&l%{giveaways::%{_id}%::title}%"
+        columns: 2
+        after_action: "close"
+        body:
+            add text body:
+                contents: formatted join {_lines::*} with nl
+                width: 320
+        actions:
+            if {_entered} is true:
+                add callback action button:
+                    label: formatted "&cLeave"
+                    width: 150
+                    trigger:
+                        giveawayLeave({_id}, {_player})
+                        giveawayShow({_player}, {_id})
+            else if {_linked} is true:
+                add callback action button:
+                    label: formatted "&a&l🎉 Enter"
+                    width: 150
+                    trigger:
+                        giveawayJoin({_player}, {_id})
+                        giveawayShow({_player}, {_id})
+            else:
+                add callback action button:
+                    label: formatted "&bLink Discord"
+                    width: 150
+                    trigger:
+                        make {_player} execute command "/link"
+            add callback action button:
+                label: "Back"
+                width: 150
+                trigger:
+                    giveawayMenu({_player})
+
+command /giveaway:
+    aliases: /giveaways, /gw
+    trigger:
+        if sender is a player:
+            giveawayMenu(player)
+        else:
+            giveawayList(sender)
+
+    subcommand join <id: text>:
+        suggestions:
+            set arg-1's suggestions to indexes of {giveaways active::*}
+        trigger:
+            if sender is a player:
+                giveawayJoin(player, {_id})
+
+    subcommand leave <id: text>:
+        suggestions:
+            for {_active} in indexes of {giveaways active::*}:
+                if {giveaways::%{_active}%::entrants::%player's uuid%} is set:
+                    add {_active} to {_entered::*}
+            set arg-1's suggestions to {_entered::*}
+        trigger:
+            if sender is a player:
+                set {_result} to giveawayLeave({_id}, player)
+                if {_result} isn't "ok":
+                    send "&c%{_result}%" to player
+
+    subcommand create:
+        permission: {@permission}
+        trigger:
+            if sender is a player:
+                giveawayBuilder(player)
+
+    subcommand end <id: text>:
+        permission: {@permission}
+        suggestions:
+            set arg-1's suggestions to indexes of {giveaways active::*}
+        trigger:
+            if {giveaways active::%{_id}%} isn't set:
+                send "&cThere's no running giveaway #%{_id}%."
+            else:
+                giveawayEnd({_id})
+
+    subcommand cancel <id: text>:
+        permission: {@permission}
+        suggestions:
+            set arg-1's suggestions to indexes of {giveaways active::*}
+        trigger:
+            if {giveaways active::%{_id}%} isn't set:
+                send "&cThere's no running giveaway #%{_id}%."
+            else:
+                giveawayCancel({_id})
+                send "&7Cancelled #%{_id}%; any item went back to its host."
+
+    # draws new winners from the same entries (the old winners keep what they got)
+    subcommand reroll <id: text>:
+        permission: {@permission}
+        trigger:
+            if {giveaways::%{_id}%::ended} isn't set:
+                send "&cGiveaway #%{_id}% hasn't ended."
+            else if {giveaways active::%{_id}%} is set:
+                send "&cGiveaway #%{_id}% is still running."
+            else:
+                giveawayEnd({_id}, true)
