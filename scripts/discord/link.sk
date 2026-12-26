@@ -1,41 +1,66 @@
 function linkedUser(discord id: text) :: offline player:
     return offlineplayer({discord linked uuid.%{_discord id}%}, false)
 
-command /link [<text>]:
+# the website does the linking (Discord's own sign in): /link hands out a one-time link to it
+command /link:
     cooldown: 5 seconds
     trigger:
-        if arg 1 isn't set:
-            if {discord linked account.%player%} is set:
-                set {_id} to {discord linked account.%player%}
-                async:
-                    retrieve member with id {_id} from {-discord::beans} and store it in {_member}
-                    send "Your account is linked to %{_member}%."
-            else:
-                send "Run /link in the Discord to generate a token."
+        if {discord linked account.%player%} is set:
+            set {_id} to {discord linked account.%player%}
+            async:
+                retrieve member with id {_id} from {-discord::beans} and store it in {_member}
+                send "Your account is linked to %{_member}%. &7(/unlink to undo it)"
         else:
-            if {discord linked account.%player%} is set:
-                set {_id} to {discord linked account.%player%}
-                async:
-                    retrieve member with id {_id} from {-discord::beans} and store it in {_member}
-                    send "Your account is already linked to %{_member}%."
+            set {_url} to websiteLinkUrl(player)
+            if {_url} isn't set:
+                send "&cLinking isn't available right now."
             else:
-                if {-link token::%arg 1%} isn't set:
-                    send "Invalid link token."
-                else:
-                    set {_id} to {-link token::%arg 1%}
-                    set {discord linked uuid.%{_id}%} to uuid of player
-                    set {discord linked account.%player%} to {_id}
-                    async:
-                        retrieve member with id {_id} from {-discord::beans} and store it in {_member}
-                        add {-discord::linked role} to roles of {_member}
-                        send "You're now linked to %{_member}%."
-                        donorDiscordSync(player)
-                        addTag(player, "verified")
-                        delete {-link token::%arg 1%}
-                        if {discord link reward::%player%} isn't set:
-                            giveBeacons(player, 3, "linking your Discord")
-                            send "&bReceived your one time link reward!"
-                            set {discord link reward::%player%} to true
+                send formatted "&7Link your Discord: <click:open_url:'%{_url}%'><hover:show_text:'<gray>Sign in with Discord on our website'>&b[Click to link]</hover></click> &7Only works for you, for 10 minutes."
+
+# called by the website once Discord says who they are: "ok", or why it can't link
+function discordLinkWeb(player: offline player, id: text, name: text) :: text:
+    if {discord linked account.%{_player}%} is set:
+        if {discord linked account.%{_player}%} is {_id}:
+            return "ok"
+        return "That Minecraft account is already linked to another Discord account. Run /unlink in game first."
+    if {discord linked uuid.%{_id}%} is set:
+        return "That Discord account is already linked to %name of offlineplayer({discord linked uuid.%{_id}%}, false)%. Unlink it first."
+    set {discord linked uuid.%{_id}%} to uuid of {_player}
+    set {discord linked account.%{_player}%} to {_id}
+    addTag({_player}, "verified")
+    donorDiscordSync({_player})
+    discordLinkRole({_id})
+    set {_online} to player("%uuid of {_player}%")
+    if {_online} is set:
+        send "&aYou're now linked to &f%{_name}% &aon Discord!" to {_online}
+    if {discord link reward::%{_player}%} isn't set:
+        set {discord link reward::%{_player}%} to true
+        if {_online} is set:
+            giveBeacons({_online}, 3, "linking your Discord")
+        else:
+            add 3 to {beacons::%{_player}%}
+    return "ok"
+
+# off on its own: the retrieve waits, and the website is waiting for discordLinkWeb's answer
+function discordLinkRole(id: text):
+    retrieve member with id {_id} from {-discord::beans} and store it in {_member}
+    add {-discord::linked role} to roles of {_member}
+
+# the website's unlink button
+function discordUnlinkWeb(player: offline player):
+    set {_id} to {discord linked account.%{_player}%}
+    {_id} is set
+    delete {discord linked uuid.%{_id}%}
+    delete {discord linked account.%{_player}%}
+    removeTag({_player}, "verified")
+    set {_online} to player("%uuid of {_player}%")
+    if {_online} is set:
+        send "&7Your account was unlinked from Discord on the website." to {_online}
+    discordUnlinkRole({_id})
+
+function discordUnlinkRole(id: text):
+    retrieve member with id {_id} from {-discord::beans} and store it in {_member}
+    remove {-discord::linked role} from roles of {_member}
 
 command /unlink:
     cooldown: 5 seconds
@@ -60,15 +85,7 @@ slash command link:
         if {discord linked uuid.%discord id of event-user%} is set:
             reply with hidden "Your account is already linked. Use /unlink to unlink your account."
         else:
-            for {_token}, {_user} in {-link token::*}:
-                if {_user} is discord id of event-user:
-                    delete {-link token::%{_token}%}
-
-            set {_random} to random integer between 100000 and 999999
-            while {-link token::%{_random}%} is set repeating every tick:
-                set {_random} to random integer between 100000 and 999999
-            set {-link token::%{_random}%} to discord id of event-user
-            reply with hidden "%{_random}%%nl%This is your link token. Use this in-game with /link <token> to link your account."
+            reply with hidden "Run **/link** in game: it gives you a link that signs you in with Discord and links your accounts."
 
 slash command unlink:
     bot: beans
