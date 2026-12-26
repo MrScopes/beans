@@ -1,0 +1,202 @@
+ultimate sword enchantment:
+    id: "hollow_purple"
+    display: "&f<sprite:items:item/amethyst_shard> <gradient:#4C97FF:#B14DFF:#FF3352><bold>Hollow Purple"
+    color: "#B14DFF"
+    max level: 10
+    shape: "x  x/xxxx/ xx"
+    priority: 0
+    item: amethyst shard
+    cost: "normal"
+
+    # blue: how far it drags from, and hearts a second in the middle of it
+    > "blue radius":
+        lvl. 1: 8
+        lvl. 2: 8
+        lvl. 3: 8
+        lvl. 4: 8
+        lvl. 5: 10
+        lvl. 6: 10
+        lvl. 7: 10
+        lvl. 8: 10
+        lvl. 9: 10
+        lvl. 10: 12
+
+    > "blue damage":
+        lvl. 1: 0.5
+        lvl. 2: 0.5
+        lvl. 3: 0.5
+        lvl. 4: 0.5
+        lvl. 5: 0.75
+        lvl. 6: 0.75
+        lvl. 7: 0.75
+        lvl. 8: 0.75
+        lvl. 9: 0.75
+        lvl. 10: 1
+
+    # red: how far around it throws them, and hearts
+    > "red radius":
+        lvl. 1: 4
+        lvl. 2: 4
+        lvl. 3: 4
+        lvl. 4: 4
+        lvl. 5: 5
+        lvl. 6: 5
+        lvl. 7: 5
+        lvl. 8: 5
+        lvl. 9: 5
+        lvl. 10: 6
+
+    > "red damage":
+        lvl. 1: 3
+        lvl. 2: 3
+        lvl. 3: 3
+        lvl. 4: 3
+        lvl. 5: 3
+        lvl. 6: 4
+        lvl. 7: 4
+        lvl. 8: 4
+        lvl. 9: 4
+        lvl. 10: 5
+
+    # purple: how big the ball is (from its middle), and hearts
+    > "purple radius":
+        lvl. 1: 3
+        lvl. 2: 3
+        lvl. 3: 3
+        lvl. 4: 3
+        lvl. 5: 4
+        lvl. 6: 4
+        lvl. 7: 4
+        lvl. 8: 4
+        lvl. 9: 4
+        lvl. 10: 5
+
+    > "purple damage":
+        lvl. 1: 6
+        lvl. 2: 6
+        lvl. 3: 6
+        lvl. 4: 6
+        lvl. 5: 8
+        lvl. 6: 8
+        lvl. 7: 8
+        lvl. 8: 8
+        lvl. 9: 8
+        lvl. 10: 12
+
+    ability:
+        id: "hollow_blue"
+        display: "<#5AA9FF>Blue"
+        bind: "right click"
+
+        > "cooldown":
+            lvl. 1: 20 seconds
+            lvl. 2: 19 seconds
+            lvl. 3: 18 seconds
+            lvl. 4: 17 seconds
+            lvl. 5: 16 seconds
+            lvl. 6: 15 seconds
+            lvl. 7: 14 seconds
+            lvl. 8: 13 seconds
+            lvl. 9: 12 seconds
+            lvl. 10: 10 seconds
+
+    ability:
+        id: "hollow_red"
+        display: "<#FF4D68>Red"
+        bind: "sneak right click"
+
+        > "cooldown":
+            lvl. 1: 36 seconds
+            lvl. 2: 35 seconds
+            lvl. 3: 34 seconds
+            lvl. 4: 33 seconds
+            lvl. 5: 32 seconds
+            lvl. 6: 30 seconds
+            lvl. 7: 28 seconds
+            lvl. 8: 26 seconds
+            lvl. 9: 24 seconds
+            lvl. 10: 20 seconds
+
+    # both others get this one too
+    ability:
+        id: "hollow_purple"
+        display: "<#B975FF>Purple"
+        bind: "offhand"
+
+        > "cooldown":
+            lvl. 1: 90 seconds
+            lvl. 2: 87 seconds
+            lvl. 3: 84 seconds
+            lvl. 4: 81 seconds
+            lvl. 5: 78 seconds
+            lvl. 6: 75 seconds
+            lvl. 7: 72 seconds
+            lvl. 8: 69 seconds
+            lvl. 9: 66 seconds
+            lvl. 10: 55 seconds
+
+options:
+    # how far blue can be put, and how many ticks it stays
+    blue-range: 24
+    blue-ticks: 50
+    # how far red flies, blocks a tick, and how hard it throws them
+    red-range: 40
+    red-speed: 2
+    red-force: 2.4
+    # ticks until purple is let go, blocks a tick, and how far it goes
+    purple-charge: 42
+    purple-speed: 1.4
+    purple-range: 70
+
+local function getDescription(level: integer) :: string:
+    set {_blue radius} to "blue radius" of "hollow_purple" at {_level}
+    set {_blue} to "blue damage" of "hollow_purple" at {_level}
+    set {_red radius} to "red radius" of "hollow_purple" at {_level}
+    set {_red} to "red damage" of "hollow_purple" at {_level}
+    set {_purple radius} to "purple radius" of "hollow_purple" at {_level}
+    set {_purple} to "purple damage" of "hollow_purple" at {_level}
+    set {_heart} to "&f<sprite:gui:hud/heart/full>"
+    set {_blue line} to "&e[<hollow_blue>] <#5AA9FF>Blue &7drags enemies and blocks into one point &8(&f%{_blue radius}%m&8, &c%{_blue}%%{_heart}%&8/&fs&8)"
+    set {_red line} to "&e[<hollow_red>] <#FF4D68>Red &7blows everything away where it hits &8(&f%{_red radius}%m&8, &c%{_red}%%{_heart}%&8)"
+    set {_purple line} to "&e[<hollow_purple>] <#B975FF>Purple &7merges them and erases all in its path &8(&f%{_purple radius} * 2%m &7wide&8, &c%{_purple}%%{_heart}%&8)"
+    return "%{_blue line}%%nl%%{_red line}%%nl%%{_purple line}%%nl%&7Purple needs both ready and puts both on its cooldown"
+
+local function hollow_blue(player: player, level: integer):
+    if enchantHollowBlue({_player}, {_level}, {@blue-range}, "blue radius" of "hollow_purple" at {_level}, {@blue-ticks}) is true:
+        hollowPurpleWait({_player}, "hollow_blue")
+    else:
+        resetEnchantCooldown({_player}, "hollow_blue")
+
+local function hollow_red(player: player, level: integer):
+    if enchantHollowRed({_player}, {_level}, {@red-range}, {@red-speed}, "red radius" of "hollow_purple" at {_level}, {@red-force}) is true:
+        hollowPurpleWait({_player}, "hollow_red")
+    else:
+        resetEnchantCooldown({_player}, "hollow_red")
+
+local function hollow_purple(player: player, level: integer):
+    # normally its own cooldown covers this already
+    for {_other} in "hollow_blue" and "hollow_red":
+        if getRemainingEnchantCooldown({_player}, {_other}) > 0 seconds:
+            resetEnchantCooldown({_player}, "hollow_purple")
+            hollowPurpleWait({_player}, "hollow_blue")
+            hollowPurpleWait({_player}, "hollow_red")
+            enchantHudNote({_player}, "hollow_purple", "needs both ready")
+            stop
+
+    if enchantHollowPurple({_player}, {_level}, {@purple-range}, {@purple-speed}, "purple radius" of "hollow_purple" at {_level}, {@purple-charge}) is true:
+        for {_other} in "hollow_blue" and "hollow_red":
+            set {-enchant cooldown::%{_player}%::%{_other}%} to {-enchant cooldown::%{_player}%::hollow_purple}
+            set {-enchant cooldown::%{_player}%::%{_other}%::level} to {_level}
+    else:
+        resetEnchantCooldown({_player}, "hollow_purple")
+
+# purple can't be ready before the one it needs, so its timer (on the hud too) is never shorter than theirs
+local function hollowPurpleWait(player: player, ability: string):
+    getRemainingEnchantCooldown({_player}, {_ability}) > getRemainingEnchantCooldown({_player}, "hollow_purple")
+    set {-enchant cooldown::%{_player}%::hollow_purple} to {-enchant cooldown::%{_player}%::%{_ability}%}
+    set {-enchant cooldown::%{_player}%::hollow_purple::level} to {-enchant cooldown::%{_player}%::%{_ability}%::level}
+
+# technique: blue (once a second), red or purple
+function hollowPurpleHit(victim: entity, owner: entity, level: integer, technique: string):
+    set {_damage} to "%{_technique}% damage" of "hollow_purple" at {_level}
+    damage({_victim}, {_owner}, {_damage}, "hollow_purple")
