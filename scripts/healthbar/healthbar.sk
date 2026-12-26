@@ -1,307 +1,44 @@
-# in spawn it's just the nametag: the bars get made when they leave spawn and removed when they come back
+# the nametag, health bar, health number and effects bar over everything alive are the plugin's (Bars). they
+# follow health, potion effects, sneaking and so on by themselves. what's here is what it asks the scripts
 
-# where a passenger of {_entity} sits (the top of its hitbox). the parts are spawned there, so the
-# client doesn't draw them sliding up from its feet when they start riding
-function barSpot(entity: entity) :: location:
-    set {_height} to {_entity}.getHeight()
-    return (location of {_entity}) ~ vector(0, {_height}, 0)
+# in spawn it's just the nametag
+function barInSpawn(entity: entity) :: boolean:
+    if {_entity} is within bound with id "spawn":
+        return true
+    return false
 
-function bar(entity: entity):
-    canBeBarred({_entity}) is true
-
-    # clean the old bar
-    deleteBar({_entity})
-
-    # nametag
-    spawn text display at barSpot({_entity}):
-        hide text display from {_entity}
-        set {-nametag::%{_entity}%} to text display
-        make text display not persistent
-        make text display ride {_entity}
-        set billboard of text display to center
-        set transformation translation of text display to vector(0, 0.15 + {-bar height modifier::%{_entity}%}, 0)
-        set transformation scale of text display to vector(0.75, 0.75, 0.75)
-        set line width of text display to 400
-        set view range of text display to 0.5
-        make text display visible through blocks
-        apply drop shadow to text display
-        set data tag "bar" of text display to true
-
-    updateNametag({_entity})
-    if {_entity} isn't within bound with id "spawn":
-        barParts({_entity})
-    else:
-        barOwnView({_entity})
-    updateVisibility({_entity})
-
-# the health bar, health number and effects bar, for outside spawn
-function barParts(entity: entity):
-    {-nametag::%{_entity}%} is set
-    {-healthbar::%{_entity}%} isn't set
-
-    # healthbar
-    spawn text display at barSpot({_entity}):
-        hide text display from {_entity}
-        set {-healthbar::%{_entity}%} to text display
-        make text display not persistent
-        make text display ride {_entity}
-        set billboard of text display to center
-        set color of text display to rgb(0, 0, 0, 0)
-        set transformation translation of text display to vector(0, 0.25 + {-bar height modifier::%{_entity}%}, 0)
-        set transformation scale of text display to vector(0.35, 1.25, 0.35)
-        set line width of text display to 400
-        set view range of text display to 0.5
-        apply drop shadow to text display
-        set data tag "bar" of text display to true
-
-    # health number
-    spawn text display at barSpot({_entity}):
-        hide text display from {_entity}
-        set {-health number::%{_entity}%} to text display
-        make text display not persistent
-        make text display ride {_entity}
-        set billboard of text display to center
-        set transformation translation of text display to vector(0, 0.45 + {-bar height modifier::%{_entity}%}, 0)
-        set transformation scale of text display to vector(0.6, 0.6, 0.6)
-        set line width of text display to 400
-        set view range of text display to 0.5
-        apply drop shadow to text display
-        set data tag "bar" of text display to true
-
-    # effects bar (see effects.sk)
-    spawn text display at barSpot({_entity}):
-        hide text display from {_entity}
-        set {-effects bar::%{_entity}%} to text display
-        make text display not persistent
-        make text display ride {_entity}
-        set billboard of text display to center
-        set color of text display to rgb(0, 0, 0, 0)
-        # above the health bar (0.25) and health number (0.45)
-        set transformation translation of text display to vector(0, 0.7 + {-bar height modifier::%{_entity}%}, 0)
-        set transformation scale of text display to vector(0.5, 0.5, 0.5)
-        set line width of text display to 400
-        set view range of text display to 0.5
-        apply drop shadow to text display
-        set data tag "bar" of text display to true
-
-    barOwnView({_entity})
-    updateHealthbar({_entity})
-    effectsBarCountdown({_entity})
-
-# you only see your own bars with "view own bars" on, and never while gliding
-function barOwnView(entity: entity):
-    {_entity} is a player
-    set {_parts::*} to {-nametag::%{_entity}%}, {-healthbar::%{_entity}%}, {-health number::%{_entity}%} and {-effects bar::%{_entity}%}
-    if all:
-        setting "view own bars" for {_entity} is "enabled"
-        {_entity} isn't gliding
-    then:
-        reveal {_parts::*} to {_entity}
-    else:
-        hide {_parts::*} from {_entity}
-
-# back in spawn: only the nametag stays. the effects countdown stops by itself once its bar is gone
-function barPartsRemove(entity: entity):
-    kill {-healthbar::%{_entity}%}, {-health number::%{_entity}%}, {-effects bar::%{_entity}%}
-    delete {-healthbar::%{_entity}%}, {-health number::%{_entity}%}, {-effects bar::%{_entity}%}
-    delete {-healthbar text::%{_entity}%}, {-health number text::%{_entity}%}, {-effects text::%{_entity}%}, {-lasthealth::%{_entity}%}
-
-function canBeBarred(entity: entity) :: boolean:
-    {_entity} is a living entity
-    {_entity} isn't an armor stand
-    # a body lying on the ground (arise's corpse) has no bar. once raised it gets one
-    {_entity} doesn't have scoreboard tag "beans.corpse"
-    {-no bar::%{_entity}%} isn't set
-    return true
-
-function deleteBar(entity: entity):
-    delete {-no bar::%{_entity}%}
-    kill {-healthbar::%{_entity}%}, {-nametag::%{_entity}%}, {-health number::%{_entity}%}, {-effects bar::%{_entity}%}
-    delete {-healthbar::%{_entity}%}, {-nametag::%{_entity}%}, {-health number::%{_entity}%}, {-lasthealth::%{_entity}%}
-    delete {-healthbar text::%{_entity}%}, {-health number text::%{_entity}%}, {-healthbar queue::%{_entity}%}, {-visibility queue::%{_entity}%}
-    delete {-effects bar::%{_entity}%}, {-effects text::%{_entity}%}, {-effects countdown::%{_entity}%}, {-firework disable::%{_entity}%}, {-jump disable::%{_entity}%::*}
-
-# events don't redraw right away: they mark the entity, and it's redrawn once at the start of
-# the next tick however many hits, heals and effects it got (a fight is dozens a second)
-function healthbarQueue(entity: entity, visibility: boolean = false):
-    set {-healthbar queue::%{_entity}%} to {_entity}
-    if {_visibility} is true:
-        set {-visibility queue::%{_entity}%} to {_entity}
-
-every tick:
-    set {_queued::*} to {-healthbar queue::*}
-    set {_visibility::*} to {-visibility queue::*}
-    delete {-healthbar queue::*}, {-visibility queue::*}
-    for {_entity} in {_queued::*}:
-        if {_entity} is valid:
-            updateHealthbar({_entity})
-    for {_entity} in {_visibility::*}:
-        if {_entity} is valid:
-            updateVisibility({_entity})
-
-function updateHealthbar(entity: entity):
-    # no bar in spawn
-    {-healthbar::%{_entity}%} is set
-    set {_currentHealth} to {_entity}'s health
-    set {_maxHealth} to {_entity}'s max health
-    set {_absorption} to {_entity}'s absorption amount / 2
-
-    {_maxHealth} > 0
-
-    # hearts, one decimal: 8.5/10, absorption tacked on in gold
-    set {_shownHealth} to round({_currentHealth} * 10) / 10
-    set {_shownMax} to round({_maxHealth} * 10) / 10
-    set {_healthText} to "&f%{_shownHealth}%&8/&f%{_shownMax}%"
-    if {_absorption} > 0:
-        set {_shownAbsorption} to round({_absorption} * 10) / 10
-        set {_healthText} to "%{_healthText}% &6+%{_shownAbsorption}%"
-    if {-health number text::%{_entity}%} isn't {_healthText}:
-        set {-health number text::%{_entity}%} to {_healthText}
-        set text of {-health number::%{_entity}%} to {_healthText}
-
-    set {_totalCapacity} to {_maxHealth} + {_absorption}
-    set {_lastHealth} to {-lasthealth::%{_entity}%} ? {_currentHealth}
-
-    set {_filledGreen} to round(({_currentHealth} / {_totalCapacity}) * 50)
-    set {_filledGold} to round(({_absorption} / {_totalCapacity}) * 50)
-
-    set {_filledGreen} to clamp({_filledGreen}, 0, 50)
-    set {_filledGold} to clamp({_filledGold}, 0, 50 - {_filledGreen})
-
-    set {_deltaHealth} to round((({_currentHealth} - {_lastHealth}) / {_totalCapacity}) * 50)
-
-    set {_healthColor} to "&a"
-    if {_filledGreen} <= 10:
-        set {_healthColor} to "&c"
-    else if {_filledGreen} <= 24:
-        set {_healthColor} to "&e"
-
-    if {_deltaHealth} != 0:
-        if {_deltaHealth} < 0:
-            set {_oldGreen} to {_filledGreen} + (0 - {_deltaHealth})
-            set {_oldGreen} to clamp({_oldGreen}, 0, 50 - {_filledGold})
-
-            add "%{_healthColor}%&m " repeated {_filledGreen} times to {_flashBar::*}
-
-            set {_damageSegments} to {_oldGreen} - {_filledGreen}
-            set {_damageSegments} to clamp({_damageSegments}, 0, 50 - {_filledGreen} - {_filledGold})
-
-            add "&4&m " repeated {_damageSegments} times to {_flashBar::*}
-
-            set {_flashUsed} to {_filledGreen} + {_damageSegments} + {_filledGold}
-
-        else:
-            set {_oldGreen} to {_filledGreen} - {_deltaHealth}
-            set {_oldGreen} to clamp({_oldGreen}, 0, {_filledGreen})
-
-            add "%{_healthColor}%&m " repeated {_oldGreen} times to {_flashBar::*}
-
-            set {_healSegments} to {_filledGreen} - {_oldGreen}
-            set {_healSegments} to clamp({_healSegments}, 0, 50 - {_oldGreen} - {_filledGold})
-
-            add "&2&m " repeated {_healSegments} times to {_flashBar::*}
-
-            set {_flashUsed} to {_oldGreen} + {_healSegments} + {_filledGold}
-
-        add "&6&m " repeated {_filledGold} times to {_flashBar::*}
-
-        set {_remaining} to 50 - {_flashUsed}
-        set {_remaining} to clamp({_remaining}, 0, 50)
-
-        add "&8&m " repeated {_remaining} times to {_flashBar::*}
-
-        set {-healthbar text::%{_entity}%} to join {_flashBar::*} with ""
-        set text of {-healthbar::%{_entity}%} to {-healthbar text::%{_entity}%}
-
-        wait 1 tick
-        delete {_flashBar::*}
-
-    add "%{_healthColor}%&m " repeated {_filledGreen} times to {_bar::*}
-    add "&6&m " repeated {_filledGold} times to {_bar::*}
-
-    set {_remainingEmpty} to 50 - ({_filledGreen} + {_filledGold})
-    set {_remainingEmpty} to clamp({_remainingEmpty}, 0, 50)
-
-    add "&8&m " repeated {_remainingEmpty} times to {_bar::*}
-
-    set {_barText} to join {_bar::*} with ""
-    if {-healthbar text::%{_entity}%} isn't {_barText}:
-        set {-healthbar text::%{_entity}%} to {_barText}
-        set text of {-healthbar::%{_entity}%} to {_barText}
-    set {-lasthealth::%{_entity}%} to {_currentHealth}
-
-function updateNametag(entity: entity):
-    set {_name} to {_entity}'s display name
-
-    if {_name} is not set:
-        set {_name} to {_entity}'s name
-
-    if {_entity} is a player:
-        set {_display} to playerDisplay({_entity}, "[level] [prefix][player] [clan]")
-    else:
-        set {_display} to {_name}
-
-    set text of {-nametag::%{_entity}%} to {_display} ? "&7%{_name}%"
-
-function updateVisibility(entity: entity):
-    set color of {-healthbar::%{_entity}%} to rgb(0, 0, 0, 0)
-
-    # invisible hides it all, even in spawn (the afk pool is inside spawn)
-    set {_invisible} to false
-    if potion level of invisibility potion effect of {_entity} > 0:
-        set {_invisible} to true
-
-    if all:
-        bound at {_entity} contains bound with id "spawn"
-        {_invisible} is false
-    then:
-        reset color of {-nametag::%{_entity}%}
-        set text opacity of {-nametag::%{_entity}%} to 255
-
-        set color of {-health number::%{_entity}%} to rgb(0, 0, 0, 0)
-        set text opacity of {-healthbar::%{_entity}%} to 0
-        set text opacity of {-health number::%{_entity}%} to 0
-        set text opacity of {-effects bar::%{_entity}%} to 0
-    else:
-        if any:
-            {_entity} is sneaking
-            {_invisible} is true
-        then:
-            set color of {-nametag::%{_entity}%} to rgb(0, 0, 0, 0)
-            set color of {-health number::%{_entity}%} to rgb(0, 0, 0, 0)
-
-            set text opacity of {-nametag::%{_entity}%} to 0
-            set text opacity of {-healthbar::%{_entity}%} to 0
-            set text opacity of {-health number::%{_entity}%} to 0
-            set text opacity of {-effects bar::%{_entity}%} to 0
-        else:
-            reset color of {-nametag::%{_entity}%}
-            reset color of {-health number::%{_entity}%}
-
-            set text opacity of {-nametag::%{_entity}%} to 255
-            set text opacity of {-healthbar::%{_entity}%} to 255
-            set text opacity of {-health number::%{_entity}%} to 255
-            set text opacity of {-effects bar::%{_entity}%} to 255
+# what a player's nametag says. read again every minute and after their commands
+function nametagText(player: player) :: text:
+    return playerDisplay({_player}, "[level] [prefix][player] [clan]")
 
 on load:
     resetBars()
 
-function resetBars(wait: boolean = true):
-    loop all entities where [input is a display or a living entity]:
-        if {_wait} is true:
-            wait 1 tick
-        if loop-entity is a display:
-            set {_isHealthbar} to data tag "bar" of loop-entity
-            if {_isHealthbar} is set:
-                kill loop-entity
-        else:
-            bar(loop-entity)
+on bound exit with id "spawn":
+    wait 1 tick
+    barSpawnChanged(entity)
+
+on bound enter with id "spawn":
+    wait 1 tick
+    barSpawnChanged(entity)
+
+# ---------- damage and healing numbers ----------
+
+on damage:
+    wait 1 tick
+    hasHealthbar(victim) is true
+    final damage > 0
+    damageIndicator(victim, damage: final damage)
+
+on heal:
+    wait 1 tick
+    hasHealthbar(entity) is true
+    damageIndicator(entity, healing: heal amount)
 
 function heal(entity: entity, amount: number):
     {_amount} > 0
     heal {_entity} by {_amount}
     wait 1 tick
-    updateHealthbar({_entity})
     damageIndicator({_entity}, healing: {_amount})
 
 function damageIndicator(entity: entity, damage: number = {_}, healing: number = {_}):

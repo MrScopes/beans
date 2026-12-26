@@ -1,24 +1,29 @@
 using reflection
 
-# effects bar: icons above the nametag. potion effects show their level, custom ones their seconds left
-# customEffect(entity, name, duration) for timed ones, setEffectStacks for counts. it only ticks while something's timed
-
-options:
-    # jump boost at or above this level is shown as jump disable
-    jump-disable-level: 100
-    # how often a running countdown refreshes the bar
-    countdown-rate: 10 ticks
+# custom effects: icons on the effects bar, next to the potion effects. the plugin draws them and counts them
+# down, what an effect does is up to its script. making one needs no plugin change, only a reload:
+#
+#   on load:
+#       registerEffect("frostbite", "<sprite:items:item/snowball>")
+#
+#   customEffect({_victim}, "frostbite", 5 seconds)    shows the seconds left. running again never shortens it
+#   customEffect(..., add: true)                       adds to what's left instead
+#   setEffectStacks({_victim}, "frostbite", 3)         shows a count. 0 takes it off. on a timed effect the count
+#                                                      shows instead of the seconds and goes away with it
+#   setEffectIcon({_victim}, "frostbite", "...")       another icon for just this entity, until it ends
+#   hasCustomEffect({_victim}, "frostbite")            is it on (timed ones)
+#   customEffectLeft({_victim}, "frostbite")           how long it has left, 0 seconds if it's off
+#   customEffectClear({_victim}, "frostbite")          ends it early
+#   clearEffects({_victim})                            ends all of them
+#
+# timed ones end on death. stacks don't: whoever owns them clears them (some have more to undo, like max health)
 
 on load:
-    # countdowns don't survive a reload, but these flags would, and block new ones forever
-    delete {-effects countdown::*}
-
     # effects that are always on for everyone, not worth showing
     set {-effects bar hidden::*} to "night vision"
 
-# ---------- applying custom effects ----------
-
-# applies a custom effect and starts the bar countdown. add = stack elytra cooldown, since = jump disable start
+# "elytra disable", "firework disable", "jump disable" and "ignite" do what they say, any other effect just shows.
+# since = when a jump disable started that's renewed every tick while it lasts (quagmire). without it, it lasts by itself
 function customEffect(entity: entity, effect: text, duration: timespan, add: boolean = false, since: date = {_}):
     # armor enchants can change an effect as it lands: onEffect returns the new duration,
     # 0 seconds blocks it
@@ -38,198 +43,11 @@ function customEffect(entity: entity, effect: text, duration: timespan, add: boo
                         if {_duration} <= 0 seconds:
                             set {_blocked} to true
 
-    if {_blocked} is true:
-        # nothing applied, just redraw for the reset stacks
-        updateEffectsBar({_entity})
-    else if {_effect} is "elytra disable":
-        if {_entity} is a player:
-            if {_add} is true:
-                add {_duration} to item cooldown of elytra for {_entity}
-            else:
-                set item cooldown of elytra for {_entity} to {_duration}
-    else if {_effect} is "firework disable":
-        if {_entity} is a player:
-            set item cooldown of firework for {_entity} to {_duration}
-            set {-firework disable::%{_entity}%} to true
-    else if {_effect} is "jump disable":
-        set {-jump disable::%{_entity}%::ticks} to ticks of {_duration}
-        set {-jump disable::%{_entity}%::since} to {_since} ? now
-    else if {_effect} is "ignite":
-        # ignite() fires a combust event, which starts the countdown too
-        ignite({_entity}, {_duration})
-    else:
-        # any other effect is timed: it lasts until {-custom effect::%effect%::%entity%}
-        set {-custom effects::%{_entity}%::%{_effect}%} to true
-        set {_until} to {_duration} from now
-        set {_current} to {-custom effect::%{_effect}%::%{_entity}%}
-        if {_current} is set:
-            if {_current} is in the future:
-                if {_add} is true:
-                    set {_until} to {_current} + {_duration}
-                # never shorten one that's already running
-                else if {_current} > {_until}:
-                    set {_until} to {_current}
-        set {-custom effect::%{_effect}%::%{_entity}%} to {_until}
-    effectsBarCountdown({_entity})
-
-# how long a timed custom effect (ability disable, passive disable) has left, 0 if none
-function customEffectLeft(entity: entity, effect: text) :: timespan:
-    set {_until} to {-custom effect::%{_effect}%::%{_entity}%}
-    if {_until} is set:
-        if {_until} is in the future:
-            return time remaining until {_until}
-    return 0 seconds
-
-# ends a timed custom effect early and redraws the bar
-function customEffectClear(entity: entity, effect: text):
-    delete {-custom effects::%{_entity}%::%{_effect}%}
-    delete {-custom effect::%{_effect}%::%{_entity}%}
-    delete {-custom effect icon::%{_effect}%::%{_entity}%}
-    updateEffectsBar({_entity})
-
-function hasCustomEffect(entity: entity, effect: text) :: boolean:
-    if customEffectLeft({_entity}, {_effect}) > 0 seconds:
-        return true
-    return false
-
-# one countdown per entity, each with its own id so an old one stops when a new one takes over
-function effectsBarCountdown(entity: entity):
-    if {-effects countdown::%{_entity}%} isn't set:
-        set {_id} to "%random uuid%"
-        set {-effects countdown::%{_entity}%} to {_id}
-        while {-effects countdown::%{_entity}%} is {_id}:
-            if updateEffectsBar({_entity}) is true:
-                wait {@countdown-rate}
-            else:
-                delete {-effects countdown::%{_entity}%}
-
-# a stack count on the bar (hex, unbreakable will, ...). 0 removes it. not timed: whoever
-# owns the stacks sets them again when they change or run out
-function setEffectStacks(entity: entity, effect: text, stacks: number):
-    if {_stacks} > 0:
-        set {-effect stacks::%{_entity}%::%{_effect}%} to {_stacks}
-    else:
-        delete {-effect stacks::%{_entity}%::%{_effect}%}
-    updateEffectsBar({_entity})
-
-# ---------- the bar ----------
-
-# one icon, with a small number after it if {_number} is above 0
-function effectBarEntry(effect: text, number: number = 0, icon: text = {_}) :: text:
-    if {_icon} isn't set:
-        set {_icon} to {-effect::%{_effect}%::display}
-    if {_number} > 0:
-        # white, whatever color a text icon left behind
-        return "%{_icon}%<white>%smallNumber({_number})%"
-    return {_icon}
-
-# whole seconds left, rounded up. nothing under a second
-function effectBarSeconds(ticks: number) :: number:
-    if {_ticks} >= 20:
-        return ceil({_ticks} / 20)
-    return 0
-
-# redraws the bar. returns true if something on it is still counting down
-function updateEffectsBar(entity: entity) :: boolean:
-    set {_bar} to {-effects bar::%{_entity}%}
-    if {_bar} isn't set:
-        return false
-    if {_entity} isn't alive:
-        return false
-
-    # vanilla potion effects
-    for {_effect} in potion effects of {_entity}:
-        set {_type} to "%type of {_effect}%"
-        set {_level} to amplifier of {_effect}
-        if {_type} is "jump boost":
-            if {_level} >= {@jump-disable-level}:
-                set {_jump disable} to 0
-                if {-jump disable::%{_entity}%::ticks} is set:
-                    set {_left} to {-jump disable::%{_entity}%::ticks} - ticks of (difference between {-jump disable::%{_entity}%::since} and now)
-                    set {_jump disable} to effectBarSeconds({_left})
-                continue
-        if {-effects bar hidden::*} contains {_type}:
-            continue
-        if {-effect::%{_type}%::display} isn't set:
-            continue
-        if {_level} > 1:
-            add effectBarEntry({_type}, {_level}) to {_entries::*}
+    if {_blocked} is false:
+        if {_effect} is "ignite":
+            ignite({_entity}, {_duration})
         else:
-            add effectBarEntry({_type}) to {_entries::*}
-        # anything under an hour will run out, so keep refreshing until it does
-        set {_effect ticks} to ticks of (duration of {_effect})
-        if {_effect ticks} > 0:
-            if {_effect ticks} < 72000:
-                set {_timed} to true
-
-    # custom effects
-    if {_jump disable} is set:
-        add effectBarEntry("jump disable", {_jump disable}) to {_entries::*}
-        set {_timed} to true
-    else:
-        delete {-jump disable::%{_entity}%::*}
-
-    if {_entity} is a player:
-        set {_elytra} to item cooldown of elytra for {_entity}
-        if {_elytra} > 0 seconds:
-            add effectBarEntry("elytra disable", effectBarSeconds(ticks of {_elytra})) to {_entries::*}
-            set {_timed} to true
-        if {-firework disable::%{_entity}%} is set:
-            set {_firework} to item cooldown of firework for {_entity}
-            if {_firework} > 0 seconds:
-                add effectBarEntry("firework disable", effectBarSeconds(ticks of {_firework})) to {_entries::*}
-                set {_timed} to true
+            if {_since} is set:
+                effectApply({_entity}, {_effect}, {_duration}, {_add}, {_since})
             else:
-                delete {-firework disable::%{_entity}%}
-
-    for {_custom} in indices of {-custom effects::%{_entity}%::*}:
-        set {_left} to customEffectLeft({_entity}, {_custom})
-        if {_left} > 0 seconds:
-            add effectBarEntry({_custom}, effectBarSeconds(ticks of {_left}), {-custom effect icon::%{_custom}%::%{_entity}%}) to {_entries::*}
-            set {_timed} to true
-        else:
-            delete {-custom effects::%{_entity}%::%{_custom}%}
-            delete {-custom effect::%{_custom}%::%{_entity}%}
-            delete {-custom effect icon::%{_custom}%::%{_entity}%}
-
-    # stacks, set by whatever owns them (setEffectStacks)
-    for {_stack effect}, {_stacks} in keyed {-effect stacks::%{_entity}%::*}:
-        add effectBarEntry({_stack effect}, {_stacks}) to {_entries::*}
-
-    set {_burning} to burning time of {_entity}
-    if {_burning} > 0 seconds:
-        add effectBarEntry("ignite", effectBarSeconds(ticks of {_burning})) to {_entries::*}
-        set {_timed} to true
-
-    # joining an empty list gives nothing (not ""), and comparing nothing always fails,
-    # so without the fallback the bar would never be cleared
-    set {_text} to (join {_entries::*} with " ") ? ""
-    if {_text} isn't {-effects text::%{_entity}%}:
-        set {-effects text::%{_entity}%} to {_text}
-        # a blank instead of formatted "", in case that gives nothing back
-        if {_text} is "":
-            set text of {_bar} to " "
-        else:
-            set text of {_bar} to formatted {_text}
-
-    return {_timed} ? false
-
-# ---------- events ----------
-
-# fire, lava, sunlight, fire aspect and ignite() all land here
-on combust:
-    wait 1 tick
-    effectsBarCountdown(entity)
-
-# custom effects end on death
-on death:
-    for {_custom} in indices of {-custom effects::%victim%::*}:
-        delete {-custom effect::%{_custom}%::%victim%}
-        delete {-custom effect icon::%{_custom}%::%victim%}
-    delete {-custom effects::%victim%::*}
-    # stacks are cleared by whatever owns them (some have more to undo, like max health)
-
-on entity potion effect:
-    wait 1 tick
-    updateEffectsBar(entity)
-    effectsBarCountdown(entity)
+                effectApply({_entity}, {_effect}, {_duration}, {_add})
