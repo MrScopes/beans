@@ -44,6 +44,8 @@ public final class BeansBootstrap implements PluginBootstrap {
                                             .externalTitle(Component.text("beans").color(NamedTextColor.AQUA))
                                             .canCloseWithEscape(true)
                                             .pause(false)
+                                            // stays up until the next dialog replaces it: closing showed the game for a moment
+                                            .afterAction(DialogBase.DialogAfterAction.NONE)
                                             .build())
                                     .type(DialogType.multiAction(List.of(
                                             ActionButton.builder(Component.text("Settings"))

@@ -38,13 +38,13 @@ on load:
 
         create toggle setting named "enchant hud":
             set setting display to "Enchant HUD"
-            set setting description to "show your held item's enchantments and their cooldowns on screen"
+            set setting description to "show your held item's enchantments, their cooldowns and what they're doing on screen"
             set setting options to "enabled", "disabled"
             set setting default to "disabled"
 
         create toggle setting named "hud active only":
             set setting display to "Only Show Active Enchants"
-            set setting description to "only show enchantments with an ability or cooldown"
+            set setting description to "only show enchantments with an ability, a cooldown or something else to keep an eye on"
             set setting options to "enabled", "disabled"
             set setting default to "disabled"
 

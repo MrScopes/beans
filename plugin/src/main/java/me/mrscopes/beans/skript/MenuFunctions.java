@@ -3,10 +3,12 @@ package me.mrscopes.beans.skript;
 import ch.njol.skript.lang.function.Functions;
 import me.mrscopes.beans.menu.BeaconRolls;
 import me.mrscopes.beans.menu.Menus;
+import me.mrscopes.beans.menu.SettingsDialog;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.skriptlang.skript.addon.SkriptAddon;
 import org.skriptlang.skript.common.function.DefaultFunction;
+import org.skriptlang.skript.common.function.Parameter.Modifier;
 
 /** The floating menus (me.mrscopes.beans.menu) for core/wheel.sk and beacon/summon.sk. Main thread. */
 public final class MenuFunctions {
@@ -14,6 +16,15 @@ public final class MenuFunctions {
     private MenuFunctions() {}
 
     public static void register(SkriptAddon addon) {
+        Functions.register(DefaultFunction.builder(addon, "settingsDialog", Boolean.class)
+                .description("Opens the settings dialog: a category's page, or the list of categories without one (or with one that doesn't exist).")
+                .parameter("player", Player.class)
+                .parameter("category", String.class, Modifier.OPTIONAL)
+                .build(arguments -> {
+                    SettingsDialog.open(arguments.get("player"), arguments.get("category"));
+                    return true;
+                }));
+
         Functions.register(DefaultFunction.builder(addon, "wheelOpen", Boolean.class)
                 .description("Puts the spin wheel up in front of the player. False if there's no room for it.")
                 .parameter("player", Player.class)

@@ -6,21 +6,15 @@ function playersWithSetting(setting: text, values: texts) :: players:
             add {_player} to {_players::*}
     return {_players::*}
 
-function saveNumberSliderSettings(player: player, category: string, nbt: nbt compound):
-    loop {-setting category::%{_category}%::settings::*}:
-        {-setting::%loop-value%::type} is "number slider"
-        set {_key} to loop-value
-        replace all " " with "_" in {_key}
-        set {setting::%{_player}%::%loop-value%} to float tag "%{_key}%" of {_nbt}
-        # let's just hardcode this since it's the only setting that requires an immediate inventory update
-        if {_key} is "enchantment_lore_length":
-            updateInventory({_player}'s inventory)
-
-# a setting was just changed in the menu. most are read when they're used; the ones that
+# a setting was just changed in the menu (the plugin runs this). most are read when they're used; the ones that
 # change something already on screen apply here
 function settingChanged(player: player, setting: text):
     if {_setting} is "view own bars":
         barOwnView({_player})
+    else if {_setting} is "enchantment lore length":
+        updateInventory({_player}'s inventory)
+    else if {_setting} is "hud active only":
+        enchantHudRefresh({_player})
 
 # wheel/beacon sounds: the least rarity that still plays (1 lucky ... 5 ultimate), 99 = none at all
 function soundFloor(player: player, setting: text) :: number:
