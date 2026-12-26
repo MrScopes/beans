@@ -29,10 +29,7 @@ async every second:
 
         # every 5 seconds, give basic rewards
         if mod(seconds of {-afk timer::%loop-player%}, 5) is 0:
-            add 1 to {total level progress::%loop-player%}
-            add 1 to {level progress::%loop-player%}
-            add 1 to {money::%loop-player%}
-            add 0.01 to {dust::%loop-player%}
+            addEarnings(loop-player, 0, 1, 0.01, 1)
 
         # every hour, give a beacon (the same for everyone: ranks don't boost afk rewards)
         if mod(seconds of {-afk timer::%loop-player%}, 3600) is 0:
@@ -44,7 +41,7 @@ async every second:
                 remove {_whole} from {-afk beacons::%loop-player%}
                 giveBeacons(loop-player, {_whole}, "being AFK for an hour")
 
-                send title "&b&lBEACON" with subtitle "You received %{_whole}% beacon(s) for being AFK for an hour!" to loop-player
+                send title "" with subtitle "&b+%{_whole}% beacon%"s" if {_whole} > 1, else ""% &7for being AFK for an hour" to loop-player
 
         # every 2 hours, give a wheel spin. scaled like the beacons: part spins
         # are saved up until they add up to a whole one
@@ -55,6 +52,6 @@ async every second:
 
             if {_spins} > 0:
                 remove {_spins} from {-afk spins::%loop-player%}
-                send title "" with subtitle "&6&lWHEEL SPIN &8» &e+%{_spins}% &7for being AFK for 2 hours!" to loop-player
+                send title "" with subtitle "&e+%{_spins}% wheel spin%"s" if {_spins} > 1, else ""% &7for being AFK for 2 hours" to loop-player
                 giveWheelSpins(loop-player, {_spins}, "being AFK for 2 hours")
                 play sound "minecraft:entity.player.levelup" with volume 1 and pitch 1.2 to loop-player
