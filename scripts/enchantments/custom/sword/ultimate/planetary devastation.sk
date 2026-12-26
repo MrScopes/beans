@@ -1,0 +1,116 @@
+ultimate sword enchantment:
+    id: "planetary_devastation"
+    display: "&f<sprite:blocks:block/shroomlight> <gradient:#7A3B12:#FFB066:#7A3B12><bold>Planetary Devastation"
+    color: "#FFB066"
+    max level: 10
+    shape: " xx/xxxx/ xx"
+    priority: 0
+    item: shroomlight
+    cost: "normal"
+
+    # how far from the middle it tears up blocks and pulls people in
+    > "radius":
+        lvl. 1: 4
+        lvl. 2: 4
+        lvl. 3: 6
+        lvl. 4: 6
+        lvl. 5: 6
+        lvl. 6: 6
+        lvl. 7: 6
+        lvl. 8: 6
+        lvl. 9: 6
+        lvl. 10: 8
+
+    # the moon's own radius
+    > "size":
+        lvl. 1: 2.6
+        lvl. 2: 2.7
+        lvl. 3: 2.8
+        lvl. 4: 2.9
+        lvl. 5: 3
+        lvl. 6: 3.1
+        lvl. 7: 3.2
+        lvl. 8: 3.3
+        lvl. 9: 3.4
+        lvl. 10: 4
+
+    # blocks a tick, once it's at full strength
+    > "pull":
+        lvl. 1: 0.3
+        lvl. 2: 0.32
+        lvl. 3: 0.34
+        lvl. 4: 0.36
+        lvl. 5: 0.38
+        lvl. 6: 0.4
+        lvl. 7: 0.42
+        lvl. 8: 0.44
+        lvl. 9: 0.46
+        lvl. 10: 0.52
+
+    # hearts a second while held against it
+    > "crush":
+        lvl. 1: 0.5
+        lvl. 2: 0.55
+        lvl. 3: 0.6
+        lvl. 4: 0.65
+        lvl. 5: 0.7
+        lvl. 6: 0.75
+        lvl. 7: 0.8
+        lvl. 8: 0.85
+        lvl. 9: 0.9
+        lvl. 10: 1.25
+
+    # hearts when it comes down
+    > "impact":
+        lvl. 1: 4
+        lvl. 2: 4
+        lvl. 3: 4
+        lvl. 4: 4
+        lvl. 5: 4
+        lvl. 6: 6
+        lvl. 7: 6
+        lvl. 8: 6
+        lvl. 9: 6
+        lvl. 10: 8
+
+    ability:
+        id: "planetary_devastation"
+        bind: "sneak right click"
+
+        > "cooldown":
+            lvl. 1: 90 seconds
+            lvl. 2: 87 seconds
+            lvl. 3: 84 seconds
+            lvl. 4: 81 seconds
+            lvl. 5: 78 seconds
+            lvl. 6: 75 seconds
+            lvl. 7: 72 seconds
+            lvl. 8: 69 seconds
+            lvl. 9: 66 seconds
+            lvl. 10: 55 seconds
+
+options:
+    # how far away it can be aimed, how long it gathers blocks and then hangs there before it falls
+    range: 40
+    gather: 60
+    hold: 30
+
+local function getDescription(level: integer) :: string:
+    set {_radius} to "radius" of "planetary_devastation" at {_level}
+    set {_crush} to "crush" of "planetary_devastation" at {_level}
+    set {_impact} to "impact" of "planetary_devastation" at {_level}
+    # it hurts once a second from when the core is up to when it falls (28 ticks: the last pieces flying up)
+    set {_seconds} to floor(({@gather} + {@hold} + 27) / 20)
+    # one lore line per line (ultimates.sk splits it at nl)
+    return "&e[<planetary_devastation>] &7tear up everything within &f%{_radius}%m &7of where you look into a moon%nl%&7it drags enemies in and crushes them &8(&f%{_crush}%<sprite:gui:hud/heart/full>&8/&fs &7for up to &f%{_seconds}%s&8)%nl%&7then falls and shatters for &f%{_impact}%<sprite:gui:hud/heart/full>"
+
+local function planetary_devastation(player: player, level: integer):
+    set {_radius} to "radius" of "planetary_devastation" at {_level}
+    set {_size} to "size" of "planetary_devastation" at {_level}
+    set {_pull} to "pull" of "planetary_devastation" at {_level}
+    set {_crush} to "crush" of "planetary_devastation" at {_level}
+    set {_impact} to "impact" of "planetary_devastation" at {_level}
+    if enchantPlanetaryDevastation({_player}, {@range}, {_radius}, {_size}, {@gather}, {@hold}, {_pull}, {_crush}, {_impact}) isn't true:
+        # no room there: spawn, the mine or past the walls
+        resetEnchantCooldown({_player}, "planetary_devastation")
+        playEnchantmentSound("combat", "minecraft:block.note_block.bass", 0.8, 0.6, location of {_player}, {_player})
