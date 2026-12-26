@@ -30,9 +30,16 @@ public class BeansSkript implements AddonModule {
         LeaderboardFunctions.register(skriptAddon);
         TextFunctions.register(skriptAddon);
         ChangelogFunctions.register(skriptAddon);
+        me.mrscopes.beans.web.Website.registerFunctions(skriptAddon);
         me.mrscopes.beans.disguise.DisguiseFunctions.register(skriptAddon);
         me.mrscopes.beans.voice.VoiceFunctions.register(skriptAddon);
         MenuFunctions.register(skriptAddon);
+        BarFunctions.register(skriptAddon);
+        HudFunctions.register(skriptAddon);
+        EnchantFunctions.register(skriptAddon);
+        me.mrscopes.beans.enchantments.EngineFunctions.register(skriptAddon);
+        EarningFunctions.register(skriptAddon);
+        me.mrscopes.beans.trade.TradeFunctions.register(skriptAddon);
         me.mrscopes.beans.casino.CasinoFunctions.register(skriptAddon);
     }
 

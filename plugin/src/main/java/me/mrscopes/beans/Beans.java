@@ -56,6 +56,19 @@ public final class Beans extends JavaPlugin {
         Leaderboards.enable(this);
         PrivateEntities.enable(this);
         Menus.enable(this);
+        me.mrscopes.beans.bars.Bars.enable(this);
+        me.mrscopes.beans.hud.EnchantHud.enable(this);
+        me.mrscopes.beans.enchantments.BookEvents.enable(this);
+        me.mrscopes.beans.enchantments.Combat.enable(this);
+        me.mrscopes.beans.enchantments.Shots.enable(this);
+        me.mrscopes.beans.enchantments.PlanetaryDevastation.enable(this);
+        me.mrscopes.beans.enchantments.Scenes.enable(this);
+        me.mrscopes.beans.enchantments.ItemUpdates.enable(this);
+        me.mrscopes.beans.world.Protection.enable(this);
+        me.mrscopes.beans.world.Koth.enable(this);
+        me.mrscopes.beans.trade.Trades.enable(this);
+        me.mrscopes.beans.sidebar.Levels.enable(this);
+        me.mrscopes.beans.sidebar.Sidebar.enable(this);
         me.mrscopes.beans.casino.Casino.enable(this);
         AsyncBlocks.enable(this);
         MiningEnchants.enable(this);
@@ -63,6 +76,7 @@ public final class Beans extends JavaPlugin {
         Puppets.enable(this);
         me.mrscopes.beans.disguise.Disguises.enable(this);
         me.mrscopes.beans.voice.VoiceMutes.enable(this);
+        me.mrscopes.beans.web.Website.enable(this);
 
         this.getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, commands -> {
             new Registry(commands.registrar());
@@ -80,8 +94,20 @@ public final class Beans extends JavaPlugin {
     @Override
     public void onDisable() {
         me.mrscopes.beans.test.FakePlayers.removeAll();
+        me.mrscopes.beans.web.Website.disable();
         Puppets.disable();
         Menus.disable();
+        me.mrscopes.beans.mine.MineCrystal.remove();
+        me.mrscopes.beans.bars.Bars.disable();
+        me.mrscopes.beans.hud.EnchantHud.disable();
+        me.mrscopes.beans.enchantments.Shots.disable();
+        me.mrscopes.beans.enchantments.PlanetaryDevastation.disable();
+        me.mrscopes.beans.enchantments.Scenes.disable();
+        me.mrscopes.beans.world.Koth.disable();
+        me.mrscopes.beans.enchantments.ItemUpdates.disable();
+        me.mrscopes.beans.trade.Trades.disable();
+        me.mrscopes.beans.sidebar.Sidebar.disable();
+        me.mrscopes.beans.sidebar.Levels.disable();
         me.mrscopes.beans.casino.Casino.disable();
         Leaderboards.disable();
         MiningEnchants.disable();

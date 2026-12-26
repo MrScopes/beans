@@ -15,6 +15,9 @@ repositories {
     maven("https://maven.maxhenkel.de/repository/public")
 }
 
+/** libraries that go into beans.jar */
+val bundled: Configuration by configurations.creating
+
 dependencies {
     compileOnly("io.papermc.paper:paper-api:26.2.build.+")
     compileOnly("com.sk89q.worldedit:worldedit-bukkit:7.3.0")
@@ -23,6 +26,11 @@ dependencies {
     compileOnly("com.github.SkriptLang:Skript:2.16.0") {
         isTransitive = false
     }
+    // bounds (world.Bounds)
+    compileOnly(fileTree("../..") { include("SkBee-*.jar") })
+    // the sidebar (sidebar.Sidebar). not a plugin: its classes go into ours
+    compileOnly("fr.mrmicky:fastboard:2.2.2")
+    bundled("fr.mrmicky:fastboard:2.2.2")
     paperweight.paperDevBundle("26.2.build.+")
 }
 
@@ -48,6 +56,7 @@ tasks {
 }
 
 tasks.jar {
+    from(zipTree(bundled.singleFile)) { exclude("META-INF/**") }
     destinationDirectory.set(file("../../"))
     archiveFileName.set("beans.jar")
 }
