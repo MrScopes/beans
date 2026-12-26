@@ -2,6 +2,7 @@ sword enchantment:
     id: "bats"
     display: "&f<sprite:items:item/bat_spawn_egg> &5Bats"
     max level: 5
+    shape: "x/xx"
     priority: 0
     item: bat spawn egg
     cost: "normal"
@@ -11,12 +12,12 @@ sword enchantment:
         bind: "right click"
 
         > "cooldown":
-            lvl. 1: 20 seconds
-            lvl. 2: 18 seconds
-            lvl. 3: 15 seconds
-            lvl. 4: 12 seconds
-            lvl. 5: 10 seconds
-            ascended: 8 seconds
+            lvl. 1: 22 seconds
+            lvl. 2: 20 seconds
+            lvl. 3: 16 seconds
+            lvl. 4: 14 seconds
+            lvl. 5: 12 seconds
+            ascended: 10 seconds
 
         > "amount":
             lvl. 1: 8
@@ -90,11 +91,18 @@ local function bats(player: player, level: integer):
             add bat to {_bats::*}
             set {-no bar::%bat%} to true
             set {-%bat%::owner} to {_player}
+            # a guard can block it or turn it on us
+            set {_shot} to enchantFollow("bats", {_player}, {_level}, bat)
+            set {-shot::%{_shot}%::bat} to bat
             set max health of bat to (max health of bat) * summonHealthMultiplier({_player})
             heal bat
 
-    while size of {_bats::*} > 1:
+    while size of {_bats::*} > 0:
         wait 1 tick
+        # killed, or caught by a guard
+        for {_bat} in {_bats::*}:
+            if {_bat} isn't alive:
+                remove {_bat} from {_bats::*}
         if {_stop} is set:
             for {_bat} in {_bats::*}:
                 delete entity within {_bat}
@@ -104,17 +112,28 @@ local function bats(player: player, level: integer):
             wait 1 tick
         
         for {_bat} in {_bats::*}:
-            push {_bat} forward at speed 0.25
+            if {-%{_bat}%::way} is set:
+                set velocity of {_bat} to {-%{_bat}%::way}
+            else:
+                push {_bat} forward at speed 0.25
             if distance between {_bat} and {_origin} > {_distance}: 
                 set {_stop} to true
             
             # can be stolen mid-flight (usurper)
             set {_owner} to {-%{_bat}%::owner} ? {_player}
             loop all living entities in radius 2 around {_bat}:
-                loop-entity isn't {_owner}
+                enchantEnemy({_owner}, loop-entity) is true
                 loop-entity isn't a bat
                 difference between {_affected::%loop-entity%} and now isn't less than 0.25 seconds
                 set {_affected::%loop-entity%} to now
-                summonDamage(loop-entity, {_bat}, {_damage}, "bats")
+                summonDamage(loop-entity, {_bat}, {_damage} * ({-%{_bat}%::power} ? 1), "bats")
                 heal({_owner}, {_healing})
                 apply {_poison} to loop-entity
+
+
+# a counter turned it around: its owner already changed, it hits as hard as the counter says and flies straight
+# where they looked (left to itself it would wander off)
+local function onShotReturn(shot: number, owner: entity, level: integer, at: location, thrower: entity):
+    set {_bat} to {-shot::%{_shot}%::bat}
+    set {-%{_bat}%::power} to shotPower({_shot})
+    set {-%{_bat}%::way} to (vector from yaw (yaw of {_at}) and pitch (pitch of {_at})) * 0.7
