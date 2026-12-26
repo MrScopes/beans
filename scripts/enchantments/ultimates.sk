@@ -136,7 +136,6 @@ function ultimateClaim(player: player, enchantment: text):
     delete {ultimate::%{_enchantment}%::reclaim::*}
     add name of {_player} to {ultimate::%{_enchantment}%::history::*}
     send "[ultimates] %{_player}% (%uuid of {_player}%) now wields %{_enchantment}%" to console
-    refreshEnchantmentGui()
 
 # the real copy changed hands (trade, auction, pickup, ...): whoever has it now is the wielder.
 # keeps the token, so the copy itself carries on. nothing happens for their own or a faded one
@@ -158,7 +157,6 @@ function ultimateTake(player: offline player, enchantment: text):
         set {_online} to {_player}.getPlayer()
         if {_online} is set:
             ultimateRules({_online}, {_enchantment})
-        refreshEnchantmentGui()
 
 # the ultimate whose real copy this item is (a book or an enchanted item). cheap for anything else
 function ultimateIn(item: item) :: text:
@@ -214,6 +212,7 @@ function ultimateRelease(enchantment: text, reason: text, reclaimable: boolean =
     set {_owner} to {ultimate::%{_enchantment}%::owner}
     delete {ultimate::%{_enchantment}%::reclaim::*}
     delete {ultimate::%{_enchantment}%::warned}
+    delete {ultimate::%{_enchantment}%::giveaway}
     if {_owner} is set:
         set {_name} to {ultimate::%{_enchantment}%::name}
         if {_reclaimable} is true:
@@ -228,7 +227,6 @@ function ultimateRelease(enchantment: text, reason: text, reclaimable: boolean =
         delete {ultimate::%{_enchantment}%::seen}
         set {ultimate::%{_enchantment}%::token} to "%random uuid%"
         send "[ultimates] %{_enchantment}% returned to the pool from %{_name}% (%{_owner}%): %{_reason}%" to console
-        refreshEnchantmentGui()
 
         broadcast formatted ultimateFrame({_enchantment}, "<%ultimateColor({_enchantment})%><bold>✦ RETURNED ✦")
         broadcast formatted "  %ultimateName({_enchantment})% &7is back in the pool!"
@@ -307,7 +305,12 @@ function ultimateCompensate(player: player, enchantment: text, level: integer, t
     send formatted "&7Someone else found %ultimateName({_enchantment})% &7before you came back. You got a %name of legendaryVoucherItem(true)%&7, plus &f%{-money sprite}%%kNumber({_money})% &7and &f%{-dust sprite}%%kNumber({_dust})% &7(half of what its levels cost)." to {_player}
     send "[ultimates] paid %{_player}% for losing %{_enchantment}% %{_level}% while away: max legendary voucher, $%{_money}%, %{_dust}% dust" to console
 
-# pulling (beacon + wheel voucher)
+on load:
+    # the least quick selling one gives: a level 1 one is always this. higher levels go by what they cost, if that's more
+    set {-ultimate quicksell::money} to 1_000_000
+    set {-ultimate quicksell::dust} to 10_000
+
+# pulling (beacon + wheel)
 
 # a random free ultimate of that type, claimed for them, as a level 1 book. nothing if all are taken
 function ultimatePull(player: player, type: text = "random") :: item:
@@ -316,28 +319,35 @@ function ultimatePull(player: player, type: text = "random") :: item:
         ultimateClaim({_player}, {_enchantment})
         return createStoredCustomBook({_enchantment}, 1)
 
+# what the wheel shows for one: landing on it pulls the ultimate (ultimateRedeem), nobody gets this item
 function ultimateVoucherItem() :: item:
     set {_item} to 1 nether star named formatted "<gradient:#ff3b3b:#ffd54f:#ff3b3b><bold>✦ Ultimate Enchantment ✦"
-    set lore of {_item} to formatted "&7Use this to pull a random &lultimate&7.", "&7There's only &fone &7of each on the server.", "", "&8If every ultimate is taken, you get a", "&8max legendary voucher instead."
+    set lore of {_item} to formatted "&7A random &lultimate&7.", "&7There's only &fone &7of each on the server.", "", "&8If every ultimate is taken, you get a", "&8max legendary voucher instead."
     enchant {_item} with unbreaking 10
     set {_item} to {_item} with all item flags
     set data tag "ultimate_voucher" of {_item} to 1
     return {_item}
 
+# a random free ultimate, or a max legendary of their choice when they're all taken. no waits: the wheel
+# also pays while the server stops
+function ultimateRedeem(player: player):
+    set {_book} to ultimatePull({_player})
+    if {_book} is set:
+        giveORvaultORdrop({_player}, {_book})
+        ultimateAnnounce({_player}, data tag "stored_custom_enchantment" of {_book})
+    else:
+        set {_voucher} to legendaryVoucherItem(true)
+        giveORvaultORdrop({_player}, {_voucher})
+        send formatted "&7Every ultimate is taken right now, so you got a %name of {_voucher}% &7instead." to {_player}
+
+# one from before the wheel gave them directly
 on right click:
     data tag "ultimate_voucher" of event-item is set
     cancel event
     remove 1 from item amount of event-item
-    set {_book} to ultimatePull(player)
+    set {_player} to player
     wait 1 tick
-    if {_book} is set:
-        giveORvaultORdrop(player, {_book})
-        ultimateAnnounce(player, data tag "stored_custom_enchantment" of {_book})
-    else:
-        # a max legendary of their choice
-        set {_voucher} to legendaryVoucherItem(true)
-        giveORvaultORdrop(player, {_voucher})
-        send formatted "&7Every ultimate is taken right now, so you got a %name of {_voucher}% &7instead." to player
+    ultimateRedeem({_player})
 
 # everyone hears about it (it's one of a kind), and the wielder is told how it works
 function ultimateAnnounce(player: player, enchantment: text):
@@ -475,7 +485,7 @@ function ultimateWielderLine(enchantment: text) :: text:
 function ultimateHeldFor(enchantment: text) :: text:
     return eventTimeLeft((unix timestamp of now) - (unix timestamp of {ultimate::%{_enchantment}%::since}))
 
-# the /enchantments tooltip (also the /ultimates hover): who has it, then each level on its own
+# the /ultimates tooltip: who has it, then each level on its own
 # line with its upgrade cost, and its description lines under it. raw text, run through formatted
 function ultimateInfoLines(enchantment: text) :: texts:
     set {_color} to ultimateColor({_enchantment})
@@ -529,17 +539,17 @@ on load:
 every {@check-rate}:
     ultimateCheckAll()
 
-# keeps "held for" in /enchantments current
-every 5 minutes:
-    refreshEnchantmentGui()
-
 function ultimateCheckAll():
     set {ultimate last check} to now
     for {_enchantment} in indexes of {ultimate::*}:
         set {_owner} to {ultimate::%{_enchantment}%::owner}
         if {_owner} is set:
             set {_player} to ultimateOnlinePlayer({_owner})
-            if {_player} is set:
+            # up in a giveaway: nobody can use it, so time away doesn't count
+            if {ultimate::%{_enchantment}%::giveaway} is set:
+                set {ultimate::%{_enchantment}%::seen} to now
+                delete {ultimate::%{_enchantment}%::warned}
+            else if {_player} is set:
                 set {ultimate::%{_enchantment}%::seen} to now
                 set {ultimate::%{_enchantment}%::name} to name of {_player}
                 delete {ultimate::%{_enchantment}%::warned}
@@ -600,8 +610,6 @@ on join with priority lowest:
         send "[ultimates] %{_enchantment}% went back to %player% (%{_uuid}%): they came back before anyone pulled it" to console
         broadcast formatted "%ultimateName({_enchantment})% &7went back to &f%name of player%&7: they came back before anyone found it."
         send formatted "&aWelcome back! &7%ultimateName({_enchantment})% &7was still in the pool, so it's yours again." to player
-    if {_back::*} is set:
-        refreshEnchantmentGui()
 
 on join:
     # the "Ultimate" announcement option is called "Legendary" now
@@ -646,7 +654,7 @@ function ultimateListMessage(sender: command sender, viewer: player = {_}):
             else:
                 set {_left} to eventTimeLeft((unix timestamp of {ultimate::%{_enchantment}%::seen}) + (unix timestamp of ({@inactive} from now)) - (2 * (unix timestamp of now)))
                 set {_text} to " %{_display}% &8» &f%{ultimate::%{_enchantment}%::name}% &8(&7offline, back in the pool in &f%{_left}%&8)"
-        # hovering shows the same tooltip as /enchantments: every level and its cost
+        # hovering shows every level and its cost
         send formatted ultimateHover({_enchantment}, {_text}) to {_sender}
     send formatted "&8Pull a free one from beacons and the wheel, or trade for a taken one. A wielder who's away for {@inactive} loses theirs." to {_sender}
     send formatted "&8Hover one to see what it does." to {_sender}
