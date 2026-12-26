@@ -1,0 +1,66 @@
+# /damagereport: what made up every hit you deal or take, in chat. off again when you leave.
+# the plugin (DamageReport) records it, how it looks is here. a script that changes the damage in a damage
+# event calls damageStep(victim, "<enchantment id or text>", "attacker" or "victim") right after, or it's "something else"
+
+command /damagereport:
+    aliases: /dr
+    permission: beans.admin
+    trigger:
+        player is set
+        if damageReportToggle(player) is true:
+            send "&aDamage report on. &7Every hit you deal or take shows here. &f/damagereport &7turns it off."
+        else:
+            send "&7Damage report off."
+
+# the plugin runs this for each hit. names, sides and changes go together: what changed the damage, whose it is, by how much
+function damageReportSend(player: player, attacker: text, victim: text, cause: text, base: number, total: number, cancelled: boolean, details: text = "", names: texts = {_}, sides: texts = {_}, changes: numbers = {_}):
+    set {_heart} to "&f<sprite:gui:hud/heart/full>"
+    set {_who} to "&f%{_victim}%"
+    if {_attacker} isn't "":
+        set {_who} to "&f%{_attacker}% &8▶ &f%{_victim}%"
+    set {_result} to "&c%damageReportNumber({_total})%%{_heart}%"
+    if {_cancelled} is true:
+        set {_result} to "&7no damage"
+
+    # a hit an enchantment dealt by itself (bleeds, burns, ...) can come many times a second: all on one line
+    if {-ce::%{_cause}%::display} is set:
+        set {_line} to "%{_who}% &8· %damageReportName({_cause})%&8: %{_result}%"
+        if {_names::*} is set:
+            set {_line} to "%{_line}% &8(&7base &f%damageReportNumber({_base})%"
+            loop {_names::*}:
+                set {_line} to "%{_line}%&8, %damageReportName(loop-value)% %damageReportChange({_changes::%loop-index%})%"
+            set {_line} to "%{_line}%&8)"
+        send formatted {_line} to {_player}
+        stop
+
+    if {_cause} is "entity attack":
+        set {_cause} to "melee hit"
+    else if {_cause} is "projectile":
+        set {_cause} to "arrow"
+    send formatted "%{_who}% &8· %damageReportName({_cause})%" to {_player}
+    set {_line} to "  &7base damage&8: &f%damageReportNumber({_base})%"
+    if {_details} isn't "":
+        set {_line} to "%{_line}% &8(%{_details}%)"
+    send formatted {_line} to {_player}
+    loop {_names::*}:
+        set {_line} to "  %damageReportName(loop-value)%&8: %damageReportChange({_changes::%loop-index%})%"
+        if {_sides::%loop-index%} is "victim":
+            set {_line} to "%{_line}% &8(%{_victim}%)"
+        send formatted {_line} to {_player}
+    send formatted "  &7total&8: %{_result}%" to {_player}
+
+local function damageReportName(name: text) :: text:
+    if {-ce::%{_name}%::display} is set:
+        return "%{-ce::%{_name}%::display}%&r"
+    return "&7%{_name}%"
+
+local function damageReportChange(change: number) :: text:
+    # dodges take off 1000 to cancel the hit
+    if {_change} <= -500:
+        return "&bdodged"
+    if {_change} > 0:
+        return "&c+%damageReportNumber({_change})%"
+    return "&a%damageReportNumber({_change})%"
+
+local function damageReportNumber(number: number) :: text:
+    return formatNumber({_number}, "0.##")
