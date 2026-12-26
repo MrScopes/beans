@@ -2,6 +2,7 @@ pickaxe enchantment:
     id: "flight"
     display: "&f<sprite:items:item/elytra> &dFlight"
     max level: 1
+    shape: "x"
     priority: 10
     item: elytra
 

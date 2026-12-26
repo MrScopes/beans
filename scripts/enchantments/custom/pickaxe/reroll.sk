@@ -2,6 +2,7 @@ pickaxe enchantment:
     id: "reroll"
     display: "&f<sprite:items:item/axolotl_spawn_egg> &1Reroll"
     max level: 5
+    shape: "xx"
     priority: 0
     item: axolotl spawn egg
     cost: "expensive"

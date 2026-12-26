@@ -2,9 +2,11 @@ bow enchantment:
     id: "sniper"
     display: "&f<sprite:items:item/spyglass> &9Sniper"
     max level: 5
+    shape: "xxxx"
     priority: 0
     item: spyglass
     cost: "normal"
+    shows in hud: true
 
     > "scale":
         lvl. 1: 0.05
@@ -26,6 +28,7 @@ local function onHit(shooter: entity, tool: item, projectile: entity, level: int
     set {_scale} to "scale" of "sniper" at {_level}
     set {_distance} to distance between location of {_projectile} and {-%{_projectile}%::starting}
     set {_damage} to {_distance} * {_scale}
-    send action bar "&lSNIPER: &f%{_damage}%&f<sprite:gui:hud/heart/full> &7, &lDISTANCE: &f%{_distance}%" to {_shooter}
+    if {_shooter} is a player:
+        enchantHudNote({_shooter}, "sniper", "&c%{_damage}%&f<sprite:gui:hud/heart/full> &7from &f%{_distance}%m")
     damage({_victim}, {_shooter}, {_damage}, "sniper")
     delete {-%{_projectile}%::starting}

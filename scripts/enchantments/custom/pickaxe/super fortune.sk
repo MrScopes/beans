@@ -2,6 +2,7 @@ pickaxe enchantment:
     id: "super_fortune"
     display: "&f<sprite:items:item/torchflower_seeds> &3Super Fortune"
     max level: 5
+    shape: "xxx/ x"
     priority: 1000
     item: torchflower seeds
     cost: "normal"

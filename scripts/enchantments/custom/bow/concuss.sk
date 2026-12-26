@@ -2,6 +2,7 @@ bow enchantment:
     id: "concuss"
     display: "&f<sprite:blocks:block/cobweb> &fConcuss"
     max level: 5
+    shape: "xx/x"
     priority: 10
     item: cobweb
     cost: "normal"

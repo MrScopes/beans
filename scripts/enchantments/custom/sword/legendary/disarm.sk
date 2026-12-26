@@ -5,6 +5,7 @@ legendary sword enchantment:
     display: "&f<sprite:blocks:block/tripwire_hook> <#FFB74D><bold>Disarm"
     color: "#FFB74D"
     max level: 5
+    shape: "xxx/ x/ x"
     priority: 0
     item: tripwire hook
     cost: "normal"
@@ -64,7 +65,7 @@ local function onAttack(attacker: entity, sword: item, level: integer, victim: e
     set slot {_new slot} of {_victim}'s inventory to {_weapon}
 
     add ("mining fatigue" of "disarm" at {_level}) to {_victim}'s potion effects
-    send action bar "&c&lDISARMED" to {_victim}
+    enchantHudNote({_victim}, "disarm", "&cyour weapon was knocked away")
     playEnchantmentSound("combat", "minecraft:entity.item_frame.remove_item", 1, 0.8, location of {_victim}, all players)
     playEnchantmentSound("combat", "minecraft:block.chain.break", 0.8, 1.4, location of {_victim}, all players)
     set {_hand} to (location of {_victim}) ~ vector(0, 1.1, 0)

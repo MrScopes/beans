@@ -7,6 +7,7 @@ legendary sword enchantment:
     display: "&f<sprite:items:item/ender_eye> <#7986CB><bold>Universal Pull"
     color: "#7986CB"
     max level: 5
+    shape: "x x/ x/x x"
     priority: 0
     item: ender eye
     cost: "normal"

@@ -2,6 +2,7 @@ bow enchantment:
     id: "arrow_rain"
     display: "&f<sprite:items:item/spectral_arrow> &6Arrow Rain"
     max level: 5
+    shape: "xxx/ x"
     priority: 0
     item: spectral arrow
     cost: "normal"

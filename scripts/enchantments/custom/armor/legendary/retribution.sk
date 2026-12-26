@@ -3,6 +3,7 @@ legendary armor enchantment:
     display: "&f<sprite:gui:icon/ping_5> <#FF7043><bold>Retribution"
     color: "#FF7043"
     max level: 5
+    shape: "xx/ xx/  x"
     priority: 0
     item: echo shard
     cost: "expensive"
@@ -88,8 +89,7 @@ local function onAttacked(victim: entity, armor: item, level: integer, attacker:
 local function retributionIcon(player: player):
     set {_bars} to ceil(({-retribution::%{_player}%} / {-retribution::%{_player}%::max}) * 5)
     set {_bars} to max(1, min(5, {_bars}))
-    set {-custom effect icon::retribution::%{_player}%} to "<sprite:gui:icon/ping_%{_bars}%>"
-    updateEffectsBar({_player})
+    setEffectIcon({_player}, "retribution", "<sprite:gui:icon/ping_%{_bars}%>")
 
 local function retributionRelease(player: player, level: integer):
     wait ("window" of "retribution" at {_level})
@@ -111,7 +111,10 @@ local function retributionRelease(player: player, level: integer):
 
         if {_charge} > 0:
             for {_entity} in all living entities in radius {_radius} around {_origin}:
-                if enchantEnemy({_player}, {_entity}) is true:
+                if all:
+                    enchantEnemy({_player}, {_entity}) is true
+                    enchantShielded({_origin}, {_entity}, {_player}) is false
+                then:
                     damage({_entity}, {_player}, {_charge}, "retribution")
                     if distance between {_entity} and {_origin} > 0.1:
                         set {_push} to normalized (vector from {_origin} to location of {_entity})

@@ -3,6 +3,7 @@ legendary armor enchantment:
     display: "&f<sprite:gui:mob_effect/instant_health> <#FFB300><bold>Overload"
     color: "#FFB300"
     max level: 5
+    shape: "xxxx/ x"
     priority: 1
     item: health potion
     cost: "expensive"

@@ -5,9 +5,11 @@ legendary pickaxe enchantment:
     display: "&f<sprite:items:item/echo_shard> <#80CBC4><bold>Echo"
     color: "#80CBC4"
     max level: 5
+    shape: "x x/xxx"
     # runs after everything else, so it knows what procced on this block
     priority: -1
     item: echo shard
+    shows in hud: true
     cost: "normal"
 
     # rolled by echo itself, only when something it can repeat just procced (so the roll
@@ -90,7 +92,7 @@ local function echoFire(player: player, level: integer, block: block, enchantmen
 
         playEnchantmentSound("mining", "minecraft:block.sculk_shrieker.shriek", 0.35, 1.6, {_origin}, all players, {_player})
         playEnchantmentSound("mining", "minecraft:block.amethyst_block.resonate", 1, 0.7, {_origin}, all players, {_player})
-        send action bar formatted "&3Echo &8» %{-ce::%{_enchantment}%::display}%" to {_player}
+        enchantHudNote({_player}, "echo", "repeated %{-ce::%{_enchantment}%::display}%")
 
         for {_direction} in vector(1, 0, 0), vector(-1, 0, 0), vector(0, 0, 1), vector(0, 0, -1), vector(0, 1, 0) and vector(0, -1, 0):
             set {_at} to {_origin} ~ ({_direction} * {_distance})

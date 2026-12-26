@@ -2,6 +2,7 @@ bow enchantment:
     id: "frostbite"
     display: "&f<sprite:blocks:block/powder_snow> &fFrostbite"
     max level: 5
+    shape: " xx/xx"
     priority: 10
     item: snow block (item)
     cost: "normal"

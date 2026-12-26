@@ -6,6 +6,7 @@ ultimate armor enchantment:
     display: "&f<sprite:items:item/rotten_flesh> <gradient:#7B2CBF:#D58CFF:#7B2CBF><bold>Gluttony"
     color: "#B04AFF"
     max level: 10
+    shape: "xxxx/x  x/ xx"
     priority: 0
     item: rotten flesh
     cost: "expensive"
@@ -21,7 +22,7 @@ ultimate armor enchantment:
         lvl. 7: 52%
         lvl. 8: 57%
         lvl. 9: 63%
-        lvl. 10: 70%
+        lvl. 10: 75%
 
     # the longest anything is kept
     > "max duration":
@@ -99,7 +100,7 @@ local function onKill(attacker: entity, armor: item, level: integer, victim: ent
             set {_purple} to rgb(110, 30, 140)
             draw ((16 {_purple} dust particles of size 1.4) with a distribution of {_spread}) at {_at}
             set {_list} to join {_names::*} with "&8, "
-            send formatted "&5&lGLUTTONY &8» &7devoured %{_list}%" to {_attacker}
+            send formatted "&5Gluttony &7devoured %{_list}%" to {_attacker}
 
 # passive only, and never itself or another ultimate (those are one of a kind)
 function gluttonyCanSteal(enchantment: text) :: boolean:
@@ -130,7 +131,7 @@ local function gluttonyExpire(thief: player, type: text, enchantment: text, unti
         delete {-stolen until::%{_thief}%::%{_type}%::%{_enchantment}%}
         if {_thief} is online:
             gluttonyRefresh({_thief})
-            send formatted "&5&lGLUTTONY &8» %enchantmentDisplay({_enchantment}, {_level})% &7wore off" to {_thief}
+            send formatted "&7Your stolen %enchantmentDisplay({_enchantment}, {_level})% &7wore off" to {_thief}
 
 # recache so the hooks see it, and redraw lore so the player sees it
 function gluttonyRefresh(player: player):

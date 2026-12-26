@@ -2,6 +2,7 @@ armor enchantment:
     id: "barrier"
     display: "&f<sprite:gui:mob_effect/absorption> &eBarrier"
     max level: 5
+    shape: "xxx"
     priority: 0
     item: shield
     cost: "normal"

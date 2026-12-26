@@ -2,6 +2,7 @@ bow enchantment:
     id: "fatality"
     display: "&f<sprite:items:item/netherite_axe> &4Fatality"
     max level: 5
+    shape: "xx/ xx"
     priority: 0
     item: netherite axe
     cost: "normal"

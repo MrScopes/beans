@@ -2,6 +2,7 @@ pickaxe enchantment:
     id: "excavator"
     display: "&f<sprite:items:item/netherite_shovel> &9Excavator"
     max level: 5
+    shape: "xx/xx"
     priority: 10
     item: netherite shovel
     cost: "normal"

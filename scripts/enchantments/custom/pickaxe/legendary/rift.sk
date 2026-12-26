@@ -6,6 +6,7 @@ legendary pickaxe enchantment:
     display: "&f<sprite:items:item/ender_eye> <#B388FF><bold>Rift"
     color: "#B388FF"
     max level: 5
+    shape: "xx/ x/ xx"
     priority: 0
     item: ender eye
     cost: "normal"

@@ -5,6 +5,7 @@ legendary pickaxe enchantment:
     display: "&f<sprite:items:item/recovery_compass_00> <#FF5252><bold>Overdrive"
     color: "#FF5252"
     max level: 3
+    shape: "xxxx"
     priority: 0
     item: recovery compass
     cost: "cheap"

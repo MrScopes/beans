@@ -3,6 +3,7 @@ legendary pickaxe enchantment:
     display: "&f<sprite:items:item/nether_star> <#AED581><bold>Genesis"
     color: "#AED581"
     max level: 5
+    shape: "  x/  x/xxxxx/  x/  x"
     priority: 0
     item: nether star
     cost: "cheap"

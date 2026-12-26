@@ -9,9 +9,11 @@ legendary armor enchantment:
     display: "&f<sprite:gui:mob_effect/slowness> <#BCAAA4><bold>Stagger"
     color: "#BCAAA4"
     max level: 5
+    shape: " x/xxx/ x"
     priority: 0
     item: hay block
     cost: "expensive"
+    shows in hud: true
 
     # how much of each hit is delayed instead of landing at once
     > "delayed":
@@ -40,6 +42,11 @@ local function onAttacked(victim: entity, armor: item, level: integer, attacker:
         return 0 - {_delayed}
     return 0
 
+local function getStatus(player: entity, level: integer) :: string:
+    if ({-stagger pending::%{_player}%} ? 0) > 0:
+        return "&cdraining"
+    return ""
+
 local function staggerDrain(victim: entity, amount: number, token: text):
     set {_pulse} to {_amount} / {@pulses}
     set {_left} to {@pulses}
@@ -67,7 +74,7 @@ local function onKill(attacker: entity, armor: item, level: integer, victim: ent
         delete {-stagger pending::%{_attacker}%}
         playEnchantmentSound("combat", "minecraft:block.amethyst_block.chime", 1, 0.6, location of {_attacker}, all players)
         if {_attacker} is a player:
-            send action bar "&e&lSTAGGER CLEARED" to {_attacker}
+            enchantHudNote({_attacker}, "stagger", "&acleared")
 
 on death:
     delete {-stagger::%victim%}

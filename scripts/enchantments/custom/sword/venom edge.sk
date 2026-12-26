@@ -2,6 +2,7 @@ sword enchantment:
     id: "venom_edge"
     display: "&f<sprite:items:item/spider_eye> &2Venom Edge"
     max level: 5
+    shape: " xx/xx"
     priority: 0
     item: spider eye
     cost: "normal"

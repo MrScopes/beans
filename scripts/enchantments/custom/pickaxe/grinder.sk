@@ -2,6 +2,7 @@ pickaxe enchantment:
     id: "grinder"
     display: "&f<sprite:blocks:block/grindstone_side> &cGrinder"
     max level: 5
+    shape: "xxx/ x"
     priority: 10
     item: grindstone
     cost: "normal"
@@ -27,6 +28,11 @@ local function getDescription(level: integer) :: string:
     set {_requirement} to "requirement" of "grinder" at {_level}
     return "boost luck by &f%formatNumber({_boost} * 100, "#.#####")%x &7every &f%{_requirement}% &7blocks"
 
+local function getStatus(player: entity, level: integer) :: string:
+    if ({-grinder mining luck::%{_player}%} ? 0) > 0:
+        return "&f+%formatNumber({-grinder mining luck::%{_player}%} * 100, "#.###")%%% &7luck"
+    return ""
+
 local function onBreak(player: player, level: integer, block: block):
     {_player} is within bound with id "mine flight"
     set {_boost} to ("boost" of "grinder" at {_level}) * 100
@@ -41,8 +47,6 @@ local function onBreak(player: player, level: integer, block: block):
         if {-grinder mining luck::%{_player}%} isn't greater than or equal to 0.5:
             add {_boost} to {-grinder mining luck::%{_player}%}
             add {_boost} to {-mining luck::%{_player}%}
-        set {-mining bar::%{_player}%::grinder} to "&cGrinder &f+%formatNumber({-grinder mining luck::%{_player}%} * 100, "#.###")%%% &7luck"
-        miningActionBar({_player})
 
 local function startGrinderWatcher(player: player):
     {-grinder watcher::%{_player}%} isn't set
@@ -54,6 +58,6 @@ local function startGrinderWatcher(player: player):
         wait 1 tick
 
     remove {-grinder mining luck::%{_player}%} from {-mining luck::%{_player}%}
-    delete {-grinder mining luck::%{_player}%}, {-mining bar::%{_player}%::grinder}
+    delete {-grinder mining luck::%{_player}%}
     delete {-grinder blocks::%{_player}%}
     delete {-grinder watcher::%{_player}%}

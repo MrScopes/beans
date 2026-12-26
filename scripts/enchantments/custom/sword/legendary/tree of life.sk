@@ -3,9 +3,11 @@ legendary sword enchantment:
     display: "&f<sprite:gui:toast/tree> <#66BB6A><bold>Tree Of Life"
     color: "#66BB6A"
     max level: 5
+    shape: " x/xxx/ x"
     priority: 0
     item: oak sapling
     cost: "normal"
+    reset on death: false
 
     ability:
         id: "tree_of_life"
@@ -213,8 +215,7 @@ local function treeTick(origin: location, player: player, session: number, level
         for {_entity} in all living entities in radius {_radius} around {_origin}:
             if any:
                 {_entity} is {_player}
-                {clan::%{_entity}%} is {clan::%{_player}%}
-                {%{_entity}%::owner} is {_player}
+                isAlly({_player}, {_entity}) is true
             then:
                 if mod(loop-iteration-1, 14) is 0:
                     set {_entity}'s food level to clamp({_entity}'s food level + 1, 0, 10)

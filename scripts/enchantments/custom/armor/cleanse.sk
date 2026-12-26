@@ -2,6 +2,7 @@ armor enchantment:
     id: "cleanse"
     display: "&f<sprite:items:item/milk_bucket> &fCleanse"
     max level: 5
+    shape: "xx"
     priority: 1
     item: milk bucket
     cost: "normal"

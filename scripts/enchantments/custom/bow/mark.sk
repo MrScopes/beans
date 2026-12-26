@@ -2,6 +2,7 @@ bow enchantment:
     id: "mark"
     display: "&f<sprite:items:item/bone> &dMark"
     max level: 5
+    shape: "x/xx"
     priority: -1
     item: bone
     cost: "normal"
@@ -52,3 +53,4 @@ on damage with priority monitor:
     set {_dif} to difference between now and {-marked::%victim%}
     if {_dif} < "duration" of "mark" at {-marked level::%victim%}:
         set damage to damage * (1 + {-marked multiplier::%victim%})
+        damageStep(victim, "mark", "attacker")

@@ -2,6 +2,7 @@ armor enchantment:
     id: "last_stand"
     display: "&f<sprite:items:item/iron_chestplate> &eLast Stand"
     max level: 5
+    shape: "xxx/ x"
     priority: 0
     item: iron chestplate
     cost: "normal"

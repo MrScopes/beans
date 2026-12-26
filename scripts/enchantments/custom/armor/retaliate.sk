@@ -2,6 +2,7 @@ armor enchantment:
     id: "retaliate"
     display: "&f<sprite:items:item/iron_sword> &cRetaliate"
     max level: 5
+    shape: "xx/x"
     priority: 0
     item: iron sword
     cost: "normal"

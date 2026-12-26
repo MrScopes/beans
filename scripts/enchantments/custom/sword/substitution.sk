@@ -2,6 +2,7 @@ sword enchantment:
     id: "substitution"
     display: "&f<sprite:blocks:block/oak_log> Substitution"
     max level: 5
+    shape: "xx/ xx"
     priority: 0
     item: oak log
     cost: "normal"

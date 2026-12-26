@@ -11,6 +11,7 @@ legendary bow enchantment:
     display: "&f<sprite:items:item/broken_elytra> <#81D4FA><bold>Skybreaker"
     color: "#81D4FA"
     max level: 5
+    shape: "x/x/xxx"
     priority: 10
     item: phantom membrane
     cost: "expensive"
@@ -102,6 +103,7 @@ on damage with priority low:
     else if damage cause is fall:
         set {_shooter} to {-skybreaker::%victim%}
         set damage to damage * {-skybreaker gravity::%victim%}
+        damageStep(victim, "skybreaker", "attacker")
         delete {-skybreaker::%victim%}, {-skybreaker gravity::%victim%}, {-skybreaker until::%victim%}
         if {_shooter} is a player:
             set {-last attacker::%victim%} to {_shooter}

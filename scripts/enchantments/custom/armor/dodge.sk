@@ -2,6 +2,7 @@ armor enchantment:
     id: "dodge"
     display: "&f<sprite:items:item/rabbit_foot> Dodge"
     max level: 5
+    shape: "x/xx"
     priority: 0
     item: rabbit foot
     cost: "normal"

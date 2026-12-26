@@ -5,6 +5,7 @@ pickaxe enchantment:
     id: "bore"
     display: "&f<sprite:items:item/pointed_dripstone> &9Bore"
     max level: 5
+    shape: "xxx"
     priority: 10
     item: pointed dripstone
     cost: "normal"

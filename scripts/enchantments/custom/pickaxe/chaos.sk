@@ -4,6 +4,7 @@ pickaxe enchantment:
     id: "chaos"
     display: "&f<sprite:items:item/echo_shard> &5Chaos"
     max level: 5
+    shape: "xx/ xx"
     priority: 0
     item: echo shard
     cost: "normal"

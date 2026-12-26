@@ -5,6 +5,7 @@ pickaxe enchantment:
     id: "beam"
     display: "&f<sprite:gui:container/bundle/bundle_progressbar_full> &4Beam"
     max level: 5
+    shape: "xxxx"
     priority: 10
     item: blaze rod
     cost: "normal"

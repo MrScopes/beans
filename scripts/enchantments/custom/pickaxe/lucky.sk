@@ -2,6 +2,7 @@ pickaxe enchantment:
     id: "lucky"
     display: "&f<sprite:items:item/trial_key> &fLucky"
     max level: 5
+    shape: "xx/x"
     priority: 1000
     item: trial key
     cost: "normal"

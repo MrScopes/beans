@@ -3,6 +3,7 @@ legendary sword enchantment:
     display: "&f<sprite:particles:sculk_soul_7> <#FF6E40><bold>Amatarasu"
     color: "#FF6E40"
     max level: 5
+    shape: "xxx/xx"
     priority: 0
     item: netherite nautilus armor
     cost: "normal"
@@ -59,6 +60,7 @@ local function amatarasu(player: player, level: integer):
         {_target} is dead
         {_target} isn't a living entity
         {_target} is invisible
+        isAlly({_player}, {_target}) is true
     then:
         resetEnchantCooldown({_player}, "amatarasu")
     else:

@@ -2,6 +2,7 @@ bow enchantment:
     id: "adrenaline"
     display: "&f<sprite:items:item/sugar> &aAdrenaline"
     max level: 5
+    shape: "xxx"
     priority: 10
     item: sugar (item)
     cost: "normal"

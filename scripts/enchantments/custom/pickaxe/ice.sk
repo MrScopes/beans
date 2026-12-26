@@ -2,6 +2,7 @@ pickaxe enchantment:
     id: "ice"
     display: "&f<sprite:blocks:block/ice> &bIce"
     max level: 5
+    shape: "x/xx"
     priority: 10
     item: packed ice
     cost: "normal"

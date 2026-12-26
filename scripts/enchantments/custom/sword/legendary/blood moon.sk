@@ -6,6 +6,7 @@ legendary sword enchantment:
     display: "&f<sprite:items:item/redstone> <#D32F2F><bold>Blood Moon"
     color: "#D32F2F"
     max level: 5
+    shape: "xx/x/xx"
     priority: 0
     item: redstone
     cost: "normal"

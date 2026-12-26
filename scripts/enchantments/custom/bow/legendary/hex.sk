@@ -3,6 +3,7 @@ legendary bow enchantment:
     display: "&f<sprite:items:item/fermented_spider_eye> <#BA68C8><bold>Hex"
     color: "#BA68C8"
     max level: 5
+    shape: "xx/ xx/  x"
     priority: 10
     item: fermented spider eye
     cost: "expensive"
@@ -103,4 +104,5 @@ on death:
 
 on quit:
     delete {-hex::%player%}, {-hex multiplier::%player%}, {-hex until::%player%}
-    delete {-cooldown multiplier::%player%::hex}, {-effect stacks::%player%::hex}
+    delete {-cooldown multiplier::%player%::hex}
+    setEffectStacks(player, "hex", 0)

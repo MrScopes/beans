@@ -3,6 +3,7 @@ legendary sword enchantment:
     display: "&f<sprite:particles:soul_5> <#8FA3AD><bold>Reaper"
     color: "#8FA3AD"
     max level: 5
+    shape: "xxxx/x"
     priority: 0
     item: soul lantern
     cost: "normal"
@@ -48,6 +49,12 @@ local function getDescription(level: integer) :: string:
     set {_speed} to "speed" of "reaper" at {_level}
     return "kills drop a soul for &f%timeFormat({_duration})% &8(&a+%{_heal}%&f<sprite:gui:hud/heart/full>&8, &f%effectDisplay({_speed})%&8, &f+%{_empower} * 100%%% &7next hit&8)"
 
+local function getStatus(player: entity, level: integer) :: string:
+    if {-reaper empower::%{_player}%} is set:
+        set {_empower} to "empower" of "reaper" at {-reaper empower::%{_player}%}
+        return "&7next hit &f+%{_empower} * 100%%%"
+    return ""
+
 local function onKill(attacker: entity, item: item, level: integer, victim: entity):
     # a merciless kill already rips the soul out and flies it into you, and merciless calls
     # reaperAbsorb itself when it lands. no second orb if a kill credit ever makes it here
@@ -76,8 +83,6 @@ function reaperAbsorb(player: player, level: integer):
     set {_at} to (location of {_player}) ~ vector(0, 1, 0)
     set {_spread} to vector(0.4, 0.6, 0.4)
     draw ((12 soul particles) with a distribution of {_spread}) at {_at}
-    set {_empower} to "empower" of "reaper" at {_level}
-    send action bar "&b&lSOUL ABSORBED &8» &7next hit &f+%{_empower} * 100%%%" to {_player}
 
 # the soul bobs and waits for its owner, then fades
 local function reaperSoul(player: player, orb: entity, level: integer):

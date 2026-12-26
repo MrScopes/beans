@@ -2,6 +2,7 @@ bow enchantment:
     id: "precision"
     display: "&f<sprite:blocks:block/target_side> &ePrecision"
     max level: 5
+    shape: "xxx"
     priority: 0
     item: target item
     cost: "normal"

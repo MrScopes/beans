@@ -2,6 +2,7 @@ sword enchantment:
     id: "executioner"
     display: "&f<sprite:items:item/netherite_axe> &4Executioner"
     max level: 5
+    shape: "xxx/ x"
     priority: 10
     item: netherite axe
     cost: "cheap"

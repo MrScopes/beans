@@ -2,6 +2,7 @@ sword enchantment:
     id: "shockwave"
     display: "&f<sprite:items:item/mace> &6Shockwave"
     max level: 5
+    shape: "xx/xx"
     priority: 0
     item: mace
     cost: "normal"
@@ -57,7 +58,10 @@ local function shockwave(player: player, level: integer):
     playEnchantmentSound("combat", "minecraft:entity.generic.explode", 0.5, 1.4, {_origin}, all players)
 
     for {_entity} in all living entities in radius {_radius} around {_origin}:
-        if enchantEnemy({_player}, {_entity}) is true:
+        if all:
+            enchantEnemy({_player}, {_entity}) is true
+            enchantShielded({_origin}, {_entity}, {_player}) is false
+        then:
             damage({_entity}, {_player}, {_damage}, "shockwave")
             if distance between {_entity} and {_origin} > 0.1:
                 set {_push} to normalized (vector from {_origin} to location of {_entity})

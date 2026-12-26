@@ -7,6 +7,7 @@ legendary bow enchantment:
     display: "&f<sprite:blocks:block/wither_rose> <#EF5350><bold>Execution Sentence"
     color: "#EF5350"
     max level: 5
+    shape: "xxx/ x/ x"
     priority: 10
     item: wither rose
     cost: "expensive"

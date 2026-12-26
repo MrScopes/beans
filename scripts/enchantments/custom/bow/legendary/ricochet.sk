@@ -3,6 +3,7 @@ legendary bow enchantment:
     display: "&f<sprite:items:item/arrow> <#29B6F6><bold>Ricochet"
     color: "#29B6F6"
     max level: 5
+    shape: "x  x/xxxx"
     priority: 10
     item: arrow
     cost: "expensive"
@@ -80,6 +81,9 @@ local function ricochetChain(shooter: entity, victim: entity, damage: number, le
 
         if {_current} is set:
             wait 3 ticks
+            # a guard in the way: it bounces off that and is gone
+            if enchantShielded({_from}, {_current}, {_shooter}) is true:
+                stop
             if {_current} is alive:
                 add {_current} to {_struck::*}
                 set {_to} to (location of {_current}) ~ vector(0, 1, 0)

@@ -3,6 +3,7 @@ legendary sword enchantment:
     display: "&f<sprite:particles:damage> <#E64A19><bold>Cleave"
     color: "#E64A19"
     max level: 5
+    shape: "xxx/x/x"
     priority: 0
     item: netherite spear
     cost: "normal"
@@ -71,16 +72,12 @@ local function getCombo(player: entity, level: integer) :: number:
 
 local function onAttack(attacker: entity, sword: item, level: integer, victim: entity, damage: number) :: number:
     {_victim} is a player
-    {clan::%{_victim}%} isn't {clan::%{_attacker}%}
 
     set {_required combo} to "required combo" of "cleave" at {_level}
     add 1 to {-cleave::%{_attacker}%}
     if {-cleave::%{_attacker}%} >= {_required combo}:
         delete {-cleave::%{_attacker}%}
-        cleaveBar({_attacker}, 0, {_required combo})
         cleave({_attacker}, {_level})
-    else:
-        cleaveBar({_attacker}, {-cleave::%{_attacker}%}, {_required combo})
     return 0
 
 # only a player hitting them breaks it: not their summons, falling, fire, ...
@@ -88,6 +85,7 @@ local function onAttack(attacker: entity, sword: item, level: integer, victim: e
 on damage of player:
     attacker is a player
     attacker isn't victim
+    isAlly(attacker, victim) isn't true
     {-cleave::%victim%} > 0
     set {_level} to {-cached enchantments::%victim%::sword::cleave}
     {_level} is set
@@ -96,7 +94,6 @@ on damage of player:
         {_charge} >= 1
 
     remove 1 from {-cleave::%victim%}
-    cleaveBar(victim, {-cleave::%victim%}, "required combo" of "cleave" at {_level})
 
 on quit:
     delete {-cleave::%player%}
@@ -104,43 +101,24 @@ on quit:
 on bound enter with id "spawn":
     delete {-cleave::%player%}
 
-local function cleaveBar(player: entity, stacks: number, required: number):
-    {_player} is a player
-    set {_bar} to ""
-    for {_i} in integers between 1 and {_required}:
-        if {_i} <= {_stacks}:
-            set {_bar} to "%{_bar}%&c▮"
-        else:
-            set {_bar} to "%{_bar}%&8▮"
-    send action bar "&4&lCleave %{_bar}%" to {_player}
-
+# goes through everyone on its way
 local function cleave(player: player, level: integer):
-    set {_distance} to "distance" of "cleave" at {_level}
-    set {_radius} to "radius" of "cleave" at {_level}
-
     playEnchantmentSound("combat", "entity.player.attack.sweep", 1, 1, location of {_player}, all players)
-    set {_origin} to location of {_player}'s head
-    set {_vector} to vector from yaw {_player}'s yaw and pitch {_player}'s pitch
+    set {_direction} to vector from yaw ({_player}'s yaw) and pitch ({_player}'s pitch)
+    set {_radius} to "radius" of "cleave" at {_level}
+    enchantShoot("cleave", {_player}, {_level}, eye location of {_player}, {_direction}, 1.25, "distance" of "cleave" at {_level}, size: ({_radius} * 0.7), step: 0.25, walls: false, pierce: true)
 
-    add {_player} to {_affected::*}
-    loop {_distance} * 4 times:
-        if mod(loop-iteration, 5) is 0:
-            wait 1 tick
-        set vector length of {_vector} to loop-value / 4
-        set {_bullet} to {_origin} ~ {_vector}
-        playEnchantmentSound("combat", "entity.player.attack.sweep", 1, 1, {_bullet}, all players)
-        loop clamp(({_radius} / 2), 1, 4) times:
-            draw (4 sweep attack particle) at ({_bullet} ~ vector((random numbers between -1 and 1), (random numbers between -1 and 1), (random numbers between -1 and 1)))
+local function onShotMove(shot: number, owner: entity, level: integer, at: location):
+    playEnchantmentSound("combat", "entity.player.attack.sweep", 1, 1, {_at}, all players)
+    loop clamp((("radius" of "cleave" at {_level}) / 2), 1, 4) times:
+        draw (4 sweep attack particle) at ({_at} ~ vector((random numbers between -1 and 1), (random numbers between -1 and 1), (random numbers between -1 and 1)))
 
-        loop all living entities in radius {_radius} around {_bullet}:
-            {_affected::*} doesn't contain loop-entity
-            add loop-entity to {_affected::*}
-            enchantEnemy({_player}, loop-entity) is true
-            applyCleave(loop-entity, {_player}, {_level})
+local function onShotHit(shot: number, owner: entity, level: integer, at: location, victim: entity):
+    applyCleave({_victim}, {_owner}, {_level}, shotPower({_shot}))
 
-local function applyCleave(victim: entity, attacker: entity, level: integer):
-    set {_damage} to "damage" of "cleave" at {_level}
-    set {_bleed} to "bleed" of "cleave" at {_level}
+local function applyCleave(victim: entity, attacker: entity, level: integer, power: number):
+    set {_damage} to ("damage" of "cleave" at {_level}) * {_power}
+    set {_bleed} to ("bleed" of "cleave" at {_level}) * {_power}
     set {_bleed duration} to "bleed duration" of "cleave" at {_level}
 
     damage({_victim}, {_attacker}, {_damage}, "cleave")

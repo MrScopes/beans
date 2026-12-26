@@ -8,6 +8,7 @@ legendary bow enchantment:
     display: "&f<sprite:items:item/bow_pulling_2> <#FFCA28><bold>Overdraw"
     color: "#FFCA28"
     max level: 5
+    shape: "xxxxx"
     priority: 10
     item: spectral arrow
     cost: "expensive"

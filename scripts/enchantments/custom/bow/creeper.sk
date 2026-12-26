@@ -2,6 +2,7 @@ bow enchantment:
     id: "creeper"
     display: "&f<head:creeper> &2Creeper"
     max level: 5
+    shape: "xx/xx"
     priority: 0
     item: creeper spawn egg
     cost: "normal"
@@ -99,10 +100,10 @@ on damage:
     {-%attacker%::damage} is set
     cancel event
     loop living entities in radius {-%attacker%::radius} around location of victim:
-        {-%attacker%::owner} isn't loop-entity
+        isAlly(attacker, loop-entity) isn't true
         damage(loop-entity, attacker, {-%attacker%::damage}, "creeper")
 
 on target:
     {-%entity%::owner} is set
-    target is {-%entity%::owner}
+    isAlly(entity, target) is true
     cancel event

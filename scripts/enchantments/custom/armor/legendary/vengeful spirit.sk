@@ -9,6 +9,7 @@ legendary armor enchantment:
     display: "&f<sprite:items:item/ghast_tear> <#4DD0E1><bold>Vengeful Spirit"
     color: "#4DD0E1"
     max level: 5
+    shape: "x/xxx/  x"
     priority: 0
     item: ghast tear
     cost: "expensive"
@@ -41,6 +42,7 @@ local function onDeath(victim: entity, armor: item, level: integer, attacker: en
     if all:
         {_killer} is set
         {_killer} isn't {_victim}
+        isAlly({_killer}, {_victim}) isn't true
         {_killer} is alive
     then:
         vengefulHaunt({_killer}, {_victim}, {_level})

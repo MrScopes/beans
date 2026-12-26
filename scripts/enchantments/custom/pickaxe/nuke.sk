@@ -2,6 +2,7 @@ pickaxe enchantment:
     id: "nuke"
     display: "&f<sprite:items:item/end_crystal> &4Nuke"
     max level: 5
+    shape: "xx/xx"
     priority: 0
     item: dragon head
     cost: "normal"

@@ -2,6 +2,7 @@ pickaxe enchantment:
     id: "dust_boost"
     display: "&f<sprite:items:item/gunpowder> &bDust Boost"
     max level: 10
+    shape: "xxx/x"
     priority: 9999
     item: gunpowder
     cost: "custom"

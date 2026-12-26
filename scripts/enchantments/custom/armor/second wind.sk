@@ -2,9 +2,11 @@ armor enchantment:
     id: "second_wind"
     display: "&f<sprite:gui:mob_effect/regeneration> &aSecond Wind"
     max level: 3
+    shape: "xx"
     priority: 0
     item: golden apple
     cost: "normal"
+    shows in hud: true
 
     # dropping below this many hearts triggers it
     > "health threshold":
@@ -54,4 +56,3 @@ local function secondWindCheck(victim: entity, level: integer):
         set {_at} to (location of {_victim}) ~ vector(0, 1, 0)
         set {_spread} to vector(0.4, 0.6, 0.4)
         draw ((10 happy villager particles) with a distribution of {_spread}) at {_at}
-        send action bar "&a&lSECOND WIND" to {_victim}

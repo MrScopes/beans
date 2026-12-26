@@ -3,9 +3,11 @@ legendary armor enchantment:
     display: "&f<sprite:items:item/netherite_chestplate> <#6EC6FF><bold>Absolute Defense"
     color: "#6EC6FF"
     max level: 5
+    shape: "xxx/xxx"
     priority: 0
     item: netherite chestplate
     cost: "expensive"
+    shows in hud: true
 
     # rolled here, only on hits from something and only while the aura is down. every hit also has to
     # run onAttacked (for the reduction) and onEffect (for misses), so the chance can't gate those
@@ -75,6 +77,11 @@ on load:
     set {-absolute defense negative::*} to poison, blindness, wither, nausea, slowness, weakness, levitation, hunger, bad omen, darkness, mining fatigue
     set {-absolute defense debuffs::*} to "elytra disable", "firework disable", "jump disable", "ignite", "ability disable" and "passive disable"
 
+local function getStatus(player: entity, level: integer) :: string:
+    if hasCustomEffect({_player}, "absolute defense") is true:
+        return "&faura up"
+    return ""
+
 local function onAttacked(victim: entity, armor: item, level: integer, attacker: entity = {_}, damage: number, damage cause: damage cause) :: number:
     if hasCustomEffect({_victim}, "absolute defense") is false:
         if all:
@@ -91,7 +98,7 @@ local function onAttacked(victim: entity, armor: item, level: integer, attacker:
             set {_at} to (location of {_victim}) ~ vector(0, 1, 0)
             draw ((10 end rod particles) with a distribution of vector(0.4, 0.6, 0.4)) at {_at}
             if {_victim} is a player:
-                send action bar "&8&lABSOLUTE DEFENSE &8» &7dodged" to {_victim}
+                enchantHudNote({_victim}, "absolute_defense", "&fdodged")
             return -1000
         return -1 * {_damage} * ("reduction" of "absolute_defense" at {_level})
     return 0
@@ -119,15 +126,13 @@ on entity potion effect added or changed:
 local function absoluteDefenseMiss(entity: entity):
     playEnchantmentSound("combat", "minecraft:block.amethyst_block.chime", 1, 1.4, location of {_entity}, all players)
     if {_entity} is a player:
-        send action bar "&8&lABSOLUTE DEFENSE &8» &7effect missed" to {_entity}
+        enchantHudNote({_entity}, "absolute_defense", "effect missed")
 
 local function absoluteDefenseStart(entity: entity, level: integer):
     set {_duration} to "duration" of "absolute_defense" at {_level}
     customEffect({_entity}, "absolute defense", {_duration})
     playEnchantmentSound("combat", "minecraft:block.beacon.activate", 1, 1.4, location of {_entity}, all players)
     playEnchantmentSound("combat", "minecraft:item.armor.equip_netherite", 1, 0.8, location of {_entity}, all players)
-    if {_entity} is a player:
-        send action bar "&8&lABSOLUTE DEFENSE &8» &fyour aura is up" to {_entity}
 
     set {_token} to "%random uuid%"
     set {-absolute defense::%{_entity}%} to {_token}

@@ -2,6 +2,7 @@ bow enchantment:
     id: "bullseye"
     display: "&f<head:entity/player/wide/steve> &eBullseye"
     max level: 5
+    shape: "xx"
     priority: 10
     item: player head
     cost: "normal"
@@ -31,5 +32,5 @@ local function onHit(shooter: entity, tool: item, projectile: entity, level: int
         if distance between location of {_projectile} and eye of {_victim} < 0.5:
             set {_damage} to "damage" of "bullseye" at {_level}
             playEnchantmentSound("combat", "entity.arrow.hit_player", 1, 0.1, location of {_shooter}, all players)
-            damage({_victim}, {_attacker}, {_damage}, "bullseye")
+            damage({_victim}, {_shooter}, {_damage}, "bullseye")
             

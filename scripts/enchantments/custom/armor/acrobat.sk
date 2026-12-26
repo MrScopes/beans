@@ -2,6 +2,7 @@ armor enchantment:
     id: "acrobat"
     display: "&f<sprite:items:item/feather> &eAcrobat"
     max level: 5
+    shape: "xx/ xx"
     priority: 1
     item: leather boots
     cost: "normal"

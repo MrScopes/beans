@@ -2,6 +2,7 @@ bow enchantment:
     id: "leech"
     display: "&f<sprite:gui:hud/heart/full> &2Leech"
     max level: 5
+    shape: "xx"
     priority: 10
     item: regeneration potion item
     cost: "normal"

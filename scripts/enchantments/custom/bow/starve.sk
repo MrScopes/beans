@@ -2,6 +2,7 @@ bow enchantment:
     id: "starve"
     display: "&f<sprite:gui:hud/food_full> &6Starve"
     max level: 5
+    shape: "xx/x"
     priority: 10
     item: rotten flesh
     cost: "normal"

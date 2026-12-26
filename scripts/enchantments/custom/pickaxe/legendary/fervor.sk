@@ -3,6 +3,7 @@ legendary pickaxe enchantment:
     display: "&f<sprite:items:item/blaze_powder> <#FF8A65><bold>Fervor"
     color: "#FF8A65"
     max level: 5
+    shape: "xxx/ x/ x"
     priority: 10
     item: blaze powder
     cost: "normal"
@@ -59,6 +60,15 @@ local function getDescription(level: integer) :: string:
     set {_max} to "max stacks" of "fervor" at {_level}
     return "mining stacks &f+%{_money} * 100%%% &7money/dust and &f+%{_luck} * 100%%% &7luck &8(&7max &f%{_max}%&8)&8, &7lost when you stop"
 
+local function getStatus(player: entity, level: integer) :: string:
+    set {_max} to "max stacks" of "fervor" at {_level}
+    set {_stacks} to {-fervor::%{_player}%} ? 0
+    if {_stacks} > 0:
+        set {_bonus} to formatNumber(({-fervor bonus::%{_player}%} ? 0) * 100, "#.#")
+        set {_luck} to formatNumber(({-fervor luck::%{_player}%} ? 0) * 100, "#.#")
+        return "&e%{_stacks}%&8/&7%{_max}% &a+%{_bonus}%%% $ ✦&8, &e+%{_luck}%%% &7luck"
+    return "&80/%{_max}%"
+
 local function onBreak(player: player, level: integer, block: block):
     {_player} is within bound with id "mine flight"
     set {_key} to "%location of {_block}%"
@@ -81,9 +91,6 @@ local function onBreak(player: player, level: integer, block: block):
             playEnchantmentSound("mining", "minecraft:block.fire.ambient", 0.8, 0.6 + 0.08 * {-fervor::%{_player}%}, location of {_player}, all players, {_player})
             if {-fervor::%{_player}%} >= {_max}:
                 playEnchantmentSound("mining", "minecraft:item.firecharge.use", 0.6, 1.2, location of {_player}, all players, {_player})
-            miningActionBar({_player})
-        else if mod({-fervor blocks::%{_player}%}, 5) is 0:
-            miningActionBar({_player})
 
 # sets the money bonus and swaps fervor's luck for the new amount
 local function fervorApply(player: player, level: integer):
@@ -94,10 +101,6 @@ local function fervorApply(player: player, level: integer):
     remove ({-fervor luck::%{_player}%} ? 0) from {-mining luck::%{_player}%}
     set {-fervor luck::%{_player}%} to {_stacks} * ("luck" of "fervor" at {_level})
     add {-fervor luck::%{_player}%} to {-mining luck::%{_player}%}
-
-    set {_bonus} to formatNumber({-fervor bonus::%{_player}%} * 100, "#.#")
-    set {_luck} to formatNumber({-fervor luck::%{_player}%} * 100, "#.#")
-    set {-mining bar::%{_player}%::fervor} to "&6Fervor &f%{_stacks}% &8(&a+%{_bonus}%%% $ ✦&8, &e+%{_luck}%%% &7luck&8)"
 
 # one per player while they have stacks. ends them when they stop mining or leave the mine
 local function fervorWatch(player: player):
@@ -122,7 +125,6 @@ function fervorReset(player: player):
     delete {-fervor bonus::%{_player}%}
     delete {-fervor luck::%{_player}%}
     delete {-mining bonus::%{_player}%::fervor}
-    delete {-mining bar::%{_player}%::fervor}
     delete {-fervor last::%{_player}%}
     delete {-fervor grace::%{_player}%}
     delete {-fervor block::%{_player}%}
@@ -131,7 +133,7 @@ function fervorReset(player: player):
         {_had} > 0
         {_player} is online
     then:
-        send action bar "&6Fervor &7cooled off &8(&f%{_had}% &7stacks lost&8)" to {_player}
+        enchantHudNote({_player}, "fervor", "cooled off")
         playEnchantmentSound("mining", "minecraft:block.fire.extinguish", 0.5, 1.2, location of {_player}, all players, {_player})
 
 on quit:

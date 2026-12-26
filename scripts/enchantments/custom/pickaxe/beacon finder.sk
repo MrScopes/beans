@@ -2,6 +2,7 @@ pickaxe enchantment:
     id: "beacon_finder"
     display: "&f<sprite:blocks:block/beacon> &b&lBEACON &bFinder"
     max level: 5
+    shape: "x/xx"
     priority: 10
     item: beacon
     cost: "expensive"

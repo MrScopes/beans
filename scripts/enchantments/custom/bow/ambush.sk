@@ -2,6 +2,7 @@ bow enchantment:
     id: "ambush"
     display: "&f<sprite:items:item/black_dye> &eAmbush"
     max level: 5
+    shape: "x/xx"
     priority: 0
     item: black dye
     cost: "normal"

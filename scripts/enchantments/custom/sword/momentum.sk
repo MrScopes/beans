@@ -2,6 +2,7 @@ sword enchantment:
     id: "momentum"
     display: "&f<sprite:items:item/sugar> &bMomentum"
     max level: 5
+    shape: "xxx"
     priority: 10
     item: sugar
     cost: "cheap"
@@ -38,6 +39,13 @@ local function getDescription(level: integer) :: string:
     set {_window} to "window" of "momentum" at {_level}
     return "consecutive hits stack &f+%{_per} * 100%%% &7dmg &8(&7max &f%{_max}%&8, &f%timeFormat({_window})% &7window&8)"
 
+# shown by the hud after the enchant's name
+local function getCombo(player: entity, level: integer) :: number:
+    if {-momentum::%{_player}%::last} is set:
+        if difference between {-momentum::%{_player}%::last} and now <= ("window" of "momentum" at {_level}):
+            return {-momentum::%{_player}%::stacks} ? 0
+    return 0
+
 # the bonus uses the stacks built before this hit, then this hit adds one
 local function onAttack(attacker: entity, sword: item, level: integer, victim: entity, damage: number) :: number:
     set {_window} to "window" of "momentum" at {_level}
@@ -53,8 +61,6 @@ local function onAttack(attacker: entity, sword: item, level: integer, victim: e
     set {-momentum::%{_attacker}%::stacks} to min({_stacks} + 1, {_max})
     set {-momentum::%{_attacker}%::last} to now
 
-    if {_attacker} is a player:
-        send action bar "&bMomentum &f%{-momentum::%{_attacker}%::stacks}%&7/&f%{_max}%" to {_attacker}
     if {_stacks} > 0:
         playEnchantmentSound("combat", "minecraft:entity.breeze.wind_burst", 0.3, 0.8 + {_stacks} * 0.15, location of {_attacker}, all players)
     return {_bonus}
@@ -62,6 +68,7 @@ local function onAttack(attacker: entity, sword: item, level: integer, victim: e
 # taking damage breaks it. melee needs a fully charged swing: spam clicks don't break it
 on damage of player:
     {-momentum::%victim%::stacks} is set
+    isAlly(attacker, victim) isn't true
     if damage cause is attack:
         set {_charge} to {-pre attack cooldown::%attacker%} ? 1
         {_charge} >= 1

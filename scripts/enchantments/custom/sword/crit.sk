@@ -2,6 +2,7 @@ sword enchantment:
     id: "crit"
     display: "&f<sprite:items:item/diamond_sword> &cCrit"
     max level: 5
+    shape: "xx"
     priority: 10
     item: diamond sword
     cost: "cheap"

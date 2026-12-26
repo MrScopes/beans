@@ -9,6 +9,7 @@ legendary sword enchantment:
     display: "&f<sprite:items:item/amethyst_shard> <#FF80AB><bold>Dead End Rainbow"
     color: "#FF80AB"
     max level: 5
+    shape: "x/xx/ xx"
     priority: 0
     item: amethyst shard
     cost: "normal"
@@ -99,7 +100,7 @@ on damage:
         playEnchantmentSound("combat", "minecraft:block.amethyst_block.break", 1, 1.4, location of attacker, all players)
         set {_left} to size of {-rainbow stacks::%attacker%::*}
         if attacker is a player:
-            send action bar "&d&lSTACK BROKEN &8» &f%{_left}% &7left" to attacker
+            enchantHudNote(attacker, "dead_end_rainbow", "stack broken&8, &f%{_left}% &7left on you")
 
 on death:
     for {_stack} in indices of {-rainbow stacks::%victim%::*}:

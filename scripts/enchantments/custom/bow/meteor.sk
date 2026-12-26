@@ -2,6 +2,7 @@ bow enchantment:
     id: "meteor"
     display: "&f<sprite:items:item/fire_charge> &cMeteor"
     max level: 5
+    shape: "xx/xx"
     priority: 100
     item: fire charge
     cost: "normal"
@@ -82,6 +83,9 @@ local function onHit(shooter: entity, tool: item, projectile: entity, level: int
         "%blocks at loop-block%" doesn't contain "spawn"
         y coordinate of loop-block > 0
         loop-block isn't bedrock or black concrete
+        kothProtects(location of loop-block) isn't true
         set loop-block to air
     loop all living entities in radius {_aoe} around {_victim}:
+        isAlly({_shooter}, loop-value) isn't true
+        enchantShielded(location of {_projectile}, loop-value, {_shooter}) is false
         damage(loop-value, {_shooter}, {_damage}, "meteor")

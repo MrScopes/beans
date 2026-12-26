@@ -3,6 +3,7 @@ legendary sword enchantment:
     display: "&f<sprite:blocks:block/mud> <#8D6E63><bold>Quagmire"
     color: "#8D6E63"
     max level: 5
+    shape: "xxx/xxx"
     priority: 0
     item: mud block
     cost: "normal"
@@ -54,7 +55,6 @@ function quagmire(user: entity, level: number):
     set {_radius} to "radius" of "quagmire" at {_level}
     set {_duration} to "duration" of "quagmire" at {_level}
     set {_slowness} to "slowness" of "quagmire" at {_level}
-    set {_jump boost} to potion effect of jump boost 255 for 2 ticks
     
     playEnchantmentSound("combat", "minecraft:item.trident.return", 1, 1, location of {_user}, all players)
     wait 10 ticks
@@ -64,6 +64,7 @@ function quagmire(user: entity, level: number):
     for {_block} in blocks in radius {_radius} around {_target}:
         {_block} isn't air, black concrete, bedrock, or barrier
         bounds at {_block} doesn't contain (bound with id "spawn"), (bound with id "mine"), or (bound with id "mine flight")
+        kothProtects(location of {_block}) isn't true
         add {_block} to {_affected blocks::*}
         set block within {_block} to mud
         playEnchantmentSound("combat", "minecraft:block.mud.place", 0.05, 1, location of {_user}, all players)
@@ -72,6 +73,7 @@ function quagmire(user: entity, level: number):
     loop (ticks of {_duration}) times:
         wait 1 tick
         for {_entity} in all entities in radius ({_radius} + 1) around {_target}:
+            isAlly({_user}, {_entity}) isn't true
             if {_entity} is gliding:
                 if blocks 2 below {_entity} doesn't contain mud:
                     continue
@@ -85,7 +87,6 @@ function quagmire(user: entity, level: number):
                     continue
 
             apply {_slowness} to {_entity}
-            apply {_jump boost} to {_entity}
             # counts down to when the mud goes away
             customEffect({_entity}, "jump disable", {_duration}, since: {_mud start})
         

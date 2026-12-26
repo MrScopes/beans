@@ -3,6 +3,7 @@ legendary sword enchantment:
     display: "&f<sprite:items:item/wind_charge> <#FFEA00><bold>Speed Blitz"
     color: "#FFEA00"
     max level: 5
+    shape: "xx/ xxx"
     priority: 0
     item: 1 of wind charge
     cost: "normal"
@@ -63,10 +64,10 @@ local function speed_blitz(player: player, level: integer):
         resetEnchantCooldown({_player}, "speed_blitz")
     else if distance between {_player} and {_target} > {_range}:
         resetEnchantCooldown({_player}, "speed_blitz")
-        send action bar "&cToo far to blitz." to {_player}
+        enchantHudNote({_player}, "speed_blitz", "&ctoo far")
     else if (health of {_target}) / (max health of {_target}) > {_health}:
         resetEnchantCooldown({_player}, "speed_blitz")
-        send action bar "&cTarget must be below &f%{_health} * 100%%% &chealth." to {_player}
+        enchantHudNote({_player}, "speed_blitz", "&ctarget is over &f%{_health} * 100%%% &chp")
     else:
         # behind the target, facing its back
         set {_facing} to vector from yaw (yaw of {_target}) and pitch 0

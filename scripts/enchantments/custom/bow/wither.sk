@@ -2,6 +2,7 @@ bow enchantment:
     id: "wither"
     display: "&f<sprite:items:item/wither_spawn_egg> &7Wither"
     max level: 5
+    shape: "x/xxx"
     priority: 10
     item: wither skeleton skull
     cost: "normal"

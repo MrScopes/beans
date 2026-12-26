@@ -3,6 +3,7 @@ ultimate bow enchantment:
     display: "&f<sprite:items:item/barrier> <#26A69A><bold>Domain"
     color: "#26A69A"
     max level: 10
+    shape: " xx/xxxx/ xx"
     priority: 10
     item: barrier
     cost: "normal"

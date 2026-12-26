@@ -2,6 +2,7 @@ pickaxe enchantment:
     id: "haste"
     display: "&f<sprite:items:item/sugar> &6Haste"
     max level: 4
+    shape: "xx"
     priority: 0
     item: sugar
     cost: "normal"

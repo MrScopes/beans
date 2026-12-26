@@ -7,6 +7,7 @@ pickaxe enchantment:
     id: "jackhammer"
     display: "&f<sprite:items:item/netherite_pickaxe> &eJackhammer"
     max level: 5
+    shape: "xxx"
     priority: 10
     item: netherite pickaxe
     cost: "normal"

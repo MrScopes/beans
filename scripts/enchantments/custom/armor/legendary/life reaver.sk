@@ -3,6 +3,7 @@ legendary armor enchantment:
     display: "&f<sprite:items:item/heart_of_the_sea> <#E0245E><bold>Life Reaver"
     color: "#E0245E"
     max level: 5
+    shape: "x x/xxx"
     priority: 1
     item: heart of the sea
     cost: "expensive"

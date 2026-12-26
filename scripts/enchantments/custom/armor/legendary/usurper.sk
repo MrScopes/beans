@@ -5,6 +5,7 @@ legendary armor enchantment:
     display: "&f<sprite:items:item/golden_helmet> <#FFD54F><bold>Usurper"
     color: "#FFD54F"
     max level: 5
+    shape: "xxx/ x/ x"
     priority: 0
     item: golden helmet
     cost: "expensive"
@@ -47,7 +48,7 @@ on damage of player with priority high:
     {_summon} is set
     set {_owner} to {-%{_summon}%::owner}
     {_owner} is set
-    {_owner} isn't victim
+    isAlly({_summon}, victim) isn't true
     # summons from an ultimate ({-%summon%::ultimate}, e.g. arise's shadows) can't be taken
     {-%{_summon}%::ultimate} isn't true
     random number between 0 and 1 < "usurp chance" of "usurper" at {_level}
@@ -65,9 +66,9 @@ local function usurpSummon(thief: player, summon: entity, owner: entity, duratio
     playEnchantmentSound("combat", "minecraft:entity.illusioner.mirror_move", 1, 0.8, location of {_summon}, all players)
     set {_gold} to rgb(240, 190, 40)
     draw ((16 {_gold} dust particles of size 1.4) with a distribution of vector(0.3, 0.4, 0.3)) at (location of {_summon})
-    send formatted "&6&lUSURPER &8» &7took control of a &f%type of {_summon}% &7for &f%timeFormat({_duration})%" to {_thief}
+    send formatted "&6Usurper &7took control of a &f%type of {_summon}% &7for &f%timeFormat({_duration})%" to {_thief}
     if {_owner} is a player:
-        send formatted "&6&lUSURPER &8» %{_thief}'s name% &7took your &f%type of {_summon}%" to {_owner}
+        send formatted "&f%{_thief}'s name% &7took your &f%type of {_summon}% &7with &6Usurper" to {_owner}
 
     wait {_duration}
     # gone (its vars are cleared when it's removed) or taken again since

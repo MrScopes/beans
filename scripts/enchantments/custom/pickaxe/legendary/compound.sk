@@ -5,6 +5,7 @@ legendary pickaxe enchantment:
     display: "&f<sprite:items:item/gold_nugget> <#F48FB1><bold>Compound"
     color: "#F48FB1"
     max level: 5
+    shape: "xx/xx/x"
     priority: 0
     item: gold nugget
     cost: "normal"
@@ -191,7 +192,7 @@ local function compoundBreak(player: player):
     set {_money} to {-compound::%{_player}%::money} ? 0
     set {_dust} to {-compound::%{_player}%::dust} ? 0
     compoundCashOut({_player})
-    send title "" with subtitle formatted "&d&lPOP! &a+$%kNumber({_money})% &8· %{-dust sprite}%&f+%formatNumber({_dust}, "#.###")%" to {_player} for 2 seconds
+    send title "" with subtitle formatted "&dPop! &a+$%kNumber({_money})% &8· %{-dust sprite}%&f+%formatNumber({_dust}, "#.###")%" to {_player} for 2 seconds
 
     set {_pink} to rgb(255, 150, 200)
     set {_spread} to vector(0.35, 0.3, 0.35)

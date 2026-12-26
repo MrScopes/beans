@@ -2,6 +2,7 @@ pickaxe enchantment:
     id: "money_boost"
     display: "&f<sprite:items:item/emerald> &2Money Boost"
     max level: 10
+    shape: "x/xxx"
     priority: 0
     item: emerald
     cost: "custom"

@@ -2,6 +2,7 @@ bow enchantment:
     id: "dash"
     display: "&f<sprite:items:item/ender_pearl> &5Dash"
     max level: 5
+    shape: "xxxx"
     priority: 0
     item: ender pearl (item type)
     cost: "normal"

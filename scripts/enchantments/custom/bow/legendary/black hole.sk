@@ -3,6 +3,7 @@ legendary bow enchantment:
     display: "&f<sprite:blocks:block/obsidian> <#9575CD><bold>Black Hole"
     color: "#9575CD"
     max level: 5
+    shape: " x/xxx/ x"
     priority: 0
     item: obsidian
     cost: "normal"
@@ -52,6 +53,7 @@ local function onHit(shooter: entity, tool: item, projectile: entity, level: int
         wait 1 ticks
         show 100 portal particle at {_location}
         loop all living entities in radius {_radius} around {_location}:
+            isAlly({_shooter}, loop-entity) isn't true
             push loop-entity towards {_location} at speed 0.1
             customEffect(loop-entity, "elytra disable", 2 ticks, true)
             

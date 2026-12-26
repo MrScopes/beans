@@ -2,6 +2,7 @@ pickaxe enchantment:
     id: "jackpot"
     display: "&f<sprite:items:item/gold_ingot> &6Jackpot"
     max level: 3
+    shape: "xx"
     priority: 0
     item: gold ingot
     cost: "normal"
@@ -52,6 +53,6 @@ local function onBreak(player: player, level: integer, block: block):
     add {_money} to {money::%{_player}%}
 
     playEnchantmentSound("mining", "minecraft:ui.toast.challenge_complete", 1, 1, location of {_player}, all players, {_player})
-    send "&6&lJACKPOT!" to {_player}
+    send "&6Jackpot!" to {_player}
     send "&a+$%formatNumber({_money})%" to {_player}
     send formatted "&f+%{-dust sprite}%%formatNumber({_dust})%" to {_player}
