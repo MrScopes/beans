@@ -1,0 +1,73 @@
+sword enchantment:
+    id: "dagger"
+    display: "&f<sprite:items:item/stone_sword> &fDagger"
+    max level: 5
+    shape: "x/x"
+    priority: 0
+    item: stone sword
+    cost: "normal"
+
+    ability:
+        id: "dagger"
+        bind: "right click"
+
+        > "cooldown":
+            lvl. 1: 8 seconds
+            lvl. 2: 7 seconds
+            lvl. 3: 6 seconds
+            lvl. 4: 5 seconds
+            lvl. 5: 4 seconds
+            ascended: 3 seconds
+
+        > "damage":
+            lvl. 1: 1
+            lvl. 2: 1.25
+            lvl. 3: 1.5
+            lvl. 4: 1.75
+            lvl. 5: 2
+            ascended: 2.75
+
+        > "distance":
+            lvl. 1: 18
+            lvl. 2: 20
+            lvl. 3: 22
+            lvl. 4: 24
+            lvl. 5: 26
+            ascended: 30
+
+local function getDescription(level: integer) :: string:
+    set {_damage} to "damage" of "dagger" at {_level}
+    set {_distance} to "distance" of "dagger" at {_level}
+    return "&e[<dagger>] &7throw a dagger &8(&c%{_damage}%&f<sprite:gui:hud/heart/full>&8, &f%{_distance}%m&8)"
+
+local function dagger(player: player, level: integer):
+    set {_direction} to vector from yaw ({_player}'s yaw) and pitch ({_player}'s pitch)
+    set {_from} to (eye location of {_player}) ~ ({_direction} * 0.6)
+    playEnchantmentSound("combat", "minecraft:item.trident.throw", 0.8, 1.7, {_from}, all players)
+    enchantShoot("dagger", {_player}, {_level}, {_from}, {_direction}, 1.8, "distance" of "dagger" at {_level}, size: 0.25, gravity: 0.01, display: daggerDisplay({_from}))
+
+# a small stone sword's icon, turned so its tip points the way it flies
+local function daggerDisplay(at: location) :: entity:
+    spawn item display at {_at}:
+        set {_dagger} to display
+        make display not persistent
+        set item of display to stone sword
+        set item display transform of display to gui
+        set display scale of display to vector(0.45, 0.45, 0.45)
+        # the icon's tip points up and right: 45 degrees around z puts it straight up, then 90 around x forward
+        set left transformation rotation of display to quaternion(0.653281, 0.653281, -0.270598, 0.270598)
+        set teleport duration of display to 1 ticks
+    return {_dagger}
+
+local function onShotMove(shot: number, owner: entity, level: integer, at: location):
+    draw (1 crit particle) at {_at}
+
+local function onShotHit(shot: number, owner: entity, level: integer, at: location, victim: entity):
+    playEnchantmentSound("combat", "minecraft:item.trident.hit", 0.9, 1.5, {_at}, all players)
+    draw ((6 crit particles) with a distribution of vector(0.2, 0.2, 0.2)) at {_at}
+    damage({_victim}, {_owner}, ("damage" of "dagger" at {_level}) * shotPower({_shot}), "dagger")
+
+local function onShotEnd(shot: number, owner: entity, level: integer, at: location, reason: string):
+    if {_reason} is "landed":
+        playEnchantmentSound("combat", "minecraft:item.trident.hit_ground", 0.8, 1.6, {_at}, all players)
+        draw ((4 crit particles) with a distribution of vector(0.1, 0.1, 0.1)) at {_at}

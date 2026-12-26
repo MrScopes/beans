@@ -1,0 +1,33 @@
+sword enchantment:
+    id: "shatter"
+    display: "&f<sprite:gui:hud/heart/absorbing_half> &6Shatter"
+    max level: 5
+    shape: "xx"
+    priority: 20
+    item: gold nugget
+    cost: "cheap"
+
+    # hearts of absorption
+    > "damage":
+        lvl. 1: 1
+        lvl. 2: 1.25
+        lvl. 3: 1.5
+        lvl. 4: 1.75
+        lvl. 5: 2
+        ascended: 2.75
+
+local function getDescription(level: integer) :: string:
+    set {_damage} to "damage" of "shatter" at {_level}
+    return "hits break &e%{_damage}%&f<sprite:gui:hud/heart/absorbing_full> &7more absorption"
+
+# their absorption took the whole hit
+local function onAbsorbed(attacker: entity, sword: item, level: integer, victim: entity, damage: number) :: number:
+    # what the hit itself leaves of it: this never reaches their health
+    set {_absorption} to {_victim}'s absorption amount
+    set {_left} to ({_absorption} / 2) - {_damage}
+    if {_left} <= 0:
+        return 0
+    set {_at} to (location of {_victim}) ~ vector(0, 1, 0)
+    playEnchantmentSound("combat", "minecraft:block.glass.break", 0.7, 1.5, {_at}, all players)
+    draw ((12 gold block block particles) with a distribution of vector(0.3, 0.4, 0.3)) at {_at}
+    return min({_left}, "damage" of "shatter" at {_level})

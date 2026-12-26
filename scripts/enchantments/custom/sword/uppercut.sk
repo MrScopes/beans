@@ -1,0 +1,48 @@
+sword enchantment:
+    id: "uppercut"
+    display: "&f<sprite:items:item/rabbit_foot> &aUppercut"
+    max level: 5
+    shape: "x/x/x"
+    priority: 0
+    item: rabbit foot
+    cost: "cheap"
+
+    > "cooldown":
+        lvl. 1: 14 seconds
+        lvl. 2: 13 seconds
+        lvl. 3: 12 seconds
+        lvl. 4: 11 seconds
+        lvl. 5: 10 seconds
+        ascended: 8 seconds
+
+    # blocks
+    > "height":
+        lvl. 1: 3
+        lvl. 2: 3.5
+        lvl. 3: 4
+        lvl. 4: 4.5
+        lvl. 5: 5
+        ascended: 6
+
+local function getDescription(level: integer) :: string:
+    set {_height} to "height" of "uppercut" at {_level}
+    return "hitting while you sneak throws them &f%{_height}%m &7up"
+
+local function onAttack(attacker: entity, sword: item, level: integer, victim: entity, damage: number) :: number:
+    if {_attacker} is a player:
+        if {_attacker} isn't sneaking:
+            # nothing happened, so the cooldown goes back
+            resetEnchantCooldown({_attacker}, "uppercut")
+            return 0
+    uppercutThrow({_victim}, "height" of "uppercut" at {_level})
+    return 0
+
+# a tick later, so the hit's own knockback doesn't undo it
+local function uppercutThrow(victim: entity, height: number):
+    wait 1 tick
+    if {_victim} is alive:
+        # what a jump that high takes, with gravity and drag
+        set velocity of {_victim} to vector(0, 0.373 * ({_height} ^ 0.57), 0)
+        set {_at} to location of {_victim}
+        playEnchantmentSound("combat", "minecraft:entity.breeze.jump", 0.8, 1.2, {_at}, all players)
+        draw ((12 cloud particles) with a distribution of vector(0.3, 0.1, 0.3)) at {_at}

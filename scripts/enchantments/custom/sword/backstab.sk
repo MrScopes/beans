@@ -1,0 +1,33 @@
+sword enchantment:
+    id: "backstab"
+    display: "&f<sprite:items:item/flint> &7Backstab"
+    max level: 5
+    shape: "x/x"
+    priority: 10
+    item: flint
+    cost: "cheap"
+
+    > "bonus":
+        lvl. 1: 10%
+        lvl. 2: 15%
+        lvl. 3: 20%
+        lvl. 4: 25%
+        lvl. 5: 30%
+        ascended: 40%
+
+local function getDescription(level: integer) :: string:
+    set {_bonus} to "bonus" of "backstab" at {_level}
+    return "deal &f+%{_bonus} * 100%%% &7damage from behind"
+
+local function onAttack(attacker: entity, sword: item, level: integer, victim: entity, damage: number) :: number:
+    # behind: they look the way the hit goes (within 60 degrees)
+    set {_way} to vector from (location of {_attacker}) to (location of {_victim})
+    set y component of {_way} to 0
+    if vector length of {_way} > 0.05:
+        set {_looks} to vector from yaw (yaw of {_victim}) and pitch 0
+        if ((normalized {_way}) dot {_looks}) >= 0.5:
+            set {_at} to (location of {_victim}) ~ vector(0, 1.1, 0)
+            playEnchantmentSound("combat", "minecraft:entity.player.attack.crit", 0.8, 0.7, {_at}, all players)
+            draw ((8 crit particles) with a distribution of vector(0.2, 0.3, 0.2)) at {_at}
+            return {_damage} * ("bonus" of "backstab" at {_level})
+    return 0

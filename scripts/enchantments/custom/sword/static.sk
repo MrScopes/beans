@@ -1,0 +1,71 @@
+options:
+    # blocks on foot for a full charge
+    distance: 30
+
+sword enchantment:
+    id: "static"
+    display: "&f<sprite:items:item/copper_ingot> &bStatic"
+    max level: 5
+    shape: " x/xx"
+    priority: 0
+    item: copper ingot
+    cost: "cheap"
+
+    # hearts at full charge
+    > "damage":
+        lvl. 1: 1
+        lvl. 2: 1.25
+        lvl. 3: 1.5
+        lvl. 4: 1.75
+        lvl. 5: 2
+        ascended: 2.75
+
+local function getDescription(level: integer) :: string:
+    set {_damage} to "damage" of "static" at {_level}
+    return "running charges your next hit &8(&7up to &c%{_damage}%&f<sprite:gui:hud/heart/full> &7after &f{@distance}m&8)"
+
+# {-static::%player%} = 0 to 1, {-static at::%player%} = where they were
+
+local function getStatus(player: entity, level: integer) :: string:
+    set {_charge} to floor(({-static::%{_player}%} ? 0) * 100)
+    if {_charge} > 0:
+        return "&7charge &f%{_charge}%%%"
+    return ""
+
+every 5 ticks:
+    for {_player} in all players:
+        if {-cached enchantments::%{_player}%::sword::static} is set:
+            set {_now} to location of {_player}
+            set {_last} to {-static at::%{_player}%}
+            set {-static at::%{_player}%} to {_now}
+            if all:
+                {_last} is set
+                {-static::%{_player}%} ? 0 < 1
+                {_player} is on ground
+                world of {_last} is world of {_now}
+            then:
+                set y coordinate of {_last} to y coordinate of {_now}
+                set {_moved} to distance between {_last} and {_now}
+                # further than anyone runs in that time: they were thrown, flew or teleported
+                if {_moved} is between 0.05 and 3:
+                    set {-static::%{_player}%} to min(1, ({-static::%{_player}%} ? 0) + ({_moved} / {@distance}))
+                    if {-static::%{_player}%} >= 1:
+                        playEnchantmentSound("combat", "minecraft:block.copper_bulb.turn_on", 0.7, 1.4, {_now}, all players)
+                        draw ((10 electric spark particles) with a distribution of vector(0.3, 0.6, 0.3)) at ({_now} ~ vector(0, 1, 0))
+
+local function onAttack(attacker: entity, sword: item, level: integer, victim: entity, damage: number) :: number:
+    set {_charge} to {-static::%{_attacker}%} ? 0
+    if {_charge} <= 0:
+        return 0
+    delete {-static::%{_attacker}%}
+    set {_at} to (location of {_victim}) ~ vector(0, 1, 0)
+    playEnchantmentSound("combat", "minecraft:entity.lightning_bolt.impact", 0.3 + {_charge} * 0.3, 1.8, {_at}, all players)
+    draw ((16 electric spark particles) with a distribution of vector(0.3, 0.5, 0.3)) at {_at}
+    return ("damage" of "static" at {_level}) * {_charge}
+
+on quit:
+    delete {-static::%player%}
+    delete {-static at::%player%}
+
+on death of player:
+    delete {-static::%victim%}
