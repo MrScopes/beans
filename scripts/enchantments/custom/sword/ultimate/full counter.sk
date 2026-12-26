@@ -1,0 +1,93 @@
+ultimate sword enchantment:
+    id: "full_counter"
+    display: "&f<sprite:items:item/iron_sword> <gradient:#4A0E17:#FF5C7A:#4A0E17><bold>Full Counter"
+    color: "#FF5C7A"
+    max level: 10
+    shape: "x x/xxx/ x/ x"
+    priority: 0
+    item: iron sword
+    cost: "normal"
+
+    # how long after pressing it things are sent back (their ping is added)
+    > "window":
+        lvl. 1: 0.35 seconds
+        lvl. 2: 0.38 seconds
+        lvl. 3: 0.41 seconds
+        lvl. 4: 0.44 seconds
+        lvl. 5: 0.48 seconds
+        lvl. 6: 0.52 seconds
+        lvl. 7: 0.56 seconds
+        lvl. 8: 0.6 seconds
+        lvl. 9: 0.65 seconds
+        lvl. 10: 0.75 seconds
+
+    # how much more damage it does on the way back
+    > "bonus":
+        lvl. 1: 0%
+        lvl. 2: 5%
+        lvl. 3: 10%
+        lvl. 4: 16%
+        lvl. 5: 22%
+        lvl. 6: 30%
+        lvl. 7: 38%
+        lvl. 8: 48%
+        lvl. 9: 60%
+        lvl. 10: 75%
+
+    > "reach":
+        lvl. 1: 2.5
+        lvl. 2: 2.6
+        lvl. 3: 2.7
+        lvl. 4: 2.8
+        lvl. 5: 2.9
+        lvl. 6: 3
+        lvl. 7: 3.1
+        lvl. 8: 3.2
+        lvl. 9: 3.3
+        lvl. 10: 3.5
+
+    ability:
+        id: "full_counter"
+        bind: "offhand"
+
+        > "cooldown":
+            lvl. 1: 15.5 seconds
+            lvl. 2: 14.5 seconds
+            lvl. 3: 13 seconds
+            lvl. 4: 12 seconds
+            lvl. 5: 11 seconds
+            lvl. 6: 10 seconds
+            lvl. 7: 9 seconds
+            lvl. 8: 7.5 seconds
+            lvl. 9: 6.5 seconds
+            lvl. 10: 5.5 seconds
+
+local function getDescription(level: integer) :: string:
+    set {_window} to "window" of "full_counter" at {_level}
+    set {_bonus} to "bonus" of "full_counter" at {_level}
+    set {_reach} to "reach" of "full_counter" at {_level}
+    # one lore line per line (ultimates.sk splits it at nl)
+    return "&e[<full_counter>] &7just before an enchantment projectile or arrow hits you&8:%nl%&7send it back where you look &8(&f%timeFormat({_window})% &7window&8, &f%{_reach}%m&8, &f+%{_bonus} * 100%%% &7damage&8)"
+
+local function full_counter(player: player, level: integer):
+    set {_window} to ("window" of "full_counter" at {_level}) + (min({_player}'s ping / 2, 100) * 0.001 seconds)
+    set {_power} to 1 + ("bonus" of "full_counter" at {_level})
+    set {_reach} to "reach" of "full_counter" at {_level}
+    playEnchantmentSound("combat", "minecraft:item.trident.return", 0.7, 1.8, location of {_player}, all players)
+    set {_guard} to enchantGuard("full_counter", {_player}, {_level}, location of {_player}, {_reach}, {_window}, returns: true, power: {_power})
+
+    set {_ring} to a circle with radius 1.1
+    set particle of {_ring} to rgb(255, 92, 122) dust particle of size 1
+    set particle density of {_ring} to 3
+    while guardAlive({_guard}) is true:
+        draw shape {_ring} at ((location of {_player}) ~ vector(0, 1, 0))
+        wait 2 ticks
+
+local function onGuard(guard: number, player: entity, level: integer, at: location, what: string, thrower: entity):
+    set {_eye} to eye location of {_player}
+    set {_direction} to vector from yaw (yaw of {_player}) and pitch (pitch of {_player})
+    playEnchantmentSound("combat", "minecraft:block.anvil.land", 0.6, 1.8, {_eye}, all players)
+    playEnchantmentSound("combat", "minecraft:entity.player.attack.crit", 1, 0.7, {_eye}, all players)
+    playEnchantmentSound("combat", "minecraft:entity.breeze.deflect", 1, 1, {_eye}, all players)
+    draw (1 sweep attack particle) at ({_eye} ~ ({_direction} * 1.2))
+    draw ((16 rgb(255, 92, 122) dust particles of size 1.4) with a distribution of vector(0.3, 0.3, 0.3)) at ({_eye} ~ {_direction})
