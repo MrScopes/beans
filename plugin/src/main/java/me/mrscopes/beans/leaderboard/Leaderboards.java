@@ -768,6 +768,58 @@ public final class Leaderboards implements Listener {
         return found == null ? null : found.snapshot.key(rank);
     }
 
+    /**
+     * The boards for the website, as plain text: each board's top {@code limit}, with the player's
+     * name and value split apart when the board draws rows the usual way. Main thread.
+     */
+    public static com.google.gson.JsonArray web(int limit) {
+        com.google.gson.JsonArray out = new com.google.gson.JsonArray();
+        for (Board board : boards.values()) {
+            com.google.gson.JsonObject json = new com.google.gson.JsonObject();
+            json.addProperty("id", board.id);
+            json.addProperty("title", me.mrscopes.beans.web.WebText.plain(board.title));
+            json.addProperty("accent", board.accentHex);
+            com.google.gson.JsonArray rows = new com.google.gson.JsonArray();
+            Board.Snapshot snapshot = board.snapshot;
+            for (int rank = 1; rank <= Math.min(limit, snapshot.size()); rank++) {
+                String key = snapshot.key(rank);
+                String text = row(board, key, rank, snapshot.raw(rank));
+                if (text == null) continue;
+                com.google.gson.JsonObject row = new com.google.gson.JsonObject();
+                row.addProperty("rank", rank);
+                if (board.entryFunction == null) {
+                    row.addProperty("name", played(key));
+                    row.addProperty("uuid", key);
+                    row.addProperty("value", me.mrscopes.beans.web.WebText.plain(valueText(board, snapshot.raw(rank))));
+                } else {
+                    // drawn by its script (clans): the whole line, minus the rank
+                    String line = me.mrscopes.beans.web.WebText.plain(text).replaceFirst("^#?\\d+\\.?\\s*", "");
+                    row.addProperty("text", line);
+                }
+                rows.add(row);
+            }
+            json.add("rows", rows);
+            out.add(json);
+        }
+        return out;
+    }
+
+    /** A player's rank on each board ranked by uuid (not clans), for their profile. Main thread. */
+    public static com.google.gson.JsonArray ranks(String uuid) {
+        com.google.gson.JsonArray out = new com.google.gson.JsonArray();
+        for (Board board : boards.values()) {
+            if (board.keyVariable != null) continue;
+            Integer rank = board.snapshot.rank(uuid);
+            if (rank == null) continue;
+            com.google.gson.JsonObject json = new com.google.gson.JsonObject();
+            json.addProperty("title", me.mrscopes.beans.web.WebText.plain(board.title));
+            json.addProperty("rank", rank);
+            json.addProperty("value", me.mrscopes.beans.web.WebText.plain(valueText(board, board.snapshot.raw(rank))));
+            out.add(json);
+        }
+        return out;
+    }
+
     /** /top: a board's top 5, and the sender's own row when it's lower. Main thread. */
     static void sendTop(CommandSender sender, String id) {
         Board board = id == null ? null : boards.get(id.toLowerCase());

@@ -3,10 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Enchantments</title>
+<title>beans</title>
+<base href="/">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<header class="site">
+  <div class="site-inner">
+    <a class="brand" href="/">beans</a>
+    <nav class="tabs" id="tabs">
+      <a href="/" data-page="home">Home</a>
+      <a href="/enchantments" data-page="enchantments">Enchantments</a>
+      <a href="/leaderboards" data-page="leaderboards">Leaderboards</a>
+      <a href="/giveaways" data-page="giveaways">Giveaways</a>
+      <a href="/changelog" data-page="changelog">Changelog</a>
+      <a class="store" href="https://store.mrscopes.us" target="_blank" rel="noopener">Store ↗</a>
+    </nav>
+    <form id="find" class="find" autocomplete="off"><input id="find-name" type="search" placeholder="Find a player…" maxlength="16"></form>
+    <div id="me" class="me"></div>
+  </div>
+</header>
+<section id="page-enchantments" hidden>
 <header class="top">
   <div class="top-inner">
     <h1>Enchantments</h1>
@@ -38,6 +55,9 @@
 <main id="grid"></main>
 <p id="empty" hidden>No enchantments match.</p>
 <footer id="foot"></footer>
-<script src="index.js"></script>
+</section>
+<main id="view" class="view"></main>
+<script src="app.js"></script>
+<script src="site.js"></script>
 </body>
 </html>
