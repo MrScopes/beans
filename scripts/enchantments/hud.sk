@@ -1,127 +1,57 @@
-using reflection
+# enchant hud: the held item's enchants with cooldowns, binds and disables, on screen. placed with /settings hud
+# enchantments say things here and not in the action bar. three ways, all in the enchantment's own script:
+#   local function getStatus(player: entity, level: integer) :: string
+#       what's after its name while it returns something ("next hit +20%"). asked a few times a second, so it goes by itself
+#   enchantHudNote(player, "<enchantment or ability id>", "too far")
+#       something that just happened, for 2 seconds (or a timespan after it) in place of the rest of its line.
+#       if it isn't on their hud (like disarm, for the one who got hit) it gets a line of its own on top
+#   shows in hud: true/false (an entry, like max level)
+#       true: stays with "Only Show Active Enchants" on, and an armor one also shows while they hold a sword or bow
+#       false: never listed
+# the plugin (EnchantHud) draws it and fills in the live parts every tick. what it shows and how it looks is here:
+#   <<passive:enchantment:true>>    sealed, time left or ready (false: it has no cooldown, so never "ready")
+#   <<ability:ability>>             the same for an ability
+#   <<combo:enchantment:level:needed>>
+#   <<stolen:type:enchantment>>     how long a borrowed enchantment stays
+#   <<status:enchantment:level>>    its getStatus
+#   <<text:function>>               what a function(player) returns, asked a few times a second
+#   <<note:enchantment or ability>> where its enchantHudNote goes, over the rest of the line
+# if something new changes the lines (not the live parts), call enchantHudRefresh(player). otherwise it can take 3 seconds to show
 
-# enchant hud: a text display riding each player, only they see it. placed with /settings hud
-# shows the held item's enchants with cooldowns, binds and disables
+on load:
+    # how the live parts look
+    set {-enchant hud style::ready} to "&a✔"
+    set {-enchant hud style::waiting} to "&c<time>"
+    set {-enchant hud style::sealed} to "&f<sprite:items:item/barrier> &c<time>"
+    set {-enchant hud style::combo} to "&e<combo>&8/&7<needed>"
+    set {-enchant hud style::no combo} to "&80/<needed>"
+    set {-enchant hud style::note} to "&7<note>"
 
-options:
-    # how often it updates, in ticks
-    rate: 10
-    # how far in front of the eyes it sits. further = less drift when looking up/down
-    distance: 3
-    # line width in pixels. the top line is this many pixels of spaces, so the panel is always
-    # this wide and its left edge doesn't move when the text changes (4 pixels a space)
-    width: 200
-    spaces: 50
-    # riders sit on top of the head (1.8), the eyes are at 1.62
-    seat: 0.18
-    # screen shape the x/y settings assume
-    aspect: 16 / 9
+    delete {-enchant hud order::*}, {-enchant hud name::*}, {-enchant hud cooldown::*}
+    enchantHudReset()
 
-function enchantHudStart(player: player):
-    set {_token} to "%random uuid%"
-    set {-enchant hud token::%{_player}%} to {_token}
-    set {_running} to true
-    while {_running} is true:
-        if any:
-            {_player} isn't online
-            {-enchant hud token::%{_player}%} isn't {_token}
-        then:
-            set {_running} to false
-        else:
-            enchantHudUpdate({_player})
-            wait {@rate} ticks
+on quit:
+    delete {-enchant hud order::%player%::*}
 
-function enchantHudRemove(player: player):
-    set {_hud} to {-enchant hud::%{_player}%}
-    if {_hud} is set:
-        remove {_hud} from {-enchant huds::*}
-        kill {_hud}
-    delete {-enchant hud::%{_player}%}, {-enchant hud text::%{_player}%}, {-enchant hud place::%{_player}%}
+# not in spawn. leaving or entering shows right away
+on bound enter with id "spawn":
+    wait 1 tick
+    enchantHudRefresh(player)
 
-function enchantHudUpdate(player: player):
-    # the setting is off by default, so check it before building any lines
-    if any:
-        setting "enchant hud" for {_player} is "disabled"
-        {_player} isn't alive
-        {_player}'s gamemode is spectator
-    then:
-        enchantHudRemove({_player})
-    else:
-        set {_lines::*} to enchantHudLines({_player})
-        # nothing enchanted in hand or on the head
-        if {_lines::*} isn't set:
-            enchantHudRemove({_player})
-        else:
-            set {_hud} to {-enchant hud::%{_player}%}
-            if any:
-                {_hud} isn't set
-                {_hud} isn't valid
-            then:
-                enchantHudRemove({_player})
-                set {_hud} to enchantHudSpawn({_player})
+on bound exit with id "spawn":
+    wait 1 tick
+    enchantHudRefresh(player)
 
-            # teleports and deaths knock riders off
-            set {_vehicle} to vehicle of {_hud}
-            if any:
-                {_vehicle} isn't set
-                {_vehicle} isn't {_player}
-            then:
-                teleport {_hud} to {_player}
-                make {_hud} ride {_player}
+# a teleport doesn't always count as going in or out
+on teleport:
+    entity is a player
+    set {_player} to entity
+    wait 1 tick
+    enchantHudRefresh({_player})
 
-            enchantHudPlace({_player}, {_hud})
-
-            set {_text} to join {_lines::*} with nl
-            if {-enchant hud text::%{_player}%} isn't {_text}:
-                set {-enchant hud text::%{_player}%} to {_text}
-                set text of {_hud} to formatted {_text}
-
-function enchantHudSpawn(player: player) :: entity:
-    spawn text display at {_player}:
-        set {_hud} to display
-        make display not persistent
-        display.setVisibleByDefault(false)
-        set billboard of display to center
-        set text alignment of display to left aligned
-        set line width of display to {@width}
-        set color of display to rgb(0, 0, 0, 0)
-        apply drop shadow to display
-        make display visible through blocks
-        set brightness override of display to 15
-        set teleport duration of display to 0 ticks
-        set interpolation duration of display to 0 ticks
-    showOnlyTo({_hud}, {_player})
-    add {_hud} to {-enchant huds::*}
-    set {-enchant hud::%{_player}%} to {_hud}
-    make {_hud} ride {_player}
-    return {_hud}
-
-# where on screen it goes. text displays grow up from their pivot and are centered on it,
-# so the pivot sits half the panel's width right of the left edge
-function enchantHudPlace(player: player, hud: entity):
-    set {_fov} to setting "hud fov" for {_player}
-    set {_x} to setting "hud x" for {_player}
-    set {_y} to setting "hud y" for {_player}
-    set {_size} to setting "hud size" for {_player}
-    set {_place} to "%{_fov}% %{_x}% %{_y}% %{_size}%"
-    if {-enchant hud place::%{_player}%} isn't {_place}:
-        set {-enchant hud place::%{_player}%} to {_place}
-
-        # half the screen's height and width, in blocks, {@distance} blocks out
-        set {_half height} to {@distance} * tan({_fov} / 2)
-        set {_half width} to {_half height} * {@aspect}
-
-        # scaled with the screen so it looks the same size at any fov
-        set {_scale} to 0.16 * {_half height} * {_size} / 100
-        set {_half panel} to {@width} * 0.025 * {_scale} / 2
-
-        set {_left} to (0 - {_half width}) + 2 * {_half width} * {_x} / 100
-        set {_bottom} to (0 - {_half height}) + 2 * {_half height} * {_y} / 100
-
-        set display scale of {_hud} to vector({_scale}, {_scale}, {_scale})
-        set display translation of {_hud} to vector({_left} + {_half panel}, {_bottom} - {@seat}, 0 - {@distance})
-
+# top to bottom. nothing = no hud
 function enchantHudLines(player: player) :: texts:
+    barInSpawn({_player}) is false
     set {_tool} to {_player}'s tool
     set {_type} to enchantmentTypeFromItem(type of {_tool})
     if {_type} isn't set:
@@ -129,94 +59,85 @@ function enchantHudLines(player: player) :: texts:
         set {_type} to enchantmentTypeFromItem(type of {_tool})
 
     if {_type} is set:
-        set {_own::*} to custom enchantments of {_tool}
         set {_active only} to false
         if setting "hud active only" for {_player} is "enabled":
             set {_active only} to true
 
-        set {_order::*} to keyed {-enchant hud order::%{_player}%::%{_type}%::*}
-        if {_order::*} isn't set:
-            set {_order::*} to keyed sortedEnchantments({_tool}, {_player})
-            set {-enchant hud order::%{_player}%::%{_type}%::*} to keyed {_order::*}
-
-        for {_enchantment}, {_level} in keyed {_order::*}:
-            # passives with no ability or cooldown have nothing to track
+        for {_enchantment}, {_level} in keyed enchantHudOrder({_player}, {_type}, {_tool}):
+            if {-ce::%{_enchantment}%::shows in hud} is false:
+                continue
             if {_active only} is true:
-                if enchantHudHasCooldown({_enchantment}, {_level}) is false:
+                if enchantHudActive({_enchantment}, {_level}) is false:
                     continue
-
-            # one ability shares the enchant's line. with more, each gets its own line under it
-            set {_abilities::*} to {-ce::%{_enchantment}%::abilities::*}
-            if size of {_abilities::*} > 1:
-                set {_line} to enchantHudName({_enchantment}, {_level})
-            else if {_abilities::*} is set:
-                set {_line} to "%enchantHudName({_enchantment}, {_level})%%enchantHudAbilityStatus({_player}, {_abilities::1})%"
-            else:
-                set {_line} to "%enchantHudName({_enchantment}, {_level})%%enchantHudStatus({_player}, {_enchantment}, {_level})%"
-
-            # borrowed with gluttony: higher than what the item has on its own
-            set {_stolen} to {-stolen enchantments::%{_player}%::%{_type}%::%{_enchantment}%}
-            if {_stolen} is set:
-                if ({_own::%{_enchantment}%} ? 0) < {_stolen}:
-                    set {_until} to {-stolen until::%{_player}%::%{_type}%::%{_enchantment}%}
-                    if {_until} is set:
-                        set {_line} to "%{_line}% &5Stolen &8%enchantHudTime(time remaining until {_until})%"
-                    else:
-                        set {_line} to "%{_line}% &5Stolen"
-
-            add {_line} to {_enchants::*}
+            add enchantHudEnchant({_player}, {_type}, {_tool}, {_enchantment}, {_level}) to {_enchants::*}
             add 1 to {_count}
-            if size of {_abilities::*} > 1:
-                for {_ability} in {_abilities::*}:
-                    # <reset>: the name above can leave bold or a gradient open, which would carry into this line
-                    add "<reset>   &8» &7%abilityName({_ability})%%enchantHudAbilityStatus({_player}, {_ability})%" to {_enchants::*}
 
         if {_enchants::*} is set:
-            # the spacer that fixes the panel's width (see options)
-            add (" " repeated {@spaces} times) to {_out::*}
-            add "%enchantmentTypeSprite({_type})% &f%proper case {_type}% &8(%{_count}%)" to {_out::*}
+            set {_header} to "%enchantmentTypeSprite({_type})% &f%proper case {_type}% &8(%{_count}%)"
+            if {_type} is "pickaxe":
+                set {_header} to "%{_header}%<<text:enchantHudProcRate>>"
+            add {_header} to {_out::*}
             add {_enchants::*} to {_out::*}
+
+        # armor enchants worth watching in a fight
+        if {_type} is "sword" or "bow":
+            set {_helmet} to {_player}'s helmet
+            for {_enchantment}, {_level} in keyed enchantHudOrder({_player}, "armor", {_helmet}):
+                if {-ce::%{_enchantment}%::shows in hud} is true:
+                    add enchantHudEnchant({_player}, "armor", {_helmet}, {_enchantment}, {_level}) to {_out::*}
 
     return {_out::*}
 
-# what comes after a passive enchant's name: its combo, then sealed / time left / ready
-function enchantHudStatus(player: player, enchantment: string, level: integer) :: string:
-    set {_status} to ""
-    # combo enchants have a getCombo function (atomic, cleave, transmission). out of their
-    # "required combo", or for ones that build up instead of triggering, their "max combo"
-    set {_combo function} to {-ce::%{_enchantment}%::getCombo}
-    if {_combo function} is set:
-        set {_combo} to result of {_combo function} with arguments ({_player}, {_level})
-        set {_required} to ("required combo" of {_enchantment} at {_level}) ? ("max combo" of {_enchantment} at {_level})
-        if ({_combo} ? 0) > 0:
-            set {_status} to " &e%{_combo}%&8/&7%{_required}%"
-        else:
-            set {_status} to " &80/%{_required}%"
+# an item's enchantments in the order its lore has them. kept until their enchantments are cached again (the plugin deletes it)
+local function enchantHudOrder(player: player, type: text, tool: item) :: integers:
+    set {_order::*} to keyed {-enchant hud order::%{_player}%::%{_type}%::*}
+    if {_order::*} isn't set:
+        set {_order::*} to keyed sortedEnchantments({_tool}, {_player})
+        set {-enchant hud order::%{_player}%::%{_type}%::*} to keyed {_order::*}
+    return keyed {_order::*}
 
-    set {_left} to getRemainingEnchantCooldown({_player}, {_enchantment})
-    if hasCustomEffect({_player}, "passive disable") is true:
-        return "%{_status}% %enchantHudSealed(customEffectLeft({_player}, "passive disable"))%"
-    else if {_left} > 0 seconds:
-        return "%{_status}% &c%enchantHudTime({_left})%"
-    else if {_combo function} is set:
-        return {_status}
-    else if enchantHudHasCooldown({_enchantment}, {_level}) is true:
-        return "%{_status}% &a✔"
-    return {_status}
+# its line. one ability shares it, with more each gets its own line under it
+local function enchantHudEnchant(player: player, type: text, tool: item, enchantment: string, level: integer) :: texts:
+    set {_abilities::*} to {-ce::%{_enchantment}%::abilities::*}
+    set {_line} to "%enchantHudName({_enchantment}, {_level})%<<note:%{_enchantment}%>>"
+    if {-ce::%{_enchantment}%::getStatus} is set:
+        set {_line} to "%{_line}%<<status:%{_enchantment}%:%{_level}%>>"
+    if {_abilities::*} isn't set:
+        set {_line} to "%{_line}%%enchantHudPassive({_enchantment}, {_level})%"
+    else if size of {_abilities::*} is 1:
+        set {_line} to "%{_line}%%enchantHudAbility({_player}, {_abilities::1})%"
+
+    # borrowed with gluttony: higher than what the item has on its own
+    set {_stolen} to {-stolen enchantments::%{_player}%::%{_type}%::%{_enchantment}%}
+    if {_stolen} is set:
+        set {_own::*} to keyed custom enchantments of {_tool}
+        if ({_own::%{_enchantment}%} ? 0) < {_stolen}:
+            set {_line} to "%{_line}% &5Stolen &8<<stolen:%{_type}%:%{_enchantment}%>>"
+
+    add {_line} to {_lines::*}
+    if size of {_abilities::*} > 1:
+        for {_ability} in {_abilities::*}:
+            add "   &8» &7%abilityName({_ability})%%enchantHudAbility({_player}, {_ability})%" to {_lines::*}
+    return {_lines::*}
+
+# after "Pickaxe (12)": how much more often mining enchants proc right now
+function enchantHudProcRate(player: player) :: text:
+    if ({-mining luck::%{_player}%} ? 0) >= 0.001:
+        return " &8· &f%formatNumber(1 + {-mining luck::%{_player}%}, "#.###")%x &7procs"
+    return ""
+
+# what comes after a passive enchant's name: its combo, then sealed / time left / ready
+function enchantHudPassive(enchantment: string, level: integer) :: string:
+    # combo enchants have a getCombo function (atomic, cleave, transmission, momentum). out of their
+    # "required combo", or for ones that build up instead of triggering, their "max combo" or "max stacks"
+    if {-ce::%{_enchantment}%::getCombo} is set:
+        set {_required} to ("required combo" of {_enchantment} at {_level}) ? ("max combo" of {_enchantment} at {_level}) ? ("max stacks" of {_enchantment} at {_level})
+        return " <<combo:%{_enchantment}%:%{_level}%:%{_required}%>> <<passive:%{_enchantment}%:false>>"
+    return " <<passive:%{_enchantment}%:%enchantHudHasCooldown({_enchantment}, {_level})%>>"
 
 # what comes after an ability: its bind, then sealed / its own time left / ready
-function enchantHudAbilityStatus(player: player, ability: string) :: string:
-    set {_status} to " &8[&7%bindText(ability bind of {_ability} for {_player})%&8]"
-    set {_left} to getRemainingEnchantCooldown({_player}, {_ability})
-    if hasCustomEffect({_player}, "ability disable") is true:
-        return "%{_status}% %enchantHudSealed(customEffectLeft({_player}, "ability disable"))%"
-    else if {_left} > 0 seconds:
-        return "%{_status}% &c%enchantHudTime({_left})%"
-    return "%{_status}% &a✔"
-
-# sealed (anti skill and the like): a barrier, then how long until it's back
-function enchantHudSealed(left: timespan) :: string:
-    return "&f<sprite:items:item/barrier> &c%enchantHudTime({_left})%"
+function enchantHudAbility(player: player, ability: string) :: string:
+    return "<<note:%{_ability}%>> &8[&7%bindText(ability bind of {_ability} for {_player})%&8] <<ability:%{_ability}%>>"
 
 function enchantHudName(enchantment: string, level: integer) :: string:
     set {_name} to {-enchant hud name::%{_enchantment}%::%{_level}%}
@@ -224,6 +145,16 @@ function enchantHudName(enchantment: string, level: integer) :: string:
         set {_name} to enchantmentDisplay({_enchantment}, {_level})
         set {-enchant hud name::%{_enchantment}%::%{_level}%} to {_name}
     return {_name}
+
+# has something to track: what "Only Show Active Enchants" keeps
+function enchantHudActive(enchantment: string, level: integer) :: boolean:
+    if any:
+        {-ce::%{_enchantment}%::shows in hud} is true
+        {-ce::%{_enchantment}%::getStatus} is set
+        enchantHudHasCooldown({_enchantment}, {_level}) is true
+    then:
+        return true
+    return false
 
 function enchantHudHasCooldown(enchantment: string, level: integer) :: boolean:
     set {_tracked} to {-enchant hud cooldown::%{_enchantment}%::%{_level}%}
@@ -239,34 +170,3 @@ function enchantHudHasCooldown(enchantment: string, level: integer) :: boolean:
             set {_tracked} to true
         set {-enchant hud cooldown::%{_enchantment}%::%{_level}%} to {_tracked}
     return {_tracked}
-
-# 4.3s under 10 seconds, 27s under a minute, then 1m 5s
-function enchantHudTime(time: timespan) :: string:
-    set {_seconds} to (ticks of {_time}) / 20
-    if {_seconds} < 10:
-        return "%(ceil({_seconds} * 10)) / 10%s"
-    else if {_seconds} < 60:
-        return "%ceil({_seconds})%s"
-    set {_seconds} to ceil({_seconds})
-    return "%floor({_seconds} / 60)%m %mod({_seconds}, 60)%s"
-
-on load:
-    # stop the loops from before the reload right away: they still run the old code until their
-    # token changes, which breaks if a function they call changed
-    delete {-enchant hud token::*}
-    kill {-enchant huds::*}
-    delete {-enchant huds::*}, {-enchant hud::*}, {-enchant hud text::*}, {-enchant hud place::*}
-    delete {-enchant hud order::*}, {-enchant hud name::*}, {-enchant hud cooldown::*}
-    # the settings register on load too
-    wait 1 second
-    for {_player} in all players:
-        enchantHudStart({_player})
-
-on join:
-    wait 1 second
-    enchantHudStart(player)
-
-on quit:
-    delete {-enchant hud token::%player%}
-    enchantHudRemove(player)
-    delete {-enchant hud order::%player%::*}
