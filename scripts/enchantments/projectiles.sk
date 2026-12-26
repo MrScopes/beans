@@ -1,0 +1,50 @@
+# enchantment projectiles ("shots"), and the guards that block them or send them back. the plugin (Shots) moves them
+# and checks their whole path, the damage and the looks are in the enchantment's own script:
+#
+#   set {_shot} to enchantShoot("<enchantment>", {_player}, {_level}, eye location of {_player}, {_direction}, 1.5, 20, size: 0.3)
+#       speed is blocks a tick, then how far it flies. size: how close to their body counts as a hit
+#       optional: step (blocks between onShotMove, else once a tick), gravity, walls: false (goes through them),
+#       pierce: true (hits everyone on its way), display (an entity that flies with it, gone when it is),
+#       target (goes after them, and only them)
+#
+#   local function onShotMove(shot: number, owner: entity, level: integer, at: location):
+#   local function onShotHit(shot: number, owner: entity, level: integer, at: location, victim: entity):
+#   local function onShotReturn(shot: number, owner: entity, level: integer, at: location, thrower: entity):
+#   local function onShotEnd(shot: number, owner: entity, level: integer, at: location, reason: string):
+#       reason: "hit", "landed" (a block), "range", "blocked", "spawn" or "removed"
+#       owner is whose it is now: a counter makes it theirs, so always go by it and not by who threw it.
+#       multiply damage with shotPower({_shot}). {-shot::%{_shot}%::*} is yours to use, it's deleted with the shot
+#
+# two more kinds, for things that don't fly on their own:
+#   enchantFollow("<enchantment>", {_player}, {_level}, {_entity})     an entity that moves by itself (bats)
+#   enchantBeam("<enchantment>", {_player}, {_level})                  a line (flames, lightning): aim it every time with
+#       enchantBeamTo({_shot}, {_from}, {_to}), false = a guard stopped it. ask shotOwner({_shot}) after it, and
+#       shotEnd({_shot}) when done
+#
+# guards:
+#   enchantGuard("<enchantment>", {_player}, {_level}, {_center}, {_radius}, {_duration})                    blocks (aegis)
+#   enchantGuard(..., returns: true, power: 1.5)      moves with its owner and sends them back where they look (full counter)
+#   local function onGuard(guard: number, player: entity, level: integer, at: location, what: string, thrower: entity):
+#       it caught something. what: the enchantment's id, or "arrow"
+#   guardAlive({_guard}), guardEnd({_guard})
+#   arrows count too. their enchantments go along with one that's sent back
+#   enchantShielded({_from}, {_victim}, {_attacker})   for blasts: whether a guard is in between
+
+# for trying out guards: the mob you look at throws it at you
+command /proj <enchantment: text> [<level: integer>]:
+    permission: op
+    suggestions:
+        loop indexes of {-ce::*}:
+            if {-ce::%loop-value%::onShotHit} is set:
+                add loop-value to {_shoot::*}
+        set arg-1's suggestions to {_shoot::*}
+        set arg-2's suggestions to integers between 1 and 5
+    trigger:
+        set {_mob} to player's target entity
+        if {-ce::%{_enchantment}%::onShotHit} isn't set:
+            send "&7That enchantment doesn't shoot anything."
+        else if {_mob} isn't a living entity:
+            send "&7Look at a mob: it throws it at you."
+        else:
+            set {_from} to eye location of {_mob}
+            enchantShoot({_enchantment}, {_mob}, {_level} ? {-ce::%{_enchantment}%::max level}, {_from}, (vector from {_from} to eye location of player), 1, 30, size: 0.5, step: 0.25)
