@@ -49,7 +49,7 @@ function miningBeaconFound(player: player):
     # 10% chance of a bonus wheel spin
     if chance of 10%:
         add 1 to {wheel spins::%{_player}%}
-        send "&e&lBONUS! &fThe beacon also gave you a &ewheel spin&f! &7(/wheel)" to {_player}
+        send "&fThe beacon also gave you a &ewheel spin&f! &7(/wheel)" to {_player}
         play sound "minecraft:entity.player.levelup" with volume 0.7 and pitch 1.5 to {_player}
     async:
         loop all blocks within bound (bound with id "mine"):
@@ -58,6 +58,11 @@ function miningBeaconFound(player: player):
         broadcast "There are currently %{_beacons}% beacons in the mine."
         if {_beacons} isn't greater than 8:
             make console execute command "mine"
+
+# the plugin runs this when someone breaks the end crystal (there's one in every mine)
+function miningCrystalFound(player: player):
+    giveWheelSpins({_player}, 1, "breaking the mine's crystal")
+    play sound "minecraft:entity.player.levelup" with volume 0.7 and pitch 1.5 to {_player}
 
 # pays what the plugin counted since last time, multipliers and all. only touches variables, so it runs async
 function miningPayout():
@@ -74,10 +79,7 @@ function miningPayout():
         add ({_payout}.boostMoney() * {_money multiplier}) to {_money}
         add ({_payout}.boostDust() * {_dust multiplier}) to {_dust}
 
-        add {_blocks} to {blocks::%{_player}%}
-        add {_progress} to {level progress::%{_player}%}, {total level progress::%{_player}%}
-        add {_money} to {money::%{_player}%}
-        add {_dust} to {dust::%{_player}%}
+        addEarnings({_player}, {_blocks}, {_money}, {_dust}, {_progress})
         if {_blocks} > 0:
             clanPointsBlocks({_player}, {_blocks})
         miningEarned({_player}, {_money}, {_dust})

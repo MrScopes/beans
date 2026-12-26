@@ -33,6 +33,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
@@ -243,6 +244,7 @@ public class MineManager {
 
         activeBeacons.clear();
         activeBeacons.addAll(mine.beacons);
+        MineCrystal.place(plugin, getBounds().randomBlock(mine.world, random, mine.beacons));
     }
 
     /** Positions (packed like a section blocks update) whose block differs between two sections. */
@@ -407,7 +409,18 @@ public class MineManager {
         return mines.size();
     }
 
-    private record Bounds(int minX, int maxX, int minY, int maxY, int minZ, int maxZ) {}
+    private record Bounds(int minX, int maxX, int minY, int maxY, int minZ, int maxZ) {
+        /** any block that isn't one of {@code taken} */
+        Location randomBlock(World world, Random random, Collection<Location> taken) {
+            while (true) {
+                Location block = new Location(world,
+                        minX + random.nextInt(maxX - minX + 1),
+                        minY + random.nextInt(maxY - minY + 1),
+                        minZ + random.nextInt(maxZ - minZ + 1));
+                if (!taken.contains(block)) return block;
+            }
+        }
+    }
 
     private static class SavedMine {
         private final World world;
