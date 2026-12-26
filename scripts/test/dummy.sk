@@ -1,5 +1,21 @@
 # /dummy: a zombie wearing copies of your loadout (or a preset), with enchants cached like a player's
 # /dummy <preset> for a random kit, /dummy clear removes them
+# /dummy ability <ability> [<blocks>] [<level>]: a fake player that far ahead uses it on you after 2 seconds
+
+using reflection
+
+import:
+    me.mrscopes.beans.test.FakePlayers
+
+options:
+    ability-name: AbilityDummy
+    # seconds before it uses it, and how long it stays after
+    ability-delay: 2
+    ability-stay: 20
+    # seconds it holds shift, for the ones you charge
+    ability-hold: 3
+    # blocks ahead when you don't say
+    ability-distance: 10
 
 command /dummy [<text>]:
     permission: beans.admin
@@ -8,6 +24,8 @@ command /dummy [<text>]:
     trigger:
         if arg-1 is "clear":
             set {_count} to size of {-dummies::*}
+            if {-ability dummy} is set:
+                add 1 to {_count}
             dummyClearAll()
             send "&7Removed &f%{_count}% &7dummies."
         else if arg-1 is set:
@@ -16,7 +34,7 @@ command /dummy [<text>]:
             else:
                 dummyPresetSpawn(player, arg-1)
         else:
-            set {_inv} to chest inventory with 2 rows named "&8Dummy loadout &7(helmet, sword, bow, pickaxe)"
+            set {_inv} to chest inventory with 2 rows named "&8Dummy loadout"
             set slot 8 of {_inv} to dummyToggleItem(player)
             # the second row: presets in the middle, the rest filled so nothing can be put there
             for {_slot} in integers between 9 and 17:
@@ -28,19 +46,158 @@ command /dummy [<text>]:
             set {-dummy gui::%player%} to {_inv}
             open {_inv} to player
 
+    # the root's [<text>] counts as arg-1, so these start at arg-2
+    subcommand ability <ability: text> [<blocks: integer> [<level: integer>]]:
+        suggestions:
+            set arg-2's suggestions to indexes of {-ce ability::*}
+            set arg-3's suggestions to "5", "10", "20" and "30"
+            set arg-4's suggestions to "1", "5", "10" and "100"
+        trigger:
+            dummyAbility(player, {_ability}, {_blocks} ? {@ability-distance}, {_level} ? 0)
+
+# ---------- abilities ----------
+
+
+# abilities need a player, so this one is a fake player and not a zombie. level 0: the highest
+function dummyAbility(owner: player, ability: text, blocks: integer, level: integer):
+    # an enchantment's name works too
+    if {-ce ability::%{_ability}%::function} isn't set:
+        set {_ability} to (first element of {-ce::%{_ability}%::abilities::*}) ? {_ability}
+    set {_function} to {-ce ability::%{_ability}%::function}
+    if {_function} isn't set:
+        send "&cNo ability called &f%{_ability}%&c." to {_owner}
+        stop
+    set {_enchantment} to {-ce ability::%{_ability}%::enchantment}
+    set {_max} to {-ce::%{_enchantment}%::max level}
+    if {_level} <= 0:
+        set {_level} to {_max}
+    else if {_level} > {_max}:
+        if isAscended({_enchantment}, {_level}) is false:
+            set {_level} to {_max}
+
+    set {_blocks} to clamp({_blocks}, 1, 60)
+    set {_at} to (location of {_owner}) ~ ((vector from yaw (yaw of {_owner}) and pitch 0) * {_blocks})
+    # out of a hill, or down to the floor
+    set {_floor} to false
+    loop 20 times:
+        if all:
+            block at {_at} is passable
+            block at ({_at} ~ vector(0, 1, 0)) is passable
+        then:
+            exit loop
+        set {_at} to {_at} ~ vector(0, 1, 0)
+    set {_down} to {_at}
+    loop 20 times:
+        if block at ({_down} ~ vector(0, -1, 0)) isn't passable:
+            set {_floor} to true
+            set {_at} to {_down}
+            exit loop
+        set {_down} to {_down} ~ vector(0, -1, 0)
+    if any:
+        inSpawn({_owner}) is true
+        bounds at {_at} contains bound with id "spawn"
+    then:
+        send "&cAbilities don't work in spawn." to {_owner}
+        stop
+
+    dummyAbilityRemove()
+    # joins and leaves like someone in vanish: no message here or on discord
+    set {_uuid} to "%FakePlayers.id("{@ability-name}")%"
+    set {-vanish::%{_uuid}%} to now
+    set {_dummy} to FakePlayers.spawn("{@ability-name}", {_at})
+    delete {-vanish::%{_uuid}%}
+    set {-ability dummy} to {_dummy}
+    set {-ability dummy::owner} to {_owner}
+    add 1 to {-ability dummy::run}
+    set {_run} to {-ability dummy::run}
+
+    set {_type} to {-ce::%{_enchantment}%::type}
+    if {_type} is "bow":
+        set {_item} to bow
+    else if {_type} is "pickaxe":
+        set {_item} to diamond pickaxe
+    else if {_type} is "armor":
+        set {_item} to starterHelmet()
+    else:
+        set {_item} to diamond sword
+    set data tag "dummy_gear" of {_item} to true
+    set {_item} to enchantItem({_item}, {_enchantment}, {_level})
+    clear {_dummy}'s inventory
+    if {_type} is "armor":
+        set {_dummy}'s helmet to {_item}
+    else:
+        set {_dummy}'s tool to {_item}
+
+    send "&f%abilityName({_ability})% &7level &f%{_level}% &7in &f{@ability-delay}s&7. &8(/dummy clear removes it)" to {_owner}
+    set {_ticks} to 0
+    while {_ticks} < ({@ability-delay} + {@ability-stay}) * 20:
+        if any:
+            {-ability dummy::run} isn't {_run}
+            {-ability dummy} isn't set
+        then:
+            stop
+        if {_owner} isn't online:
+            exit loop
+        # at their feet, so what lands on the ground lands there too
+        FakePlayers.tick({_dummy}, (location of {_owner}) ~ vector(0, 0.1, 0), {_floor})
+        # nothing to flash to without a kunai
+        if all:
+            {_ability} is "raijin_flash"
+            {_ticks} is ({@ability-delay} * 20) - 20
+        then:
+            set {_kunai} to {-ce ability::raijin_kunai::function}
+            run {_kunai} with arguments ({_dummy}, {_level})
+        if {_ticks} is ({@ability-delay} * 20) + 5:
+            {_dummy}.setSneaking(true)
+        if {_ticks} is ({@ability-delay} + {@ability-hold}) * 20:
+            {_dummy}.setSneaking(false)
+        if {_ticks} is {@ability-delay} * 20:
+            delete {pvp protection::%{_dummy}%}
+            cacheEnchantments({_dummy})
+            run {_function} with arguments ({_dummy}, {_level})
+        add 1 to {_ticks}
+        wait 1 tick
+    dummyAbilityRemove()
+
+function dummyAbilityRemove():
+    set {_dummy} to {-ability dummy}
+    {_dummy} is set
+    set {_owner} to {-ability dummy::owner}
+    delete {-ability dummy}
+    # a later fall isn't its kill
+    if {-last attacker::%{_owner}%} is {_dummy}:
+        delete {-last attacker::%{_owner}%}
+    # leaving while tagged counts as combat logging
+    delete {-combat tag::%{_dummy}%}
+    clear {_dummy}'s inventory
+    set {_uuid} to "%uuid of {_dummy}%"
+    set {-vanish::%{_uuid}%} to now
+    FakePlayers.remove({_dummy})
+    delete {-vanish::%{_uuid}%}
+
+# it hurts, but can't kill, or be killed
+on damage of player with priority highest:
+    {-ability dummy} is set
+    if victim isn't {-ability dummy}:
+        {-last attacker::%victim%} is {-ability dummy}
+    final damage >= victim's health
+    cancel event
+
 # ---------- presets ----------
 
-# preset fields: tier, enchants, level (share of max), legendaries, vanilla. "impossible" = everything maxed
+# preset fields: tier, enchants, level (share of max), legendaries, vanilla (share of levels 1-5),
+# vanilla past 5 (share of the pricey levels above that). "impossible" = everything maxed
 on load:
     delete {-dummy presets::*}
     delete {-dummy preset::*}
-    dummyPresetDefine("new player", "&a", lime dye, 0, 2, 0.25, 0, 0.34)
-    dummyPresetDefine("solid player", "&e", yellow dye, 1, 5, 0.6, 0, 0.67)
-    dummyPresetDefine("strong player", "&6", orange dye, 3, 9, 0.85, 2, 1)
-    dummyPresetDefine("maxed player", "&c", red dye, 4, 12, 1, 4, 1)
-    dummyPresetDefine("impossible", "&5", nether star, 4, 0, 1, 0, 1)
+    dummyPresetDefine("noob", "&f", white dye, 0, 0, 0, 0, 0, 0)
+    dummyPresetDefine("new player", "&a", lime dye, 0, 2, 0.25, 0, 0.34, 0)
+    dummyPresetDefine("solid player", "&e", yellow dye, 1, 5, 0.6, 0, 0.67, 0)
+    dummyPresetDefine("strong player", "&6", orange dye, 3, 9, 0.85, 2, 1, 0.6)
+    dummyPresetDefine("maxed player", "&c", red dye, 5, 12, 1, 4, 1, 1)
+    dummyPresetDefine("impossible", "&5", nether star, 5, 0, 1, 0, 1, 1)
 
-function dummyPresetDefine(name: text, color: text, icon: item, tier: integer, enchants: integer, level: number, legendaries: integer, vanilla: number):
+function dummyPresetDefine(name: text, color: text, icon: item, tier: integer, enchants: integer, level: number, legendaries: integer, vanilla: number, vanilla past 5: number):
     add {_name} to {-dummy presets::*}
     set {-dummy preset::%{_name}%::color} to {_color}
     set {-dummy preset::%{_name}%::icon} to {_icon}
@@ -49,12 +206,16 @@ function dummyPresetDefine(name: text, color: text, icon: item, tier: integer, e
     set {-dummy preset::%{_name}%::level} to {_level}
     set {-dummy preset::%{_name}%::legendaries} to {_legendaries}
     set {-dummy preset::%{_name}%::vanilla} to {_vanilla}
+    set {-dummy preset::%{_name}%::vanilla past 5} to {_vanilla past 5}
 
 function dummyPresetButton(preset: text) :: item:
     set {_color} to {-dummy preset::%{_preset}%::color}
     if {_preset} is "impossible":
         add "&7Every enchantment, ascended where it can be," to {_lore::*}
         add "&7ultimates included. Max vanilla enchants." to {_lore::*}
+    else if {_preset} is "noob":
+        add "&7Fresh starter gear: no tier," to {_lore::*}
+        add "&7no enchants, no vanilla enchants." to {_lore::*}
     else:
         add "&7Tier &f%{-dummy preset::%{_preset}%::tier}% &7items with &f%{-dummy preset::%{_preset}%::enchants}% &7random enchants" to {_lore::*}
         add "&7at &f%{-dummy preset::%{_preset}%::level} * 100%%% &7of their max level." to {_lore::*}
@@ -139,8 +300,15 @@ function dummyPresetItem(preset: text, type: text) :: item:
         set {_vanilla::*} to "protection"
     else if {_type} is "bow":
         set {_vanilla::*} to "power", "punch" and "flame"
+    # noob: none at all
+    if {-dummy preset::%{_preset}%::vanilla} is 0:
+        delete {_vanilla::*}
     for {_name} in {_vanilla::*}:
-        set {_level} to max(1, ceil({-vanilla enchantment::%{_name}%::max level} * {-dummy preset::%{_preset}%::vanilla}))
+        # 1-5 and the costly 6-10 (protection) scale apart, so a mid kit doesn't get protection 7
+        set {_max} to {-vanilla enchantment::%{_name}%::max level}
+        set {_level} to max(1, ceil(min({_max}, 5) * {-dummy preset::%{_preset}%::vanilla}))
+        if {_max} > 5:
+            add round(({_max} - 5) * {-dummy preset::%{_preset}%::vanilla past 5}) to {_level}
         enchant {_item} with ("%{_name}% %{_level}%" parsed as enchantment type)
     return {_item}
 
@@ -254,6 +422,7 @@ function dummyForget(dummy: entity):
     remove {_dummy} from {-dummies::*}
 
 function dummyClearAll():
+    dummyAbilityRemove()
     for {_dummy} in {-dummies::*}:
         delete {-dummy::%{_dummy}%}
         delete {-cached enchantments::%{_dummy}%::*}

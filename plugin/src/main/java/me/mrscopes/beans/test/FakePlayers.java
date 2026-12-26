@@ -8,11 +8,14 @@ import io.netty.channel.embedded.EmbeddedChannel;
 import io.netty.util.ReferenceCountUtil;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.phys.Vec3;
 import org.bukkit.Location;
 import org.bukkit.craftbukkit.CraftWorld;
 import org.bukkit.entity.Player;
@@ -37,7 +40,7 @@ public final class FakePlayers {
 
     /** Joins a fake player with this name (max 16 characters) at {@code at}, or returns the one already on. */
     public static Player spawn(String name, Location at) {
-        UUID uuid = UUID.nameUUIDFromBytes(("FakePlayer:" + name).getBytes(StandardCharsets.UTF_8));
+        UUID uuid = id(name);
         ServerPlayer existing = FAKES.get(uuid);
         if (existing != null && !existing.isRemoved()) {
             existing.getBukkitEntity().teleport(at);
@@ -61,8 +64,37 @@ public final class FakePlayers {
 
         server.getPlayerList().placeNewPlayer(connection, player, CommonListenerCookie.createInitial(profile, false));
         FAKES.put(uuid, player);
+        // nothing can hurt them until their game says it's loaded
+        player.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
         player.getBukkitEntity().teleport(at);
         return player.getBukkitEntity();
+    }
+
+    /** the uuid the fake player with this name has, on or not */
+    public static UUID id(String name) {
+        return UUID.nameUUIDFromBytes(("FakePlayer:" + name).getBytes(StandardCharsets.UTF_8));
+    }
+
+    /**
+     * What their own game would do in a tick: moves them by their velocity (dashes, knockback), and turns them to
+     * look at a point. falls: whether gravity pulls them.
+     */
+    public static void tick(Player player, Location lookAt, boolean falls) {
+        ServerPlayer handle = FAKES.get(player.getUniqueId());
+        if (handle == null || handle.isRemoved()) return;
+        Vec3 moving = handle.getDeltaMovement();
+        if (moving.lengthSqr() > 1.0E-6) handle.move(MoverType.SELF, moving);
+        double drag = handle.onGround() ? 0.546 : 0.91;
+        double up = handle.onGround() && moving.y < 0 ? 0 : moving.y;
+        handle.setDeltaMovement(moving.x * drag, (up - (falls ? 0.08 : 0)) * 0.98, moving.z * drag);
+
+        Location eye = player.getEyeLocation();
+        if (lookAt.getWorld() != eye.getWorld() || lookAt.distanceSquared(eye) < 0.01) return;
+        Location facing = eye.setDirection(lookAt.toVector().subtract(eye.toVector()));
+        handle.setYRot(facing.getYaw());
+        handle.setXRot(facing.getPitch());
+        handle.setYHeadRot(facing.getYaw());
+        handle.setYBodyRot(facing.getYaw());
     }
 
     public static boolean isFake(Player player) {
