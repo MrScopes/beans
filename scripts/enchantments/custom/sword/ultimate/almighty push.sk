@@ -1,0 +1,122 @@
+ultimate sword enchantment:
+    id: "almighty_push"
+    display: "&f<sprite:items:item/echo_shard> <gradient:#8E6BD8:#F1E8FF:#8E6BD8><bold>Almighty Push"
+    color: "#B79BEF"
+    max level: 10
+    shape: "x  x/xxxx/x  x"
+    priority: 0
+    item: echo shard
+    cost: "normal"
+
+    > "radius":
+        lvl. 1: 12
+        lvl. 2: 12
+        lvl. 3: 12
+        lvl. 4: 12
+        lvl. 5: 16
+        lvl. 6: 16
+        lvl. 7: 16
+        lvl. 8: 16
+        lvl. 9: 16
+        lvl. 10: 20
+
+    # hearts when it reaches them
+    > "damage":
+        lvl. 1: 4
+        lvl. 2: 4
+        lvl. 3: 4
+        lvl. 4: 4
+        lvl. 5: 4
+        lvl. 6: 6
+        lvl. 7: 6
+        lvl. 8: 6
+        lvl. 9: 6
+        lvl. 10: 8
+
+    # hearts on top when they're thrown into a wall or the ground
+    > "wall":
+        lvl. 1: 2
+        lvl. 2: 2
+        lvl. 3: 2
+        lvl. 4: 2
+        lvl. 5: 2
+        lvl. 6: 3
+        lvl. 7: 3
+        lvl. 8: 3
+        lvl. 9: 3
+        lvl. 10: 4
+
+    # no elytra or jumping after
+    > "disable":
+        lvl. 1: 2 seconds
+        lvl. 2: 2 seconds
+        lvl. 3: 2 seconds
+        lvl. 4: 2 seconds
+        lvl. 5: 3 seconds
+        lvl. 6: 3 seconds
+        lvl. 7: 3 seconds
+        lvl. 8: 3 seconds
+        lvl. 9: 3 seconds
+        lvl. 10: 4 seconds
+
+    > "slowness":
+        lvl. 1: potion effect of slowness 2 for 2 seconds
+        lvl. 2: potion effect of slowness 2 for 2 seconds
+        lvl. 3: potion effect of slowness 2 for 2 seconds
+        lvl. 4: potion effect of slowness 2 for 2 seconds
+        lvl. 5: potion effect of slowness 2 for 3 seconds
+        lvl. 6: potion effect of slowness 2 for 3 seconds
+        lvl. 7: potion effect of slowness 2 for 3 seconds
+        lvl. 8: potion effect of slowness 2 for 3 seconds
+        lvl. 9: potion effect of slowness 2 for 3 seconds
+        lvl. 10: potion effect of slowness 2 for 4 seconds
+
+    ability:
+        id: "almighty_push"
+        bind: "sneak right click"
+
+        > "cooldown":
+            lvl. 1: 90 seconds
+            lvl. 2: 87 seconds
+            lvl. 3: 84 seconds
+            lvl. 4: 81 seconds
+            lvl. 5: 78 seconds
+            lvl. 6: 75 seconds
+            lvl. 7: 72 seconds
+            lvl. 8: 69 seconds
+            lvl. 9: 66 seconds
+            lvl. 10: 55 seconds
+
+options:
+    # ticks before it goes off, and how many blocks you rise in that time
+    charge: 24
+    height: 10
+    # how hard it throws (blocks a tick, less further out)
+    force: 2.2
+    # it reaches everything below you down to this y, builds too (y 0 is the ground, that stays)
+    bottom: 0
+
+local function getDescription(level: integer) :: string:
+    set {_radius} to "radius" of "almighty_push" at {_level}
+    set {_damage} to "damage" of "almighty_push" at {_level}
+    set {_wall} to "wall" of "almighty_push" at {_level}
+    set {_disable} to "disable" of "almighty_push" at {_level}
+    set {_slowness} to "slowness" of "almighty_push" at {_level}
+    set {_effects} to "&f%effectDisplay("elytra disable", customDuration: {_disable}, showAmplifier: false)%&8, &f%effectDisplay("jump disable", customDuration: {_disable}, showAmplifier: false)%&8, &f%effectDisplay({_slowness})%"
+    return "&e[<almighty_push>] &7rise &f{@height}m &7over &f%{@charge} / 20%s&7, which clears your own &f%effectDisplay("elytra disable", showAmplifier: false, showDuration: false)%%nl%&7then crush everything below you within &f%{_radius}%m&7, builds too &8(&c%{_damage}%&f<sprite:gui:hud/heart/full>&8, %{_effects}%&8)%nl%&7hitting a wall or the ground deals &c%{_wall}%&f<sprite:gui:hud/heart/full> &7more, enemy arrows are knocked back"
+
+local function almighty_push(player: player, level: integer):
+    if enchantAlmightyPush({_player}, {_level}, "radius" of "almighty_push" at {_level}, {@charge}, {@height}, {@force}, {@bottom}) isn't true:
+        resetEnchantCooldown({_player}, "almighty_push")
+
+# wall: they were thrown into one, or into the ground
+function almightyPushHit(victim: entity, owner: entity, level: integer, wall: boolean):
+    if {_wall} is true:
+        damage({_victim}, {_owner}, "wall" of "almighty_push" at {_level}, "almighty_push")
+        stop
+    damage({_victim}, {_owner}, "damage" of "almighty_push" at {_level}, "almighty_push")
+    {_victim} is alive
+    set {_disable} to "disable" of "almighty_push" at {_level}
+    customEffect({_victim}, "elytra disable", {_disable})
+    customEffect({_victim}, "jump disable", {_disable})
+    add ("slowness" of "almighty_push" at {_level}) to {_victim}'s potion effects
