@@ -1,21 +1,21 @@
 # donator ranks: supporter, elite, mythic. all cosmetic (names), same perks (beans.donor)
-# the store runs /purchase {player} rank|expire <tier>
+# one-time purchases. the store runs /purchase {player} rank|expire <tier> (expire: refunds/chargebacks)
 
 options:
-    store: https://beans2026.craftingstore.net/package/
-    # CraftingStore package ids of the subscriptions (0: not on the store yet)
-    supporter-package: 0
-    elite-package: 0
-    mythic-package: 0
-    # Discord role ids given to linked members while they're subscribed ("": no role yet)
+    store: https://store.mrscopes.us
+    # store package ids (0: not on the store yet)
+    supporter-package: 1625599
+    elite-package: 1625600
+    mythic-package: 1625602
+    # Discord role ids given to linked members who own the rank ("": no role yet)
     supporter-role: ""
     elite-role: ""
     mythic-role: ""
 
 on load:
     set {-donor tiers::*} to "supporter", "elite" and "mythic"
-    set {-donor tier::supporter::price} to "$7.99"
-    set {-donor tier::elite::price} to "$19.99"
+    set {-donor tier::supporter::price} to "$8.99"
+    set {-donor tier::elite::price} to "$24.99"
     set {-donor tier::mythic::price} to "$39.99"
     set {-donor tier::supporter::package} to {@supporter-package}
     set {-donor tier::elite::package} to {@elite-package}
@@ -61,7 +61,7 @@ command /prefixes:
 
 # ---------- names ----------
 
-# the prefix shown for this group: its own (the subscriptions' are just an icon: ❤ ✦ ❖), except
+# the prefix shown for this group: its own (the donor ranks' are just an icon: ❤ ✦ ❖), except
 # mythic's ❖ is in the gradient they picked
 function donorPrefix(player: offline player, group: text) :: text:
     if {_group} is "mythic":
@@ -192,11 +192,12 @@ on inventory close:
 command /buy:
     aliases: /store
     trigger:
-        set {_menu} to chest inventory with 3 rows named "&8Beans Store"
+        set {_menu} to chest inventory with 3 rows named "&8beans"
         set {_info} to 1 of book
-        set name of {_info} to formatted "<!italic>&b&lBeans Store"
-        set lore of {_info} to formatted "<!italic>&7Every rank is &fpurely cosmetic&7.", formatted "<!italic>&7Nothing that helps you play is for sale:", formatted "<!italic>&7no beacons, spins, vaults or boosts.", "", formatted "<!italic>&7Ranks are monthly subscriptions.", formatted "<!italic>&aCancel anytime&7, from the store.", "", formatted "<!italic>&7Thank you for keeping Beans running!"
+        set name of {_info} to formatted "<!italic>&b&lbeans"
+        set lore of {_info} to formatted "<!italic>&7Every rank is &fpurely cosmetic&7.", formatted "<!italic>&7Nothing that helps you play is for sale:", formatted "<!italic>&7no beacons, spins, vaults or boosts.", "", formatted "<!italic>&7Thank you for keeping beans running!", "", formatted "<!italic>&eClick to open the store"
         set slot 4 of {_menu} to {_info}
+        set {-buy menu::%player%::4} to "store"
         set {_slot} to 11
         for {_tier} in {-donor tiers::*}:
             set slot {_slot} of {_menu} to donorTierItem(player, {_tier})
@@ -209,8 +210,7 @@ function donorTierItem(player: player, tier: text) :: item:
     set {_item} to {-donor tier::%{_tier}%::icon}
     set {_color} to {-donor tier::%{_tier}%::color}
     set name of {_item} to formatted "<!italic>%donorTitle({_player}, {_tier})%"
-    add formatted "<!italic>&f%{-donor tier::%{_tier}%::price}% &7/ month" to {_lore::*}
-    add formatted "<!italic>&aCancel anytime&8. &7Renews monthly until you do." to {_lore::*}
+    add formatted "<!italic>&f%{-donor tier::%{_tier}%::price}%" to {_lore::*}
     add "" to {_lore::*}
     add formatted "<!italic>&7Your name&8: %donorPrefix({_player}, {_tier})%%donorName({_player}, {_tier}, {_player}'s name)%" to {_lore::*}
     add "" to {_lore::*}
@@ -230,9 +230,9 @@ function donorTierItem(player: player, tier: text) :: item:
     add "" to {_lore::*}
     add formatted "<!italic>&8Cosmetic only: no gameplay advantages." to {_lore::*}
     if group of {_player} is {_tier}:
-        add formatted "<!italic>&aYou're subscribed. Thank you!" to {_lore::*}
+        add formatted "<!italic>&aYou own this rank. Thank you!" to {_lore::*}
     else:
-        add formatted "<!italic>&eClick to subscribe!" to {_lore::*}
+        add formatted "<!italic>&eClick to buy!" to {_lore::*}
     set lore of {_item} to {_lore::*}
     return {_item}
 
@@ -243,12 +243,14 @@ on inventory click:
     set {_tier} to {-buy menu::%player%::%index of event-slot%}
     {_tier} is set
     close player's inventory
+    if {_tier} is "store":
+        send formatted "<click:open_url:'{@store}'><hover:show_text:'<gray>{@store}'>&eClick to open the &bbeans store</hover></click>" to player
+        stop
     set {_package} to {-donor tier::%{_tier}%::package}
     if {_package} is 0:
         send "&cThat rank isn't on the store yet. Check back soon!" to player
     else:
-        send formatted "<click:open_url:'{@store}%{_package}%'>&bClick here to subscribe to %donorTitle(player, {_tier})%&b!</click>" to player
-        send "&7It renews monthly, and you can cancel anytime from the store." to player
+        send formatted "<click:open_url:'{@store}/package/%{_package}%'><hover:show_text:'<gray>{@store}/package/%{_package}%'>&eClick to buy %donorTitle(player, {_tier})%&e! &7(%{-donor tier::%{_tier}%::price}%)</hover></click>" to player
 
 on inventory close:
     {-buy menu::%player%} is set
@@ -266,15 +268,15 @@ command /purchase <offline player> <text> <text>:
             if {-donor tiers::*} contains {_rank}:
                 add {_rank} to groups of {_player}
                 donorDiscordSync({_player})
-                broadcast "", formatted " &7%playerDisplay({_player})% &7subscribed to %donorTitle({_player}, {_rank})%&8!", " &7Ranks are cosmetic: see them with /buy&8.", ""
-                send "&bThank you for supporting Beans!" to {_player}
+                broadcast "", formatted " &7%playerDisplay({_player})% &7bought %donorTitle({_player}, {_rank})%&8!", " &7Ranks are cosmetic: see them with /buy&8.", ""
+                send "&bThank you for supporting beans!" to {_player}
                 if {_rank} is "mythic":
                     send "&7Pick your name's gradient with &f/gradient&7." to {_player}
             else:
                 send "UNKNOWN RANK: %{_rank}%" to console
                 send "You purchased a rank but it's unknown. report this asap. '%{_rank}%'" to {_player}
 
-        # a month ran out unpaid (or was cancelled)
+        # refunded or charged back
         else if arg 2 is "expire":
             set {_rank} to arg 3
             if {-donor tiers::*} doesn't contain {_rank}:
@@ -282,11 +284,11 @@ command /purchase <offline player> <text> <text>:
             else:
                 remove {_rank} from groups of {_player}
                 donorDiscordSync({_player})
-                send "&7Your %donorTitle({_player}, {_rank})% &7subscription ended. Thanks for supporting Beans!" to {_player}
+                send "&7Your %donorTitle({_player}, {_rank})% &7rank was removed." to {_player}
 
 # ---------- Discord roles ----------
 
-# a linked member gets the role of each tier they're subscribed to, and loses the rest
+# a linked member gets the role of each tier they own, and loses the rest
 function donorDiscordSync(player: offline player):
     set {_id} to {discord linked account.%{_player}%}
     if {_id} is set:
