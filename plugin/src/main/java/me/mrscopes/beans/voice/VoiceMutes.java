@@ -17,7 +17,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Keeps muted players (staff/punishments.sk, {mute::<uuid>::*}) out of Simple Voice Chat.
+ * Keeps muted players (staff/punishments.sk, {voice mute::<uuid>::*}) out of Simple Voice Chat.
  *
  * Voice runs on its own threads, many packets a second per speaker, and Skript can only be asked on
  * the main thread. So this keeps a copy of who is muted and until when: read on join, and again

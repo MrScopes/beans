@@ -42,11 +42,11 @@ function remainingPunishmentDuration(type: text, target: offline player) :: obje
 		return {_left}
 
 # for voice chat (the beans plugin's me.mrscopes.beans.voice): when a mute ends, as unix millis.
-# 0: not muted, -1: muted forever
+# 0: not muted, -1: muted forever. {mute::<uuid>::*} is chat, {voice mute::<uuid>::*} is voice
 function voiceMuteEnd(player: offline player) :: number:
-	if {mute::%{_player}%::reason} isn't set:
+	if {voice mute::%{_player}%::reason} isn't set:
 		return 0
-	set {_remaining} to remainingPunishmentDuration("mute", {_player})
+	set {_remaining} to remainingPunishmentDuration("voice mute", {_player})
 	if {_remaining} isn't set:
 		return 0
 	if {_remaining} is "forever":
@@ -56,12 +56,12 @@ function voiceMuteEnd(player: offline player) :: number:
 # tells a muted player trying to talk in voice chat why nobody hears them, like chat does.
 # an expired mute is cleared (and voice told) instead
 function voiceMutedNotice(player: player):
-	{mute::%{_player}%::reason} is set
-	set {_remaining} to remainingPunishmentDuration("mute", {_player})
+	{voice mute::%{_player}%::reason} is set
+	set {_remaining} to remainingPunishmentDuration("voice mute", {_player})
 	if {_remaining} is set:
-		send punishmentMessage("&6You are Muted &8(&7voice chat&8)", {_player}, {mute::%{_player}%::reason}, {_remaining}, {mute::%{_player}%::punished at}, {mute::%{_player}%::punished by}) to {_player}
+		send punishmentMessage("&6You are Muted &8(&7voice chat&8)", {_player}, {voice mute::%{_player}%::reason}, {_remaining}, {voice mute::%{_player}%::punished at}, {voice mute::%{_player}%::punished by}) to {_player}
 	else:
-		delete {mute::%{_player}%::*}
+		delete {voice mute::%{_player}%::*}
 		voiceMuteRefresh({_player})
 
 function addToPunishHistory(player: offline player, type: text, reason: text, duration: object, punished at: date, staff: offline player):
@@ -152,16 +152,23 @@ function applyPunishment(target: offline player, punishment type: text, duration
 		addToPunishHistory({_target}, "Ban", {_reason}, {_duration}, {ban::%{_target}%::punished at}, {_staff})
 		return "&a%{_target}% has been banned."
 
-	if {_punishment type} is "Mute":
-		set {mute::%{_target}%::reason} to {_reason}
-		set {mute::%{_target}%::duration} to {_duration}
-		set {mute::%{_target}%::punished at} to now
-		set {mute::%{_target}%::punished by} to {_staff}
-		notifyPunishment(punishmentMessage("&6Player Muted", {_target}, {_reason}, {_duration}, {mute::%{_target}%::punished at}, {_staff}), {_silent})
-		addToPunishHistory({_target}, "Mute", {_reason}, {_duration}, {mute::%{_target}%::punished at}, {_staff})
+	# "Mute" is chat and voice, the others only that one
+	if {_punishment type} is "Mute", "Chat Mute" or "Voice Mute":
+		if {_punishment type} is "Mute" or "Chat Mute":
+			add "mute" to {_kinds::*}
+		if {_punishment type} is "Mute" or "Voice Mute":
+			add "voice mute" to {_kinds::*}
+		set {_now} to now
+		for {_kind} in {_kinds::*}:
+			set {%{_kind}%::%{_target}%::reason} to {_reason}
+			set {%{_kind}%::%{_target}%::duration} to {_duration}
+			set {%{_kind}%::%{_target}%::punished at} to {_now}
+			set {%{_kind}%::%{_target}%::punished by} to {_staff}
+		notifyPunishment(punishmentMessage("&6Player %{_punishment type}%d", {_target}, {_reason}, {_duration}, {_now}, {_staff}), {_silent})
+		addToPunishHistory({_target}, {_punishment type}, {_reason}, {_duration}, {_now}, {_staff})
 		# voice chat (the beans plugin) follows right away
 		voiceMuteRefresh({_target})
-		return "&a%{_target}% has been muted."
+		return "&a%{_target}% has been %{_punishment type} in lower case%d."
 
 	return "&cInvalid punishment type."
 
@@ -175,13 +182,19 @@ function removePunishment(target: offline player, type: text, staff: offline pla
 		return "&a%{_target}% has been unbanned."
 
 	if {_type} is "Mute":
-		if {mute::%{_target}%::reason} is not set:
+		if all:
+			{mute::%{_target}%::reason} is not set
+			{voice mute::%{_target}%::reason} is not set
+		then:
 			return "&cPlayer %{_target}% is not muted."
+		# chat and voice
 		delete {mute::%{_target}%::*}
+		delete {voice mute::%{_target}%::*}
 		voiceMuteRefresh({_target})
 		broadcast punishmentMessage("&aPlayer Unmuted", {_target}, {_}, {_}, {_}, {_staff})
 		addToPunishHistory({_target}, "Unmute", "N/A", "N/A", now, {_staff})
 		return "&a%{_target}% has been unmuted."
+
 
 	return "&cInvalid punishment type."
 
@@ -227,6 +240,7 @@ command /unmute <offline player>:
 	trigger:
 		send removePunishment(arg 1, "Mute", player) to player
 
+
 command /history <offline player> <integer=1>:
 	permission: beans.mod
 	usage: &c/history <player>
@@ -248,68 +262,115 @@ command /punish <offline player>:
 	permission: beans.mod
 	usage: &c/punish <player>
 	trigger:
-		set {_target} to arg 1
-		set {_history} to punishmentHistoryDisplay({_target})
-		open new notice dialog to player:
-			title: ""
-			can_close_with_escape: true
-			after_action: "close"
-			body:
-				add text body:
-					# formatted: staff names come from playerDisplay, which is minimessage
-					contents: formatted "&3Punishment History for &b%{_target}%%nl%%nl%%{_history}%"
-					width: 400
-			inputs:
-				add single option input:
-					key: "punishment_type"
-					label: "&fPunishment Type"
-					width: 250
-					options:
-						add options entry:
-							id: "Ban"
-							display: "Ban"
-							initial: true
-						add options entry:
-							id: "Mute"
-							display: "Mute"
-						add options entry:
-							id: "Kick"
-							display: "Kick"
-						add options entry:
-							id: "Warn"
-							display: "Warn"
-				add text input:
-					key: "duration"
-					label: "&fDuration"
-					initial: "1 day"
-					max_length: 32
-					width: 250
-				add text input:
-					key: "reason"
-					label: "&fReason"
-					initial: ""
-					max_length: 256
-					width: 400
-					multiline_max_lines: 3
-					multiline_height: 60
-				add boolean input:
-					key: "silent"
-					label: "&fSilent"
-					initial: false
-					on_true: "true"
-					on_false: "false"
-			action:
+		punishMenu(player, arg 1)
+
+# first the punishment, then punishForm asks for the rest
+function punishMenu(player: player, target: offline player):
+	set {_types::Warn} to "&eWarn||&7Only a message, they have to be online"
+	set {_types::Kick} to "&6Kick||&7They can come right back"
+	set {_types::Mute} to "&6Mute||&7Voice, chat or both"
+	set {_types::Ban} to "&cBan||&7They can't join"
+	open multi action dialog to {_player}:
+		title: "Punish %{_target}%"
+		columns: 1
+		after_action: "none"
+		body:
+			add text body:
+				# formatted: staff names come from playerDisplay, which is minimessage
+				contents: formatted "&3Punishment History for &b%{_target}%%nl%%nl%%punishmentHistoryDisplay({_target})%"
+				width: 400
+		actions:
+			for {_type} in "Warn", "Kick", "Mute" and "Ban":
+				set {_look::*} to split {_types::%{_type}%} at "||"
 				add callback action button:
-					label: "&cApply Punishment"
-					tooltip: "&7Punish %{_target}%"
+					label: {_look::1}
+					tooltip: {_look::2}
 					width: 200
 					trigger:
-						set {_type} to string tag "punishment_type" of event-nbt
-						set {_duration input} to string tag "duration" of event-nbt
-						set {_reason} to string tag "reason" of event-nbt
-						set {_silent} to boolean tag "silent" of event-nbt
-						set {_result} to applyPunishment({_target}, {_type}, {_duration input}, {_reason}, {_silent}, event-player)
-						send {_result} to event-player
+						punishForm({_player}, {_target}, {_type})
+
+# what they typed comes back with the error if it didn't work
+function punishForm(player: player, target: offline player, type: text, error: text = "", duration: text = "1 day", reason: text = "", silent: boolean = false, voice: boolean = true, chat: boolean = true):
+	set {_body} to "&3Punishment History for &b%{_target}%%nl%%nl%%punishmentHistoryDisplay({_target})%"
+	if {_error} isn't "":
+		set {_body} to "%{_body}%%nl%%nl%%{_error}%"
+	open multi action dialog to {_player}:
+		title: "%{_type}% %{_target}%"
+		columns: 1
+		after_action: "none"
+		body:
+			add text body:
+				contents: formatted {_body}
+				width: 400
+		inputs:
+			if {_type} is "Mute":
+				add boolean input:
+					key: "voice"
+					label: "&fVoice"
+					initial: {_voice}
+					on_true: "true"
+					on_false: "false"
+				add boolean input:
+					key: "chat"
+					label: "&fChat"
+					initial: {_chat}
+					on_true: "true"
+					on_false: "false"
+			if {_type} is "Mute" or "Ban":
+				add text input:
+					key: "duration"
+					label: "&fDuration &7(1d, 2h30m, 1mo, forever)"
+					initial: {_duration}
+					max_length: 32
+					width: 250
+			add text input:
+				key: "reason"
+				label: "&fReason"
+				initial: {_reason}
+				max_length: 256
+				width: 400
+				multiline_max_lines: 3
+				multiline_height: 60
+			add boolean input:
+				key: "silent"
+				label: "&fSilent"
+				initial: {_silent}
+				on_true: "true"
+				on_false: "false"
+		actions:
+			add callback action button:
+				label: "&c%{_type}% %{_target}%"
+				width: 200
+				trigger:
+					set {_duration} to (string tag "duration" of event-nbt) ? "N/A"
+					set {_reason} to (string tag "reason" of event-nbt) ? ""
+					set {_silent} to (boolean tag "silent" of event-nbt) ? false
+					set {_voice} to (boolean tag "voice" of event-nbt) ? true
+					set {_chat} to (boolean tag "chat" of event-nbt) ? true
+					set {_apply} to {_type}
+					if {_type} is "Mute":
+						if {_voice} is false:
+							set {_apply} to "Chat Mute"
+						else if {_chat} is false:
+							set {_apply} to "Voice Mute"
+					if all:
+						{_voice} is false
+						{_chat} is false
+					then:
+						set {_result} to "&cPick voice, chat or both."
+					else:
+						set {_result} to applyPunishment({_target}, {_apply}, {_duration}, {_reason}, {_silent}, {_player})
+					if {_result} starts with "&c":
+						punishForm({_player}, {_target}, {_type}, {_result}, {_duration}, {_reason}, {_silent}, {_voice}, {_chat})
+					else:
+						{_player}.closeDialog()
+						send {_result} to {_player}
+		exit_action:
+			add callback action button:
+				label: "Back"
+				width: 200
+				trigger:
+					punishMenu({_player}, {_target})
 
 on chat:
 	{mute::%player%::reason} is set
