@@ -2,8 +2,86 @@
 
 options:
     duration: 24 hours
-    # active listings at once, unless they have a rank
-    limit: 5
+    # listings on a page: what's inside the frame
+    per page: 28
+
+# ---------- look and sorting ----------
+
+on load:
+    # in the order the sort button goes through them
+    set {-auction sorts::*} to "newest", "ending", "cheapest" and "priciest"
+    set {-auction sort name::newest} to "Time left: most first"
+    set {-auction sort name::ending} to "Time left: least first"
+    set {-auction sort name::cheapest} to "Price: low to high"
+    set {-auction sort name::priciest} to "Price: high to low"
+
+# {auction sort::<uuid>}: how they last sorted it
+function auctionSort(player: player) :: text:
+    set {_sort} to {auction sort::%{_player}%} ? "newest"
+    if {-auction sort name::%{_sort}%} isn't set:
+        return "newest"
+    return {_sort}
+
+function auctionSortStep(player: player, step: number):
+    set {_sort} to auctionSort({_player})
+    set {_count} to size of {-auction sorts::*}
+    loop {_count} times:
+        if {-auction sorts::%loop-value%} is {_sort}:
+            set {_at} to loop-value
+    set {_at} to mod({_at} - 1 + {_step} + {_count}, {_count}) + 1
+    set {auction sort::%{_player}%} to {-auction sorts::%{_at}%}
+
+# a frame around the listings, gold in the corners
+function auctionFrame(inventory: inventory):
+    set slot (integers between 0 and 8) of {_inventory} to black stained glass pane named " "
+    set slot (integers between 45 and 53) of {_inventory} to black stained glass pane named " "
+    set slot (9, 17, 18, 26, 27, 35, 36 and 44) of {_inventory} to gray stained glass pane named " "
+    set slot (0, 1, 7, 8, 45, 46, 52 and 53) of {_inventory} to orange stained glass pane named " "
+    set slot (9, 17, 36 and 44) of {_inventory} to yellow stained glass pane named " "
+
+function auctionSortItem(player: player) :: item:
+    set {_sort} to auctionSort({_player})
+    for {_each} in {-auction sorts::*}:
+        if {_each} is {_sort}:
+            add "&a▸ %{-auction sort name::%{_each}%}%" to {_lore::*}
+        else:
+            add "&8  &7%{-auction sort name::%{_each}%}%" to {_lore::*}
+    add "" and "&eClick &7for the next, &eright click &7for the last" to {_lore::*}
+    set {_item} to hopper named "&6Sort"
+    set lore of {_item} to {_lore::*}
+    return {_item}
+
+function auctionInfoItem(player: player, count: number) :: item:
+    set {_mine} to auctionActiveCount({_player})
+    set {_limit} to auctionLimit({_player})
+    set {_shown} to "∞"
+    if {_limit} >= 0:
+        set {_shown} to "%{_limit}%"
+    set {_item} to gold ingot named "&6&lAuction House"
+    set lore of {_item} to "&7For sale: &f%{_count}%", "&7Your listings: &f%{_mine}%&8/&f%{_shown}%", "", "&7Hold an item and run &f/ah list <price>", "&7to sell it. Listings last &f{@duration}&7."
+    enchant {_item} with unbreaking 1
+    return {_item} with all item flags
+
+# active listings at once: 5 more with each upgrade tier's level (gui/tiers.sk), none at level 100 or with a rank. -1 = no limit
+function auctionLimit(player: player) :: number:
+    if any:
+        {_player} has permission "beans.donor"
+        ({level::%{_player}%} ? 0) >= 100
+    then:
+        return -1
+    set {_limit} to 5
+    for {_tier} in 2, 3, 4 and 5:
+        if ({level::%{_player}%} ? 0) >= tierLevelRequirement({_tier}):
+            set {_limit} to {_tier} * 5
+    return {_limit}
+
+# why they can't list more, and when they'll get more
+function auctionLimitMessage(player: player) :: text:
+    set {_message} to "&cYou already have %auctionLimit({_player})% active listings."
+    for {_tier} in 2, 3, 4 and 5:
+        if ({level::%{_player}%} ? 0) < tierLevelRequirement({_tier}):
+            return "%{_message}% &7Level &f%tierLevelRequirement({_tier})% &7lets you list &f%{_tier} * 5%&7, level &f100 &7(or any rank, &f/buy&7) as many as you want."
+    return "%{_message}% &7Level &f100 &7(or any rank, &f/buy&7) lists as many as you want."
 
 # true once a listing's time is up (and marks it)
 function auctionExpired(id: text) :: boolean:
@@ -71,14 +149,16 @@ function auctionHouse(player: player, page: integer):
         for {_id} in auctionIds():
             if auctionExpired({_id}) is false:
                 add {_id} to {_active::*}
-        set {_max page} to ceil(size of {_active::*} / 45)
+        set {_max page} to ceil(size of {_active::*} / {@per page})
         if {_max page} is 0:
             set {_max page} to 1
         set {_page} to clamp({_page}, 1, {_max page})
 
         # built async and only swapped in as it opens: swapping early let the old page's items get taken (dupe)
         set {_inventory} to chest inventory with 6 rows named "&8Auction House (Page %{_page}%/%{_max page}%)"
-        set slot (integers between 45 and 53) of {_inventory} to black stained glass pane named " "
+        auctionFrame({_inventory})
+        set slot 4 of {_inventory} to auctionInfoItem({_player}, size of {_active::*})
+        set slot 47 of {_inventory} to auctionSortItem({_player})
 
         set {_expired} to size of auctionExpiredIds({_player})
         set {_button} to paper named "&fExpired Auctions" with lore "&7Your listings that ran out of time." and "&7Take them back or list them again."
@@ -87,15 +167,27 @@ function auctionHouse(player: player, page: integer):
         set slot 49 of {_inventory} to {_button}
 
         if {_page} > 1:
-            set slot 48 of {_inventory} to red stained glass pane named "&cPrevious Page"
+            set slot 48 of {_inventory} to arrow named "&e« Previous Page"
 
         if {_page} < {_max page}:
-            set slot 50 of {_inventory} to green stained glass pane named "&aNext Page"
+            set slot 50 of {_inventory} to arrow named "&eNext Page »"
 
-        sort {_active::*} in descending order based on {auction::%input%::started at}
+        if size of {_active::*} is 0:
+            set slot 22 of {_inventory} to paper named "&7Nothing for sale" with lore "&8Be the first: /ah list <price>"
+
+        # they all last as long, so the newest is the one with the most time left
+        set {_sort} to auctionSort({_player})
+        if {_sort} is "newest":
+            sort {_active::*} in descending order based on {auction::%input%::started at}
+        else if {_sort} is "ending":
+            sort {_active::*} in ascending order based on {auction::%input%::started at}
+        else if {_sort} is "cheapest":
+            sort {_active::*} in ascending order based on {auction::%input%::price}
+        else:
+            sort {_active::*} in descending order based on {auction::%input%::price}
 
         for {_entry} in {_active::*}:
-            set {_entry page} to ceil(loop-iteration-2 / 45)
+            set {_entry page} to ceil(loop-iteration-2 / {@per page})
             if {_entry page} < {_page}:
                 continue
             if {_entry page} > {_page}:
@@ -113,12 +205,12 @@ function auctionHouse(player: player, page: integer):
                 set {_item} to {_fresh}
             set {_seller} to {auction::%{_entry}%::seller}
             set {_price} to {auction::%{_entry}%::price}
-            set {_dif} to difference between now and {auction::%{_entry}%::started at}
+            set {_ends} to {@duration} after {auction::%{_entry}%::started at}
 
             add "" to lore of {_item}
             add "&fPrice&8: &a$%formatNumber({_price})%" to lore of {_item}
             add "&fSeller&8: &f%{_seller}%" to lore of {_item}
-            add "&fStarted&8: &f%{_dif}% ago" to lore of {_item}
+            add "&fTime left&8: &e%timeFormat(difference between now and {_ends})%" to lore of {_item}
             add "" to lore of {_item}
             if {_seller} is {_player}:
                 add "&eClick to take it off the house." to lore of {_item}
@@ -145,14 +237,24 @@ on inventory click:
     cancel event
     event-inventory is player's current inventory
 
-    if index of event-slot is 48:
-        auctionHouse(player, {-auction page::%player%} - 1)
-
-    else if index of event-slot is 50:
-        auctionHouse(player, {-auction page::%player%} + 1)
+    if index of event-slot is 48 or 50:
+        event-slot is an arrow
+        play sound "minecraft:item.book.page_turn" with volume 0.6 to player
+        if index of event-slot is 48:
+            auctionHouse(player, {-auction page::%player%} - 1)
+        else:
+            auctionHouse(player, {-auction page::%player%} + 1)
 
     else if index of event-slot is 49:
         auctionExpiredMenu(player, 1)
+
+    else if index of event-slot is 47:
+        if click type is right mouse button or right mouse button with shift:
+            auctionSortStep(player, -1)
+        else:
+            auctionSortStep(player, 1)
+        play sound "minecraft:ui.button.click" with volume 0.3 and pitch 1.4 to player
+        auctionHouse(player, 1)
 
     else:
         set {_id} to {-auction house ids::%player%::%index of event-slot%}
@@ -223,12 +325,11 @@ command /ah:
                 then:
                     send formatted "&c⚠ &7You're about to list %join ascendedIn(player's tool) with "&7, "% &7on the auction house."
                     send formatted "&7Run &f/ah list %{_price}% &7again within 15 seconds to confirm."
-                # donators (any rank) have no limit
                 else if all:
-                    auctionActiveCount(player) >= {@limit}
-                    player doesn't have permission "beans.donor"
+                    auctionLimit(player) >= 0
+                    auctionActiveCount(player) >= auctionLimit(player)
                 then:
-                    send "&cYour max active auctions is {@limit}. Any rank (/buy) lists without a limit."
+                    send auctionLimitMessage(player)
                 else:
                     # all on the main thread, in one go: the item that's saved is the one taken from
                     # them (off it, they could drop or swap it in between and keep it: a dupe)
@@ -269,11 +370,12 @@ function auctionExpiredMenuOpen(player: player, page: integer):
     delete {-auction expired::%{_player}%::*}
     set {_inventory} to chest inventory with 6 rows named "&8Expired Auctions (Page %{_page}%/%{_max page}%)"
     set slot (integers between 45 and 53) of {_inventory} to black stained glass pane named " "
+    set slot (46, 52 and 53) of {_inventory} to orange stained glass pane named " "
     set slot 45 of {_inventory} to arrow named "&7« Back" with lore "&8The auction house"
     if {_page} > 1:
-        set slot 48 of {_inventory} to red stained glass pane named "&cPrevious Page"
+        set slot 48 of {_inventory} to arrow named "&e« Previous Page"
     if {_page} < {_max page}:
-        set slot 50 of {_inventory} to green stained glass pane named "&aNext Page"
+        set slot 50 of {_inventory} to arrow named "&eNext Page »"
 
     set {_count} to size of {_ids::*}
     if {_count} is 0:
@@ -405,10 +507,10 @@ function auctionRelist(player: player, id: text, input: text):
         auctionRelistDialog({_player}, {_id}, "&cThat isn't a price.")
         stop
     if all:
-        auctionActiveCount({_player}) >= {@limit}
-        {_player} doesn't have permission "beans.donor"
+        auctionLimit({_player}) >= 0
+        auctionActiveCount({_player}) >= auctionLimit({_player})
     then:
-        auctionRelistDialog({_player}, {_id}, "&cYou already have {@limit} active listings. Any rank (/buy) lists without a limit.")
+        auctionRelistDialog({_player}, {_id}, auctionLimitMessage({_player}))
         stop
     set {auction::%{_id}%::price} to {_price}
     set {auction::%{_id}%::started at} to now
