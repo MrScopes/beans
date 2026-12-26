@@ -5,7 +5,8 @@ import:
 
 options:
     name: TradeDummy
-    accept-after: 8 seconds
+    # seconds
+    accept-after: 8
     # gives up and cancels if the trade is still going after this
     max-time: 3 minutes
 
@@ -15,7 +16,7 @@ command /tradetest [<text>]:
         if arg 1 is "clear":
             FakePlayers.removeAll()
             send "&7Removed every fake player."
-        else if {-trade::%player%} is set:
+        else if tradeId(player) is set:
             send "&cFinish or cancel your trade first. &7(/trade)"
         else:
             tradeTestRun(player)
@@ -32,21 +33,23 @@ function tradeTestRun(player: player):
     set {money::%{_dummy}%} to 100
     set {beacons::%{_dummy}%} to 3
     tradeStart({_dummy}, {_player})
-    set {_id} to {-trade::%{_dummy}%}
+    set {_id} to tradeId({_dummy})
+    {_id} is set
 
-    set {trade escrow::%{_dummy}%::1} to diamond
-    set {-trades::%{_id}%::money::%{_dummy}%} to 100
-    set {-trades::%{_id}%::beacons::%{_dummy}%} to 3
-    tradeChanged({_id}, {_dummy})
-    send "&7%{_dummy}'s name% offered &f$100&7, &fa diamond &7and &f3 beacons&7. It accepts once nothing changes for {@accept-after}." to {_player}
+    clear {_dummy}'s inventory
+    set slot 0 of {_dummy}'s inventory to diamond
+    tradeOfferSlot({_dummy}, 0)
+    tradeSetAmount({_dummy}, {_id}, "money", 100)
+    tradeSetAmount({_dummy}, {_id}, "beacons", 3)
+    send "&7%{_dummy}'s name% offered &f$100&7, &fa diamond &7and &f3 beacons&7. It accepts once nothing changes for {@accept-after} seconds." to {_player}
 
     set {_started} to now
-    while {-trade::%{_dummy}%} is {_id}:
+    while tradeId({_dummy}) is {_id}:
         if difference between {_started} and now > {@max-time}:
-            tradeCancel({_id}, "The trade test timed out.")
-        else if {-trades::%{_id}%::ready::%{_dummy}%} isn't true:
-            if difference between {-trades::%{_id}%::changed at} and now >= {@accept-after}:
-                tradeToggleReady({_dummy}, {_id})
+            tradeCancel({_dummy}, "The trade test timed out.")
+        else if tradeReady({_dummy}) is false:
+            if tradeQuietFor({_dummy}) >= {@accept-after}:
+                tradeToggleReady({_dummy})
         wait 10 ticks
 
     wait 3 seconds
@@ -55,5 +58,5 @@ function tradeTestRun(player: player):
 function tradeTestLeave(dummy: player):
     # whatever it got in the trade goes with it, and its balances don't stick around
     clear {_dummy}'s inventory
-    delete {money::%{_dummy}%}, {beacons::%{_dummy}%} and {trade escrow::%{_dummy}%::*}
+    delete {money::%{_dummy}%} and {beacons::%{_dummy}%}
     FakePlayers.remove({_dummy})
