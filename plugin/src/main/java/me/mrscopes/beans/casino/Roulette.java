@@ -325,14 +325,14 @@ final class Roulette {
         Casino.message(player, "&8[&cRoulette&8] &7Bet &f" + Casino.money(spinTotal) + "&7, got back &f" + Casino.money(returned)
                 + " &8(" + Casino.signed(net) + "&8)");
         if (net > 0) {
-            Casino.subtitle(player, name + " &8» " + Casino.signed(net), 2);
+            Casino.subtitle(player, name + "&7, " + Casino.signed(net), 2);
             Casino.sound(player, "minecraft:entity.player.levelup", 1, 1.2f);
             Casino.sound(player, "minecraft:entity.firework_rocket.twinkle", 1, 1);
         } else if (returned > 0) {
-            Casino.subtitle(player, name + " &8» " + Casino.signed(net), 2);
+            Casino.subtitle(player, name + "&7, " + Casino.signed(net), 2);
             Casino.sound(player, "minecraft:block.note_block.chime", 1, 1);
         } else {
-            Casino.subtitle(player, name + " &8» &cNo winning bets", 2);
+            Casino.subtitle(player, name + "&7, no winning bets", 2);
             Casino.sound(player, "minecraft:block.note_block.bass", 1, 0.6f);
         }
         return returned;
@@ -617,7 +617,7 @@ final class Roulette {
 
         private void button(String key, double x, double y, String label, Color background, String action) {
             text(key, x, y, 0, " " + label + " ", 0.8f, background);
-            box("box " + key, x, y - 0.02, 0, 0.8, 0.3, action, key);
+            box("box " + key, x, y - 0.02, 0, labelWidth(" " + label + " ", 0.8f), 0.3, action, key);
         }
 
         void render() {
@@ -763,14 +763,14 @@ final class Roulette {
             String outcome;
             Color banner;
             if (net > 0) {
-                outcome = "&a&lYOU WIN " + Casino.signed(net);
+                outcome = "&7You won " + Casino.signed(net);
                 banner = rgb(20, 110, 40, 230);
                 if (pocket != null) player.spawnParticle(Particle.TOTEM_OF_UNDYING, pocket.location(), 40, 0, 0, 0, 0.3);
             } else if (returned > 0) {
-                outcome = "&e&lGOT BACK " + Casino.money(returned) + " &7(" + Casino.signed(net) + "&7)";
+                outcome = "&7Got back &e" + Casino.money(returned) + " &7(" + Casino.signed(net) + "&7)";
                 banner = rgb(120, 95, 20, 230);
             } else {
-                outcome = "&c&lNO WIN &7(" + Casino.signed(net) + "&7)";
+                outcome = "&cNo win &7(" + Casino.signed(net) + "&7)";
                 banner = rgb(110, 25, 25, 230);
             }
             text("banner", 0, -0.75, -0.2, name + "\n" + outcome, 1.1f, banner);

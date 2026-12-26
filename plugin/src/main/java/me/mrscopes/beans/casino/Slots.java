@@ -320,17 +320,17 @@ final class Slots {
         lastWin = won;
 
         if (jackpot) {
-            Casino.broadcast("&6&lJACKPOT! &e" + Casino.name(player) + " &7lined up &e&l3 stars &7on the slots for &a+" + Casino.money(won) + "&7!");
-            Casino.subtitle(player, "&6&lJACKPOT &8» &a+" + Casino.money(won), 3);
+            Casino.broadcast("&6Jackpot! &e" + Casino.name(player) + " &7lined up &e3 stars &7on the slots for &a+" + Casino.money(won) + "&7!");
+            Casino.subtitle(player, "&6Jackpot! &a+" + Casino.money(won), 3);
             Casino.sound(player, "minecraft:ui.toast.challenge_complete", 1, 1);
             Casino.sound(player, "minecraft:entity.firework_rocket.twinkle", 1, 1);
         } else if (won >= bet * 5) {
-            Casino.subtitle(player, "&a&lBIG WIN &8» &a+" + Casino.money(won), 2);
-            Casino.message(player, "&8[&dSlots&8] &a&lBIG WIN &7on a &f" + Casino.money(bet) + " &7spin: &a+" + Casino.money(won));
+            Casino.subtitle(player, "&eBig win! &a+" + Casino.money(won), 2);
+            Casino.message(player, "&8[&dSlots&8] &eBig win &7on a &f" + Casino.money(bet) + " &7spin: &a+" + Casino.money(won));
             Casino.sound(player, "minecraft:entity.player.levelup", 1, 1.2f);
             Casino.sound(player, "minecraft:entity.firework_rocket.twinkle", 1, 1);
         } else if (won > 0) {
-            Casino.subtitle(player, "&a&lWIN &8» &a+" + Casino.money(won), 1);
+            Casino.subtitle(player, "&7You won &a+" + Casino.money(won), 1);
             Casino.sound(player, "minecraft:entity.experience_orb.pickup", 1, 1);
         }
         if (!player.isOnline()) return;
@@ -572,8 +572,8 @@ final class Slots {
             String result;
             double won = game.payout == null ? 0 : game.payout;
             if (spinning) result = "&7Good luck!";
-            else if (game.jackpot) result = "&6&lJACKPOT! &a+" + Casino.money(won);
-            else if (won > 0) result = "&a&lWIN &a+" + Casino.money(won);
+            else if (game.jackpot) result = "&6Jackpot! &a+" + Casino.money(won);
+            else if (won > 0) result = "&7You won &a+" + Casino.money(won);
             else if (game.payout != null) result = "&7No win";
             else result = "&7Pull the lever!";
             text("result", 0, -0.98, -0.02, result, 0.5f, CLEAR);

@@ -434,11 +434,11 @@ final class Coinflip {
                 if (view.viewer.getUniqueId().equals(winner.getUniqueId())) {
                     Casino.sound(view.viewer, "minecraft:entity.player.levelup", 1, 1);
                     Casino.sound(view.viewer, "minecraft:entity.firework_rocket.twinkle", 1, 1);
-                    Casino.subtitle(view.viewer, "&a&lYOU WON! &8» &f+" + Casino.money(payout), 2);
+                    Casino.subtitle(view.viewer, "&7You won &a+" + Casino.money(payout), 2);
                     Casino.message(view.viewer, "&8[&eCoinflip&8] &aYou won the coinflip against &b" + Casino.name(loser) + "&a and got &f" + Casino.money(payout) + "&a!");
                 } else {
                     Casino.sound(view.viewer, "minecraft:entity.villager.no", 1, 0.8f);
-                    Casino.subtitle(view.viewer, "&c&lYOU LOST &8» &f" + names[win] + " &7took the pot", 2);
+                    Casino.subtitle(view.viewer, "&f" + names[win] + " &7took the pot", 2);
                     Casino.message(view.viewer, "&8[&eCoinflip&8] &cYou lost the &f" + Casino.money(amount) + " &ccoinflip to &b" + Casino.name(winner) + "&c.");
                 }
             }

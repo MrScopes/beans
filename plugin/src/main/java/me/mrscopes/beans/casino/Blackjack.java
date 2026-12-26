@@ -264,7 +264,7 @@ final class Blackjack {
         // the dealer peeks with an Ace or a 10 showing
         if (up == 1 || up == 10) {
             if (dealerBlackjack) {
-                Casino.message(player, "&8[&6Blackjack&8] &cThe dealer peeks... &lBLACKJACK!");
+                Casino.message(player, "&8[&6Blackjack&8] &cThe dealer peeks... blackjack!");
                 reveal = true;
                 settle();
                 return;
@@ -332,28 +332,28 @@ final class Blackjack {
             double back = 0;
             String result;
             if (hand.status.equals("bust")) {
-                result = "&c&lBUST";
+                result = "&cBust";
             } else if (hand.status.equals("blackjack")) {
                 if (dealerBlackjack) {
                     back = hand.bet;
-                    result = "&e&lPUSH";
+                    result = "&ePush";
                 } else {
                     back = hand.bet * 2.5;
-                    result = "&6&lBLACKJACK! &a+" + Casino.money(hand.bet * 1.5);
+                    result = "&6Blackjack! &a+" + Casino.money(hand.bet * 1.5);
                 }
             } else if (dealerBlackjack) {
-                result = "&c&lLOSE &7(dealer blackjack)";
+                result = "&cLost &7(dealer blackjack)";
             } else if (dealerTotal > 21) {
                 back = hand.bet * 2;
-                result = "&a&lWIN &a+" + Casino.money(hand.bet) + " &7(dealer bust)";
+                result = "&aWon +" + Casino.money(hand.bet) + " &7(dealer bust)";
             } else if (total > dealerTotal) {
                 back = hand.bet * 2;
-                result = "&a&lWIN &a+" + Casino.money(hand.bet);
+                result = "&aWon +" + Casino.money(hand.bet);
             } else if (total == dealerTotal) {
                 back = hand.bet;
-                result = "&e&lPUSH";
+                result = "&ePush";
             } else {
-                result = "&c&lLOSE";
+                result = "&cLost";
             }
             hand.result = result;
             returned += back;
@@ -380,13 +380,13 @@ final class Blackjack {
         if (insuranceText != null) Casino.message(player, "&8[&6Blackjack&8] " + insuranceText);
         Casino.message(player, "&8[&6Blackjack&8] &7Net: " + Casino.signed(net));
         if (net > 0) {
-            Casino.subtitle(player, "&a&lYOU WIN &8» " + Casino.signed(net), 2);
+            Casino.subtitle(player, "&7You won " + Casino.signed(net), 2);
             Casino.sound(player, "minecraft:entity.player.levelup", 1, 1.2f);
         } else if (net == 0) {
-            Casino.subtitle(player, "&e&lPUSH &8» &7Bet returned", 2);
+            Casino.subtitle(player, "&ePush&7, bet returned", 2);
             Casino.sound(player, "minecraft:block.note_block.bass", 1, 1);
         } else {
-            Casino.subtitle(player, "&c&lDEALER WINS &8» " + Casino.signed(net), 2);
+            Casino.subtitle(player, "&7Dealer wins, " + Casino.signed(net), 2);
             Casino.sound(player, "minecraft:entity.villager.no", 1, 0.8f);
         }
     }
@@ -602,8 +602,8 @@ final class Blackjack {
         Hand hand = hands.get(h);
         if (hand.result != null) return hand.result;
         return switch (hand.status) {
-            case "bust" -> "&c&lBUST";
-            case "blackjack" -> "&6&lBLACKJACK!";
+            case "bust" -> "&cBust";
+            case "blackjack" -> "&6Blackjack!";
             case "doubled" -> "&6Doubled";
             case "stood" -> "&7Standing";
             default -> h == current ? "&aYour turn" : "&7Waiting";
@@ -767,7 +767,7 @@ final class Blackjack {
         private void button(int slot, String action, String label, Color background) {
             double y = BUTTON_TOP - (slot - 1) * BUTTON_SPACING;
             text("button " + slot, BUTTON_X, y, " " + label + " ", 0.9f, background, false);
-            box("box " + slot, BUTTON_X, y - 0.02, 0, 0.8, 0.26, action, "button " + slot);
+            box("box " + slot, BUTTON_X, y - 0.02, 0, labelWidth(" " + label + " ", 0.9f), 0.28, action, "button " + slot);
         }
 
         private void noButton(int slot) {

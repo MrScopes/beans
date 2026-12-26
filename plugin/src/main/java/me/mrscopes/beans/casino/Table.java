@@ -22,8 +22,9 @@ import java.util.UUID;
  * they see it, and the server doesn't track, tick or check any of it. Laid out in "table space":
  * x to the right, y up, depth away from the player, from {@link #origin}.
  * <p>
- * Buttons are invisible click boxes over a display; the one they aim at grows a little. A click on
- * a box comes back as PlayerUseUnknownEntityEvent ({@link CasinoEvents}). Walking off puts it away.
+ * Buttons are invisible click boxes over a display; the one they aim at grows a little. The client only
+ * clicks things about 3 blocks away and tables stand further off, so while they aim at a button another
+ * box waits right in front of them. A click on either comes back as PlayerUseUnknownEntityEvent ({@link CasinoEvents}). Walking off puts it away.
  * Main thread only.
  */
 abstract class Table {
@@ -44,6 +45,9 @@ abstract class Table {
     private final List<Task> tasks = new ArrayList<>();
     private int lastClick = Integer.MIN_VALUE / 2;
     private Box hovered;
+    /** in front of their crosshair while they aim at a button, null when they don't */
+    private FakeEntity catcher;
+    private static final double CATCHER_DISTANCE = 1.3, CATCHER_SIZE = 1.2;
     private boolean closed;
 
     /** a click box: {@code display} is the entity that grows when it's aimed at (null: none) */
@@ -92,6 +96,7 @@ abstract class Table {
         if (tables == null) return null;
         for (Table table : tables) {
             if (table.boxes.containsKey(entityId)) return table;
+            if (table.catcher != null && table.catcher.id() == entityId) return table;
         }
         return null;
     }
@@ -131,6 +136,7 @@ abstract class Table {
         tick();
         if (closed) return;
         updateHover();
+        updateCatcher();
         scene.flush();
     }
 
@@ -160,9 +166,11 @@ abstract class Table {
         }
     }
 
-    final void clicked(int entityId) {
-        Box box = boxes.get(entityId);
-        if (box == null || closed) return;
+    /** whichever box it landed on, it counts for the button on their crosshair right now */
+    final void clicked() {
+        if (closed) return;
+        Box box = aimedBox();
+        if (box == null) return;
         // one click can come in twice (both hands, or the attack and the use)
         int last = lastClick;
         lastClick = age;
@@ -255,7 +263,12 @@ abstract class Table {
         FakeEntity entity = entities.get(key);
         if (entity != null) {
             Box old = boxes.get(entity.id());
-            if (old != null && old.action.equals(action)) return;
+            if (old != null && old.action.equals(action) && old.width == width) return;
+            if (old != null && old.width != width) {
+                // a longer label. its middle moves too, so the front stays where it was
+                entity.size((float) width, (float) height);
+                entity.moveTo(entity.location().add(forward.clone().multiply((width - old.width) / 2)));
+            }
             float scale = display == null || entities.get(display) == null ? 1 : entities.get(display).baseScale;
             Box box = new Box(entity, key, action, display, scale, width, height);
             boxes.put(entity.id(), box);
@@ -323,51 +336,81 @@ abstract class Table {
         return hovered;
     }
 
-    /** the closest box on their crosshair within 8 blocks */
+    private void updateCatcher() {
+        if (hovered == null) {
+            if (catcher != null) scene.remove(catcher);
+            catcher = null;
+            return;
+        }
+        Location spot = player.getEyeLocation();
+        spot.add(spot.getDirection().multiply(CATCHER_DISTANCE)).subtract(0, CATCHER_SIZE / 2, 0);
+        spot.setYaw(0);
+        spot.setPitch(0);
+        if (catcher == null) {
+            catcher = scene.interaction(spot);
+            catcher.size((float) CATCHER_SIZE, (float) CATCHER_SIZE);
+        } else {
+            catcher.moveTo(spot);
+        }
+    }
+
+    /**
+     * The closest button on their crosshair within 8 blocks: where they look crosses its front, which is
+     * exactly what's drawn (the click box itself doesn't turn with the table, its corners stick out).
+     */
     private Box aimedBox() {
         if (boxes.isEmpty()) return null;
         Location eye = player.getEyeLocation();
         Vector look = eye.getDirection();
-        double ox = eye.getX(), oy = eye.getY(), oz = eye.getZ();
-        double dx = look.getX(), dy = look.getY(), dz = look.getZ();
+        double facing = look.dot(forward);
+        // from behind or along it
+        if (facing < 0.05) return null;
         Box best = null;
-        double bestDistance = 8;
+        double bestDistance = 8, bestOff = 0;
         for (Box box : boxes.values()) {
-            FakeEntity entity = box.entity;
-            double half = box.width / 2;
-            double hit = ray(ox, oy, oz, dx, dy, dz,
-                    entity.posX() - half, entity.posY(), entity.posZ() - half,
-                    entity.posX() + half, entity.posY() + box.height, entity.posZ() + half);
-            if (hit >= 0 && hit < bestDistance) {
-                bestDistance = hit;
+            double toX = box.entity.posX() - eye.getX(), toZ = box.entity.posZ() - eye.getZ();
+            double distance = (toX * forward.getX() + toZ * forward.getZ() - box.width / 2) / facing;
+            if (distance < 0 || distance > 8) continue;
+            double y = eye.getY() + look.getY() * distance - box.entity.posY();
+            if (y < 0 || y > box.height) continue;
+            double off = Math.abs((look.getX() * distance - toX) * right.getX() + (look.getZ() * distance - toZ) * right.getZ());
+            if (off > box.width / 2) continue;
+            // side by side and touching: the one whose middle is nearer
+            boolean level = best != null && Math.abs(distance - bestDistance) < 0.01;
+            if (level ? off < bestOff : distance < bestDistance) {
                 best = box;
+                bestDistance = distance;
+                bestOff = off;
             }
         }
+        // not through a wall
+        if (best != null && eye.getWorld().rayTraceBlocks(eye, look, bestDistance, org.bukkit.FluidCollisionMode.NEVER, true) != null) return null;
         return best;
     }
 
-    /** how far along the ray it enters the box, -1 if it misses */
-    private static double ray(double ox, double oy, double oz, double dx, double dy, double dz,
-                              double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {
-        double near = 0, far = Double.MAX_VALUE;
-        double[] origin = {ox, oy, oz}, direction = {dx, dy, dz}, min = {minX, minY, minZ}, max = {maxX, maxY, maxZ};
-        for (int axis = 0; axis < 3; axis++) {
-            if (Math.abs(direction[axis]) < 1.0E-9) {
-                if (origin[axis] < min[axis] || origin[axis] > max[axis]) return -1;
+    /** how wide a button with this label is drawn, for its click box */
+    static double labelWidth(String label, float scale) {
+        int pixels = 1;
+        boolean bold = false;
+        for (int i = 0; i < label.length(); i++) {
+            char letter = label.charAt(i);
+            if (letter == '&' && i + 1 < label.length()) {
+                char code = label.charAt(++i);
+                if (code == 'l') bold = true;
+                else if ("0123456789abcdefr".indexOf(code) >= 0) bold = false;
                 continue;
             }
-            double t1 = (min[axis] - origin[axis]) / direction[axis];
-            double t2 = (max[axis] - origin[axis]) / direction[axis];
-            if (t1 > t2) {
-                double swap = t1;
-                t1 = t2;
-                t2 = swap;
-            }
-            near = Math.max(near, t1);
-            far = Math.min(far, t2);
-            if (near > far) return -1;
+            int width = switch (letter) {
+                case 'i', '.', ',', '!', ':', ';', '\'', '|' -> 2;
+                case 'l' -> 3;
+                case ' ', 't', 'I', '[', ']' -> 4;
+                case 'f', 'k', '(', ')' -> 5;
+                default -> 6;
+            };
+            pixels += bold ? width + 1 : width;
         }
-        return near;
+        // never too small to hit
+        return Math.max(0.5, pixels * 0.025 * scale);
     }
 
     // ---------- finding room ----------
