@@ -19,7 +19,11 @@ on async chat:
 			send "Chat is currently muted: %{-chat muted}%"
 			stop
 
-	if {_rank} is "default":
+	# level 50 skips the anti-spam
+	if all:
+		{_rank} is "default"
+		({level::%player%} ? 0) < 50
+	then:
 		set {_dif} to difference between now and {-last message time::%player%}
 		if {_dif} < 2 seconds:
 			cancel event
@@ -40,6 +44,9 @@ on async chat:
 	set {_m::1} to formatted "%playerDisplay(player, "[level] [prefix][player] [clan hover] [tag hover]")%&8: "
 	set {_m::2} to async chat message
 	set color format of {_m::2} to group chat color of {_rank}
+	# max level talks in white
+	if ({level::%player%} ? 0) >= 100:
+		set color format of {_m::2} to white
 
 	if {_m::2} contains "[item]":
 		set {_name} to (name of tool ? "&7%translate component of tool%")
