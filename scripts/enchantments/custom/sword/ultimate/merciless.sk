@@ -5,8 +5,13 @@ options:
     check-rate: 4 ticks
     # how far behind them you have to be: -0.3 is roughly 107 degrees or more off their facing
     behind: -0.3
-    # how much further away they have to get between checks to count as running
-    running: 0.15
+    # running: how far they have to move between checks (0.45 a check is a bit under walking speed),
+    # how straight away from you (0.7 is within about 45 degrees), and for how many checks in a row
+    pace: 0.45
+    away: 0.7
+    streak: 3
+    # right after your hit they're flying back from the knockback: that isn't running
+    knockback: 0.5 seconds
     # past this they've gotten away
     max-range: 24
 
@@ -15,6 +20,7 @@ ultimate sword enchantment:
     display: "&f<sprite:items:item/echo_shard> <gradient:#7A0000:#FF4040:#7A0000><bold>Merciless"
     color: "#FF3B3B"
     max level: 10
+    shape: "x x/xxx/x x"
     priority: 0
     item: echo shard
     cost: "normal"
@@ -34,8 +40,7 @@ ultimate sword enchantment:
 
 local function getDescription(level: integer) :: string:
     set {_health} to "health" of "merciless" at {_level}
-    # one lore line per line (ultimates.sk splits it at nl)
-    return "&cconsume &7targets you hit who turn and run%nl%&7below &f%{_health} * 100%%% &7hp&8, &7up to &f10s &7after your hit"
+    return "&cconsume &7targets you hit who turn and run away from you%nl%&7below &f%{_health} * 100%%% &7hp&8, &7up to &f10s &7after your hit"
 
 # hit a target and it's watched for 10s: if it's low and running away from you, it dies on the spot
 # {-merciless::<victim uuid>::<attacker uuid>} = last hit (keyed by uuid so mobs don't share marks)
@@ -55,7 +60,8 @@ local function onAttack(attacker: entity, sword: item, level: integer, victim: e
 local function mercilessWatch(attacker: entity, victim: entity, pair: text):
     if {-merciless watch::%{_pair}%} isn't set:
         set {-merciless watch::%{_pair}%} to true
-        set {_last} to distance between {_victim} and {_attacker}
+        set {_last} to location of {_victim}
+        set {_streak} to 0
         set {_watching} to true
         while {_watching} is true:
             wait {@check-rate}
@@ -71,18 +77,39 @@ local function mercilessWatch(attacker: entity, victim: entity, pair: text):
                 set {_watching} to false
             else:
                 set {_distance} to distance between {_victim} and {_attacker}
+                if mercilessFleeing({_attacker}, {_victim}, {_last}) is true:
+                    add 1 to {_streak}
+                else:
+                    set {_streak} to 0
+                # still flying from the hit's knockback
+                if difference between {_marked} and now < {@knockback}:
+                    set {_streak} to 0
                 if {_distance} > {@max-range}:
                     set {_watching} to false
                 else if all:
-                    {_distance} > {_last} + {@running}
+                    {_streak} >= {@streak}
                     mercilessExposed({_attacker}, {_victim}, {-merciless::%{_pair}%::level}) is true
                 then:
                     set {_watching} to false
                     mercilessDevour({_attacker}, {_victim})
-                set {_last} to {_distance}
+                set {_last} to location of {_victim}
         delete {-merciless watch::%{_pair}%}
         delete {-merciless::%{_pair}%::*}
         delete {-merciless::%{_pair}%}
+
+# they moved themselves, at a real pace, away from the attacker since the last check (where they were then)
+local function mercilessFleeing(attacker: entity, victim: entity, last: location) :: boolean:
+    world of {_last} is world of {_victim}
+    set {_moved} to vector from {_last} to (location of {_victim})
+    set y component of {_moved} to 0
+    set {_pace} to vector length of {_moved}
+    {_pace} >= {@pace}
+    set {_away} to vector from (location of {_attacker}) to (location of {_victim})
+    set y component of {_away} to 0
+    vector length of {_away} >= 0.01
+    set {_away} to normalized {_away}
+    set {_heading} to ((x component of {_moved}) * (x component of {_away}) + (z component of {_moved}) * (z component of {_away})) / {_pace}
+    return true if {_heading} >= {@away}, else false
 
 local function mercilessDevour(attacker: entity, victim: entity):
     delete {-merciless::%uuid of {_victim}%::*}
@@ -126,7 +153,7 @@ local function mercilessSoulSteal(attacker: entity, victim: entity):
     draw (1 sonic boom particle) at {_body}
 
     if {_attacker} is a player:
-        send title "" with subtitle "&4&lMERCILESS" to {_attacker} for 1 second
+        send title "" with subtitle "&4Merciless" to {_attacker} for 1 second
     if {_victim} is a player:
         send title "" with subtitle "&8your soul was taken" to {_victim} for 2 seconds
 
